@@ -76,12 +76,6 @@ new #[Layout('layouts.guest')] class extends Component
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
-        <!-- Role ID -->
-        <div class="mt-4">
-            <x-input-label for="role_id" :value="__('Role ID')" />
-            <x-text-input wire:model="role_id" id="role_id" class="block mt-1 w-full" type="text" name="role_id" required />
-            <x-input-error :messages="$errors->get('role_id')" class="mt-2" />
-        </div>
 
 
         <div class="flex items-center justify-end mt-4">

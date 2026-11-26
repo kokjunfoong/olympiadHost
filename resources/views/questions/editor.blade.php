@@ -33,7 +33,7 @@
 
                 <div class="flex justify-start">
 
-                    @if (Auth::user()->role->name == 'Host' || Auth::user()->role->name == 'Admin')
+                    @if (Auth::user()->role?->name == 'Host' || Auth::user()->role?->name == 'Admin')
                     <button type="submit"
                         class="btn btn-primary font-bold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">
                         Update Title
@@ -47,7 +47,7 @@
             <form action="{{ route('questions.save-content', ['questionId' => $question->id]) }}" method="POST">
                 @csrf
                 <textarea name="content" id="editor">{{ $question->content }}</textarea>
-                @if (Auth::user()->role->name == 'Host' || Auth::user()->role->name == 'Admin')
+                @if (Auth::user()->role?->name == 'Host' || Auth::user()->role?->name == 'Admin')
                     <button type="submit"
                     class= "btn btn-primary font-bold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">Save
                     Content</button>

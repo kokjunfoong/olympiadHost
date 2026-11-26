@@ -50,7 +50,7 @@
                                             View
                                         </button>
                                         <br></br>
-                                        @if (Auth::user()->role->name === 'Host' || Auth::user()->role->name === 'Admin')
+                                        @if (Auth::user()->role?->name === 'Host' || Auth::user()->role?->name === 'Admin')
                                             <form action="{{ route('sections.delete', ['section' => $section->id]) }}"
                                                 method="POST">
                                                 @csrf
@@ -77,7 +77,7 @@
             </div>
 
             <!-- Button to Create New Section -->
-            @if (Auth::user()->role->name === 'Host' || Auth::user()->role->name === 'Admin')
+            @if (Auth::user()->role?->name === 'Host' || Auth::user()->role?->name === 'Admin')
                 <div class="mt-6">
                     <a href="{{ route('create') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Create New
@@ -86,7 +86,7 @@
             @endif
 
             <!-- Button to Edit Header -->
-            @if (Auth::user()->role->name === 'Host' || Auth::user()->role->name === 'Admin')
+            @if (Auth::user()->role?->name === 'Host' || Auth::user()->role?->name === 'Admin')
                 <div class="mt-6">
                     <a href="{{ route('additions.headerEditor') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Edit
@@ -95,7 +95,7 @@
             @endif
 
             <!-- Button to Edit Footer -->
-            @if (Auth::user()->role->name === 'Host' || Auth::user()->role->name === 'Admin')
+            @if (Auth::user()->role?->name === 'Host' || Auth::user()->role?->name === 'Admin')
             <div class="mt-6">
                 <a href="{{ route('additions.footerEditor') }}"
                     class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Edit
@@ -105,7 +105,7 @@
             <br><br>
 
             <!-- Button to View all students -->
-            @if (Auth::user()->role->name === 'Host' || Auth::user()->role->name === 'Admin')
+            @if (Auth::user()->role?->name === 'Host' || Auth::user()->role?->name === 'Admin')
                 <div class="mt-6">
                     <a href="{{ route('students.index') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">View all
@@ -114,7 +114,7 @@
             @endif
 
             <!-- Button to View all delegations -->
-            @if (Auth::user()->role->name === 'Host' || Auth::user()->role->name === 'Admin')
+            @if (Auth::user()->role?->name === 'Host' || Auth::user()->role?->name === 'Admin')
                 <div class="mt-6">
                     <a href="{{ route('delegations.index') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">View all
@@ -122,7 +122,7 @@
                 </div>
             @endif
 
-            @if (Auth::user()->role->name === 'Host')
+            @if (Auth::user()->role?->name === 'Host')
                 <div class="mt-6">
                     <a href="{{ route('users.index') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Manage

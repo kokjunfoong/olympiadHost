@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PDFController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VotingController;
-use App\Http\Controllers\ApiTestController;
+use App\Http\Controllers\AdditionController;
 use App\Http\Controllers\SectionController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\CommentsController;
@@ -15,9 +15,16 @@ use App\Http\Controllers\ImageUploadController;
 use App\Http\Controllers\SubmissionsController;
 use App\Http\Controllers\TranslationController;
 
+Route::get('/', function () {
+    return view('welcome');
+});
+
 Route::get('/login', function () {
     return view('livewire.login');
 });
+
+// Everything below needs a signed-in user; role guards narrow it further.
+Route::middleware(['auth'])->group(function () {
 
 Route::get('/sections', [SectionController::class, 'index'])->name('sections.index');
 Route::get('/sections/{section}', [SectionController::class, 'show'])->name('sections.show');
@@ -41,9 +48,6 @@ Route::get('/questions/{question}/editor', [QuestionsController::class, 'editor'
 Route::get('/questions/{question}/logs', [QuestionsController::class, 'showLogs'])->name('questions.logs');
 
 
-Route::get('/', function () {
-    return view('welcome');
-});
 
 // Define the dashboard route
 Route::get('dashboard', [SectionController::class, 'dashboard'])
@@ -155,29 +159,29 @@ Route::get('/submissionsf', [SubmissionsController::class, 'index'])->name('mode
 
 //Students
 Route::get('/students', [StudentController::class, 'index'])->name('students.index');
-Route::get('/students/create', [StudentController::class, 'create'])->name('student.create');
-Route::post('/students', [StudentController::class, 'store'])->name('student.store');
-Route::delete('/students/{student}', [StudentController::class, 'destroy'])->name('students.destroy');
+Route::middleware(['admin.guard'])->group(function () {
+    Route::get('/students/create', [StudentController::class, 'create'])->name('student.create');
+    Route::post('/students', [StudentController::class, 'store'])->name('student.store');
+    Route::delete('/students/{student}', [StudentController::class, 'destroy'])->name('students.destroy');
+});
 
-//TESTING
+//AI comment categorisation
 Route::get('/comments/categorize/{question_id}', [CommentsController::class, 'categorize'])->name('comments.categorize');
-Route::get('/api-test', [ApiTestController::class, 'testApi']);
-Route::get('/test-openai', [ApiTestController::class, 'getChatGPTResponse']);
 
 //PDF GENERATION
 Route::get('/questions/generate-pdf/{id}', [PDFController::class, 'generatePDF'])->name('questions.generate-pdf'); //pdf generation for specific questions
 Route::get('/translationPDF/{id}', [PDFController::class, 'translationPDF'])->name('translationPDF');
 Route::get('/pdfs/{filename}', function ($filename) {
-    $filePath = public_path('pdfs/' . urldecode($filename));
+    // Resolve the path and refuse anything outside public/pdfs (blocks ../ traversal).
+    $base = realpath(public_path('pdfs'));
+    $filePath = realpath($base . DIRECTORY_SEPARATOR . urldecode($filename));
 
-    if (file_exists($filePath)) {
-        return response()->file($filePath);
-    } else {
+    if ($base === false || $filePath === false || !str_starts_with($filePath, $base . DIRECTORY_SEPARATOR) || !is_file($filePath)) {
         abort(404, 'File not found.');
     }
-})->where('filename', '.*');
 
-use App\Http\Controllers\AdditionController;
+    return response()->file($filePath);
+})->where('filename', '.*');
 
 //Additions(Header)
 Route::middleware(['admin.guard'])->group(function () {
@@ -199,7 +203,7 @@ Route::middleware(['admin.guard'])->group(function () {
 
 //Image Upload
 Route::post('/upload-image', [ImageUploadController::class, 'store'])->name('upload-image');
-Route::post('/ckeditor/upload', [App\Http\Controllers\CKEditorController::class, 'upload'])->name('ckeditor.upload');
+Route::post('/ckeditor/upload', [ImageUploadController::class, 'store'])->name('ckeditor.upload');
 
 //Delegations
 Route::middleware(['admin.guard'])->group(function () {
@@ -209,6 +213,8 @@ Route::middleware(['admin.guard'])->group(function () {
     Route::delete('/delegations/{delegation}', [UserController::class, 'destroyDelegation'])->name('delegations.destroy');
 });
 
+
+}); // end auth group
 
 //Security
 Route::get('/unauthorized', function () {

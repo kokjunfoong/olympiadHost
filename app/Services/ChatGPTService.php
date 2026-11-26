@@ -12,10 +12,10 @@ class ChatGPTService
 
     public function __construct()
     {
-        // Initialize Guzzle HTTP client and set it to disable SSL verification
+        // Guzzle HTTP client for the OpenAI API
         $this->client = new Client([
             'base_uri' => 'https://api.openai.com',
-            'verify' => false, // Disable SSL verification
+            // TLS verification stays on (Guzzle default)
         ]);
 
         // Get API Key and Organization ID from config

@@ -187,7 +187,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->user->name }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->end_time }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        @if (Auth::user()->role->name === 'Host' || Auth::user()->role->name === 'Admin')
+                                        @if (Auth::user()->role?->name === 'Host' || Auth::user()->role?->name === 'Admin')
                                         <a href="{{ route('voting.edit', $poll) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                         onmouseover="this.style.backgroundColor='#4f46e5'"

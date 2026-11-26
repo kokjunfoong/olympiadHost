@@ -47,7 +47,7 @@
                                             onclick="redirectToSection({{ $section->id }})">
                                             View
                                         </button>
-                                        @if (Auth::user()->role->name === 'Host' || Auth::user()->role->name === 'Admin')
+                                        @if (Auth::user()->role?->name === 'Host' || Auth::user()->role?->name === 'Admin')
                                             <form action="{{ route('sections.delete', ['section' => $section->id]) }}"
                                                 method="POST">
                                                 @csrf
@@ -70,7 +70,7 @@
             </div>
 
             <!-- Button to Create New Section -->
-            @if (Auth::user()->role->name === 'Host' || Auth::user()->role->name === 'Admin')
+            @if (Auth::user()->role?->name === 'Host' || Auth::user()->role?->name === 'Admin')
                 <div class="mt-6">
                     <a href="{{ route('create') }}"
                         class="bg-green-500 hover:bg-green-600 text-black font-semibold py-2 px-4 rounded-lg">Create New
@@ -78,7 +78,7 @@
                 </div>
             @endif
 
-            @if (Auth::user()->role->name === 'Host')
+            @if (Auth::user()->role?->name === 'Host')
                 <div class="mt-6">
                     <a href="{{ route('users.index') }}"
                         class="bg-green-500 hover:bg-green-600 text-black font-semibold py-2 px-4 rounded-lg">Manage

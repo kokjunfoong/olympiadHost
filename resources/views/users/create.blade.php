@@ -46,7 +46,7 @@
                             required />
                     </div>
 
-                    @if (Auth::user()->role->name === 'Admin')
+                    @if (Auth::user()->role?->name === 'Admin')
                         <div class="mb-4">
                             <label for="role_id" class="block text-gray-700 text-sm font-bold mb-2">Role</label>
                             <select name="role_id" id="role" class="form-select rounded-md shadow-sm mt-1 w-full">
@@ -54,7 +54,7 @@
                                 <option value="4">Examiner</option>
                             </select>
                         </div>
-                    @elseif (Auth::user()->role->name === 'Host')
+                    @elseif (Auth::user()->role?->name === 'Host')
                         <div class="mb-4">
                             <label for="role_id" class="block text-gray-700 text-sm font-bold mb-2">role_id</label>
                             <select name="role_id" id="role_id" class="form-select rounded-md shadow-sm mt-1 w-full">

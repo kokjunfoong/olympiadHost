@@ -31,7 +31,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $question->title }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $question->description }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                    @if (Auth::user()->role->name == 'Host' || Auth::user()->role->name == 'Admin')
+                                    @if (Auth::user()->role?->name == 'Host' || Auth::user()->role?->name == 'Admin')
                                         <a href="{{ route('questions.editor', ['question' => $question->id]) }}"
                                             style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                             onmouseover="this.style.backgroundColor='#4f46e5'"
@@ -47,7 +47,7 @@
                                         </form>
                                     @endif
 
-                                    @if (Auth::user()->role->name == 'Leader')
+                                    @if (Auth::user()->role?->name == 'Leader')
                                     <a href="{{ route('questions.editor', ['question' => $question->id]) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                             onmouseover="this.style.backgroundColor='#4f46e5'"

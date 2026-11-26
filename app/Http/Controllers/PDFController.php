@@ -160,7 +160,7 @@ class PDFController extends Controller
         $pdf = Pdf::loadView('pdf_layouts.untranslated-section-wrapper', [
             'pages'        => $pages,
             'header'       => $header, // Pass the full object now
-            'footer'       => $footer->content,
+            'footer'       => $footer?->content ?? '',
         ]);
 
 
@@ -219,7 +219,7 @@ class PDFController extends Controller
     $pdf = Pdf::loadView('pdf_layouts.translated-section-wrapper', [
         'pages'        => $pages,
         'header'       => $header, // Pass the full object now
-        'footer'       => $footer->content,
+        'footer'       => $footer?->content ?? '',
     ]);
 
     return $pdf->download('translated-section-' . $section->id . '.pdf');

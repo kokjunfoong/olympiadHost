@@ -41,7 +41,7 @@
                                         <a href="{{ route('translation.sections', ['translationId' => $translation->id]) }}"
                                             class="bg-blue-500 hover:bg-blue-600 text-black font-semibold py-2 px-4 rounded-lg">View
                                             Sections</a>
-                                        @if (Auth::user()->role->name === 'Admin')
+                                        @if (Auth::user()->role?->name === 'Admin')
                                             <form action="{{ route('translations.destroy', ['translation' => $translation->id]) }}"
                                                 method="POST">
                                                 @csrf
@@ -66,7 +66,7 @@
             </div>
 
             <!-- Button to Create New Translation -->
-            @if (Auth::user()->role->name === 'Admin' || Auth::user()->role->name === 'Host')
+            @if (Auth::user()->role?->name === 'Admin' || Auth::user()->role?->name === 'Host')
                 <div class="mt-6">
                     <a href="{{ route('translation.create') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Create New
