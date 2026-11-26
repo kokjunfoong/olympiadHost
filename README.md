@@ -1,67 +1,59 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# OlymProject — Olympiad Exam Management System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A web platform for running an international olympiad exam: organisers write the exam, each country's
+delegation translates it into its own language, delegations debate and vote on changes, and graders
+record marks. Built with Laravel 10, Livewire 3 and Tailwind CSS.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Exam authoring** — questions grouped into sections, written in a rich-text editor (CKEditor 5)
+  with image upload; every edit is kept in a change log.
+- **Translation workflow** — each delegation translates the questions into its own language.
+  An AI assistant (OpenAI `gpt-4o-mini`) drafts a translation and can critique a human translation
+  against the original.
+- **Discussion and voting** — delegations comment on questions (comments can be grouped into themes
+  by AI), and live polls let them vote on decisions, built with Livewire for instant updates.
+- **PDF papers** — generates the original and translated exam papers per section with dompdf,
+  paginated automatically, with an admin-designed header and footer.
+- **Submissions and moderation** — upload students' answer scripts and enter marks per student and
+  question.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Roles
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Role | Can do |
+|------|--------|
+| Host | Everything, including managing user accounts |
+| Admin | Create and delete sections, questions, polls, translations, students, submissions and delegations; edit the PDF header and footer |
+| Leader / Examiner | Work on their own delegation's translations, comment, vote, view papers and mark scripts |
 
-## Learning Laravel
+Access is enforced by route middleware: every page needs a signed-in user, `admin.guard` and
+`hostGuard` restrict management pages, and `check.translation.delegation` keeps each delegation
+inside its own translations.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Tech stack
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+PHP 8.1+, Laravel 10, Livewire 3 + Volt, Tailwind CSS, Vite, MySQL, dompdf, Guzzle (OpenAI API), Pest.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Running locally
 
-## Laravel Sponsors
+```bash
+composer install
+npm install && npm run build
+cp .env.example .env          # fill in DB_* and, for AI features, OPENAI_API_KEY
+php artisan key:generate
+php artisan migrate            # also creates the Host, Admin, Leader and Examiner roles
+php artisan storage:link
+php artisan serve
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+New accounts register as Examiner. To make the first Host:
 
-### Premium Partners
+```bash
+php artisan tinker --execute="App\Models\User::where('email','you@example.com')->update(['role_id'=>1]);"
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## Tests
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-"# olymProject" 
+```bash
+php artisan test   # runs on in-memory SQLite; covers auth and access control
+```
