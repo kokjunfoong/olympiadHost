@@ -55,5 +55,17 @@ php artisan tinker --execute="App\Models\User::where('email','you@example.com')-
 ## Tests
 
 ```bash
-php artisan test   # runs on in-memory SQLite; covers auth and access control
+npm run build      # views need the Vite manifest in public/build
+php artisan test   # in-memory SQLite, no network
 ```
+
+Pest feature tests cover:
+
+- Auth, profile and route access control (guests, role guards, PDF path traversal).
+- Voting: vote, unvote, no double counting, poll page and automatic closing of expired polls.
+- Moderation: saving marks (update instead of duplicate, non-numeric and unknown-student rejection).
+- Translation delegation middleware: matching team (case-insensitive), other delegations (403), host and admin bypass.
+- Admin CRUD: creating and deleting sections and questions, and examiners being turned away.
+- The AI translation endpoint, with the ChatGPT service mocked so no request leaves the machine.
+
+GitHub Actions (`.github/workflows/tests.yml`) installs PHP 8.2 and Node 20, builds the assets and runs the suite on every push and pull request.

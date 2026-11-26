@@ -14,7 +14,7 @@ class CreateQuestionsTable extends Migration
             $table->unsignedBigInteger('section_id');
             $table->foreign('section_id')->references('id')->on('sections')->onDelete('cascade');
             $table->text('title');
-            $table->text('text');
+            $table->text('text')->nullable();
             // Add columns for images if needed
             $table->timestamps();
         });
