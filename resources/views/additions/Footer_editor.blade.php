@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="footer">
-        <h2 class="text-white font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl text-gray-800 leading-tight">
             Editor
         </h2>
     </x-slot>
@@ -13,7 +13,7 @@
         <!-- Split layout -->
         <div class="w-3/4 p-4">
 
-            <h3 class="text-lg font-semibold mb-4 text-white">footer</h3>
+            <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">footer</h3>
             <!-- Text editor -->
             <form action="{{ route('footer.save-footer') }}" method="POST">
                 @csrf
@@ -52,7 +52,7 @@
 
             <script>
                 ClassicEditor
-                    .create(document.querySelector('#editor')).create(document.querySelector('#editor'), {
+                    .create(document.querySelector('#editor'), {
                         toolbar: ['bold', 'italic', 'link', 'bulletedList', 'numberedList', 'imageUpload'],
                         ckfinder: {
                             uploadUrl: '{{ route('ckeditor.upload') }}?_token={{ csrf_token() }}', // Laravel route to handle uploads
@@ -66,12 +66,12 @@
 
         <div class="w-3/4 p-4">
             @if (!empty($footer->pdf_path))
-                <h3 class="text-lg font-semibold mb-4 text-white">footer Preview</h3>
+                <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">footer Preview</h3>
 
                 <!-- PDF Preview -->
                 <iframe src="{{ asset($footer->pdf_path) }}" width="100%" height="600px" frameborder="0"></iframe>
             @else
-                <p class="text-white">No footer PDF available yet.</p>
+                <p class="text-gray-800 dark:text-gray-200">No footer PDF available yet.</p>
             @endif
         </div>
 

@@ -17,6 +17,12 @@ class Translation extends Model
         'delegation_id',
     ];
 
+    public function isVisibleTo(User $user): bool
+    {
+        return $user->isAdmin()
+            || strcasecmp((string) $this->delegation?->name, (string) $user->team) === 0;
+    }
+
     public function delegation()
     {
         return $this->belongsTo(Delegation::class);

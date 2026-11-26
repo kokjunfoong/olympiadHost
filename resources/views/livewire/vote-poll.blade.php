@@ -12,7 +12,7 @@
             </div>
         </div>
     </div>
-    <h2 class="font-semibold text-white text-center">
+    <h2 class="font-semibold text-gray-800 dark:text-gray-200 text-center">
         Vote
     </h2>
     <div class="">
@@ -29,12 +29,19 @@
                             </tr>
                         </thead>
                         <tbody>
+                            @php
+                                $userId = auth()->id();
+                                $hasVotedInPoll = $options->contains(fn ($o) => $o->hasVoted($userId));
+                                $pollOpen = $poll->isOpen();
+                            @endphp
                             @foreach ($options as $index => $option)
                                 <tr class="text-center">
                                     <td class="border">{{ $option->name }}</td>
                                     <td class="border">{{ $option->votes }}</td>
                                     <td class="border">
-                                        @if ($option->hasVoted(auth()->id()))
+                                        @if (!$pollOpen)
+                                            <span class="text-gray-500">{{ $option->hasVoted($userId) ? 'Your vote' : 'Voting closed' }}</span>
+                                        @elseif ($option->hasVoted($userId))
                                             <form action="{{ route('unvote', $option->id) }}" method="POST">
                                                 @csrf
                                                 <button type="submit"
@@ -42,7 +49,7 @@
                                                     Unvote
                                                 </button>
                                             </form>
-                                        @else
+                                        @elseif (!$hasVotedInPoll)
                                             <form action="{{ route('vote', $option->id) }}" method="POST">
                                                 @csrf
                                                 <button type="submit"

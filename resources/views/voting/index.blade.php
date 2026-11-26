@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-white leading-tight">{{ __('Voting') }}</h2>
+        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">{{ __('Voting') }}</h2>
     </x-slot>
 
     <!-- Add script block for redirection -->
@@ -9,13 +9,6 @@
             window.location.href = '/sections/' + sectionId;
         }
     </script>
-
-    @if (session()->has('success'))
-        <div class="bg-white mt-4 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
-            <strong class="font-bold">Success!</strong>
-            <span class="block sm:inline">{{ session('success') }}</span>
-        </div>
-    @endif
 
 
     <div class="py-12">
@@ -221,10 +214,12 @@
             </div>
 
             <!-- Create New Poll Button -->
-            <div class="mt-4">
-                <a href="{{ route('createPoll') }}"
-                    class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg">Create New
-                    Poll</a>
-            </div>
+            @can('manage-exam')
+                <div class="mt-4">
+                    <a href="{{ route('createPoll') }}"
+                        class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg">Create New
+                        Poll</a>
+                </div>
+            @endcan
         </div>
 </x-app-layout>

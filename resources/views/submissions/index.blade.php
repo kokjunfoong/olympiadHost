@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-white leading-tight">
+        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
             Submissions
         </h2>
     </x-slot>
@@ -38,7 +38,7 @@
 
 
     <!-- Upload PDF button -->
-    <div class="mt-4 text-white">
+    <div class="mt-4 text-gray-800 dark:text-gray-200">
         <a href="{{ route('submissions.upload') }}" class="btn btn-success">Upload Exam Paper</a>
     </div>
 </x-app-layout>

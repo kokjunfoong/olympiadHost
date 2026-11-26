@@ -1,13 +1,13 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-white leading-tight">
+        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
             {{ __('Translations') }}
         </h2>
     </x-slot>
 
     <div class="py-12">
 
-        <h2 class="font-semibold text-4xl text-white text-center mb-4">
+        <h2 class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">
             Translations
         </h2>
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
@@ -31,8 +31,8 @@
                         </thead>
                         <!-- Table body -->
                         <tbody class="bg-white divide-y divide-gray-200">
-                            @forelse ($translations as $translation)
-                            @if(strtoupper($translation->delegation->name) == Auth::user()->team || Auth::user()->isHost())
+                            @php($visibleTranslations = $translations->filter(fn ($t) => $t->isVisibleTo(Auth::user())))
+                            @forelse ($visibleTranslations as $translation)
                                 <tr>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $translation->delegation->name }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $translation->language }}</td>
@@ -41,7 +41,7 @@
                                         <a href="{{ route('translation.sections', ['translationId' => $translation->id]) }}"
                                             class="bg-blue-500 hover:bg-blue-600 text-black font-semibold py-2 px-4 rounded-lg">View
                                             Sections</a>
-                                        @if (Auth::user()->hasRole(\App\Enums\Role::Admin))
+                                        @if (Auth::user()->hasRole(\App\Enums\Role::Admin) && \Illuminate\Support\Facades\Route::has('translations.destroy'))
                                             <form action="{{ route('translations.destroy', ['translation' => $translation->id]) }}"
                                                 method="POST">
                                                 @csrf
@@ -51,13 +51,11 @@
                                         @endif
                                     </td>
                                 </tr>
-                            @endif
                         @empty
 
 
                                 <tr>
-                                    <td colspan="3" class="px-6 py-4 whitespace-nowrap text-center">No translations
-                                        found</td>
+                                    <td colspan="3" class="px-6 py-4 whitespace-nowrap text-center">No translations found</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -74,13 +72,6 @@
                 </div>
             @endcan
 
-            @if (session()->has('success'))
-                <div class="bg-white mt-4 border border-green-400 text-green-700 px-4 py-3 rounded relative"
-                    role="alert">
-                    <strong class="font-bold">Success!</strong>
-                    <span class="block sm:inline">{{ session('success') }}</span>
-                </div>
-            @endif
         </div>
     </div>
 </x-app-layout>

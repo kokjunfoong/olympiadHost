@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-white font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl text-gray-800 leading-tight">
             Editor
         </h2>
     </x-slot>
@@ -12,13 +12,13 @@
     <div class="flex">
         <!-- Sidebar -->
         <div class="w-1/4 bg-black h-screen p-4">
-            <a href="{{ route('questions.editor', ['question' => $question->id]) }}" class="block text-white">Editor</a>
-            <a href="{{ route('questions.logs', ['question' => $question->id]) }}" class="block text-white">History</a>
+            <a href="{{ route('questions.editor', ['question' => $question->id]) }}" class="block text-gray-800 dark:text-gray-200">Editor</a>
+            <a href="{{ route('questions.logs', ['question' => $question->id]) }}" class="block text-gray-800 dark:text-gray-200">History</a>
         </div>
 
         <!-- Split layout -->
         <div class="w-3/4 p-4">
-            <h3 class="text-lg font-semibold mb-4 text-white">Title</h3>
+            <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">Title</h3>
             <form action="{{ route('questions.updateTitle', ['question' => $question->id]) }}" method="POST">
                 @csrf
                 @method('PUT')
@@ -42,7 +42,7 @@
 <br>
                 </div>
             </form>
-            <h3 class="text-lg font-semibold mb-4 text-white">Content</h3>
+            <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">Content</h3>
             <!-- Text editor -->
             <form action="{{ route('questions.save-content', ['questionId' => $question->id]) }}" method="POST">
                 @csrf
@@ -60,7 +60,7 @@
             </a>
             <script>
                 ClassicEditor
-                    .create(document.querySelector('#editor')).create(document.querySelector('#editor'), {
+                    .create(document.querySelector('#editor'), {
                         toolbar: ['bold', 'italic', 'link', 'bulletedList', 'numberedList', 'imageUpload'],
                         ckfinder: {
                             uploadUrl: '{{ route('ckeditor.upload') }}?_token={{ csrf_token() }}', // Laravel route to handle uploads
@@ -74,7 +74,7 @@
 
         <div class="w-3/4 p-4">
             @if ($question->file_path)
-                <h3 class="text-lg font-semibold mb-4 text-white">Preview</h3>
+                <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">Preview</h3>
                 <!-- PDF preview -->
                     <!-- Embed the PDF -->
                     <iframe src="{{ asset($question->file_path) }}" width="100%" height="600px"

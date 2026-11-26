@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-white leading-tight">
+        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
             Moderation for {{ $delegation->name }} Students - Section: {{ $section->title }}
         </h2>
     </x-slot>
@@ -26,7 +26,7 @@
                         </thead>
                         <tbody>
                             @foreach ($students as $student)
-                                <tr>
+                                <tr x-data @input="$el.querySelector('input[type=checkbox]').checked = true">
                                     <td class="border px-4 py-2">{{ $student->serialNo }}</td>
 
                                     @php

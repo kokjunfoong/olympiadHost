@@ -1,0 +1,25 @@
+@if (session()->has('success') || session()->has('error') || $errors->any())
+    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 mt-4 space-y-2" data-flash>
+        @if (session('success'))
+            <div class="bg-green-50 border border-green-400 text-green-800 px-4 py-3 rounded" role="status">
+                <strong class="font-bold">Success!</strong>
+                <span class="block sm:inline">{{ session('success') }}</span>
+            </div>
+        @endif
+        @if (session('error'))
+            <div class="bg-red-50 border border-red-400 text-red-800 px-4 py-3 rounded" role="alert">
+                <strong class="font-bold">Error!</strong>
+                <span class="block sm:inline">{{ session('error') }}</span>
+            </div>
+        @endif
+        @if ($errors->any())
+            <div class="bg-red-50 border border-red-400 text-red-800 px-4 py-3 rounded" role="alert">
+                <ul class="list-disc ps-5">
+                    @foreach ($errors->all() as $message)
+                        <li>{{ $message }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+    </div>
+@endif

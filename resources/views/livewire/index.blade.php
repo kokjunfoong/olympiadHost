@@ -17,17 +17,28 @@
                         <!-- Table body -->
                         <tbody class="bg-white divide-y divide-gray-200 dark:divide-gray-700">
                             <!-- Loop through sections -->
-                            @foreach ($sections as $section)
+                            @forelse ($sections as $section)
                                 <tr>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $section->title }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $section->description }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <!-- Buttons for actions -->
-                                        <a href="#', ['section_id' => $section->id]) }}" class="text-indigo-600 hover:text-indigo-900">View Questions</a>
-                                        <a href="#" class="text-red-600 hover:text-red-900 ml-4">Delete</a>
+                                        <a href="{{ route('sections.show', $section) }}" class="text-indigo-600 hover:text-indigo-900">View Questions</a>
+                                        @can('manage-exam')
+                                            <form action="{{ route('sections.delete', $section) }}" method="POST" class="inline"
+                                                onsubmit="return confirm('Delete this section?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-red-600 hover:text-red-900 ml-4">Delete</button>
+                                            </form>
+                                        @endcan
                                     </td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr>
+                                    <td colspan="3" class="px-6 py-4 text-center">No sections found</td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>

@@ -2,7 +2,7 @@
 
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-white font-semibold text-xl leading-tight">
+        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl leading-tight">
             Create New Section
         </h2>
     </x-slot>
@@ -13,7 +13,7 @@
                 @csrf
 
                 <div class="mb-4">
-                    <label for="title" class="font-semibold text-4xl text-white text-center mb-4">Title</label>
+                    <label for="title" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">Title</label>
                     <input id="title" type="text" name="title"
                         class="form-input w-full @error('title') border-red-500 @enderror" value="{{ old('title') }}"
                         required autofocus>
@@ -24,7 +24,7 @@
 
                 <div class="mb-4">
                     <label for="description"
-                        class="font-semibold text-4xl text-white text-center mb-4">Description</label>
+                        class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">Description</label>
                     <textarea id="description" name="description"
                         class="form-textarea w-full @error('description') border-red-500 @enderror" rows="4" required>{{ old('description') }}</textarea>
                     @error('description')

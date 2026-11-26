@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-white font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl text-gray-800 leading-tight">
             Marking Tab
         </h2>
     </x-slot>
@@ -16,8 +16,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($delegations as $delegation)
-                            @if (strtoupper($delegation->name) == Auth::user()->team || Auth::user()->isHost())
+                        @forelse ($delegations->filter(fn ($d) => Auth::user()->isAdmin() || strcasecmp($d->name, (string) Auth::user()->team) === 0) as $delegation)
                                 <tr>
                                     <td class="border px-4 py-2">{{ $delegation->name }}</td>
                                     <td class="border px-4 py-2">
@@ -25,8 +24,11 @@
                                             class="btn btn-primary">View</a>
                                     </td>
                                 </tr>
-                            @endif
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="2" class="border px-4 py-2 text-center text-gray-500">No delegations available for moderation.</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

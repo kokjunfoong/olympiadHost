@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-white font-semibold text-xl leading-tight">
+        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl leading-tight">
             {{ $section->title }}
         </h2>
     </x-slot>
@@ -71,13 +71,6 @@
                     class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg">Create New
                     Question</a>
             </div>
-            @if (session()->has('success'))
-                <div class="bg-white mt-4  border border-green-400 text-green-700 px-4 py-3 rounded relative"
-                    role="alert">
-                    <strong class="font-bold">Success!</strong>
-                    <span class="block sm:inline">{{ session('success') }}</span>
-                </div>
-            @endif
         </div>
     </div>
 </x-app-layout>

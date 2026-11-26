@@ -78,7 +78,9 @@ test('moderation index sections and show render', function () {
     $user = pageUserWithRole(2);
 
     $this->actingAs(pageUserWithRole(1))->get(route('moderation.index'))->assertOk()->assertSee('Freedonia');
-    $this->actingAs($user)->get(route('moderation.index'))->assertOk()->assertDontSee('Freedonia');
+    $this->actingAs($user)->get(route('moderation.index'))->assertOk()->assertSee('Freedonia');
+    $this->actingAs(User::factory()->create(['role_id' => 4, 'team' => 'Elsewhere']))
+        ->get(route('moderation.index'))->assertOk()->assertDontSee('Freedonia');
     $this->actingAs(User::factory()->create(['role_id' => 4, 'team' => 'FREEDONIA']))
         ->get(route('moderation.index'))->assertOk()->assertSee('Freedonia');
     $this->actingAs($user)->get(route('moderation.sections', $this->delegation->id))

@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-white font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl text-gray-800 leading-tight">
             Upload Submission
         </h2>
     </x-slot>
@@ -11,7 +11,7 @@
                 @csrf
 
                 <div class="mb-4">
-                    <label for="student_id" class="font-semibold text-4xl text-white text-center mb-4">Student</label>
+                    <label for="student_id" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">Student</label>
                     <select id="student_id" name="student_id" class="form-select w-full @error('student_id') border-red-500 @enderror" required>
                         <option value="">Select a student</option>
                         @foreach($students as $student)
@@ -24,7 +24,7 @@
                 </div>
 
                 <div class="mb-4">
-                    <label for="section_id" class="font-semibold text-4xl text-white text-center mb-4">Section</label>
+                    <label for="section_id" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">Section</label>
                     <select id="section_id" name="section_id" class="form-select w-full @error('section_id') border-red-500 @enderror" required>
                         <option value="">Select a section</option>
                         @foreach($sections as $section)
@@ -37,7 +37,7 @@
                 </div>
 
                 <div class="mb-4">
-                    <label for="file" class="font-semibold text-4xl text-white text-center mb-4">PDF File</label>
+                    <label for="file" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">PDF File</label>
                     <input id="file" type="file" name="file" class="form-input w-full @error('file') border-red-500 @enderror" accept=".pdf" required>
                     @error('file')
                         <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>

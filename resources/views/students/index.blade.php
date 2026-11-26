@@ -2,7 +2,7 @@
 
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-white font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl text-gray-800 leading-tight">
             Students List
         </h2>
     </x-slot>
@@ -50,10 +50,4 @@
             </div>
         </div>
     </div>
-    @if (session()->has('success'))
-        <div class="bg-white mt-4 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
-            <strong class="font-bold">Success!</strong>
-            <span class="block sm:inline">{{ session('success') }}</span>
-        </div>
-    @endif
 </x-app-layout>

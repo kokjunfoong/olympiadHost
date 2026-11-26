@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-white font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl text-gray-800 leading-tight">
             Logs
         </h2>
     </x-slot>
@@ -11,8 +11,8 @@
         <div class="d-flex flex-row">
             <!-- Sidebar -->
             <div class="bg-gray-200 p-4">
-                <a href="{{ route('questions.editor', ['question' => $question->id]) }}" class="block text-white">Editor</a>
-                <a href="{{ route('questions.logs', ['question' => $question->id]) }}" class="block text-white">History</a>
+                <a href="{{ route('questions.editor', ['question' => $question->id]) }}" class="block text-gray-800 dark:text-gray-200">Editor</a>
+                <a href="{{ route('questions.logs', ['question' => $question->id]) }}" class="block text-gray-800 dark:text-gray-200">History</a>
             </div>
 
             <!-- Logs Content -->

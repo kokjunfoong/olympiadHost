@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-2xl font-semibold text-white leading-tight mb-4">
+        <h2 class="text-2xl font-semibold text-gray-800 dark:text-gray-200 leading-tight mb-4">
             Translation Comparison for Question {{ $questionTranslation->question->title }}
         </h2>
 
@@ -24,19 +24,19 @@
     <div class="mx-auto mt-6">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 w-[80%]">            <!-- Original Translation -->
             <div class="bg-gray-800 p-4 rounded-lg shadow-md">
-                <h3 class="text-xl font-semibold text-white mb-2">Original Translation</h3>
+                <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-2">Original Translation</h3>
                 <textarea id="editorOriginal" class="w-full h-40 bg-black text-white p-2 rounded" readonly>{!! $originalTranslation !!}</textarea>
             </div>
 
             <!-- New Translation -->
             <div class="bg-gray-800 p-4 rounded-lg shadow-md">
-                <h3 class="text-xl font-semibold text-white mb-2">New Translation</h3>
+                <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-2">New Translation</h3>
                 <textarea id="editorNew" class="w-full h-40 bg-black text-white p-2 rounded" readonly>{!! $newTranslation !!}</textarea>
             </div>
 
             <!-- Comparisons and Suggestions -->
             <div class="bg-gray-800 p-4 rounded-lg shadow-md mt-6">
-                <h3 class="text-xl font-semibold text-white mb-2">Comparisons & Suggestions</h3>
+                <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-2">Comparisons & Suggestions</h3>
                 <div class="bg-black text-white p-2 rounded" style="white-space: pre-wrap;">
                     {!! nl2br(e($comparisons)) !!}
                 </div>

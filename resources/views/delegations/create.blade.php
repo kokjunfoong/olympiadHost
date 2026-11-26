@@ -8,7 +8,7 @@
         </h1>
 
         <div class="flex items-center">
-            <h2 class="font-semibold text-xl text-white leading-tight">
+            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
                 Create New Delegation
             </h2>
         </div>
@@ -50,12 +50,6 @@
                     @endif
                 </form>
 
-                @if (session()->has('success'))
-                    <div class="bg-white mt-4 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
-                        <strong class="font-bold">Success!</strong>
-                        <span class="block sm:inline">{{ session('success') }}</span>
-                    </div>
-                @endif
             </div>
         </div>
     </div>
