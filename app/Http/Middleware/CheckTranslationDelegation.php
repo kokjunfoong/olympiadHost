@@ -19,10 +19,14 @@ class CheckTranslationDelegation
 
         // Get the translationId from route parameters
         $translationId = $request->route('translationId');
+        $translation = null;
 
         if (!$translationId) {
             // If there's no translationId, try with questionTranslationId if needed
-            $questionTranslationId = $request->route('questionTranslationId');
+            $questionTranslationId = $request->route('questionTranslationId') ?? $request->route('questionTranslation');
+            if ($questionTranslationId instanceof \App\Models\QuestionTranslation) {
+                $questionTranslationId = $questionTranslationId->id;
+            }
             if ($questionTranslationId) {
                 $translation = \App\Models\QuestionTranslation::find($questionTranslationId)?->translation;
             }

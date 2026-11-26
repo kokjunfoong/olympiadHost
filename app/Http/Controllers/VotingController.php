@@ -142,9 +142,7 @@ class VotingController extends Controller
                 return 'Option not found!';
             }
 
-            // Note: polls.options is a legacy text column that shadows the options()
-            // relation as a property, so the poll's options are queried directly.
-            $pollOptions = Option::where('poll_id', $option->poll_id)->lockForUpdate()->get();
+            $pollOptions = $option->poll->options()->lockForUpdate()->get();
             $option = $pollOptions->firstWhere('id', $option->id);
 
             if (!$option->poll->isOpen()) {

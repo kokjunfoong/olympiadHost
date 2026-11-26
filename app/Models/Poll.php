@@ -9,7 +9,7 @@ class Poll extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'title', 'description', 'state', 'options', 'end_time'];
+    protected $fillable = ['user_id', 'title', 'description', 'state', 'end_time'];
 
     protected $casts = ['end_time' => 'datetime'];
 

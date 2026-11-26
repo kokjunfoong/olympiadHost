@@ -86,7 +86,7 @@ class AdditionController extends Controller
     {
         $footer = \App\Models\Addition::where('type', 'footer')->first();
 
-        return view('additions.footer_editor', compact('footer'));
+        return view('additions.Footer_editor', compact('footer'));
     }
 
     public function savefooter(Request $request)
