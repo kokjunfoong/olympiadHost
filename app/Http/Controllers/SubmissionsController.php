@@ -74,7 +74,7 @@ class SubmissionsController extends Controller
         $filename = sprintf('%s_%s.pdf', $student->serialNo, $section->title);
 
         // Return the file for download with the custom filename
-        return response()->download(storage_path("app/public/{$submission->file}"), $filename);
+        return response()->download(Storage::disk('public')->path($submission->file), $filename);
     }
 
     public function destroy($id)

@@ -33,7 +33,7 @@ class CommentsController extends Controller
 
             // Check if there are comments to process
             if (empty($commentTexts)) {
-                return redirect()->route('comments.show', ['question' => $questionId])
+                return redirect()->route('comment.show', ['question' => $questionId])
                     ->with('error', 'No comments found for this question.');
             }
 

@@ -5,7 +5,7 @@ use App\Models\Section;
 use setasign\Fpdi\Fpdi;
 use App\Models\Addition;
 use App\Models\Question;
-use Barryvdh\DomPDF\Facade\PDF;
+use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\QuestionTranslation;
 use Illuminate\Support\Facades\Storage;
 
@@ -22,12 +22,13 @@ class PDFController extends Controller
             'title'             => $question->title];
 
         // Generate the PDF
-        $pdf = PDF::loadView('pdf_layouts/pdf_template_question', $data);
+        $pdf = Pdf::loadView('pdf_layouts/pdf_template_question', $data);
 
         // Define the file path in the public directory
         $pdfPath = 'pdfs/questions/question_' . $id . '.pdf';
 
         // Save the PDF to the public directory
+        \Illuminate\Support\Facades\File::ensureDirectoryExists(dirname(public_path($pdfPath)));
         $pdf->save(public_path($pdfPath));
 
         // Store the path in the database
@@ -48,12 +49,13 @@ class PDFController extends Controller
             'title'             => $questionTranslation->question->title];
 
         // Generate the PDF
-        $pdf = PDF::loadView('pdf_layouts/pdf_template_question', $data);
+        $pdf = Pdf::loadView('pdf_layouts/pdf_template_question', $data);
 
         // Define the file path in the public directory
         $pdfPath = 'pdfs/questions_translated/translation_' . $id . '.pdf';
 
         // Save the PDF to the public directory
+        \Illuminate\Support\Facades\File::ensureDirectoryExists(dirname(public_path($pdfPath)));
         $pdf->save(public_path($pdfPath));
 
         // Store the path in the database
