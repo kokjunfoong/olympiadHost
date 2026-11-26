@@ -67,20 +67,6 @@ class PDFController extends Controller
             'questionTranslation' => $questionTranslation])->with('success', 'PDF generated successfully!');
     }
 
-    // Method to display the stored PDF
-    public function showPDF($id)
-    {
-        $question = Question::findOrFail($id);
-
-        // Check if the PDF exists
-        if (! Storage::exists($question->pdf_path)) {
-            return redirect()->back()->with('error', 'PDF not found.');
-        }
-
-        // Return the PDF for download or display in the browser
-        return response()->file(storage_path('app/' . $question->pdf_path));
-    }
-
     //Generate PDF for untranslated questions
     public function downloadUntranslatedSectionPDF($sectionId)
     {

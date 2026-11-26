@@ -12,22 +12,6 @@ use Illuminate\Support\Facades\View;
 
 class QuestionsController extends Controller
 {
-    // Method to show all sections
-    public function index()
-    {
-        $sections = Section::all()->orderBy('created_at', 'asc') // Order by creation date, ascending (oldest first)
-        ->get();
-        return view('sections.index', compact('sections'));
-    }
-
-    // Method to show all questions of a section
-    public function showQuestions($sectionId)
-    {
-        $section = Section::findOrFail($sectionId);
-        $questions = $section->questions()->orderBy('created_at', 'asc')->get();
-        return view('sections.questions', compact('section', 'questions'));
-    }
-
     //Method to create question
     public function create($sectionId)
     {
