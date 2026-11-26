@@ -46,6 +46,12 @@ php artisan storage:link
 php artisan serve
 ```
 
+To try it with sample data (three delegations, two sections, comments, a live poll and marks):
+
+```bash
+php artisan db:seed --class=DemoSeeder   # logins: host@demo.test, admin@demo.test, leader.mys@demo.test, … password "password"
+```
+
 New accounts register as Examiner. To make the first Host:
 
 ```bash
