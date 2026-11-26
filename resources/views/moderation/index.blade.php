@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="text-white font-semibold text-xl text-gray-800 leading-tight">
-            Moderation Tab
+            Marking Tab
         </h2>
     </x-slot>
 

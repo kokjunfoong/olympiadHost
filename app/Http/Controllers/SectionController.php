@@ -22,19 +22,6 @@ class SectionController extends Controller
         return view('dashboard', compact('sections'));
     }
 
-    public function sections($translationId)
-    {
-        $translation = Translation::findOrFail($translationId);
-        $sections = Section::all();
-        return view('downloads.sections', compact('sections', 'translation'));
-    }
-
-    public function translations()
-    {
-        $translations = Translation::all();
-        return view('downloads.translations', compact('translations'));
-    }
-
     public function show(Section $section)
     {
         // Load the questions related to the section

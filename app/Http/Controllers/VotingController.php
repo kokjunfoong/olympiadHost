@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Option;
+use Carbon\Carbon;
 use App\Models\Poll;
+use App\Models\Option;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -16,9 +17,18 @@ class VotingController extends Controller
         $draftPolls = Poll::where('state', 'draft')->get();
         $closedPolls = Poll::where('state', 'closed')->get();
 
+        // Compare each live poll's end_time with the current time
+        foreach ($livePolls as $poll) {
+            if (Carbon::parse($poll->end_time)->isPast()) {
+                // Update the poll's state to 'closed' if the end_time has passed
+                $poll->update(['state' => 'closed']);
+            }
+        }
+
         // Pass the polls data to the view
         return view('voting.index', compact('livePolls', 'draftPolls', 'closedPolls'));
     }
+
 
     public function store(Request $request)
     {

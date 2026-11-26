@@ -43,10 +43,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $delegation->id }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $delegation->name }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $delegation->tag }}</td>
-                                    <!-- Manage Button -->
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <a href="#" class="text-blue-500 hover:text-blue-700">Manage</a>
-                                    </td>
+
                                     <!-- Delete Button -->
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <form action="{{ route('delegations.destroy', $delegation->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this delegation?');">

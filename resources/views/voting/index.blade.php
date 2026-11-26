@@ -52,22 +52,28 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->end_time }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         @if(Auth::user()->role_id == 1 || Auth::user()->role_id == 2)
-                                        <a href="{{ route('voting.edit', $poll) }}" class="text-indigo-600 hover:text-indigo-900">Manage Poll</a><br>
+                                        <a href="{{ route('voting.edit', $poll) }}" style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                                        onmouseover="this.style.backgroundColor='#4f46e5'"
+                                        onmouseout="this.style.backgroundColor='#6366f1'">Manage Poll</a><br><br>
 
-                                        <a href="{{ route('voting.show', $poll) }}" class="text-indigo-600 hover:text-indigo-900">View Poll</a><br>
 
                                         <a href="{{ route('voting.destroy', $poll) }}"
-                                            onclick="event.preventDefault(); document.getElementById('delete-poll-{{ $poll->id }}').submit();">
+                                            onclick="event.preventDefault(); document.getElementById('delete-poll-{{ $poll->id }}').submit();" style="background-color: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                                            onmouseover="this.style.backgroundColor='#d32f2f'"
+                                            onmouseout="this.style.backgroundColor='#f44336'">
                                             Delete Poll
-                                        </a>
+                                        </a><br><br>
 
                                         <form id="delete-poll-{{ $poll->id }}" action="{{ route('voting.destroy', $poll) }}" method="POST" style="display: none;">
                                             @csrf
                                             @method('DELETE')
                                         </form>
-                                    @else
-                                        <a href="{{ route('voting.show', $poll) }}" class="text-indigo-600 hover:text-indigo-900">View Poll</a><br>
                                     @endif
+
+                                    <a href="{{ route('voting.show', $poll) }}" style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                                    onmouseover="this.style.backgroundColor='#4f46e5'"
+                                    onmouseout="this.style.backgroundColor='#6366f1'">View Poll</a>
+
 
 
                                         <form id="delete-poll-{{ $poll->id }}"
@@ -118,17 +124,23 @@
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         @if(Auth::user()->role_id == 1 || Auth::user()->role_id == 2)
 
-                                        <a href="{{ route('voting.edit', $poll) }}"
-                                            class="text-indigo-600 hover:text-indigo-900">Manage Poll</a><br>
+                                        <a href="{{ route('voting.edit', $poll) }}" style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                                        onmouseover="this.style.backgroundColor='#4f46e5'"
+                                        onmouseout="this.style.backgroundColor='#6366f1'">Manage Poll</a><br><br>
 
 
                                         <a href="{{ route('voting.destroy', $poll) }}"
-                                            onclick="event.preventDefault(); document.getElementById('delete-poll-{{ $poll->id }}').submit();">
+                                            onclick="event.preventDefault(); document.getElementById('delete-poll-{{ $poll->id }}').submit();"
+                                            style="background-color: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                                            onmouseover="this.style.backgroundColor='#d32f2f'"
+                                            onmouseout="this.style.backgroundColor='#f44336'">
                                             Delete Poll
-                                        </a>
+                                        </a><br><br>
                                         @endif
                                         <a href="{{ route('voting.show', $poll) }}"
-                                        class="text-indigo-600 hover:text-indigo-900">View Poll</a><br>
+                                        style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                                        onmouseover="this.style.backgroundColor='#4f46e5'"
+                                        onmouseout="this.style.backgroundColor='#6366f1'">View Poll</a><br>
 
                                         <form id="delete-poll-{{ $poll->id }}"
                                             action="{{ route('voting.destroy', $poll) }}" method="POST"
@@ -175,16 +187,18 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->user->name }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->end_time }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
+                                        @if (Auth::user()->role->name === 'Host' || Auth::user()->role->name === 'Admin')
                                         <a href="{{ route('voting.edit', $poll) }}"
-                                            class="text-indigo-600 hover:text-indigo-900">Manage Poll</a><br>
-
-                                        <a href="{{ route('voting.show', $poll) }}"
-                                            class="text-indigo-600 hover:text-indigo-900">View Poll</a><br>
+                                        style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                                        onmouseover="this.style.backgroundColor='#4f46e5'"
+                                        onmouseout="this.style.backgroundColor='#6366f1'">Manage Poll</a><br><br>
 
                                         <a href="{{ route('voting.destroy', $poll) }}"
-                                            onclick="event.preventDefault(); document.getElementById('delete-poll-{{ $poll->id }}').submit();">
+                                            onclick="event.preventDefault(); document.getElementById('delete-poll-{{ $poll->id }}').submit();" style="background-color: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                                            onmouseover="this.style.backgroundColor='#d32f2f'"
+                                            onmouseout="this.style.backgroundColor='#f44336'">
                                             Delete Poll
-                                        </a>
+                                        </a><br><br>
 
                                         <form id="delete-poll-{{ $poll->id }}"
                                             action="{{ route('voting.destroy', $poll) }}" method="POST"
@@ -192,6 +206,12 @@
                                             @csrf
                                             @method('DELETE')
                                         </form>
+                                        @endif
+
+                                        <a href="{{ route('voting.show', $poll) }}"
+                                        style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                                        onmouseover="this.style.backgroundColor='#4f46e5'"
+                                        onmouseout="this.style.backgroundColor='#6366f1'">View Poll</a>
                                     </td>
                                 </tr>
                             @endforeach

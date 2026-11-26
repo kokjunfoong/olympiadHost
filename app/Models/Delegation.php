@@ -18,7 +18,7 @@ class Delegation extends Model
 
     public function translation()
     {
-        return $this->hasOne(Translation::class);
+        return $this->hasMany(Translation::class);
     }
 
     public function students()

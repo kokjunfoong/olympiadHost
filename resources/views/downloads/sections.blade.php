@@ -34,7 +34,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $section->description }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <!-- Download PDF button -->
-                                        <a href="{{ route('downloads.downloadPdf', ['translationId' => $translation->id, 'sectionId' => $section->id]) }}"
+                                        <a href="{{ route('downloads.downloadTranslatedPdf', ['translationId' => $translation->id, 'sectionId' => $section->id]) }}"
                                             class="text-black hover:text-indigo-900">
                                             Download PDF
                                         </a>

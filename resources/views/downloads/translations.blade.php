@@ -31,6 +31,17 @@
                             </thead>
                             <!-- Table body -->
                             <tbody class="bg-white divide-y divide-gray-200">
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">Original Sections
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-black">Untranslated</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <!-- Buttons for actions -->
+                                        <a href="{{ route('downloads.sectionsUntranslated') }}"
+                                            class="bg-blue-500 hover:bg-blue-600 text-black font-semibold py-2 px-4 rounded-lg">View
+                                            Sections</a>
+                                    </td>
+                                </tr>
                                 @foreach ($translations as $translation)
                                     <tr>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $translation->delegation->name }}
@@ -38,7 +49,7 @@
                                         <td class="px-6 py-4 whitespace-nowrap text-black">{{ $translation->language }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             <!-- Buttons for actions -->
-                                            <a href="{{ route('downloads.sections', ['translationId' => $translation->id]) }}"
+                                            <a href="{{ route('downloads.sectionsTranslated', ['translationId' => $translation->id]) }}"
                                                 class="bg-blue-500 hover:bg-blue-600 text-black font-semibold py-2 px-4 rounded-lg">View
                                                 Sections</a>
                                         </td>

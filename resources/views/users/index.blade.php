@@ -47,10 +47,6 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $user->name }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $user->team }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $user->role->name }}</td>
-                                    <!-- Manage Button -->
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <a href="#" class="text-blue-500 hover:text-blue-700">Manage</a>
-                                    </td>
                                     <!-- Delete Button -->
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <form action="{{ route('users.destroy', $user->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this user?');">

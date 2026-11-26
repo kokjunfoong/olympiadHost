@@ -31,19 +31,31 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $question->title }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $question->description }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
+                                    @if (Auth::user()->role->name == 'Host' || Auth::user()->role->name == 'Admin')
                                         <a href="{{ route('questions.editor', ['question' => $question->id]) }}"
-                                            class="text-indigo-600 hover:text-indigo-900">Edit Question</a><br>
-                                        <a href="{{ route('questions.editor', ['question' => $question->id]) }}"
-                                            class="text-indigo-600 hover:text-indigo-900">View Question</a><br>
+                                            style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                                            onmouseover="this.style.backgroundColor='#4f46e5'"
+                                            onmouseout="this.style.backgroundColor='#6366f1'">Edit Question</a><br><br>
                                         <form method="POST"
                                             action="{{ route('questions.destroy', ['question' => $question->id]) }}">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit"
-                                                class="text-red-600 hover:text-red-900 ml-4">Delete</button>
+                                            style="background-color: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                                            onmouseover="this.style.backgroundColor='#d32f2f'"
+                                            onmouseout="this.style.backgroundColor='#f44336'">Delete</button>
                                         </form>
+                                    @endif
+
+                                    @if (Auth::user()->role->name == 'Leader')
+                                    <a href="{{ route('questions.editor', ['question' => $question->id]) }}"
+                                        style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                                            onmouseover="this.style.backgroundColor='#4f46e5'"
+                                            onmouseout="this.style.backgroundColor='#6366f1'">View Question</a><br>
+                                    @endif
                                     </td>
                                 </tr>
+
                             @empty
                                 <tr>
                                     <td colspan="3" class="px-6 py-4 whitespace-nowrap text-center">No questions

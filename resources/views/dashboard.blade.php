@@ -43,17 +43,24 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $section->description }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <!-- Buttons for actions -->
-                                        <button class="text-indigo-600 hover:text-indigo-900"
-                                            onclick="redirectToSection({{ $section->id }})">
+                                        <button onclick="redirectToSection({{ $section->id }})"
+                                            style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                                            onmouseover="this.style.backgroundColor='#4f46e5'"
+                                            onmouseout="this.style.backgroundColor='#6366f1'">
                                             View
                                         </button>
+                                        <br></br>
                                         @if (Auth::user()->role->name === 'Host' || Auth::user()->role->name === 'Admin')
                                             <form action="{{ route('sections.delete', ['section' => $section->id]) }}"
                                                 method="POST">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit"
-                                                    class="text-red-600 hover:text-red-900 ml-4">Delete</button>
+                                                    style="background-color: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                                                    onmouseover="this.style.backgroundColor='#d32f2f'"
+                                                    onmouseout="this.style.backgroundColor='#f44336'">
+                                                    Delete
+                                                </button>
                                             </form>
                                         @endif
                                     </td>
@@ -78,6 +85,25 @@
                 </div>
             @endif
 
+            <!-- Button to Edit Header -->
+            @if (Auth::user()->role->name === 'Host' || Auth::user()->role->name === 'Admin')
+                <div class="mt-6">
+                    <a href="{{ route('additions.headerEditor') }}"
+                        class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Edit
+                        Header</a>
+                </div>
+            @endif
+
+            <!-- Button to Edit Footer -->
+            @if (Auth::user()->role->name === 'Host' || Auth::user()->role->name === 'Admin')
+            <div class="mt-6">
+                <a href="{{ route('additions.footerEditor') }}"
+                    class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Edit
+                    Footer</a>
+            </div>
+            @endif
+            <br><br>
+
             <!-- Button to View all students -->
             @if (Auth::user()->role->name === 'Host' || Auth::user()->role->name === 'Admin')
                 <div class="mt-6">
@@ -95,7 +121,6 @@
                         delegations</a>
                 </div>
             @endif
-
 
             @if (Auth::user()->role->name === 'Host')
                 <div class="mt-6">

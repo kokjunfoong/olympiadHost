@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page {
+            margin: 150px 50px 100px 50px;
+        }
+
+        body {
+            font-family: 'DejaVu Sans', Arial, sans-serif;
+            font-size: 10pt;
+            color: #000;
+        }
+
+        header {
+            position: fixed;
+            top: -120px;
+            left: 0;
+            right: 0;
+            height: 120px;
+        }
+
+        footer {
+            position: fixed;
+            bottom: -70px;
+            left: 0;
+            right: 0;
+            height: 60px;
+        }
+
+        .content {
+            margin-top: 20px;
+        }
+
+        .question-title {
+            font-size: 16pt;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        table, th, td {
+            border: 1px solid #000;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        tr:nth-child(even) {
+            background-color: #fbfbfb;
+        }
+
+        .header-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: none;
+    background: transparent;
+}
+
+.header-table td {
+    vertical-align: top;
+    padding: 0;
+    border: none;
+    background: transparent;
+}
+
+.header-image img {
+    max-width: 150px;
+    height: auto;
+    display: block;
+    border: none;
+    background: transparent;
+}
+
+        .header-line {
+            border-bottom: 2px solid #000;
+            margin: 5px 0 10px 0;
+        }
+
+        .page-break {
+            page-break-after: always;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <table class="header-table">
+        <tr>
+            <td class="header-image" style="width: 160px;">
+                @if ($header->image_path)
+                    <img src="{{ public_path('storage/' . $header->image_path) }}" alt="Header Image">
+                @endif
+            </td>
+            <td class="header-content">
+                {!! $header->content !!}
+            </td>
+        </tr>
+    </table>
+    <div class="header-line"></div>
+</header>
+
+<footer>
+    <div class="header-line"></div>
+    {!! $footer !!}
+</footer>
+
+<div class="content">
+    @foreach ($pages as $page)
+        {!! $page !!}
+        @if (!$loop->last)
+            <div class="page-break"></div>
+        @endif
+    @endforeach
+</div>
+
+</body>
+</html>
