@@ -85,7 +85,6 @@ class VotingController extends Controller
         // Retrieve the poll data along with its associated options
         $poll->load('options');
 
-        //dd($poll);
 
         // Pass the poll data to the view
         return view('voting.manage', compact('poll'));
@@ -93,7 +92,6 @@ class VotingController extends Controller
 
     public function show(Poll $poll)
     {
-        //dd($poll);
         $poll->load('options'); // Eager load options with their votes
 
         $poll->load('options.votes'); // Eager load options with their votes

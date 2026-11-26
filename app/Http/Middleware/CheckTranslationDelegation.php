@@ -5,7 +5,6 @@ namespace App\Http\Middleware;
 use Closure;
 use App\Models\Translation;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class CheckTranslationDelegation
@@ -14,7 +13,7 @@ class CheckTranslationDelegation
     {
         $user = $request->user();
 
-        if (Auth::check() && (Auth::user()->role_id == 1 || Auth::user()->role_id == 2)) {
+        if ($user?->isAdmin()) {
             return $next($request);  // Allow the request to proceed
         }
 

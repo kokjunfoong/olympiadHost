@@ -21,7 +21,7 @@ class UserController extends Controller
         return view('delegations.index', compact('delegations'));
     }
 
-    public function createabc()
+    public function create()
     {
         return view('users.create');
     }

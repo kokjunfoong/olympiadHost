@@ -101,7 +101,7 @@ Route::post('/unvote/{option}', [VotingController::class, 'unvote'])->name('unvo
 
 //Users Routes
 Route::get('/users', [UserController::class, 'index'])->name('users.index')->middleware(['auth', 'hostGuard']);
-Route::get('/users/create', [UserController::class, 'createabc'])->name('users.create')->middleware(['auth', 'hostGuard']);
+Route::get('/users/create', [UserController::class, 'create'])->name('users.create')->middleware(['auth', 'hostGuard']);
 Route::post('/users', [UserController::class, 'store'])->name('users.store')->middleware(['auth', 'hostGuard']);
 Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy')->middleware(['auth', 'hostGuard']);
 

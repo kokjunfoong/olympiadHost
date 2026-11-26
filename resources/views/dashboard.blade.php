@@ -50,7 +50,7 @@
                                             View
                                         </button>
                                         <br></br>
-                                        @if (Auth::user()->role?->name === 'Host' || Auth::user()->role?->name === 'Admin')
+                                        @can('manage-exam')
                                             <form action="{{ route('sections.delete', ['section' => $section->id]) }}"
                                                 method="POST">
                                                 @csrf
@@ -62,7 +62,7 @@
                                                     Delete
                                                 </button>
                                             </form>
-                                        @endif
+                                        @endcan
                                     </td>
                                 </tr>
                             @empty
@@ -77,58 +77,58 @@
             </div>
 
             <!-- Button to Create New Section -->
-            @if (Auth::user()->role?->name === 'Host' || Auth::user()->role?->name === 'Admin')
+            @can('manage-exam')
                 <div class="mt-6">
                     <a href="{{ route('create') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Create New
                         Section</a>
                 </div>
-            @endif
+            @endcan
 
             <!-- Button to Edit Header -->
-            @if (Auth::user()->role?->name === 'Host' || Auth::user()->role?->name === 'Admin')
+            @can('manage-exam')
                 <div class="mt-6">
                     <a href="{{ route('additions.headerEditor') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Edit
                         Header</a>
                 </div>
-            @endif
+            @endcan
 
             <!-- Button to Edit Footer -->
-            @if (Auth::user()->role?->name === 'Host' || Auth::user()->role?->name === 'Admin')
+            @can('manage-exam')
             <div class="mt-6">
                 <a href="{{ route('additions.footerEditor') }}"
                     class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Edit
                     Footer</a>
             </div>
-            @endif
+            @endcan
             <br><br>
 
             <!-- Button to View all students -->
-            @if (Auth::user()->role?->name === 'Host' || Auth::user()->role?->name === 'Admin')
+            @can('manage-exam')
                 <div class="mt-6">
                     <a href="{{ route('students.index') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">View all
                         students</a>
                 </div>
-            @endif
+            @endcan
 
             <!-- Button to View all delegations -->
-            @if (Auth::user()->role?->name === 'Host' || Auth::user()->role?->name === 'Admin')
+            @can('manage-exam')
                 <div class="mt-6">
                     <a href="{{ route('delegations.index') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">View all
                         delegations</a>
                 </div>
-            @endif
+            @endcan
 
-            @if (Auth::user()->role?->name === 'Host')
+            @can('manage-users')
                 <div class="mt-6">
                     <a href="{{ route('users.index') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Manage
                         Users</a>
                 </div>
-            @endif
+            @endcan
             @if (session()->has('success'))
                 <div class="bg-white mt-4 border border-green-400 text-green-700 px-4 py-3 rounded relative"
                     role="alert">

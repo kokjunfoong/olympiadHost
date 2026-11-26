@@ -15,11 +15,9 @@ class VotePoll extends Component
 
     public function mount(Poll $poll)
     {
-        //dd($poll);
         $this->poll = $poll;
         // Load the options with the poll and sort them by their IDs
         $this->options = $poll->options()->orderBy('id')->get();
-        //dd($this->options);
     }
 
     public function vote(Option $option)

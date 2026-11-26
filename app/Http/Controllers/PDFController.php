@@ -78,46 +78,6 @@ class PDFController extends Controller
         // Return the PDF for download or display in the browser
         return response()->file(storage_path('app/' . $question->pdf_path));
     }
-/*
-    public function downloadSectionPDF($translationId, $sectionId)
-    {
-        // Fetch the section
-        $section = Section::findOrFail($sectionId);
-
-        //Find Questions belonging to the section
-        $questionIds = Question::where('section_id', $sectionId)
-        ->orderBy('created_at', 'asc')  // Sort by created_at in ascending order (oldest to newest)
-        ->pluck('id');
-
-        // Initialize FPDI to combine PDFs
-        $pdf = new FPDI();
-
-        // Loop through each QuestionTranslation and add the PDF to FPDI
-        foreach ($questionTranslations as $questionTranslation) {
-            // Get the path to the PDF file
-            $filePath = storage_path($questionTranslation->file_path);
-
-            if (file_exists($filePath)) {
-                // Add each page of the PDF to the FPDI object
-                $pageCount = $pdf->setSourceFile($filePath);
-                for ($i = 1; $i <= $pageCount; $i++) {
-                    $tplIdx = $pdf->importPage($i);
-                    $pdf->AddPage();
-                    $pdf->useTemplate($tplIdx, 10, 10, 200); // Adjust dimensions as necessary
-                }
-            }
-        }
-
-        // Output the merged PDF as a download
-        $filename = $section->title . '_Questions.pdf';
-
-        // Save the merged PDF to a temporary file
-        $outputFile = storage_path('app/public/' . $filename);
-        $pdf->Output($outputFile, 'F');
-
-        // Return the merged PDF as a download and delete the temporary file after download
-        return response()->download($outputFile)->deleteFileAfterSend(true);
-    }*/
 
     //Generate PDF for untranslated questions
     public function downloadUntranslatedSectionPDF($sectionId)

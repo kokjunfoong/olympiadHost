@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Models\Role;
+use App\Enums\Role;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -52,7 +52,7 @@ class User extends Authenticatable
      */
     public function role()
     {
-        return $this->belongsTo(Role::class);
+        return $this->belongsTo(\App\Models\Role::class);
     }
 
     public function delegation()
@@ -71,14 +71,18 @@ class User extends Authenticatable
         return $this->update(['role_id' => $role->id]);
     }
 
-    /**
-     * Check if the user has a specific role.
-     *
-     * @param  string  $role
-     * @return bool
-     */
-    public function hasRole($role)
+    public function hasRole(Role ...$roles): bool
     {
-        return $this->role->name === $role;
+        return in_array(Role::tryFrom((int) $this->role_id), $roles, true);
+    }
+
+    public function isHost(): bool
+    {
+        return $this->hasRole(Role::Host);
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->hasRole(Role::Host, Role::Admin);
     }
 }

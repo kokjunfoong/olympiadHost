@@ -12,8 +12,6 @@ use OpenAI\Laravel\Facades\OpenAI;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 
-//use App\Models\Comment;
-
 class CommentsController extends Controller
 {
 
@@ -68,31 +66,6 @@ class CommentsController extends Controller
         return $categories;
     }
 
-    /*
-    public function categorize($questionId){
-
-    // Fetch all comments related to the specific question
-    $comments = Comment::where('question_id', $questionId)->get();
-
-    // Extract the comment texts
-    $commentTexts = $comments->pluck('text')->toArray();
-
-    // Check if there are comments to process
-    if (empty($commentTexts)) {
-    return redirect()->route('comments.show', ['question' => $questionId])
-    ->with('error', 'No comments found for this question.');
-    }
-
-    $result = OpenAI::chat()->create([
-        'model' => 'gpt-40-mini',
-        'messages' => [
-            ['role' => 'user', 'content' => 'Hello!'],
-        ],
-    ]);
-
-    echo $result->choices[0]->message->content; // Hello! How can I assist you today?
-    }
-    */
 
     public function index()
     {

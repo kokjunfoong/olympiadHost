@@ -51,7 +51,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->user->name }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->end_time }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        @if(Auth::user()->role_id == 1 || Auth::user()->role_id == 2)
+                                        @can('manage-exam')
                                         <a href="{{ route('voting.edit', $poll) }}" style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                         onmouseover="this.style.backgroundColor='#4f46e5'"
                                         onmouseout="this.style.backgroundColor='#6366f1'">Manage Poll</a><br><br>
@@ -68,7 +68,7 @@
                                             @csrf
                                             @method('DELETE')
                                         </form>
-                                    @endif
+                                    @endcan
 
                                     <a href="{{ route('voting.show', $poll) }}" style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                     onmouseover="this.style.backgroundColor='#4f46e5'"
@@ -122,7 +122,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->user->name }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->end_time }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        @if(Auth::user()->role_id == 1 || Auth::user()->role_id == 2)
+                                        @can('manage-exam')
 
                                         <a href="{{ route('voting.edit', $poll) }}" style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                         onmouseover="this.style.backgroundColor='#4f46e5'"
@@ -136,7 +136,7 @@
                                             onmouseout="this.style.backgroundColor='#f44336'">
                                             Delete Poll
                                         </a><br><br>
-                                        @endif
+                                        @endcan
                                         <a href="{{ route('voting.show', $poll) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                         onmouseover="this.style.backgroundColor='#4f46e5'"
@@ -187,7 +187,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->user->name }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->end_time }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        @if (Auth::user()->role?->name === 'Host' || Auth::user()->role?->name === 'Admin')
+                                        @can('manage-exam')
                                         <a href="{{ route('voting.edit', $poll) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                         onmouseover="this.style.backgroundColor='#4f46e5'"
@@ -206,7 +206,7 @@
                                             @csrf
                                             @method('DELETE')
                                         </form>
-                                        @endif
+                                        @endcan
 
                                         <a href="{{ route('voting.show', $poll) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"

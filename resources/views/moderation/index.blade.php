@@ -17,7 +17,7 @@
                     </thead>
                     <tbody>
                         @foreach ($delegations as $delegation)
-                            @if (strtoupper($delegation->name) == Auth::user()->team || Auth::user()->role_id == 1)
+                            @if (strtoupper($delegation->name) == Auth::user()->team || Auth::user()->isHost())
                                 <tr>
                                     <td class="border px-4 py-2">{{ $delegation->name }}</td>
                                     <td class="border px-4 py-2">

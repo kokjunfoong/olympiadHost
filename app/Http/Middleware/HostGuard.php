@@ -10,8 +10,7 @@ class HostGuard
 {
     public function handle(Request $request, Closure $next)
     {
-        // Check if the user is authenticated and their role_id is 1
-        if (Auth::check() && Auth::user()->role_id == 1) {
+        if (Auth::user()?->isHost()) {
             return $next($request);  // Allow the request to proceed
         }
 

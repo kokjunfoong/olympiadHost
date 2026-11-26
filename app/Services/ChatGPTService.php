@@ -78,9 +78,7 @@ class ChatGPTService
                 ],
             ],
         ]);
-        // Extract and return the translated content
 
-        // Extract and return the translated content
         $responseBody = json_decode($response->getBody()->getContents(), true);
         return $responseBody['choices'][0]['message']['content'] ?? 'No response';
     }

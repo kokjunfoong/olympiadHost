@@ -32,7 +32,7 @@
                         <!-- Table body -->
                         <tbody class="bg-white divide-y divide-gray-200">
                             @forelse ($translations as $translation)
-                            @if(strtoupper($translation->delegation->name) == Auth::user()->team || Auth::user()->role_id == 1)
+                            @if(strtoupper($translation->delegation->name) == Auth::user()->team || Auth::user()->isHost())
                                 <tr>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $translation->delegation->name }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $translation->language }}</td>
@@ -41,7 +41,7 @@
                                         <a href="{{ route('translation.sections', ['translationId' => $translation->id]) }}"
                                             class="bg-blue-500 hover:bg-blue-600 text-black font-semibold py-2 px-4 rounded-lg">View
                                             Sections</a>
-                                        @if (Auth::user()->role?->name === 'Admin')
+                                        @if (Auth::user()->hasRole(\App\Enums\Role::Admin))
                                             <form action="{{ route('translations.destroy', ['translation' => $translation->id]) }}"
                                                 method="POST">
                                                 @csrf
@@ -66,13 +66,13 @@
             </div>
 
             <!-- Button to Create New Translation -->
-            @if (Auth::user()->role?->name === 'Admin' || Auth::user()->role?->name === 'Host')
+            @can('manage-exam')
                 <div class="mt-6">
                     <a href="{{ route('translation.create') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Create New
                         Translation</a>
                 </div>
-            @endif
+            @endcan
 
             @if (session()->has('success'))
                 <div class="bg-white mt-4 border border-green-400 text-green-700 px-4 py-3 rounded relative"
