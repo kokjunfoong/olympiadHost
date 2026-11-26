@@ -7,6 +7,7 @@ use App\Models\Poll;
 use App\Models\Option;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class VotingController extends Controller
 {
@@ -100,45 +101,59 @@ class VotingController extends Controller
 
     public function vote($optionId)
     {
-        $option = Option::find($optionId);
-
-        if ($option) {
-            $userId = Auth::id();
-            $voterIds = explode(',', $option->voter_id);
-
-            if (!in_array($userId, $voterIds)) {
-                $voterIds[] = $userId;
-                $option->voter_id = implode(',', $voterIds);
-                $option->save();
-
-                return redirect()->back()->with('success', 'Your vote has been recorded!');
-            } else {
-                return redirect()->back()->with('error', 'You have already voted!');
+        return $this->changeVote($optionId, function (Option $option, int $userId, $pollOptions) {
+            // One vote per user per poll: switching options means unvoting first.
+            $alreadyVoted = $pollOptions->contains(fn (Option $o) => $o->hasVoted($userId));
+            if ($alreadyVoted) {
+                return 'You have already voted in this poll!';
             }
-        }
 
-        return redirect()->back()->with('error', 'Option not found!');
+            $option->voter_id = implode(',', [...$option->voterIds(), $userId]);
+            $option->save();
+
+            return null;
+        }, 'Your vote has been recorded!');
     }
 
     public function unvote($optionId)
     {
-        $option = Option::find($optionId);
-
-        if ($option) {
-            $userId = Auth::id();
-            $voterIds = explode(',', $option->voter_id);
-
-            if (in_array($userId, $voterIds)) {
-                $voterIds = array_diff($voterIds, [$userId]);
-                $option->voter_id = implode(',', $voterIds);
-                $option->save();
-
-                return redirect()->back()->with('success', 'Your vote has been removed!');
-            } else {
-                return redirect()->back()->with('error', 'You have not voted yet!');
+        return $this->changeVote($optionId, function (Option $option, int $userId) {
+            if (!$option->hasVoted($userId)) {
+                return 'You have not voted yet!';
             }
-        }
 
-        return redirect()->back()->with('error', 'Option not found!');
+            $option->voter_id = implode(',', array_diff($option->voterIds(), [$userId]));
+            $option->save();
+
+            return null;
+        }, 'Your vote has been removed!');
+    }
+
+    /**
+     * Runs a vote change inside a transaction with the poll's options locked, so two
+     * requests cannot overwrite each other's edit of the comma-separated voter list.
+     * The callback returns an error message, or null on success.
+     */
+    private function changeVote($optionId, callable $change, string $success)
+    {
+        $error = DB::transaction(function () use ($optionId, $change) {
+            $option = Option::find($optionId);
+            if (!$option) {
+                return 'Option not found!';
+            }
+
+            // Note: polls.options is a legacy text column that shadows the options()
+            // relation as a property, so the poll's options are queried directly.
+            $pollOptions = Option::where('poll_id', $option->poll_id)->lockForUpdate()->get();
+            $option = $pollOptions->firstWhere('id', $option->id);
+
+            if (!$option->poll->isOpen()) {
+                return 'This poll is not open for voting.';
+            }
+
+            return $change($option, Auth::id(), $pollOptions);
+        });
+
+        return redirect()->back()->with($error ? 'error' : 'success', $error ?? $success);
     }
 }

@@ -11,6 +11,14 @@ class Poll extends Model
 
     protected $fillable = ['user_id', 'title', 'description', 'state', 'options', 'end_time'];
 
+    protected $casts = ['end_time' => 'datetime'];
+
+    /** Votes are accepted only while the poll is live and before its end time. */
+    public function isOpen(): bool
+    {
+        return $this->state === 'live' && ($this->end_time === null || $this->end_time->isFuture());
+    }
+
     // Define the relationship with the User model
     public function user()
     {

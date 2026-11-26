@@ -19,7 +19,8 @@ class UpdatePoll extends Component
         $this->poll        = $poll;
         $this->title       = $poll->title;
         $this->description = $poll->description;
-        $this->end_time    = $poll->end_time;
+        // The form edits minutes remaining, not the stored timestamp.
+        $this->end_time    = $poll->end_time?->isFuture() ? (int) ceil(now()->diffInSeconds($poll->end_time) / 60) : null;
         $this->state       = $poll->state;
         $this->options     = $poll->options()->orderBy('id')->pluck('name')->toArray();
     }

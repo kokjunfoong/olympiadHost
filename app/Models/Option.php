@@ -28,8 +28,14 @@ class Option extends Model
         return $this->hasMany(Vote::class);
     }
 
+    /** @return int[] */
+    public function voterIds(): array
+    {
+        return array_values(array_map('intval', array_filter(explode(',', (string) $this->voter_id), 'strlen')));
+    }
+
     public function hasVoted($userId)
     {
-        return in_array($userId, explode(',', $this->voter_id));
+        return in_array((int) $userId, $this->voterIds(), true);
     }
 }
