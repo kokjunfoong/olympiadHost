@@ -15,5 +15,4 @@
     </div>
     </div>
     </div>
-    <script src="{{ asset('js/app.js') }}"></script>
 </x-app-layout>
