@@ -61,6 +61,9 @@ class SheetPages
             }
 
             return array_map(fn ($f) => AiImage::fromBytes(file_get_contents($f), 'image/png'), $files);
+        } catch (\Illuminate\Process\Exceptions\ProcessTimedOutException|\Symfony\Component\Process\Exception\ProcessTimedOutException) {
+            // A page that takes longer than the poppler timeout is refused like any other bad sheet, not a 500.
+            throw new SheetRejected('The PDF took too long to read.');
         } finally {
             File::deleteDirectory($dir);
         }

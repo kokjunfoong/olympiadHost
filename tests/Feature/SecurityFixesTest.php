@@ -551,3 +551,20 @@ test('user html loses its ids and the generate pdf button is hidden without glob
     }
     expect($this->actingAs($this->host)->get($editor)->assertOk()->getContent())->toContain($pdf);
 });
+
+// Re-verify: the https-upgrade meta tag follows the same rule as the forced scheme.
+test('the upgrade-insecure-requests meta tag is sent only for an https site', function () {
+    config(['app.force_https' => null, 'app.url' => 'http://localhost:8088']);
+    expect($this->actingAs($this->host)->get('/dashboard')->getContent())->not->toContain('upgrade-insecure-requests');
+    config(['app.url' => 'https://olym.example']);
+    expect($this->actingAs($this->host)->get('/dashboard')->getContent())->toContain('upgrade-insecure-requests');
+});
+
+// Re-verify: a poppler run that times out is refused as a bad sheet, not a 500.
+test('a poppler timeout while reading a sheet is a clean refusal', function () {
+    \Illuminate\Support\Facades\Process::fake(fn () => throw new \Symfony\Component\Process\Exception\ProcessTimedOutException(
+        new \Symfony\Component\Process\Process(['pdftoppm']), \Symfony\Component\Process\Exception\ProcessTimedOutException::TYPE_GENERAL));
+    $pages = app(\App\Ai\AnswerReading\SheetPages::class);
+    $call = fn () => (fn () => $this->renderPdf('%PDF-1.4'))->call($pages);
+    expect($call)->toThrow(\App\Ai\AnswerReading\SheetRejected::class);
+});
