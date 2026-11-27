@@ -35,6 +35,14 @@
                         <p class="text-xs text-gray-500">Maximum 3 characters</p>
                     </div>
 
+                    <div class="mb-4">
+                        <label for="number" class="block text-gray-700 text-sm font-bold mb-2">Number (optional)</label>
+                        <input type="number" name="number" id="number" min="1"
+                            class="form-control rounded-md shadow-sm mt-1 w-full" value="{{ old('number') }}" />
+                        <p class="text-xs text-gray-500">Makes the code TAG-number, e.g. USA-10, so one country can have several delegations.</p>
+                        @error('number') <p class="text-xs text-red-500">{{ $message }}</p> @enderror
+                    </div>
+
                     <button type="submit" class="btn btn-primary">
                         Create Delegation
                     </button>

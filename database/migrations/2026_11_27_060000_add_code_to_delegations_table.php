@@ -22,7 +22,7 @@ return new class extends Migration
             $country = strtoupper(substr($d->tag ?: $d->name, 0, 3));
             $code = strtoupper($d->tag ?: $d->name);
             for ($n = 2; isset($taken[$code]); $n++) {
-                $code = strtoupper($d->tag ?: $d->name) . '-' . $n;
+                $code = strtoupper($d->tag ?: $d->name).'-'.$n;
             }
             $taken[$code] = true;
             DB::table('delegations')->where('id', $d->id)->update(['country_code' => $country, 'code' => $code]);

@@ -54,7 +54,8 @@ class ModerationController extends Controller
     {
         $validatedData = $request->validate([
             'students' => 'array',
-            'students.*' => 'exists:students,id', // Ensure the student IDs are valid
+            // Only this delegation's students: the grade check is on the URL's delegation.
+            'students.*' => \Illuminate\Validation\Rule::exists('students', 'id')->where('delegation_id', $delegationId),
             'marks' => 'array',
             'marks.*' => 'array', // Ensure marks are an array
             'marks.*.*' => 'numeric|nullable', // Marks should be numeric and nullable

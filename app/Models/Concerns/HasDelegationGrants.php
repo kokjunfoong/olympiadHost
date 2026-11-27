@@ -20,7 +20,15 @@ trait HasDelegationGrants
 
     public static function teamIdOf(Delegation|int|string|null $delegation): int
     {
-        return $delegation instanceof Delegation ? $delegation->id : (int) ($delegation ?? Permissions::GLOBAL_TEAM);
+        if ($delegation instanceof Delegation) {
+            return $delegation->id;
+        }
+        if ($delegation === null) {
+            return Permissions::GLOBAL_TEAM;
+        }
+
+        // A malformed route id ("10abc", "-1") must not cast to a real team or to GLOBAL_TEAM.
+        return is_int($delegation) || ctype_digit((string) $delegation) ? (int) $delegation : -1;
     }
 
     public function grantRole(string $bundle, Delegation|int|null $delegation = null): void

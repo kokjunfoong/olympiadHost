@@ -31,7 +31,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $question->title }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $question->description }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                    @can('manage-exam')
+                                    @can('set-questions')
                                         <a href="{{ route('questions.editor', ['question' => $question->id]) }}"
                                             style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                             onmouseover="this.style.backgroundColor='#4f46e5'"
@@ -47,12 +47,12 @@
                                         </form>
                                     @endcan
 
-                                    @if (Auth::user()->hasRole(\App\Enums\Role::Leader))
+                                    @cannot('set-questions')
                                     <a href="{{ route('questions.editor', ['question' => $question->id]) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                             onmouseover="this.style.backgroundColor='#4f46e5'"
                                             onmouseout="this.style.backgroundColor='#6366f1'">View Question</a><br>
-                                    @endif
+                                    @endcannot
                                     </td>
                                 </tr>
 

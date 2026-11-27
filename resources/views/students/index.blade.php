@@ -27,6 +27,7 @@
                             <td class="px-6 py-4 whitespace-nowrap">{{ $student->serialNo }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">{{ $student->name }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">
+                                @can('manage-exam')
                                 <form action="{{ route('students.destroy', $student->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this student?');">
                                     @csrf
                                     @method('DELETE')
@@ -34,6 +35,7 @@
                                         Delete
                                     </button>
                                 </form>
+                                @endcan
                             </td>
                         </tr>
                         @endforeach

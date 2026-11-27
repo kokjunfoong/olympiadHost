@@ -41,6 +41,8 @@
                                     <td class="border">
                                         @if (!$pollOpen)
                                             <span class="text-gray-500">{{ $option->hasVoted($userId) ? 'Your vote' : 'Voting closed' }}</span>
+                                        @elseif (Auth::user()->cannot('vote'))
+                                            <span class="text-gray-500">Read only</span>
                                         @elseif ($option->hasVoted($userId))
                                             <form action="{{ route('unvote', $option->id) }}" method="POST">
                                                 @csrf

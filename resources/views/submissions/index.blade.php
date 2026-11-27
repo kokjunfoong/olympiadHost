@@ -25,11 +25,13 @@
                     <td style="padding: 8px;">{{ $submission->updated_at->format('Y-m-d') }}</td>
                     <td style="padding: 8px;">
                         <a href="{{ route('submissions.download', $submission->id) }}" class="btn btn-primary">Download PDF</a>
+                        @can('manage-exam')
                         <form action="{{ route('submissions.destroy', $submission->id) }}" method="POST" style="display:inline;">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-danger">Delete</button>
                         </form>
+                        @endcan
                     </td>
                 </tr>
             @endforeach

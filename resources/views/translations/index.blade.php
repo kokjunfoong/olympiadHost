@@ -41,7 +41,7 @@
                                         <a href="{{ route('translation.sections', ['translationId' => $translation->id]) }}"
                                             class="bg-blue-500 hover:bg-blue-600 text-black font-semibold py-2 px-4 rounded-lg">View
                                             Sections</a>
-                                        @if (Auth::user()->hasRole(\App\Enums\Role::Admin) && \Illuminate\Support\Facades\Route::has('translations.destroy'))
+                                        @if (Auth::user()->can('manage-exam') && \Illuminate\Support\Facades\Route::has('translations.destroy'))
                                             <form action="{{ route('translations.destroy', ['translation' => $translation->id]) }}"
                                                 method="POST">
                                                 @csrf

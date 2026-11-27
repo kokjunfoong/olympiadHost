@@ -38,6 +38,9 @@
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                 </th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                </th>
                             </tr>
                         </thead>
                         <tbody class="bg-white divide-y divide-gray-200">
@@ -46,7 +49,10 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $user->id }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $user->name }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $user->team }}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">{{ $user->role->name }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">{{ $user->role?->name ?? '-' }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <a href="{{ route('users.grants', $user) }}" class="text-blue-600 hover:text-blue-900">Grants</a>
+                                    </td>
                                     <!-- Delete Button -->
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <form action="{{ route('users.destroy', $user->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this user?');">

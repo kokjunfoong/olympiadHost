@@ -1,0 +1,71 @@
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+            Grants for {{ $user->name }}
+        </h2>
+    </x-slot>
+
+    <div class="py-12">
+        <div class="max-w-4xl mx-auto bg-white shadow-sm sm:rounded-lg p-6">
+            @if (session('success'))
+                <div class="mb-4 text-green-700">{{ session('success') }}</div>
+            @endif
+            @if ($errors->any())
+                <div class="mb-4 text-red-600">{{ $errors->first() }}</div>
+            @endif
+
+            <table class="min-w-full divide-y divide-gray-200 mb-6">
+                <thead>
+                    <tr>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Role / permission</th>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Delegation</th>
+                        <th class="px-4 py-2"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($grants as $grant)
+                        <tr>
+                            <td class="px-4 py-2">{{ $grant->name }}@if ($grant->kind === 'permission') (permission)@endif</td>
+                            <td class="px-4 py-2">{{ $grant->team_id == \App\Support\Permissions::GLOBAL_TEAM ? 'All delegations' : ($delegations[$grant->team_id]->code ?? '#' . $grant->team_id) }}</td>
+                            <td class="px-4 py-2">
+                                @if ($grant->kind === 'role')
+                                    <form action="{{ route('users.grants.destroy', $user) }}" method="POST">
+                                        @csrf
+                                        @method('DELETE')
+                                        <input type="hidden" name="role" value="{{ $grant->name }}">
+                                        <input type="hidden" name="team_id" value="{{ $grant->team_id }}">
+                                        <button type="submit" class="text-red-600 hover:text-red-900">Remove</button>
+                                    </form>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="3" class="px-4 py-2 text-gray-500">No grants: this user can sign in but do nothing.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+
+            <form action="{{ route('users.grants.store', $user) }}" method="POST" class="flex gap-4 items-end">
+                @csrf
+                <div>
+                    <label for="role" class="block text-gray-700 text-sm font-bold mb-2">Role</label>
+                    <select name="role" id="role" class="form-select rounded-md shadow-sm">
+                        @foreach ($bundles as $name => $perms)
+                            <option value="{{ $name }}">{{ $name }} ({{ implode(', ', $perms) }})</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="delegation_id" class="block text-gray-700 text-sm font-bold mb-2">Delegation</label>
+                    <select name="delegation_id" id="delegation_id" class="form-select rounded-md shadow-sm">
+                        <option value="">All delegations</option>
+                        @foreach ($delegations as $delegation)
+                            <option value="{{ $delegation->id }}">{{ $delegation->code }} ({{ $delegation->name }})</option>
+                        @endforeach
+                    </select>
+                </div>
+                <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Add grant</button>
+            </form>
+        </div>
+    </div>
+</x-app-layout>

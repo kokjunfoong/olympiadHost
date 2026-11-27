@@ -31,6 +31,7 @@
                         @endif
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
+                        @can('translate', $translation->delegation)
                         @if ($translation1)
                             <button class="text-blue-600 hover:text-blue-900"
                                 wire:click="updateTranslation({{ $question->id }})">
@@ -46,6 +47,7 @@
                                 Create New Translation
                             </button>
                         @endif
+                        @endcan
                     </td>
                 </tr>
             @endforeach

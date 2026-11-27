@@ -27,7 +27,7 @@
                                     Delegation</th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Tag</th>
+                                    Code</th>
                                 <!-- New Column Headers -->
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -42,7 +42,7 @@
                                 <tr>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $delegation->id }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $delegation->name }}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">{{ $delegation->tag }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">{{ $delegation->code }}</td>
 
                                     <!-- Delete Button -->
                                     <td class="px-6 py-4 whitespace-nowrap">

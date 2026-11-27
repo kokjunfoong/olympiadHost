@@ -37,9 +37,11 @@
                         console.error(error);
                     });
             </script>
+            @can('manage-polls')
             <a href="{{ route('comments.categorize', ['question_id' => $question->id]) }}" class="btn btn-primary text-white">
                 Categorize Comments
             </a>
+            @endcan
 
             @if ($errors->any())
                 <div class="bg-red-500 text-white p-4 mb-4 rounded">
@@ -72,10 +74,12 @@
 
         <!-- New comment button -->
         <div class="flex justify-end">
+            @can('comment')
             <button onclick="window.location='{{ route('comments.create', ['question_id' => $question->id]) }}'"
                 class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
                 Add New Comment
             </button>
+            @endcan
 
         </div>
     </div>

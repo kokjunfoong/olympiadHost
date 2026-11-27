@@ -46,24 +46,15 @@
                             required />
                     </div>
 
-                    @if (Auth::user()->hasRole(\App\Enums\Role::Admin))
-                        <div class="mb-4">
-                            <label for="role_id" class="block text-gray-700 text-sm font-bold mb-2">Role</label>
-                            <select name="role_id" id="role" class="form-select rounded-md shadow-sm mt-1 w-full">
-                                <option value="3">Leader</option>
-                                <option value="4">Examiner</option>
-                            </select>
-                        </div>
-                    @elseif (Auth::user()->isHost())
-                        <div class="mb-4">
-                            <label for="role_id" class="block text-gray-700 text-sm font-bold mb-2">role_id</label>
-                            <select name="role_id" id="role_id" class="form-select rounded-md shadow-sm mt-1 w-full">
-                                <option value="2">Admin</option>
-                                <option value="3">Leader</option>
-                                <option value="4">Examiner</option>
-                            </select>
-                        </div>
-                    @endif
+                    <div class="mb-4">
+                        <label for="role_id" class="block text-gray-700 text-sm font-bold mb-2">Role</label>
+                        <select name="role_id" id="role_id" class="form-select rounded-md shadow-sm mt-1 w-full">
+                            <option value="2">Admin</option>
+                            <option value="3">Leader</option>
+                            <option value="4">Examiner</option>
+                            <option value="">None: assign per-delegation grants afterwards</option>
+                        </select>
+                    </div>
 
                     <button type="submit" class="btn btn-primary">
                         Create User

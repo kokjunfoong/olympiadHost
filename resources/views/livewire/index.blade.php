@@ -24,7 +24,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <!-- Buttons for actions -->
                                         <a href="{{ route('sections.show', $section) }}" class="text-indigo-600 hover:text-indigo-900">View Questions</a>
-                                        @can('manage-exam')
+                                        @can('set-questions')
                                             <form action="{{ route('sections.delete', $section) }}" method="POST" class="inline"
                                                 onsubmit="return confirm('Delete this section?')">
                                                 @csrf

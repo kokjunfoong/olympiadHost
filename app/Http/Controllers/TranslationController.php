@@ -128,7 +128,7 @@ class TranslationController extends Controller
         $questionTranslation = QuestionTranslation::findOrFail($QuestionTranslationId);
 
         // Retrieve the content from the request
-        $content = $request->input('content');
+        $content = $request->validate(['content' => 'nullable|string'])['content'] ?? '';
 
         // Update the content for the selected question
         $questionTranslation->update([

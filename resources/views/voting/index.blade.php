@@ -44,7 +44,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->user->name }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->end_time }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        @can('manage-exam')
+                                        @can('manage-polls')
                                         <a href="{{ route('voting.edit', $poll) }}" style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                         onmouseover="this.style.backgroundColor='#4f46e5'"
                                         onmouseout="this.style.backgroundColor='#6366f1'">Manage Poll</a><br><br>
@@ -115,7 +115,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->user->name }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->end_time }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        @can('manage-exam')
+                                        @can('manage-polls')
 
                                         <a href="{{ route('voting.edit', $poll) }}" style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                         onmouseover="this.style.backgroundColor='#4f46e5'"
@@ -180,7 +180,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->user->name }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->end_time }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        @can('manage-exam')
+                                        @can('manage-polls')
                                         <a href="{{ route('voting.edit', $poll) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                         onmouseover="this.style.backgroundColor='#4f46e5'"
@@ -214,7 +214,7 @@
             </div>
 
             <!-- Create New Poll Button -->
-            @can('manage-exam')
+            @can('manage-polls')
                 <div class="mt-4">
                     <a href="{{ route('createPoll') }}"
                         class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg">Create New

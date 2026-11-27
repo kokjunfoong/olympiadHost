@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Enums\Role;
+use Illuminate\Support\Facades\DB;
+use Spatie\Permission\PermissionRegistrar;
 
 /**
  * The permission catalogue. A grant is a spatie role (a bundle of these
@@ -61,7 +63,7 @@ final class Permissions
     public static function install(): void
     {
         $now = now();
-        $db = fn (string $table) => \Illuminate\Support\Facades\DB::table($table);
+        $db = fn (string $table) => DB::table($table);
 
         foreach (self::ALL as $name) {
             $db('permissions')->updateOrInsert(['name' => $name, 'guard_name' => 'web'], ['updated_at' => $now, 'created_at' => $now]);
@@ -75,6 +77,6 @@ final class Permissions
             $db('role_has_permissions')->insert(array_map(fn ($p) => ['role_id' => $roleId, 'permission_id' => $permIds[$p]], $perms));
         }
 
-        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 }

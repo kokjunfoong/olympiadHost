@@ -59,12 +59,14 @@
                         </tbody>
                     </table>
 
+                    @can('grade', $delegation)
                     <div class="mt-4">
                         <button type="submit"
                             class="bg-blue-500 hover:bg-blue-700 text-black font-bold py-2 px-4 rounded">
                             Save Marks
                         </button>
                     </div>
+                    @endcan
                 </form>
             </div>
         </div>

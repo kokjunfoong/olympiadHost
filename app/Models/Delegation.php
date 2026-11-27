@@ -2,10 +2,8 @@
 
 namespace App\Models;
 
-use App\Models\Student;
-use App\Models\Translation;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Delegation extends Model
 {
@@ -24,10 +22,10 @@ class Delegation extends Model
         static::creating(function (Delegation $d) {
             $d->country_code = strtoupper($d->country_code ?: substr((string) ($d->tag ?: $d->name), 0, 3));
             if (! $d->code) {
-                $base = $d->number ? $d->country_code . '-' . $d->number : strtoupper((string) ($d->tag ?: $d->name));
+                $base = $d->number ? $d->country_code.'-'.$d->number : strtoupper((string) ($d->tag ?: $d->name));
                 $code = $base;
                 for ($n = 2; static::where('code', $code)->exists(); $n++) {
-                    $code = $base . '-' . $n;
+                    $code = $base.'-'.$n;
                 }
                 $d->code = $code;
             }

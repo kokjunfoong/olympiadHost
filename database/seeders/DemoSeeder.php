@@ -113,5 +113,20 @@ class DemoSeeder extends Seeder
                 }
             }
         }
+
+        // Per-delegation grants: two US test delegations and a read-only login.
+        $usa = collect([10, 11])->mapWithKeys(fn ($n) => [$n => Delegation::create(['name' => "United States $n", 'tag' => 'USA', 'number' => $n])]);
+        foreach ($usa as $delegation) {
+            Translation::create(['language' => 'English (US)', 'delegation_id' => $delegation->id]);
+        }
+        foreach ([
+            ['Rita Readonly', 'readonly@demo.test', 'read-only', null],
+            ['USA-10 Grader', 'grader.usa10@demo.test', 'grader', $usa[10]],
+            ['USA-10 Translator', 'translator.usa10@demo.test', 'translator', $usa[10]],
+            ['USA-10 Full (no question setting)', 'full.usa10@demo.test', 'delegation-full', $usa[10]],
+            ['USA-11 Leader', 'leader.usa11@demo.test', 'leader', $usa[11]],
+        ] as [$name, $email, $bundle, $delegation]) {
+            User::create(['name' => $name, 'email' => $email, 'password' => $password])->grantRole($bundle, $delegation);
+        }
     }
 }
