@@ -110,7 +110,6 @@ Route::get('/translation', [TranslationController::class, 'index'])->name('trans
 
 Route::middleware(['can:manage-exam'])->group(function () {
     Route::get('/translation/create', [TranslationController::class, 'create'])->name('translation.create');
-    Route::post('/translation', [TranslationController::class, 'store'])->name('translation.store');
 });
 
 Route::middleware(['check.translation.delegation'])->group(function () {

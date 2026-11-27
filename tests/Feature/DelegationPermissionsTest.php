@@ -48,7 +48,6 @@ const WRITE_ROUTES = [
     'students.destroy' => [['manage-exam'], false],
     'submissions.store' => [['manage-exam'], false],
     'submissions.destroy' => [['manage-exam'], false],
-    'translation.store' => [['manage-exam'], false],
     'translations.update' => [['translate'], true],
     'unvote' => [['vote'], false],
     'vote' => [['vote'], false],
@@ -62,9 +61,6 @@ const WRITE_ROUTES = [
 
 /** Shared livewire endpoints: checked per action (AppServiceProvider), not per route. */
 const LIVEWIRE_ROUTES = ['default.livewire.update', 'livewire.upload-file'];
-
-/** translation.store points at a TranslationController::store that does not exist (pre-existing); the form posts through Livewire. */
-const BROKEN_ROUTES = ['translation.store'];
 
 function writeRoutes(): array
 {
@@ -151,13 +147,13 @@ test('a user holding only one permission on USA-10 passes only the matching rout
             if ($scoped || ! $allowed) {
                 expect($status)->toBe(403, "$permission on $name for USA-11 gave $status");
             } else {
-                expect($status)->not->toBe(403, "$permission on unscoped $name was refused")->toBeLessThan(in_array($name, BROKEN_ROUTES, true) ? 501 : 500, "$permission on $name gave $status");
+                expect($status)->not->toBe(403, "$permission on unscoped $name was refused")->toBeLessThan(500, "$permission on $name gave $status");
             }
 
             [$method, $url] = writeRequest($name, $fx, 10);
             $status = $this->actingAs($user)->call($method, $url)->status();
             if ($allowed) {
-                expect($status)->not->toBe(403, "$permission on $name for USA-10 was refused")->toBeLessThan(in_array($name, BROKEN_ROUTES, true) ? 501 : 500, "$permission on $name gave $status");
+                expect($status)->not->toBe(403, "$permission on $name for USA-10 was refused")->toBeLessThan(500, "$permission on $name gave $status");
             } else {
                 expect($status)->toBe(403, "$permission on $name for USA-10 gave $status");
             }
