@@ -230,7 +230,7 @@ test('publishing without an override works once every pair is moderated, and unp
 
 test('the csv carries the shown table and neutralises formulas in names', function () {
     $w = resultsWorld();
-    $evil = ['=HYPERLINK("http://x","go")', '+1+1', '-2+3', '@SUM(A1)', "\tTabbed", " =padded"];
+    $evil = ['=HYPERLINK("http://x","go")', '+1+1', '-2+3', '@SUM(A1)', "\tTabbed", ' =padded'];
     foreach ($evil as $i => $name) {
         ($w->add)($w->d1, $name, ['a1' => 5 - $i * 0.5]);
     }

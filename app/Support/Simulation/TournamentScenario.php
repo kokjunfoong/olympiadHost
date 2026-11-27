@@ -85,6 +85,8 @@ final class TournamentScenario
     /** @var array<int,list<Question>> */
     private array $questions = [];
 
+    private ?array $resultRows = null;
+
     private string $run;
 
     public function __construct(
@@ -650,8 +652,164 @@ final class TournamentScenario
         }
     }
 
-    /** Totals read back from the moderation pages must equal the independent expectation. */
+    /**
+     * Totals read back from the moderation pages, then the results page, CSV and PDF, must equal
+     * the independent expectation, before and after publishing.
+     */
     public function results(): array
+    {
+        if ($this->resultRows !== null) {
+            return $this->resultRows;
+        }
+        $this->forceTie();
+        $rows = $this->moderationTotals();
+        $this->rankings();
+
+        return $this->resultRows = $rows;
+    }
+
+    /** Two students of different delegations end on the same total, so the ranking has a tie. */
+    private function forceTie(): void
+    {
+        $x = $this->delegations[0]['students'][0];
+        $y = $this->delegations[1]['students'][0];
+        $total = fn (Student $s) => array_sum($this->expectedMarks[$s->id]);
+        $delta = $total($x) - $total($y);
+        [$who, $by, $d] = $delta >= 0 ? [$y, $delta, $this->delegations[1]] : [$x, -$delta, $this->delegations[0]];
+        $question = $this->questions[$this->sectionCount][1];
+        $new = $this->expectedMarks[$who->id][$question->id] + $by;
+        $this->c->send("host adjusts {$who->serialNo} to tie in the ranking", $this->host, 'POST', "/moderation/{$d['model']->id}/{$this->sections[$this->sectionCount]->id}/save", ['students' => [$who->id], 'marks' => [$who->id => [$question->id => $new]]], expect: 302);
+        $this->expectedMarks[$who->id][$question->id] = $new;
+        $this->must(abs($total($x) - $total($y)) < 0.001, 'the tie could not be set up');
+    }
+
+    /** @return array<string,array{rank:?int,total:float}> serial => competition rank and total over $questionsOf sections */
+    private function expectedRanking(array $sectionKeys, ?array $onlyStudents = null): array
+    {
+        $totals = [];
+        foreach ($this->delegations as $d) {
+            foreach ($d['students'] as $student) {
+                if ($onlyStudents !== null && ! in_array($student->id, $onlyStudents, true)) {
+                    continue;
+                }
+                $totals[$student->serialNo] = array_sum(array_map(
+                    fn ($k) => array_sum(array_map(fn ($q) => $this->expectedMarks[$student->id][$q->id], $this->questions[$k])),
+                    $sectionKeys,
+                ));
+            }
+        }
+        $out = [];
+        foreach ($totals as $serial => $total) {
+            $out[$serial] = ['total' => $total, 'rank' => 1 + count(array_filter($totals, fn ($t) => $t > $total + 0.001))];
+        }
+
+        return $out;
+    }
+
+    private function rankings(): void
+    {
+        $c = $this->c;
+        $all = range(1, $this->sectionCount);
+        $expected = $this->expectedRanking($all);
+        $ranks = array_column($expected, 'rank');
+        $this->must(count($ranks) !== count(array_unique($ranks)), 'the simulation produced no tie');
+
+        $matches = function (string $what, array $shown, array $want) {
+            $this->must(count($shown) === count($want), "$what lists ".count($shown).' students, expected '.count($want));
+            foreach ($want as $serial => $e) {
+                $this->must(isset($shown[$serial]) && abs($shown[$serial]['total'] - $e['total']) < 0.001 && $shown[$serial]['rank'] === $e['rank'], "$what: $serial shows ".json_encode($shown[$serial] ?? null).' expected '.json_encode($e));
+            }
+        };
+
+        $hostPage = $this->parseBoard($c->send('host opens the results before publishing', $this->host, 'GET', '/results')->getContent());
+        $matches('host results page', $hostPage, $expected);
+        $hostCsv = $this->csvBoard($c->send('host exports the results csv', $this->host, 'GET', '/results/export.csv')->getContent());
+        $matches('host results csv', $hostCsv, $expected);
+        $pdf = $c->send('host exports the results pdf', $this->host, 'GET', '/results/export.pdf');
+        $this->must(str_starts_with($pdf->getContent(), '%PDF'), 'the results export is not a pdf');
+
+        foreach ($this->delegations as $di => $d) {
+            $own = collect($d['students'])->pluck('id')->all();
+            $other = $this->delegations[($di + 1) % $this->countries];
+            $provisional = $this->expectedRanking([1], $own);
+            $matches("{$d['code']} leader provisional page", $this->parseBoard($c->send("leader {$d['code']} opens the results before publishing", $d['leader'], 'GET', '/results')->getContent()), $provisional);
+            $csv = $c->send("leader {$d['code']} exports the csv before publishing", $d['leader'], 'GET', '/results/export.csv')->getContent();
+            $matches("{$d['code']} leader provisional csv", $this->csvBoard($csv), $provisional);
+            $this->must(! str_contains($csv, $other['students'][0]->serialNo), "{$d['code']} csv leaks {$other['code']} before publishing");
+            $c->send("leader {$d['code']} exports the pdf before publishing", $d['leader'], 'GET', '/results/export.pdf');
+            $c->send("{$d['code']} leader cannot filter to {$other['code']} before publishing", $d['leader'], 'GET', '/results?delegation='.$other['model']->id, expect: 403);
+            $c->send("{$d['code']} leader cannot export {$other['code']} before publishing", $d['leader'], 'GET', '/results/export.csv?delegation='.$other['model']->id, expect: 403);
+            $c->send("{$d['code']} leader cannot sort its way to {$other['code']}", $d['leader'], 'GET', '/results?sort=total&dir=desc&section=1&delegation='.$d['model']->id);
+            $c->send("{$d['code']} examiner cannot publish", $d['examiner'], 'POST', '/results/publish', expect: 403);
+            $c->send("{$d['code']} leader cannot change medals", $d['leader'], 'POST', '/results/medals', ['gold' => 10, 'silver' => 10, 'bronze' => 10], expect: 403);
+        }
+        $c->send('observer cannot publish', $this->observer, 'POST', '/results/publish', expect: 403);
+        $nothing = $this->parseBoard($c->send('observer opens the results before publishing', $this->observer, 'GET', '/results')->getContent());
+        $this->must($nothing === [], 'a read-only observer sees students before publishing');
+
+        $c->send('host cannot publish with unmoderated sections and no reason', $this->host, 'POST', '/results/publish', expect: 302);
+        $this->must(session('error') !== null && ! \App\Models\ResultsPublicationEvent::isPublished(), 'publishing with open sections was not refused');
+        $c->send('host publishes with an override reason', $this->host, 'POST', '/results/publish', ['reason' => 'simulation: sections 2 and 3 are provisional'], expect: 302);
+        $event = \App\Models\ResultsPublicationEvent::latest('id')->first();
+        $this->must(\App\Models\ResultsPublicationEvent::isPublished() && $event->pending_pairs === $this->countries * ($this->sectionCount - 1) && $event->user_id === $this->host->id, 'the publish audit row is wrong');
+
+        foreach ($this->delegations as $d) {
+            $page = $this->parseBoard($c->send("leader {$d['code']} opens the published results", $d['leader'], 'GET', '/results')->getContent());
+            $matches("{$d['code']} leader published page", $page, $expected);
+            $csv = $c->send("leader {$d['code']} exports the published csv", $d['leader'], 'GET', '/results/export.csv')->getContent();
+            $this->must($csv === $c->send("host exports the published csv for {$d['code']}", $this->host, 'GET', '/results/export.csv')->getContent(), "{$d['code']} published csv differs from the host's");
+        }
+        $matches('observer published page', $this->parseBoard($c->send('observer opens the published results', $this->observer, 'GET', '/results')->getContent()), $expected);
+        $c->send('observer cannot unpublish', $this->observer, 'POST', '/results/unpublish', ['reason' => 'nope'], expect: 403);
+
+        $c->send('host saves medal rules', $this->host, 'POST', '/results/medals', ['enabled' => 1, 'gold' => 10, 'silver' => 20, 'bronze' => 30, 'honourable_mention' => 1], expect: 302);
+        $count = count($expected);
+        $goldUpTo = (int) floor($count * 0.10 + 0.5);
+        $csv = $this->csvBoard($c->send('host exports the csv with medals', $this->host, 'GET', '/results/export.csv')->getContent(), 'Medal');
+        foreach ($expected as $serial => $e) {
+            $this->must(($csv[$serial]['medal'] === 'gold') === ($e['rank'] <= $goldUpTo && $e['total'] > 0), "$serial medal {$csv[$serial]['medal']} does not match rank {$e['rank']} with gold up to $goldUpTo");
+        }
+
+        $c->send('host unpublishes without a reason', $this->host, 'POST', '/results/unpublish', expect: 302, allowErrors: true);
+        $this->must(\App\Models\ResultsPublicationEvent::isPublished(), 'unpublishing without a reason worked');
+        $c->send('host unpublishes with a reason', $this->host, 'POST', '/results/unpublish', ['reason' => 'simulation check'], expect: 302);
+        $lead = $this->delegations[0];
+        $again = $this->parseBoard($c->send('leader sees only its own students again', $lead['leader'], 'GET', '/results')->getContent());
+        $this->must(count($again) === count($lead['students']), 'unpublishing did not hide the other delegations');
+        $c->send('host publishes again', $this->host, 'POST', '/results/publish', ['reason' => 'simulation: final state'], expect: 302);
+        $this->must(\App\Models\ResultsPublicationEvent::count() === 3, 'the publication history is incomplete');
+    }
+
+    /** @return array<string,array{rank:?int,total:float}> */
+    private function parseBoard(string $html): array
+    {
+        preg_match_all('/<tr data-student="([^"]*)">(.*?)<\/tr>/s', $html, $rows, PREG_SET_ORDER);
+        $out = [];
+        foreach ($rows as [, $serial, $row]) {
+            preg_match('/<td[^>]*data-rank[^>]*>(.*?)<\/td>/s', $row, $rank);
+            preg_match('/<td[^>]*data-total[^>]*>(.*?)<\/td>/s', $row, $total);
+            $out[html_entity_decode($serial)] = ['rank' => trim($rank[1] ?? '') === '' ? null : (int) $rank[1], 'total' => (float) trim($total[1] ?? '')];
+        }
+
+        return $out;
+    }
+
+    /** @return array<string,array{rank:?int,total:float,medal:string}> */
+    private function csvBoard(string $csv, ?string $medalColumn = null): array
+    {
+        $lines = array_map('str_getcsv', array_filter(explode("\n", substr($csv, 3))));
+        $header = array_shift($lines);
+        $totalAt = array_search('Total', $header, true);
+        $medalAt = array_search('Medal', $header, true);
+        $out = [];
+        foreach ($lines as $line) {
+            $out[$line[2]] = ['rank' => $line[0] === '' ? null : (int) $line[0], 'total' => (float) $line[$totalAt], 'medal' => $line[$medalAt]];
+        }
+
+        return $out;
+    }
+
+    private function moderationTotals(): array
     {
         $rows = [];
         $total = 0.0;
@@ -680,8 +838,7 @@ final class TournamentScenario
         $this->must(abs(Mark::sum('marks') - $total) < 0.001, 'database mark sum differs from the pages');
 
         $this->observations = array_values(array_unique(array_merge($this->observations, [
-            'No results or ranking page: totals exist only per section on the moderation screen.',
-            'No export of marks (CSV/PDF); only translations and questions have PDFs.',
+            'No XLSX export of results: no spreadsheet library is installed, only CSV and PDF.',
             'Examiners cannot upload submissions; only host/admin (manage-exam) can.',
             'No comment categorisation is stored; it is only shown once.',
             'Translation finalise/reopen is not audited (only who finalised is stored); mark locking keeps a full history.',
