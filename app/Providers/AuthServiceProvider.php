@@ -34,6 +34,9 @@ class AuthServiceProvider extends ServiceProvider
         // A delegation's translation drafts: its own members and global translators only.
         Gate::define('view-drafts', fn (User $user, $delegation) => $user->canViewDraftsOf($delegation));
 
+        // Whether the user may upload at all; the delegation of the chosen student is checked in the controller.
+        Gate::define('upload-submissions', fn (User $user) => $user->hasPermissionIn('grade') || $user->hasPermissionIn('manage-exam'));
+
         Gate::define('upload-images', fn (User $user) => $user->hasPermissionIn('set-questions')
             || $user->hasPermissionIn('translate') || $user->hasPermissionIn('manage-exam'));
     }

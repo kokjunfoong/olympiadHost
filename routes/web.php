@@ -170,9 +170,11 @@ Route::post('/vote/{option}', [VotingController::class, 'vote'])->name('vote')->
 Route::get('/submissions', [SubmissionsController::class, 'index'])->name('submissions.index');
 
 
-Route::middleware(['can:manage-exam'])->group(function () {
+Route::middleware(['can:upload-submissions'])->group(function () {
     Route::get('/submissions/upload', [SubmissionsController::class, 'upload'])->name('submissions.upload');
     Route::post('/submissions/store', [SubmissionsController::class, 'store'])->name('submissions.store');
+});
+Route::middleware(['can:manage-exam'])->group(function () {
     Route::delete('submissions/{id}', [SubmissionsController::class, 'destroy'])->name('submissions.destroy');
 });
 

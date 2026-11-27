@@ -46,7 +46,7 @@ class AnswerReadingController extends Controller
             return $back->with('error', $refusal);
         }
 
-        $disk = Storage::disk('public');
+        $disk = Storage::disk($submission->disk);
         if (! $submission->file || ! $disk->exists($submission->file)) {
             return $back->with('error', 'The answer sheet file is missing.');
         }

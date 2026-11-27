@@ -146,8 +146,8 @@ return [
     ],
 
     'submissions' => [
-        'upload' => 'Opens the form to upload a student answer sheet as a PDF. Needs the manage-exam permission.',
-        'pdf_file' => 'A PDF of at most 2 MB. It is stored for the chosen student and section.',
+        'upload' => 'Opens the form to upload a student answer sheet as a PDF or as photos. Needs the grade permission on the student\'s delegation, or manage-exam.',
+        'pdf_file' => 'One PDF, or photos (JPG or PNG) of the pages in order; select them all at once. Photos are combined into one PDF and their location and camera data is removed. A new upload replaces the sheet but the earlier version is kept. Not possible once the marks are moderated.',
         'download' => 'Downloads the answer sheet as a PDF named after the student serial number and the section.',
         'delete' => 'Deletes the uploaded answer sheet. Needs the manage-exam permission.',
     ],

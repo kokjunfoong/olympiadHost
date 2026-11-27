@@ -37,11 +37,13 @@
                 </div>
 
                 <div class="mb-4">
-                    <label for="file" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">PDF File</label> <x-help key="submissions.pdf_file" />
-                    <input id="file" type="file" name="file" class="form-input w-full @error('file') border-red-500 @enderror" accept=".pdf" required>
-                    @error('file')
-                        <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
-                    @enderror
+                    <label for="files" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">PDF or photos</label> <x-help key="submissions.pdf_file" />
+                    <input id="files" type="file" name="files[]" multiple class="form-input w-full @if($errors->has('file') || $errors->has('files') || $errors->has('files.*')) border-red-500 @endif" accept=".pdf,.jpg,.jpeg,.png,image/jpeg,image/png,application/pdf" required>
+                    @foreach (['file', 'files', 'files.*'] as $field)
+                        @error($field)
+                            <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
+                        @enderror
+                    @endforeach
                 </div>
 
                 <div class="flex items-center justify-end">
