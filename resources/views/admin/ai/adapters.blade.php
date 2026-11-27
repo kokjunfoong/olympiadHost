@@ -14,7 +14,7 @@
             @endif
 
             <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                <h3 class="font-semibold mb-2">Adapters</h3>
+                <h3 class="font-semibold mb-2">Adapters <x-help key="ai.adapters" /></h3>
                 <p class="text-sm text-gray-600 mb-2">Users pick only from the models ticked below. A feature with none ticked uses its settings as before. Prices are USD per million tokens (input / output).</p>
                 @foreach ($adapters as $adapter)
                     <div class="mb-2">
@@ -27,7 +27,7 @@
                                         @php($custom = \App\Models\AiCustomModel::where(['provider' => $adapter['id'], 'model' => $m['id']])->first())
                                         <form method="POST" action="{{ route('ai.adapters.models.destroy', $custom->id) }}" class="inline">
                                             @csrf @method('DELETE')
-                                            <button class="text-red-600 text-xs">remove</button>
+                                            <button class="text-red-600 text-xs">remove</button> <x-help key="ai.remove_model" />
                                         </form>
                                     @endif
                                 </li>
@@ -44,9 +44,9 @@
                         </select>
                     </label>
                     <label class="text-sm">New model id <input name="model" required maxlength="100" class="block rounded border-gray-300" value="{{ old('model') }}"></label>
-                    <label class="text-sm">Input price <input name="input_price" type="number" step="0.0001" min="0" class="block rounded border-gray-300 w-28"></label>
+                    <label class="text-sm">Input price <x-help key="ai.model_price" /> <input name="input_price" type="number" step="0.0001" min="0" class="block rounded border-gray-300 w-28"></label>
                     <label class="text-sm">Output price <input name="output_price" type="number" step="0.0001" min="0" class="block rounded border-gray-300 w-28"></label>
-                    <button class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Add model</button>
+                    <button class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Add model</button> <x-help key="ai.add_model" />
                 </form>
             </div>
 
@@ -56,7 +56,7 @@
                     <form method="POST" action="{{ route('ai.adapters.feature.update', $feature) }}">
                         @csrf @method('PUT')
                         <table class="text-sm">
-                            <thead><tr class="text-left text-xs uppercase text-gray-500"><th class="px-3">Allowed</th><th class="px-3">Default</th><th class="px-3">Model</th></tr></thead>
+                            <thead><tr class="text-left text-xs uppercase text-gray-500"><th class="px-3">Allowed <x-help key="ai.allowed_models" /></th><th class="px-3">Default <x-help key="ai.default_model" /></th><th class="px-3">Model</th></tr></thead>
                             <tbody>
                                 @foreach ($adapters as $adapter)
                                     @foreach ($adapter['models'] as $m)
@@ -70,7 +70,7 @@
                                 @endforeach
                             </tbody>
                         </table>
-                        <button class="mt-2 bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Save</button>
+                        <button class="mt-2 bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Save</button> <x-help key="ai.save_allowlist" />
                     </form>
                 </div>
             @endforeach

@@ -148,6 +148,15 @@ return [
         'usage_tokens' => 'Tokens sent to the model (input) and received from it (output); providers bill by these.',
         'usage_cost' => 'An estimate in US dollars from the price table in the configuration. Models missing there count as zero, so check your provider invoice.',
         'usage_ms' => 'How long the call took, in milliseconds.',
+        'adapters' => 'Each AI provider the server knows and the models it offers. Key set means the server .env has its API key, so its models can be used.',
+        'add_model' => 'Adds a model id the list does not have yet, for example a newer model of that provider. Needs the manage-users permission.',
+        'model_price' => 'Price in US dollars per million input and output tokens, used for the cost estimate on the usage page. Leave empty if unknown; such calls count as zero cost.',
+        'remove_model' => 'Removes a model the host added. It also disappears from every feature it was approved for.',
+        'allowed_models' => 'Users may pick only the ticked models for this feature. With none ticked, the feature uses its provider and model from the AI settings page.',
+        'default_model' => 'The model preselected for users. Without a default the first ticked model is preselected.',
+        'save_allowlist' => 'Saves the approved models and the default for this feature only.',
+        'models_catalog' => 'Every AI model the server offers, its price and which features may use it. Default marks the model preselected for that feature.',
+        'model_picker' => 'Choose which approved AI model answers this request. The host decides which models are offered; the first one is the default.',
     ],
 
     'login' => [

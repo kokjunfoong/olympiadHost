@@ -8,7 +8,7 @@
     <input type="hidden" name="{{ $name }}" value="{{ $allowed->first()->provider.'|'.$allowed->first()->model }}">
 @elseif ($allowed->count() > 1)
     <label class="text-sm inline-flex items-center gap-2">
-        <span>{{ config("ai.features.$feature.label") }} model</span>
+        <span>{{ config("ai.features.$feature.label") }} model</span> <x-help key="ai.model_picker" />
         <select name="{{ $name }}" class="rounded border-gray-300 text-sm">
             @foreach ($allowed as $row)
                 <option value="{{ $row->provider.'|'.$row->model }}" @selected($loop->first)>{{ $label($row) }}</option>
