@@ -61,7 +61,7 @@
 
                                     @endforeach
 
-                                    <td class="border px-4 py-2">
+                                    <td class="border px-4 py-2" data-total>
                                         {{ $totalMarks }}
                                     </td>
 

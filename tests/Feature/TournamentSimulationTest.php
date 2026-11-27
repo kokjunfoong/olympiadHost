@@ -19,7 +19,7 @@ ini_set('memory_limit', '1G');
 it('runs a whole tournament through the real routes', function () {
     Storage::fake('public');
     $client = SimClient::make($this->app);
-    $scenario = new TournamentScenario($client, countries: 4, studentsPer: SIM_STUDENTS);
+    $scenario = new TournamentScenario($client, countries: 4, studentsPer: SIM_STUDENTS, ocr: true);
 
     $started = microtime(true);
     $scenario->run();

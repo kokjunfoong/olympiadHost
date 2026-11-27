@@ -16,6 +16,7 @@ class SimulateTournament extends Command
         {--students=5 : Students per delegation}
         {--fresh : Run migrate:fresh first (wipes the database)}
         {--force : Allow running when APP_ENV=production}
+        {--ocr : Also run the AI answer-sheet reading phase (fake AI, no network)}
         {--steps : Print the full step log}';
 
     protected $description = 'Run a whole tournament through the real routes against the current database, for demos';
@@ -47,7 +48,7 @@ class SimulateTournament extends Command
         });
 
         $client = SimClient::make(app());
-        $scenario = new TournamentScenario($client, (int) $this->option('countries'), (int) $this->option('students'));
+        $scenario = new TournamentScenario($client, (int) $this->option('countries'), (int) $this->option('students'), ocr: (bool) $this->option('ocr'));
         $started = microtime(true);
 
         try {

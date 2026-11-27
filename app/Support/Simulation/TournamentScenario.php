@@ -2,11 +2,19 @@
 
 namespace App\Support\Simulation;
 
+use App\Ai\AiImage;
+use App\Ai\AiResult;
+use App\Ai\AiSettings;
+use App\Ai\AnswerReading\SheetPages;
 use App\Ai\Contracts\AiClient;
+use App\Ai\ManagedAiClient;
+use App\Ai\ModelAllowlist;
 use App\Ai\Testing\FakeAiClient;
+use App\Ai\Testing\FakeTransport;
 use App\Livewire\CreateTranslationForm;
 use App\Livewire\PollForm;
 use App\Livewire\TranslationQuestionList;
+use App\Models\AnswerReading;
 use App\Models\Delegation;
 use App\Models\Mark;
 use App\Models\Option;
@@ -79,6 +87,7 @@ final class TournamentScenario
         public int $studentsPer = 5,
         public int $sectionCount = 3,
         public int $questionsPer = 3,
+        public bool $ocr = false,
     ) {
         $this->run = strtolower(substr(md5(uniqid('', true)), 0, 5));
         throw_if($countries < 2 || $countries > count(self::COUNTRIES), SimulationFailure::class, 'countries must be 2-'.count(self::COUNTRIES));
@@ -92,8 +101,10 @@ final class TournamentScenario
 
     public function run(): self
     {
-        foreach (['setup', 'content', 'delegationsAndPeople', 'comments', 'polls', 'translations', 'submissions', 'grading', 'results'] as $phase) {
-            $this->$phase();
+        foreach (['setup', 'content', 'delegationsAndPeople', 'comments', 'polls', 'translations', 'submissions', 'grading', 'answerReading', 'results'] as $phase) {
+            if ($phase !== 'answerReading' || $this->ocr) {
+                $this->$phase();
+            }
         }
 
         return $this;
@@ -418,6 +429,71 @@ final class TournamentScenario
         $this->must($snapshot() === $before, 'a refused grading request changed marks');
     }
 
+    /**
+     * Optional: an examiner has one sheet read by the AI (fake transport, fake page renderer),
+     * corrects one suggestion and submits; marks change only on submit, and other delegations are refused.
+     */
+    public function answerReading(): void
+    {
+        $c = $this->c;
+        $app = $c->app;
+        $d = $this->delegations[0];
+        $other = $this->delegations[1];
+        $section = $this->sections[1];
+        $questions = array_values($this->questions[1]);
+        $student = $d['students'][0];
+        $submission = Submission::where(['student_id' => $student->id, 'section_id' => $section->id])->firstOrFail();
+
+        $first = $questions[0];
+        $c->send('host sets max marks on a question', $this->host, 'PUT', "/questions/{$first->id}/update-title", ['title' => $first->title, 'max_marks' => 5], expect: 302);
+
+        config([
+            'prism.providers.openai.api_key' => config('prism.providers.openai.api_key') ?: 'sim-key',
+            'ai.features.answer_reading' => array_merge(config('ai.features.answer_reading'), ['provider' => 'openai', 'model' => 'gpt-4o']),
+        ]);
+        $answers = collect($questions)->map(fn ($q, $i) => [
+            'question_id' => $q->id, 'transcription' => "answer $i", 'suggested_mark' => $i === 0 ? 9 : 2, 'confidence' => 0.7, 'reasoning' => 'sim',
+        ])->all();
+        $transport = new FakeTransport([new AiResult(json_encode(['answers' => $answers]), 'openai', 'gpt-4o', 900, 150)]);
+        $app->instance(AiClient::class, new ManagedAiClient($app->make(AiSettings::class), $transport, $app->make(ModelAllowlist::class)));
+        $app->instance(SheetPages::class, new class extends SheetPages
+        {
+            protected function renderPdf(string $bytes): array
+            {
+                return [AiImage::fromBytes("\x89PNG\r\n\x1a\nsim page", 'image/png')];
+            }
+        });
+
+        $snapshot = fn () => Mark::orderBy('id')->get(['student_id', 'question_id', 'marks'])->toArray();
+        $before = $snapshot();
+        $readUrl = "/moderation/{$d['model']->id}/{$section->id}/read/{$submission->id}";
+
+        $c->send("{$other['code']} cannot read {$d['code']}'s sheet", $other['examiner'], 'POST', $readUrl, expect: 403);
+        $c->send("{$other['code']} cannot read {$d['code']}'s sheet under its own delegation", $other['examiner'], 'POST', "/moderation/{$other['model']->id}/{$section->id}/read/{$submission->id}", expect: 403);
+        $c->send('observer cannot read a sheet', $this->observer, 'POST', $readUrl, expect: 403);
+        $this->must($transport->calls === [], 'a refused reading reached the AI');
+
+        $r = $c->send("examiner {$d['code']} reads {$student->serialNo}'s sheet", $d['examiner'], 'POST', $readUrl, expect: 302);
+        $reading = AnswerReading::latest('id')->firstOrFail();
+        $this->must($reading->status === AnswerReading::OK && str_contains((string) $r->headers->get('Location'), "/readings/{$reading->id}"), 'the reading did not lead to its review');
+        $this->must(count($transport->calls) === 1 && count($transport->calls[0]['images']) === 1, 'the sheet was not sent as one image');
+        $this->must($snapshot() === $before, 'reading a sheet changed marks before the examiner submitted');
+
+        $reviewUrl = "/moderation/{$d['model']->id}/{$section->id}/readings/{$reading->id}";
+        $c->send("examiner {$d['code']} reviews the reading", $d['examiner'], 'GET', $reviewUrl, expect: 200);
+        $c->send("{$other['code']} cannot see {$d['code']}'s reading", $other['examiner'], 'GET', "/moderation/{$other['model']->id}/{$section->id}/readings/{$reading->id}", expect: 403);
+
+        $suggested = collect($reading->parsed)->pluck('suggested_mark', 'question_id');
+        $this->must((float) $suggested[$first->id] === 5.0, 'the suggestion was not clamped to max marks');
+        $marks = $suggested->all();
+        $marks[$questions[1]->id] = 1.5;
+        $c->send("examiner {$d['code']} adjusts one mark and submits", $d['examiner'], 'POST', "/moderation/{$d['model']->id}/{$section->id}/save", ['students' => [$student->id], 'marks' => [$student->id => $marks]], expect: 302);
+        foreach ($marks as $qid => $value) {
+            $this->expectedMarks[$student->id][$qid] = (float) $value;
+        }
+        $this->must(AnswerReading::count() === 1, 'answer reading audit rows: '.AnswerReading::count());
+    }
+
     /** Totals read back from the moderation pages must equal the independent expectation. */
     public function results(): array
     {
@@ -451,7 +527,7 @@ final class TournamentScenario
             'No results or ranking page: totals exist only per section on the moderation screen.',
             'No export of marks (CSV/PDF); only translations and questions have PDFs.',
             'Translations have no finalise/lock state; a delegation can keep editing after its PDF is generated.',
-            'No mark ceiling per question: a mark of any size is accepted.',
+            'Questions have an optional max_marks, but saveMarks does not enforce it: a hand-entered mark of any size is accepted.',
             'Marks are not locked after host moderation; an examiner can overwrite them.',
             'Examiners cannot upload submissions; only host/admin (manage-exam) can.',
             'No comment categorisation is stored; it is only shown once.',
@@ -466,9 +542,9 @@ final class TournamentScenario
         preg_match_all('/<tr x-data[^>]*>(.*?)<\/tr>/s', $html, $rows);
         $out = [];
         foreach ($rows[1] as $row) {
-            preg_match_all('/<td[^>]*>(.*?)<\/td>/s', $row, $cells);
-            $text = array_map(fn ($t) => trim(strip_tags($t)), $cells[1]);
-            $out[$text[0]] = (float) $text[count($text) - 2];
+            preg_match('/<td[^>]*>(.*?)<\/td>/s', $row, $serial);
+            preg_match('/<td[^>]*data-total[^>]*>(.*?)<\/td>/s', $row, $total);
+            $out[trim(strip_tags($serial[1]))] = (float) trim(strip_tags($total[1] ?? ''));
         }
 
         return $out;
