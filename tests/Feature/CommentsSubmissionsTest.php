@@ -130,3 +130,19 @@ test('downloading a submission whose file is missing is a 404', function () {
     $this->actingAs(User::factory()->create(['role_id' => 2]))
         ->get(route('submissions.download', $submission->id))->assertNotFound();
 });
+
+test('a delegation member cannot download or list another delegation\'s submissions', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('submissions/a.pdf', '%PDF-1.4 test');
+    $own = Delegation::factory()->create(['name' => 'Mine']);
+    $other = Delegation::factory()->create(['name' => 'Theirs']);
+    $mine = Student::factory()->create(['delegation_id' => $own->id, 'serialNo' => 'MIN001']);
+    $theirs = Student::factory()->create(['delegation_id' => $other->id, 'serialNo' => 'THE001']);
+    $ownSubmission = Submission::create(['student_id' => $mine->id, 'section_id' => $this->section->id, 'file' => 'submissions/a.pdf']);
+    $foreign = Submission::create(['student_id' => $theirs->id, 'section_id' => $this->section->id, 'file' => 'submissions/a.pdf']);
+    $examiner = User::factory()->create(['role_id' => 4, 'team' => 'Mine']);
+
+    $this->actingAs($examiner)->get(route('submissions.download', $ownSubmission->id))->assertOk();
+    $this->actingAs($examiner)->get(route('submissions.download', $foreign->id))->assertForbidden();
+    $this->actingAs($examiner)->get(route('submissions.index'))->assertSee('MIN001')->assertDontSee('THE001');
+});

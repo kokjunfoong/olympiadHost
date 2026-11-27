@@ -12,7 +12,10 @@ class SubmissionsController extends Controller
 {
     public function index()
     {
-        $submissions = Submission::with('student', 'section')->get();
+        $user = auth()->user();
+        $submissions = Submission::with('student', 'section')
+            ->whereHas('student', fn ($q) => $user->isGloballyGranted('view') ? $q : $q->whereIn('delegation_id', $this->viewableDelegationIds($user)))
+            ->get();
 
         return view('submissions.index', compact('submissions'));
     }
@@ -68,6 +71,7 @@ class SubmissionsController extends Controller
 
         // Find the associated student and section
         $student = Student::findOrFail($submission->student_id);
+        abort_unless(auth()->user()->can('view', $student->delegation_id), 403);
         $section = Section::findOrFail($submission->section_id);
 
         // Generate the filename using serialNo and section name
@@ -94,4 +98,12 @@ class SubmissionsController extends Controller
     return redirect()->route('submissions.index')->with('success', 'Submission deleted successfully.');
 }
 
+
+    /** @return int[] delegations the user holds `view` on (a global grant is handled by the caller) */
+    private function viewableDelegationIds($user): array
+    {
+        return collect($user->permissionMap())
+            ->filter(fn ($perms, $id) => $id !== 0 && isset($perms['view']))
+            ->keys()->map(fn ($id) => (int) $id)->all();
+    }
 }
