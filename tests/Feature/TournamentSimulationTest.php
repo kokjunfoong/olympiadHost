@@ -1,8 +1,12 @@
 <?php
 
+use App\Events\PollStateChanged;
+use App\Events\VoteChanged;
+use App\Models\Poll;
 use App\Models\User;
 use App\Support\Simulation\SimClient;
 use App\Support\Simulation\TournamentScenario;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
@@ -50,4 +54,27 @@ it('logs every step and the refusals', function () {
     $refused = array_filter($client->steps, fn ($s) => $s['status'] === 403);
     expect($refused)->not->toBeEmpty()
         ->and($client->steps[0])->toHaveKeys(['n', 'step', 'actor', 'route', 'status', 'ms']);
+})->group('simulation');
+
+it('broadcasts the tallies during the voting phase and nothing about who voted', function () {
+    Storage::fake('public');
+    Event::fake([VoteChanged::class, PollStateChanged::class]);
+    $client = SimClient::make($this->app);
+    (new TournamentScenario($client, countries: 3, studentsPer: 2, sectionCount: 2, questionsPer: 2))->run();
+
+    Event::assertDispatched(PollStateChanged::class, fn ($e) => $e->state === 'live' && $e->open);
+    Event::assertDispatched(PollStateChanged::class, fn ($e) => $e->state === 'closed');
+    Event::assertDispatched(VoteChanged::class);
+
+    $events = Event::dispatched(VoteChanged::class)->map(fn ($args) => $args[0]);
+    $final = Poll::where('title', 'Exam venue')->first();
+    $last = $events->last(fn (VoteChanged $e) => $e->pollId === $final->id);
+    expect($events->count())->toBeGreaterThan(0)->and($last)->not->toBeNull();
+    foreach ($events as $e) {
+        expect(array_keys($e->broadcastWith()))->toBe(['poll_id', 'tallies']);
+        expect(collect($e->tallies)->sum('votes'))->toBeLessThanOrEqual(3);
+        expect(collect($e->tallies)->every(fn ($t) => array_keys($t) === ['option_id', 'votes']))->toBeTrue();
+    }
+    $latestVenue = $final->options()->orderBy('id')->get()->map(fn ($o) => ['option_id' => $o->id, 'votes' => $o->votes])->all();
+    expect($last->tallies)->toBe($latestVenue);
 })->group('simulation');

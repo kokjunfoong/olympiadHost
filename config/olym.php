@@ -5,6 +5,17 @@ return [
     'request_email' => env('OLYM_REQUEST_EMAIL'),
     'demo_readonly_email' => env('OLYM_DEMO_READONLY_EMAIL'),
 
+    'live' => [
+        // Reverb/Pusher/Ably/Redis push live updates; null and log do not, so pages poll instead.
+        'enabled' => ! in_array(env('BROADCAST_CONNECTION', env('BROADCAST_DRIVER', 'null')), ['null', 'log'], true),
+        'poll_seconds' => max(2, (int) env('OLYM_LIVE_POLL_SECONDS', 10)),
+        // The browser connects to the page's own host unless these say otherwise (e.g. behind a proxy).
+        'key' => env('REVERB_APP_KEY'),
+        'host' => env('OLYM_LIVE_HOST'),
+        'port' => env('OLYM_LIVE_PORT', env('REVERB_PORT')),
+        'scheme' => env('OLYM_LIVE_SCHEME', env('REVERB_SCHEME')),
+    ],
+
     'provision' => [
         'account_domain' => env('OLYM_TEST_ACCOUNT_DOMAIN', 'demo.test'),
         'ttl_days' => (int) env('OLYM_PROVISION_TTL_DAYS', 14),

@@ -16,3 +16,6 @@ use Illuminate\Support\Facades\Broadcast;
 Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
     return (int) $user->id === (int) $id;
 });
+
+// Live poll tallies and states; the same data the voting pages already show to anyone signed in.
+Broadcast::channel('polls', fn ($user) => $user->can('view'));

@@ -10,23 +10,28 @@ window.axios = axios;
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
 /**
- * Echo exposes an expressive API for subscribing to channels and listening
- * for events that are broadcast by Laravel. Echo and event broadcasting
- * allows your team to easily build robust real-time web applications.
+ * Live updates: the layout sets window.OLYM_LIVE only when a real broadcaster is
+ * configured. Without it (or if the socket is down) pages poll instead.
  */
+import Echo from 'laravel-echo';
+import Pusher from 'pusher-js';
 
-// import Echo from 'laravel-echo';
+const live = window.OLYM_LIVE;
+if (live && live.key) {
+    window.Pusher = Pusher;
+    const secure = (live.scheme ?? location.protocol.replace(':', '')) === 'https';
+    window.Echo = new Echo({
+        broadcaster: 'reverb',
+        key: live.key,
+        wsHost: live.host || location.hostname,
+        wsPort: live.port || (secure ? 443 : 80),
+        wssPort: live.port || 443,
+        forceTLS: secure,
+        enabledTransports: ['ws', 'wss'],
+    });
+}
 
-// import Pusher from 'pusher-js';
-// window.Pusher = Pusher;
-
-// window.Echo = new Echo({
-//     broadcaster: 'pusher',
-//     key: import.meta.env.VITE_PUSHER_APP_KEY,
-//     cluster: import.meta.env.VITE_PUSHER_APP_CLUSTER ?? 'mt1',
-//     wsHost: import.meta.env.VITE_PUSHER_HOST ? import.meta.env.VITE_PUSHER_HOST : `ws-${import.meta.env.VITE_PUSHER_APP_CLUSTER}.pusher.com`,
-//     wsPort: import.meta.env.VITE_PUSHER_PORT ?? 80,
-//     wssPort: import.meta.env.VITE_PUSHER_PORT ?? 443,
-//     forceTLS: (import.meta.env.VITE_PUSHER_SCHEME ?? 'https') === 'https',
-//     enabledTransports: ['ws', 'wss'],
-// });
+window.olymLiveConnected = () => {
+    const state = window.Echo?.connector?.pusher?.connection?.state;
+    return state === 'connected';
+};

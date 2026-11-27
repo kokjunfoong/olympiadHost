@@ -15,12 +15,16 @@ class ReadOnlyGuard
 {
     public const ALLOWED_ROUTES = ['logout', 'livewire.update'];
 
+    /** Subscribing to a live channel writes nothing; the channel callback decides who may listen. */
+    public const ALLOWED_PATHS = ['broadcasting/auth'];
+
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
 
         if ($user && ! $request->isMethodSafe() && $user->isReadOnly()
             && ! in_array($request->route()?->getName(), self::ALLOWED_ROUTES, true)
+            && ! in_array($request->path(), self::ALLOWED_PATHS, true)
             && ! str_ends_with($request->path(), 'livewire/update')) {
             abort(403, 'This account is read-only.');
         }
