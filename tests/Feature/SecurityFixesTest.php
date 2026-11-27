@@ -417,3 +417,35 @@ test('header and footer pdf generation refuse GET', function () {
         expect(\App\Models\Addition::where('type', $kind)->first()->pdf_path)->toBeNull();
     }
 });
+
+// M1: the translation compare steps and answer sheet reading are capped AI calls too, so they run under the same per-user lock.
+test('a held lock refuses a compare step and an answer sheet read before any AI call', function () {
+    $fake = new \App\Ai\Testing\FakeAiClient(['translation' => '<p>x</p>', 'answer_reading' => '{"answers":[]}']);
+    $this->app->instance(\App\Ai\Contracts\AiClient::class, $fake);
+    $u = User::factory()->withoutRole()->create();
+    $u->grantRole('translator', $this->dA);
+    $u->grantPermission('grade', $this->dA);
+    config(['ai.features.translation.provider' => 'openai', 'prism.providers.openai.api_key' => 'k']);
+    foreach (['gpt-4o-mini', 'gpt-4o'] as $m) {
+        \App\Models\AiFeatureModel::create(['feature' => 'translation', 'provider' => 'openai', 'model' => $m, 'is_default' => $m === 'gpt-4o-mini']);
+    }
+
+    $held = \Illuminate\Support\Facades\Cache::lock('ai-run:translation:user:'.$u->id, 60);
+    expect($held->get())->toBeTrue();
+    $c = \Livewire\Livewire::actingAs($u)->test(\App\Livewire\TranslationCompare::class, ['questionTranslationId' => $this->qtA->id]);
+    $c->set('selected', ['openai|gpt-4o-mini', 'openai|gpt-4o'])->call('start')->assertSet('notice', null);
+    $c->call('step')->assertSet('columns.0.status', 'failed')->assertSee('still running');
+    $held->release();
+
+    \Illuminate\Support\Facades\Storage::fake('public');
+    \Illuminate\Support\Facades\Storage::disk('public')->put('submissions/s.png', "\x89PNG\r\n\x1a\n body");
+    $student = \App\Models\Student::factory()->create(['delegation_id' => $this->dA->id]);
+    $sub = \App\Models\Submission::create(['student_id' => $student->id, 'section_id' => $this->secA->id, 'file' => 'submissions/s.png']);
+    $held = \Illuminate\Support\Facades\Cache::lock('ai-run:answer_reading:user:'.$u->id, 60);
+    expect($held->get())->toBeTrue();
+    $this->actingAs($u)->post(route('moderation.readSheet', [$this->dA->id, $this->secA->id, $sub->id]))
+        ->assertSessionHas('error', fn ($m) => str_contains($m, 'still running'));
+    $held->release();
+
+    expect($fake->calls)->toBe([])->and(\App\Models\AnswerReading::count())->toBe(0);
+});

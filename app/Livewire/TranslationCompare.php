@@ -6,6 +6,7 @@ use App\Ai\Compare\CompareLimits;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiException;
 use App\Ai\Exceptions\ModelNotApproved;
+use App\Ai\Limits\FeatureLimits;
 use App\Ai\ModelAllowlist;
 use App\Ai\Pricing;
 use App\Ai\Prompts;
@@ -104,7 +105,7 @@ class TranslationCompare extends Component
         ], $keys);
     }
 
-    public function step(ModelAllowlist $allowlist, AiClient $ai, CompareLimits $limits): void
+    public function step(ModelAllowlist $allowlist, AiClient $ai, CompareLimits $limits, FeatureLimits $featureLimits): void
     {
         $qt = $this->qt();
         if ($this->queue === []) {
@@ -118,8 +119,6 @@ class TranslationCompare extends Component
         $choice = null;
         if ($qt->isFinal()) {
             $skip = 'This translation is final; reopen it to change it.';
-        } elseif ($refusal = $limits->costRefusal(auth()->user())) {
-            $skip = $refusal;
         } else {
             try {
                 $choice = $allowlist->resolve('translation', $key);
@@ -141,8 +140,19 @@ class TranslationCompare extends Component
 
         [$system, $prompt] = Prompts::translate((string) $qt->question->content, $qt->translation->language);
         $started = hrtime(true);
+        $result = null;
         try {
-            $result = $ai->text('translation', $system, $prompt, $choice);
+            // The cost caps are checked and the call made under the user's lock and a global slot.
+            $refusal = $featureLimits->guarded(auth()->user(), CompareLimits::FEATURE, fn () => $limits->costRefusal(auth()->user()), function () use (&$result, $ai, $system, $prompt, $choice) {
+                $result = $ai->text('translation', $system, $prompt, $choice);
+            });
+            if ($refusal !== null) {
+                $this->columns[$i]['status'] = 'failed';
+                $this->columns[$i]['note'] = $refusal;
+                $this->finishIfDone($qt);
+
+                return;
+            }
             $this->columns[$i] = array_merge($this->columns[$i], [
                 'status' => 'done',
                 'text' => mb_substr($result->text, 0, (int) config('ai.compare.max_reply_chars', 20000)),

@@ -11,6 +11,7 @@ use App\Ai\AnswerReading\SheetRejected;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiException;
 use App\Ai\Exceptions\ModelNotApproved;
+use App\Ai\Limits\FeatureLimits;
 use App\Ai\ModelAllowlist;
 use App\Models\AnswerReading;
 use App\Models\Delegation;
@@ -25,7 +26,7 @@ use Illuminate\Support\Facades\Storage;
 /** AI reading of a scanned answer sheet. It only suggests marks; the examiner submits them through saveMarks. */
 class AnswerReadingController extends Controller
 {
-    public function __construct(private AiClient $ai, private ModelAllowlist $allowlist, private ReadingLimits $limits, private SheetPages $pages) {}
+    public function __construct(private AiClient $ai, private ModelAllowlist $allowlist, private ReadingLimits $limits, private SheetPages $pages, private FeatureLimits $featureLimits) {}
 
     public function read(Request $request, int $delegationId, int $sectionId, int $submissionId)
     {
@@ -47,30 +48,35 @@ class AnswerReadingController extends Controller
         if (! $this->ai->available(ReadingLimits::FEATURE)) {
             return $back->with('error', 'Answer sheet reading is not set up. Please enter marks by hand.');
         }
-        if ($refusal = $this->limits->refusal($request->user())) {
-            return $back->with('error', $refusal);
-        }
-
         $disk = Storage::disk($submission->disk);
         if (! $submission->file || ! $disk->exists($submission->file)) {
             return $back->with('error', 'The answer sheet file is missing.');
         }
 
-        try {
-            $images = $this->pages->images($disk->get($submission->file));
-        } catch (SheetRejected $e) {
-            return $back->with('error', $e->getMessage());
-        }
-
         $questions = Question::where('section_id', $sectionId)->orderBy('created_at')->orderBy('id')->get();
         $audit = ['submission_id' => $submission->id, 'user_id' => $request->user()->id];
 
-        try {
-            $result = $this->ai->vision(ReadingLimits::FEATURE, ReadingPrompt::SYSTEM, ReadingPrompt::user($questions), $images, $choice);
-        } catch (AiException $e) {
-            AnswerReading::create($audit + ['status' => AnswerReading::FAILED, 'error' => mb_substr($e->getMessage(), 0, 250)]);
+        // The caps are checked and the sheet rendered and read under the user's lock and a global slot,
+        // so parallel requests cannot all pass the caps before the first cost is logged.
+        $result = null;
+        $error = null;
+        $refusal = $this->featureLimits->guarded($request->user(), ReadingLimits::FEATURE, fn () => $this->limits->refusal($request->user()), function () use (&$result, &$error, $disk, $submission, $questions, $choice, $audit) {
+            try {
+                $images = $this->pages->images($disk->get($submission->file));
+            } catch (SheetRejected $e) {
+                $error = $e->getMessage();
 
-            return $back->with('error', 'The AI could not read the sheet right now. No marks were changed; please try again later.');
+                return;
+            }
+            try {
+                $result = $this->ai->vision(ReadingLimits::FEATURE, ReadingPrompt::SYSTEM, ReadingPrompt::user($questions), $images, $choice);
+            } catch (AiException $e) {
+                AnswerReading::create($audit + ['status' => AnswerReading::FAILED, 'error' => mb_substr($e->getMessage(), 0, 250)]);
+                $error = 'The AI could not read the sheet right now. No marks were changed; please try again later.';
+            }
+        });
+        if ($refusal ?? $error) {
+            return $back->with('error', $refusal ?? $error);
         }
 
         $audit += ['provider' => $result->provider, 'model' => $result->model, 'raw' => $result->text];
