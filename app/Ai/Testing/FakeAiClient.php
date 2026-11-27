@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Ai\Testing;
+
+use App\Ai\AiResult;
+use App\Ai\Contracts\AiClient;
+use App\Ai\Exceptions\AiFailed;
+use App\Ai\Exceptions\AiUnavailable;
+
+/**
+ * Feature-level stand-in for controller tests: canned replies per feature,
+ * every call recorded. A feature with no reply is unavailable.
+ */
+final class FakeAiClient implements AiClient
+{
+    /** @var list<array{feature:string,system:string,prompt:string}> */
+    public array $calls = [];
+
+    /** @param array<string,string|\Throwable> $replies */
+    public function __construct(public array $replies = []) {}
+
+    public function available(string $feature): bool
+    {
+        return array_key_exists($feature, $this->replies);
+    }
+
+    public function text(string $feature, string $system, string $prompt): AiResult
+    {
+        if (! $this->available($feature)) {
+            throw new AiUnavailable("No usable AI provider for [$feature].");
+        }
+
+        $this->calls[] = compact('feature', 'system', 'prompt');
+        $reply = $this->replies[$feature];
+
+        if ($reply instanceof \Throwable) {
+            throw new AiFailed('fake failure', 0, $reply);
+        }
+
+        return new AiResult($reply, 'fake', 'fake-model', 1, 1);
+    }
+}

@@ -1,0 +1,66 @@
+<?php
+
+/*
+ | Per-feature AI settings. These are the defaults; an admin override saved in
+ | ai_feature_settings wins. API keys live only in config/prism.php (from .env).
+ | A feature with provider "none" or a provider without a key is disabled.
+ */
+return [
+    'providers' => [
+        'openai' => 'OpenAI',
+        'anthropic' => 'Anthropic',
+        'gemini' => 'Google Gemini',
+        'ollama' => 'Ollama (local)',
+    ],
+
+    'timeout' => (int) env('AI_TIMEOUT', 30),
+    'retries' => (int) env('AI_RETRIES', 1),
+    'retry_sleep_ms' => (int) env('AI_RETRY_SLEEP_MS', 200),
+
+    'features' => [
+        'translation' => [
+            'label' => 'Draft translation',
+            'provider' => env('AI_TRANSLATION_PROVIDER', 'none'),
+            'model' => env('AI_TRANSLATION_MODEL', 'gpt-4o-mini'),
+            'temperature' => (float) env('AI_TRANSLATION_TEMPERATURE', 0.2),
+            'max_tokens' => (int) env('AI_TRANSLATION_MAX_TOKENS', 2000),
+            'fallback_provider' => env('AI_TRANSLATION_FALLBACK_PROVIDER', 'none'),
+            'fallback_model' => env('AI_TRANSLATION_FALLBACK_MODEL', ''),
+        ],
+        'critique' => [
+            'label' => 'Translation critique',
+            'provider' => env('AI_CRITIQUE_PROVIDER', 'none'),
+            'model' => env('AI_CRITIQUE_MODEL', 'gpt-4o-mini'),
+            'temperature' => (float) env('AI_CRITIQUE_TEMPERATURE', 0.3),
+            'max_tokens' => (int) env('AI_CRITIQUE_MAX_TOKENS', 1000),
+            'fallback_provider' => env('AI_CRITIQUE_FALLBACK_PROVIDER', 'none'),
+            'fallback_model' => env('AI_CRITIQUE_FALLBACK_MODEL', ''),
+        ],
+        'comment_grouping' => [
+            'label' => 'Comment grouping',
+            'provider' => env('AI_COMMENT_GROUPING_PROVIDER', 'none'),
+            'model' => env('AI_COMMENT_GROUPING_MODEL', 'gpt-4o-mini'),
+            'temperature' => (float) env('AI_COMMENT_GROUPING_TEMPERATURE', 0.3),
+            'max_tokens' => (int) env('AI_COMMENT_GROUPING_MAX_TOKENS', 2000),
+            'fallback_provider' => env('AI_COMMENT_GROUPING_FALLBACK_PROVIDER', 'none'),
+            'fallback_model' => env('AI_COMMENT_GROUPING_FALLBACK_MODEL', ''),
+        ],
+    ],
+
+    // USD per million tokens: [input, output]. Unlisted models log no cost.
+    'prices' => [
+        'openai' => [
+            'gpt-4o-mini' => [0.15, 0.60],
+            'gpt-4o' => [2.50, 10.00],
+        ],
+        'anthropic' => [
+            'claude-haiku-4-5' => [1.00, 5.00],
+            'claude-sonnet-4-5' => [3.00, 15.00],
+        ],
+        'gemini' => [
+            'gemini-2.5-flash' => [0.30, 2.50],
+            'gemini-2.5-pro' => [1.25, 10.00],
+        ],
+        'ollama' => [],
+    ],
+];

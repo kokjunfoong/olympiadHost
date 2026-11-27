@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Ai\Contracts\AiClient;
+use App\Ai\Contracts\AiTransport;
+use App\Ai\ManagedAiClient;
+use App\Ai\PrismTransport;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
@@ -13,6 +17,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(AiTransport::class, PrismTransport::class);
+        $this->app->bind(AiClient::class, ManagedAiClient::class);
+
         if (env(key: 'APP_ENV') !== 'local') {
             URL::forceScheme(scheme: 'https');
         }
