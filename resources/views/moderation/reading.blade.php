@@ -16,6 +16,7 @@
                 <form action="{{ route('moderation.saveMarks', ['delegation_id' => $delegation->id, 'section_id' => $section->id]) }}" method="POST">
                     @csrf
                     <input type="hidden" name="students[]" value="{{ $student->id }}">
+                    <input type="hidden" name="reading_id" value="{{ $reading->id }}">
 
                     <table class="table-auto w-full">
                         <thead>

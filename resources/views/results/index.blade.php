@@ -150,7 +150,7 @@
                             <h3 class="font-semibold">History <x-help key="results.history" /></h3>
                             <ul class="text-sm text-gray-700">
                                 @foreach ($events as $e)
-                                    <li>{{ $e->created_at }}: {{ $e->action }} by {{ $e->user?->name ?? 'a removed user' }}@if ($e->reason) ({{ $e->reason }})@endif</li>
+                                    <li>{{ $e->created_at }}: {{ $e->action === 'results.publish' ? 'published' : 'unpublished' }} by {{ $e->actor_name ?? 'a removed user' }}@if ($e->reason) ({{ $e->reason }})@endif</li>
                                 @endforeach
                             </ul>
                         </div>

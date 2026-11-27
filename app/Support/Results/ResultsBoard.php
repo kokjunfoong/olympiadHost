@@ -5,7 +5,6 @@ namespace App\Support\Results;
 use App\Models\Delegation;
 use App\Models\MarkModeration;
 use App\Models\Question;
-use App\Models\ResultsPublicationEvent;
 use App\Models\Section;
 use App\Models\Student;
 use App\Models\User;
@@ -41,7 +40,7 @@ final class ResultsBoard
      */
     public static function build(User $user, array $options = []): array
     {
-        $published = ResultsPublicationEvent::isPublished();
+        $published = ResultsPublication::isPublished();
         $host = $user->isGloballyGranted('manage-exam');
         $full = $host || $published;
         $visible = self::visibleDelegationIds($user, $published);

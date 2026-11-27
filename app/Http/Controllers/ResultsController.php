@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ResultsPublicationEvent;
+use App\Models\AuditEvent;
+use App\Support\Audit;
 use App\Support\Results\MedalRules;
 use App\Support\Results\ResultsBoard;
 use App\Support\Results\ResultsExport;
 use App\Support\Results\ResultsPublication;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class ResultsController extends Controller
@@ -16,7 +18,7 @@ class ResultsController extends Controller
     public function index(Request $request)
     {
         $board = ResultsBoard::build($request->user(), $this->options($request));
-        $events = $board['host'] ? ResultsPublicationEvent::with('user')->latest('id')->limit(10)->get() : collect();
+        $events = $board['host'] ? AuditEvent::whereIn('action', [ResultsPublication::PUBLISH, ResultsPublication::UNPUBLISH])->latest('id')->limit(10)->get() : collect();
         $pending = $board['host'] && ! $board['published'] ? ResultsPublication::pending() : [];
 
         return view('results.index', ['board' => $board, 'events' => $events, 'pending' => $pending, 'query' => $request->only(['delegation', 'section', 'sort', 'dir'])]);
@@ -67,10 +69,15 @@ class ResultsController extends Controller
         if ($data['gold'] + $data['silver'] + $data['bronze'] > 100) {
             return back()->withErrors(['gold' => 'The three shares together cannot be more than 100 percent.'])->withInput();
         }
-        MedalRules::save([
+        $before = MedalRules::get();
+        $after = [
             'enabled' => $request->boolean('enabled'), 'gold' => (float) $data['gold'], 'silver' => (float) $data['silver'],
             'bronze' => (float) $data['bronze'], 'honourable_mention' => $request->boolean('honourable_mention'),
-        ]);
+        ];
+        DB::transaction(function () use ($before, $after) {
+            MedalRules::save($after);
+            Audit::record('results.medals', 'results', null, null, $before, $after);
+        });
 
         return redirect()->route('results.index')->with('success', 'Medal rules saved.');
     }

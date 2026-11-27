@@ -132,7 +132,7 @@
                     <h3 class="mt-6 font-semibold">Moderation history <x-help key="moderation.history" /></h3>
                     <ul class="text-sm text-gray-700">
                         @foreach ($events as $event)
-                            <li>{{ $event->created_at }}: {{ $event->user?->name ?? 'a removed user' }} moved the marks from {{ $event->from_state }} to {{ $event->to_state }}@if ($event->reason) ({{ $event->reason }})@endif</li>
+                            <li>{{ $event->created_at }}: {{ $event->actor_name ?? 'a removed user' }} moved the marks from {{ $event->before['state'] }} to {{ $event->after['state'] }}@if ($event->reason) ({{ $event->reason }})@endif</li>
                         @endforeach
                     </ul>
                 @endif

@@ -55,17 +55,17 @@ class Translation extends Model
     }
 
     /** Idempotent under a race: the unique (translation, section) index absorbs a second insert. */
-    public function finalise(int|string $sectionId, User $by): void
+    public function finalise(int|string $sectionId, User $by): bool
     {
-        $this->finalisations()->insertOrIgnore([[
+        return $this->finalisations()->insertOrIgnore([[
             'translation_id' => $this->id, 'section_id' => $sectionId, 'finalised_by' => $by->id,
             'created_at' => now(), 'updated_at' => now(),
-        ]]);
+        ]]) > 0;
     }
 
-    public function reopen(int|string $sectionId): void
+    public function reopen(int|string $sectionId): bool
     {
-        $this->finalisations()->where('section_id', $sectionId)->delete();
+        return $this->finalisations()->where('section_id', $sectionId)->delete() > 0;
     }
 
     public function delegation()

@@ -3,7 +3,7 @@
 use App\Models\Delegation;
 use App\Models\Mark;
 use App\Models\MarkModeration;
-use App\Models\MarkModerationEvent;
+use App\Models\AuditEvent;
 use App\Models\Question;
 use App\Models\Section;
 use App\Models\Student;
@@ -191,9 +191,10 @@ test('moderated marks are locked for everyone until the host unlocks them with a
     modPost($this, $examiner, 'moderation.saveMarks', $this->delegation, $this->section, $data('6'))->assertSessionHas('success');
     expect((float) Mark::first()->marks)->toBe(6.0);
 
-    $events = MarkModerationEvent::orderBy('id')->get();
-    expect($events->pluck('to_state')->all())->toBe(['submitted', 'moderated', 'open'])
-        ->and($events->last()->reason)->toBe('typo in Q1')->and($events->last()->user_id)->toBe($host->id);
+    $events = AuditEvent::where('action', 'moderation.state')->orderBy('id')->get();
+    expect($events->map(fn ($e) => $e->after['state'])->all())->toBe(['submitted', 'moderated', 'open'])
+        ->and($events->last()->reason)->toBe('typo in Q1')->and($events->last()->actor_id)->toBe($host->id)
+        ->and($events->last()->delegation_id)->toBe($this->delegation->id);
 });
 
 test('a lock is per delegation and section', function () {

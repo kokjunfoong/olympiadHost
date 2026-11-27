@@ -4,7 +4,8 @@ use App\Models\Delegation;
 use App\Models\Mark;
 use App\Models\MarkModeration;
 use App\Models\Question;
-use App\Models\ResultsPublicationEvent;
+use App\Models\AuditEvent;
+use App\Support\Results\ResultsPublication;
 use App\Models\Section;
 use App\Models\Student;
 use App\Models\User;
@@ -170,7 +171,7 @@ test('a read-only global observer sees nothing before publishing and everything 
     $this->actingAs($observer)->get(route('results.index'))->assertOk()->assertDontSee('Stranger');
     expect($this->actingAs($observer)->get(route('results.csv'))->getContent())->not->toContain('Stranger');
 
-    ResultsPublicationEvent::create(['action' => 'published']);
+    AuditEvent::create(['action' => 'results.publish', 'subject_type' => 'results']);
 
     $this->actingAs($observer)->get(route('results.index'))->assertOk()->assertSee('Stranger');
     expect($this->actingAs($observer)->get(route('results.csv'))->getContent())->toContain('Stranger');
@@ -180,7 +181,7 @@ test('after publishing a delegation sees the full ranking and the filters work f
     $w = resultsWorld();
     ($w->add)($w->d1, 'Mine', ['a1' => 3]);
     ($w->add)($w->d2, 'Stranger', ['a1' => 5]);
-    ResultsPublicationEvent::create(['action' => 'published']);
+    AuditEvent::create(['action' => 'results.publish', 'subject_type' => 'results']);
     $user = resultsMember($w->d1);
 
     $rows = resultsRows($user);
@@ -196,17 +197,17 @@ test('publishing is host-only and refused while pairs are unmoderated unless a r
 
     $this->actingAs($member)->post(route('results.publish'))->assertForbidden();
     $this->actingAs($member)->post(route('results.unpublish'), ['reason' => 'because'])->assertForbidden();
-    expect(ResultsPublicationEvent::count())->toBe(0);
+    expect(AuditEvent::whereIn('action', ['results.publish', 'results.unpublish'])->count())->toBe(0);
 
     $this->actingAs($host)->post(route('results.publish'))->assertSessionHas('error');
-    expect(ResultsPublicationEvent::count())->toBe(0);
+    expect(AuditEvent::whereIn('action', ['results.publish', 'results.unpublish'])->count())->toBe(0);
 
     $this->actingAs($host)->post(route('results.publish'), ['reason' => 'Late section, agreed with the jury'])->assertSessionHas('success');
-    $event = ResultsPublicationEvent::sole();
-    expect($event->action)->toBe('published')->and($event->pending_pairs)->toBe(4)->and($event->reason)->toContain('Late section')->and($event->user_id)->toBe($host->id);
+    $event = AuditEvent::where('action', 'results.publish')->sole();
+    expect($event->after['pending_pairs'])->toBe(4)->and($event->reason)->toContain('Late section')->and($event->actor_id)->toBe($host->id);
 
     $this->actingAs($host)->post(route('results.publish'))->assertSessionHas('error');
-    expect(ResultsPublicationEvent::count())->toBe(1);
+    expect(AuditEvent::whereIn('action', ['results.publish', 'results.unpublish'])->count())->toBe(1);
 });
 
 test('publishing without an override works once every pair is moderated, and unpublishing needs a reason', function () {
@@ -218,13 +219,13 @@ test('publishing without an override works once every pair is moderated, and unp
     $host = resultsHost();
 
     $this->actingAs($host)->post(route('results.publish'))->assertSessionHas('success');
-    expect(ResultsPublicationEvent::sole()->pending_pairs)->toBe(0)->and(ResultsPublicationEvent::isPublished())->toBeTrue();
+    expect(AuditEvent::where('action', 'results.publish')->sole()->after['pending_pairs'])->toBe(0)->and(ResultsPublication::isPublished())->toBeTrue();
 
     $this->actingAs($host)->post(route('results.unpublish'))->assertSessionHasErrors('reason');
-    expect(ResultsPublicationEvent::isPublished())->toBeTrue();
+    expect(ResultsPublication::isPublished())->toBeTrue();
 
     $this->actingAs($host)->post(route('results.unpublish'), ['reason' => 'A mark was misread'])->assertSessionHas('success');
-    expect(ResultsPublicationEvent::isPublished())->toBeFalse()->and(ResultsPublicationEvent::count())->toBe(2);
+    expect(ResultsPublication::isPublished())->toBeFalse()->and(AuditEvent::whereIn('action', ['results.publish', 'results.unpublish'])->count())->toBe(2);
     $this->actingAs($host)->post(route('results.unpublish'), ['reason' => 'again'])->assertSessionHas('error');
 });
 

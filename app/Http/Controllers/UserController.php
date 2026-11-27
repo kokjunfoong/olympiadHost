@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Delegation;
 use App\Models\User;
+use App\Support\Audit;
 use App\Support\Permissions;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
 class UserController extends Controller
@@ -42,13 +44,16 @@ class UserController extends Controller
         $team = isset($validatedData['team']) ? strtoupper($validatedData['team']) : null;
 
         // Create the user with the validated data and uppercase team value
-        $user = User::create([
-            'name' => $validatedData['name'],
-            'email' => $validatedData['email'],
-            'password' => bcrypt($validatedData['password']),
-            'team' => $team, // Use the uppercase team value
-            'role_id' => $validatedData['role_id'] ?? null,
-        ]);
+        DB::transaction(function () use ($validatedData, $team) {
+            $user = User::create([
+                'name' => $validatedData['name'],
+                'email' => $validatedData['email'],
+                'password' => bcrypt($validatedData['password']),
+                'team' => $team, // Use the uppercase team value
+                'role_id' => $validatedData['role_id'] ?? null,
+            ]);
+            Audit::record('user.create', 'user', $user->id, null, null, ['name' => $user->name, 'email' => $user->email, 'team' => $user->team, 'role_id' => $user->role_id]);
+        });
 
         // Redirect or return response
         return redirect()->route('users.create')->with('success', 'User (' . $validatedData['name'] . ') created successfully!');
@@ -56,8 +61,10 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
-        // Delete the user
-        $user->delete();
+        DB::transaction(function () use ($user) {
+            Audit::record('user.delete', 'user', $user->id, null, ['name' => $user->name, 'email' => $user->email, 'team' => $user->team, 'role_id' => $user->role_id, 'grants' => $user->grants()->all()]);
+            $user->delete();
+        });
 
         // Redirect with success message
         return redirect()->route('users.index')->with('success', 'User deleted successfully!');
@@ -82,13 +89,16 @@ class UserController extends Controller
             return back()->withInput()->withErrors(['number' => "Delegation $code already exists."]);
         }
 
-        Delegation::create([
-            'name' => $validatedData['name'],
-            'tag' => $validatedData['tag'],
-            'country_code' => strtoupper($validatedData['tag']),
-            'number' => $validatedData['number'] ?? null,
-            'code' => $code,
-        ]);
+        DB::transaction(function () use ($validatedData, $code) {
+            $delegation = Delegation::create([
+                'name' => $validatedData['name'],
+                'tag' => $validatedData['tag'],
+                'country_code' => strtoupper($validatedData['tag']),
+                'number' => $validatedData['number'] ?? null,
+                'code' => $code,
+            ]);
+            Audit::record('delegation.create', 'delegation', $delegation->id, $delegation, null, ['name' => $delegation->name, 'code' => $delegation->code]);
+        });
 
         // Redirect or return response
         return redirect()->route('delegations.create')->with('success', 'Delegation (' . $validatedData['name'] . ') created successfully!');
@@ -96,8 +106,10 @@ class UserController extends Controller
 
     public function destroyDelegation(Delegation $delegation)
     {
-        // Delete the user
-        $delegation->delete();
+        DB::transaction(function () use ($delegation) {
+            Audit::record('delegation.delete', 'delegation', $delegation->id, $delegation, ['name' => $delegation->name, 'code' => $delegation->code]);
+            $delegation->delete();
+        });
 
         // Redirect with success message
         return redirect()->route('delegations.index')->with('success', 'User deleted successfully!');
@@ -120,7 +132,10 @@ class UserController extends Controller
             'delegation_id' => 'nullable|integer|exists:delegations,id',
         ]);
 
-        $user->grantRole($data['role'], $data['delegation_id'] ?? null);
+        DB::transaction(function () use ($user, $data) {
+            $user->grantRole($data['role'], $data['delegation_id'] ?? null);
+            Audit::record('grant.add', 'user', $user->id, $data['delegation_id'] ?? null, null, ['role' => $data['role'], 'team_id' => (int) ($data['delegation_id'] ?? Permissions::GLOBAL_TEAM)]);
+        });
 
         return redirect()->route('users.grants', $user)->with('success', 'Grant added.');
     }
@@ -132,7 +147,10 @@ class UserController extends Controller
             'team_id' => 'required|integer|min:0',
         ]);
 
-        $user->revokeRoles([$data['role']], (int) $data['team_id']);
+        DB::transaction(function () use ($user, $data) {
+            $user->revokeRoles([$data['role']], (int) $data['team_id']);
+            Audit::record('grant.remove', 'user', $user->id, (int) $data['team_id'] ?: null, ['role' => $data['role'], 'team_id' => (int) $data['team_id']]);
+        });
 
         return redirect()->route('users.grants', $user)->with('success', 'Grant removed.');
     }

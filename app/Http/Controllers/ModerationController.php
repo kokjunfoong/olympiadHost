@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AnswerReading;
 use App\Models\Delegation;
 use App\Models\Mark;
 use App\Models\MarkModeration;
 use App\Models\Question;
 use App\Models\Section;
 use App\Models\Student;
+use App\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
@@ -55,7 +57,7 @@ class ModerationController extends Controller
 
         $state = MarkModeration::stateOf($delegationId, $sectionId);
         $canEdit = auth()->user()->can('grade', $delegation) && MarkModeration::allowsEdit($state, auth()->user(), $delegationId);
-        $events = \App\Models\MarkModerationEvent::with('user')->where('delegation_id', $delegationId)->where('section_id', $sectionId)->latest('id')->limit(10)->get();
+        $events = \App\Models\AuditEvent::where('action', 'moderation.state')->where('delegation_id', $delegationId)->where('subject_id', (string) $sectionId)->latest('id')->limit(10)->get();
 
         return view('moderation.show', compact('delegation', 'section', 'students', 'questions', 'sheets', 'state', 'canEdit', 'events'));
     }
@@ -72,6 +74,7 @@ class ModerationController extends Controller
             'marks' => 'array',
             'marks.*' => 'array',
             'marks.*.*' => 'numeric|nullable',
+            'reading_id' => 'nullable|integer',
         ]);
 
         $students = $validatedData['students'] ?? [];
@@ -102,17 +105,25 @@ class ModerationController extends Controller
         }
 
         $user = $request->user();
-        DB::transaction(function () use ($delegationId, $sectionId, $user, $students, $validatedData) {
+        $reading = $this->readingFor($validatedData['reading_id'] ?? null, $sectionId, $students);
+        DB::transaction(function () use ($delegationId, $sectionId, $user, $students, $validatedData, $reading) {
             $state = MarkModeration::lock($delegationId, $sectionId)->state;
             abort_unless(MarkModeration::allowsEdit($state, $user, $delegationId), 403, "The marks of this section are $state and cannot be changed.");
 
             foreach ($students as $studentId) {
                 foreach ($validatedData['marks'][$studentId] ?? [] as $questionId => $marks) {
                     if ($marks !== null) {
-                        Mark::updateOrCreate(
-                            ['student_id' => $studentId, 'question_id' => $questionId],
-                            ['marks' => $marks],
-                        );
+                        $mark = Mark::firstOrNew(['student_id' => $studentId, 'question_id' => $questionId]);
+                        $old = $mark->exists ? (float) $mark->marks : null;
+                        $mark->marks = $marks;
+                        $mark->save();
+                        if ($old === null || abs($old - (float) $marks) > 1e-9) {
+                            $ids = ['student_id' => (int) $studentId, 'question_id' => (int) $questionId];
+                            Audit::record('marks.update', 'mark', $mark->id, (int) $delegationId,
+                                $old === null ? null : $ids + ['marks' => $old],
+                                $ids + ['marks' => (float) $marks, 'source' => $this->sourceOf($reading, (int) $studentId, (int) $questionId, (float) $marks)],
+                                null, $user);
+                        }
                     }
                 }
             }
@@ -120,6 +131,32 @@ class ModerationController extends Controller
 
         return redirect()->route('moderation.show', [$delegationId, $sectionId])
             ->with('success', 'Marks saved successfully!');
+    }
+
+    /** The AI reading the form came from, only when it is a good one of this section and one of the saved students. */
+    private function readingFor($readingId, $sectionId, array $students): ?AnswerReading
+    {
+        if (! $readingId) {
+            return null;
+        }
+        $reading = AnswerReading::where('status', AnswerReading::OK)->with('submission')->find($readingId);
+
+        return $reading && (int) $reading->submission?->section_id === (int) $sectionId
+            && in_array((int) $reading->submission->student_id, array_map('intval', $students), true) ? $reading : null;
+    }
+
+    /** hand-entered, or the AI's suggestion kept (ai-confirmed) or changed by the examiner (ai-edited). */
+    private function sourceOf(?AnswerReading $reading, int $studentId, int $questionId, float $mark): string
+    {
+        if (! $reading || (int) $reading->submission->student_id !== $studentId) {
+            return 'hand';
+        }
+        $suggestion = collect($reading->parsed)->firstWhere('question_id', $questionId);
+        if (! $suggestion || ! isset($suggestion['suggested_mark'])) {
+            return 'hand';
+        }
+
+        return abs((float) $suggestion['suggested_mark'] - $mark) < 1e-9 ? 'ai-confirmed' : 'ai-edited';
     }
 
     public function submit(Request $request, $delegationId, $sectionId)

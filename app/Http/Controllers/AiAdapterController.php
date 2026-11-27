@@ -6,6 +6,7 @@ use App\Ai\AiSettings;
 use App\Ai\ModelCatalog;
 use App\Models\AiCustomModel;
 use App\Models\AiFeatureModel;
+use App\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -53,10 +54,13 @@ class AiAdapterController extends Controller
         }
 
         DB::transaction(function () use ($feature, $pairs, $default) {
+            $before = AiFeatureModel::where('feature', $feature)->get()->map(fn ($m) => ['model' => $m->provider.'|'.$m->model, 'default' => (bool) $m->is_default])->all();
             AiFeatureModel::where('feature', $feature)->delete();
             foreach ($pairs as $key => [$provider, $model]) {
                 AiFeatureModel::create(['feature' => $feature, 'provider' => $provider, 'model' => $model, 'is_default' => $key === $default]);
             }
+            Audit::record('ai.allowlist', 'ai_feature', $feature, null, ['models' => $before],
+                ['models' => array_map(fn ($key) => ['model' => $key, 'default' => $key === $default], array_keys($pairs))]);
         });
 
         return redirect()->route('ai.adapters')->with('success', 'Approved models saved.');
@@ -78,7 +82,10 @@ class AiAdapterController extends Controller
             return back()->withErrors(['input_price' => 'Give both prices or neither.'])->withInput();
         }
 
-        AiCustomModel::create($data + ['vision' => $request->boolean('vision')]);
+        DB::transaction(function () use ($data, $request) {
+            $custom = AiCustomModel::create($data + ['vision' => $request->boolean('vision')]);
+            Audit::record('ai.model.add', 'ai_model', $custom->id, null, null, $custom->only(['provider', 'model', 'vision', 'input_price', 'output_price']));
+        });
 
         return redirect()->route('ai.adapters')->with('success', 'Model added.');
     }
@@ -86,8 +93,11 @@ class AiAdapterController extends Controller
     public function destroyModel(int $id)
     {
         $custom = AiCustomModel::findOrFail($id);
-        AiFeatureModel::where(['provider' => $custom->provider, 'model' => $custom->model])->delete();
-        $custom->delete();
+        DB::transaction(function () use ($custom) {
+            AiFeatureModel::where(['provider' => $custom->provider, 'model' => $custom->model])->delete();
+            Audit::record('ai.model.remove', 'ai_model', $custom->id, null, $custom->only(['provider', 'model', 'vision', 'input_price', 'output_price']));
+            $custom->delete();
+        });
 
         return redirect()->route('ai.adapters')->with('success', 'Model removed.');
     }

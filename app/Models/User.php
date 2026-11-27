@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Role;
 use App\Models\Concerns\HasDelegationGrants;
+use App\Support\Audit;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,6 +20,11 @@ class User extends Authenticatable
         static::saved(function (User $user) {
             if ($user->wasRecentlyCreated || $user->wasChanged(['role_id', 'team'])) {
                 $user->syncLegacyGrants();
+            }
+            if (! $user->wasRecentlyCreated && $user->wasChanged(['role_id', 'team'])) {
+                $previous = $user->getPrevious();
+                Audit::record('user.role_change', 'user', $user->id, null,
+                    ['role_id' => $previous['role_id'] ?? $user->role_id, 'team' => $previous['team'] ?? $user->team], $user->only(['role_id', 'team']));
             }
         });
     }

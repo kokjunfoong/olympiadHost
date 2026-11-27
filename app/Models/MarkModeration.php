@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Audit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
@@ -61,10 +62,7 @@ class MarkModeration extends Model
                 return "The marks are {$row->state}; they cannot be moved to $to from there.";
             }
 
-            MarkModerationEvent::create([
-                'delegation_id' => $delegationId, 'section_id' => $sectionId, 'user_id' => $by->id,
-                'from_state' => $row->state, 'to_state' => $to, 'reason' => $reason,
-            ]);
+            Audit::record('moderation.state', 'moderation', $sectionId, (int) $delegationId, ['state' => $row->state], ['state' => $to], $reason, $by);
             $row->update(['state' => $to, 'changed_by' => $by->id, 'changed_at' => now()]);
 
             return null;

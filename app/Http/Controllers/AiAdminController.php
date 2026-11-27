@@ -6,6 +6,8 @@ use App\Ai\AiSettings;
 use App\Ai\ProviderKeys;
 use App\Models\AiFeatureSetting;
 use App\Models\AiUsageLog;
+use App\Support\Audit;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -47,7 +49,11 @@ class AiAdminController extends Controller
             return back()->withErrors(['fallback_model' => 'Choose a fallback model or set the fallback provider to none.'])->withInput();
         }
 
-        AiFeatureSetting::updateOrCreate(['feature' => $feature], $data);
+        DB::transaction(function () use ($feature, $data) {
+            $before = AiFeatureSetting::where('feature', $feature)->first()?->only(array_keys($data));
+            AiFeatureSetting::updateOrCreate(['feature' => $feature], $data);
+            Audit::record('ai.settings', 'ai_feature', $feature, null, $before, $data);
+        });
 
         return redirect()->route('ai.settings')->with('success', 'AI settings saved.');
     }
@@ -55,7 +61,11 @@ class AiAdminController extends Controller
     public function reset(string $feature)
     {
         $this->knownFeature($feature);
-        AiFeatureSetting::where('feature', $feature)->delete();
+        DB::transaction(function () use ($feature) {
+            $before = AiFeatureSetting::where('feature', $feature)->first()?->only(['provider', 'model', 'temperature', 'max_tokens', 'fallback_provider', 'fallback_model']);
+            AiFeatureSetting::where('feature', $feature)->delete();
+            Audit::record('ai.settings.reset', 'ai_feature', $feature, null, $before);
+        });
 
         return redirect()->route('ai.settings')->with('success', 'Reset to the configured defaults.');
     }

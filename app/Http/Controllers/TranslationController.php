@@ -6,6 +6,7 @@ use App\Models\Question;
 use App\Models\QuestionTranslation;
 use App\Models\Section;
 use App\Models\Translation;
+use App\Support\Audit;
 use App\Support\TranslationPdf;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiException;
@@ -183,7 +184,9 @@ class TranslationController extends Controller
         $sections = $sectionId ? [Section::findOrFail($sectionId)] : Section::all()->all();
 
         foreach ($sections as $section) {
-            $translation->finalise($section->id, $request->user());
+            if ($translation->finalise($section->id, $request->user())) {
+                Audit::record('translation.finalise', 'translation', $translation->id, $translation->delegation_id, ['final' => false], ['final' => true, 'section_id' => $section->id]);
+            }
             TranslationPdf::refreshSection($translation, $section->id);
         }
 
@@ -199,7 +202,9 @@ class TranslationController extends Controller
 
         $sections = $sectionId ? [Section::findOrFail($sectionId)] : Section::all()->all();
         foreach ($sections as $section) {
-            $translation->reopen($section->id);
+            if ($translation->reopen($section->id)) {
+                Audit::record('translation.reopen', 'translation', $translation->id, $translation->delegation_id, ['final' => true], ['final' => false, 'section_id' => $section->id], $request->string('reason')->limit(250)->toString() ?: null);
+            }
             TranslationPdf::forget($translation, $section->id);
         }
 

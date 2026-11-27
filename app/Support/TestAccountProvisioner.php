@@ -96,6 +96,10 @@ final class TestAccountProvisioner
             'expires_at' => $expires,
         ]);
 
+        Audit::record('test_account.provision', 'user', $user->id, $delegation, null, [
+            'email' => $email, 'delegation' => $delegation->code, 'roles' => $roles, 'expires_at' => $expires->toIso8601String(), 'requester' => $requester,
+        ]);
+
         return [
             'delegation' => $delegation->code,
             'accounts' => [['email' => $email, 'password' => $password, 'roles' => $roles]],
@@ -132,6 +136,7 @@ final class TestAccountProvisioner
                     DB::table(config("permission.table_names.$table"))
                         ->where('model_type', User::class)->where('model_id', $user->id)->delete();
                 }
+                Audit::record('test_account.expire', 'user', $user->id, null, ['email' => $user->email, 'expires_at' => $user->expires_at]);
                 $user->tokens()->delete();
                 if (Schema::hasTable('sessions')) {
                     DB::table('sessions')->where('user_id', $user->id)->delete();
@@ -143,6 +148,7 @@ final class TestAccountProvisioner
 
         Delegation::whereNotNull('expires_at')->where('expires_at', '<=', now())->each(function (Delegation $d) use (&$delegations) {
             DB::transaction(function () use ($d) {
+                Audit::record('test_account.expire', 'delegation', $d->id, $d, ['code' => $d->code, 'expires_at' => $d->expires_at]);
                 Translation::where('delegation_id', $d->id)->delete();
                 $d->delete();
             });

@@ -16,7 +16,7 @@ use App\Models\AnswerReading;
 use App\Models\Delegation;
 use App\Models\Mark;
 use App\Models\MarkModeration;
-use App\Models\MarkModerationEvent;
+use App\Models\AuditEvent;
 use App\Models\Option;
 use App\Models\Poll;
 use App\Models\Question;
@@ -27,6 +27,7 @@ use App\Models\Submission;
 use App\Models\Translation;
 use App\Models\User;
 use App\Models\Vote;
+use App\Support\Results\ResultsPublication;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 
@@ -107,7 +108,7 @@ final class TournamentScenario
 
     public function run(): self
     {
-        foreach (['setup', 'content', 'delegationsAndPeople', 'comments', 'polls', 'translations', 'finalTranslations', 'submissions', 'grading', 'answerReading', 'markLocking', 'results'] as $phase) {
+        foreach (['setup', 'content', 'delegationsAndPeople', 'comments', 'polls', 'translations', 'finalTranslations', 'submissions', 'grading', 'answerReading', 'markLocking', 'results', 'auditTrail'] as $phase) {
             if ($phase !== 'answerReading' || $this->ocr) {
                 $this->$phase();
             }
@@ -589,7 +590,9 @@ final class TournamentScenario
         $this->must((float) $suggested[$first->id] === 5.0, 'the suggestion was not clamped to max marks');
         $marks = $suggested->all();
         $marks[$questions[1]->id] = 1.5;
-        $c->send("examiner {$d['code']} adjusts one mark and submits", $d['examiner'], 'POST', "/moderation/{$d['model']->id}/{$section->id}/save", ['students' => [$student->id], 'marks' => [$student->id => $marks]], expect: 302);
+        $c->send("examiner {$d['code']} adjusts one mark and submits", $d['examiner'], 'POST', "/moderation/{$d['model']->id}/{$section->id}/save", ['students' => [$student->id], 'reading_id' => $reading->id, 'marks' => [$student->id => $marks]], expect: 302);
+        $sources = AuditEvent::where('action', 'marks.update')->latest('id')->limit(count($marks))->get()->pluck('after.source');
+        $this->must($sources->contains('ai-confirmed') && $sources->contains('ai-edited'), 'the AI-kept and the examiner-changed mark are not told apart');
         foreach ($marks as $qid => $value) {
             $this->expectedMarks[$student->id][$qid] = (float) $value;
         }
@@ -671,8 +674,8 @@ final class TournamentScenario
             $c->send("{$d['code']} examiner submits again", $d['examiner'], 'POST', "/moderation/$did/{$section->id}/submit", expect: 302);
             $c->send("host finalises {$d['code']} again", $this->host, 'POST', "/moderation/$did/{$section->id}/moderate", expect: 302);
 
-            $events = MarkModerationEvent::where('delegation_id', $did)->orderBy('id')->get();
-            $this->must($events->pluck('to_state')->all() === ['submitted', 'moderated', 'open', 'submitted', 'moderated'] && $events[2]->reason === 'a mark was misread', "{$d['code']} moderation audit is wrong");
+            $events = AuditEvent::where('action', 'moderation.state')->where('delegation_id', $did)->where('subject_id', (string) $section->id)->orderBy('id')->get();
+            $this->must($events->map(fn ($e) => $e->after['state'])->all() === ['submitted', 'moderated', 'open', 'submitted', 'moderated'] && $events[2]->reason === 'a mark was misread', "{$d['code']} moderation audit is wrong");
         }
     }
 
@@ -772,10 +775,10 @@ final class TournamentScenario
         $this->must($nothing === [], 'a read-only observer sees students before publishing');
 
         $c->send('host cannot publish with unmoderated sections and no reason', $this->host, 'POST', '/results/publish', expect: 302);
-        $this->must(session('error') !== null && ! \App\Models\ResultsPublicationEvent::isPublished(), 'publishing with open sections was not refused');
+        $this->must(session('error') !== null && ! ResultsPublication::isPublished(), 'publishing with open sections was not refused');
         $c->send('host publishes with an override reason', $this->host, 'POST', '/results/publish', ['reason' => 'simulation: sections 2 and 3 are provisional'], expect: 302);
-        $event = \App\Models\ResultsPublicationEvent::latest('id')->first();
-        $this->must(\App\Models\ResultsPublicationEvent::isPublished() && $event->pending_pairs === $this->countries * ($this->sectionCount - 1) && $event->user_id === $this->host->id, 'the publish audit row is wrong');
+        $event = AuditEvent::where('action', ResultsPublication::PUBLISH)->latest('id')->first();
+        $this->must(ResultsPublication::isPublished() && $event->after['pending_pairs'] === $this->countries * ($this->sectionCount - 1) && $event->actor_id === $this->host->id, 'the publish audit row is wrong');
 
         foreach ($this->delegations as $d) {
             $page = $this->parseBoard($c->send("leader {$d['code']} opens the published results", $d['leader'], 'GET', '/results')->getContent());
@@ -795,13 +798,57 @@ final class TournamentScenario
         }
 
         $c->send('host unpublishes without a reason', $this->host, 'POST', '/results/unpublish', expect: 302, allowErrors: true);
-        $this->must(\App\Models\ResultsPublicationEvent::isPublished(), 'unpublishing without a reason worked');
+        $this->must(ResultsPublication::isPublished(), 'unpublishing without a reason worked');
         $c->send('host unpublishes with a reason', $this->host, 'POST', '/results/unpublish', ['reason' => 'simulation check'], expect: 302);
         $lead = $this->delegations[0];
         $again = $this->parseBoard($c->send('leader sees only its own students again', $lead['leader'], 'GET', '/results')->getContent());
         $this->must(count($again) === count($lead['students']), 'unpublishing did not hide the other delegations');
         $c->send('host publishes again', $this->host, 'POST', '/results/publish', ['reason' => 'simulation: final state'], expect: 302);
-        $this->must(\App\Models\ResultsPublicationEvent::count() === 3, 'the publication history is incomplete');
+        $this->must(AuditEvent::whereIn('action', [ResultsPublication::PUBLISH, ResultsPublication::UNPUBLISH])->count() === 3, 'the publication history is incomplete');
+    }
+
+    /** The audit trail holds every key step, never a password, and a leader sees only their own delegation's rows. */
+    public function auditTrail(): void
+    {
+        $c = $this->c;
+        $count = fn (string $action) => AuditEvent::where('action', $action)->count();
+
+        $this->must($count('delegation.create') === $this->countries, 'delegation creation is not audited once per delegation');
+        $this->must($count('user.create') >= 2 * $this->countries && $count('grant.add') >= 1, 'user creation or the observer grant is not audited');
+        $this->must($count('translation.finalise') >= $this->countries && $count('translation.reopen') >= 2, 'translation finalise or reopen is not audited');
+        $this->must($count('results.medals') >= 1 && $count('results.publish') === 2 && $count('results.unpublish') === 1, 'results publication or medals are not audited');
+        $this->must($count('moderation.state') >= $this->countries * 5, 'moderation moves are not audited');
+
+        $marked = AuditEvent::where('action', 'marks.update')->get()->groupBy('subject_id');
+        $this->must($marked->count() === Mark::count(), 'marks without an audit row: '.(Mark::count() - $marked->count()));
+        foreach (Mark::all() as $mark) {
+            $last = $marked[(string) $mark->id]->sortBy('id')->last();
+            $this->must(abs($last->after['marks'] - (float) $mark->marks) < 0.001, "the last audit row of mark {$mark->id} differs from the stored mark");
+        }
+        if ($this->ocr) {
+            $sources = AuditEvent::where('action', 'marks.update')->get()->pluck('after.source')->unique();
+            $this->must($sources->contains('hand') && $sources->contains('ai-confirmed'), 'hand-entered and AI-confirmed marks are not told apart');
+        }
+
+        $this->must(! str_contains(json_encode(AuditEvent::all()->toArray()), self::PASSWORD), 'a password reached the audit trail');
+        $this->must(! str_contains(json_encode(AuditEvent::all()->toArray()), 'password1'), 'a submitted password reached the audit trail');
+
+        $c->send('host opens the audit trail', $this->host, 'GET', '/admin/audit', expect: 200);
+        $c->send('admin cannot open the audit trail', $this->admin, 'GET', '/admin/audit', expect: 403);
+        $c->send('observer cannot open the audit trail', $this->observer, 'GET', '/admin/audit', expect: 403);
+        foreach ($this->delegations as $d) {
+            $c->send("{$d['code']} leader cannot open the host audit trail", $d['leader'], 'GET', '/admin/audit', expect: 403);
+            $c->send("{$d['code']} examiner cannot open the delegation audit trail", $d['examiner'], 'GET', '/audit/mine', expect: 403);
+            $page = $c->send("{$d['code']} leader opens its audit trail", $d['leader'], 'GET', '/audit/mine', expect: 200)->getContent();
+            $this->must(str_contains($page, 'marks.update'), "{$d['code']} leader sees no mark events");
+            foreach ($this->delegations as $other) {
+                if ($other['code'] !== $d['code']) {
+                    $this->must(! str_contains($page, '<td class="px-3 py-2">'.$other['code'].'</td>'), "{$d['code']} leader sees {$other['code']} events");
+                    $c->send("{$d['code']} leader filters for {$other['code']}", $d['leader'], 'GET', '/audit/mine?delegation='.$other['model']->id, expect: 302, allowErrors: true);
+                    $this->must(session('errors') !== null, "{$d['code']} leader could filter for {$other['code']}");
+                }
+            }
+        }
     }
 
     /** @return array<string,array{rank:?int,total:float}> */
@@ -865,7 +912,6 @@ final class TournamentScenario
             'No XLSX export of results: no spreadsheet library is installed, only CSV and PDF.',
             'Uploaded PDFs are stored as received (only photos are stripped of metadata) and are not scanned for malware; a replaced sheet is kept but there is no screen to browse old versions.',
             'No comment categorisation is stored; it is only shown once.',
-            'Translation finalise/reopen is not audited (only who finalised is stored); mark locking keeps a full history.',
             'An account in several delegations votes for the lowest delegation id only; there is no way to choose.',
         ])));
 
