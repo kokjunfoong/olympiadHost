@@ -17,6 +17,8 @@
                                     Description</th>
                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                         Actions</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    State <x-help key="translation.final_state" /></th>
                         </tr>
                     </thead>
                     <!-- Table body -->
@@ -32,6 +34,7 @@
                                         Questions</a>
 
                                 </td>
+                                <td class="px-6 py-4 whitespace-nowrap">{{ in_array($section->id, $finalIds, true) ? 'Final' : 'Draft' }}</td>
                             </tr>
                         @empty
                             <tr>
@@ -41,6 +44,20 @@
                         @endforelse
                     </tbody>
                 </table>
+                <div class="mt-4 flex gap-4">
+                    @can('translate', $translation->delegation)
+                        <form method="POST" action="{{ route('translations.finalise', $translation->id) }}" onsubmit="return confirm('Mark every section final?')">
+                            @csrf
+                            <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">Mark all sections final</button> <x-help key="translation.finalise" />
+                        </form>
+                    @endcan
+                    @if ($canReopen)
+                        <form method="POST" action="{{ route('translations.reopen', $translation->id) }}">
+                            @csrf
+                            <button type="submit" class="bg-red-500 hover:bg-red-700 text-black font-bold py-2 px-4 rounded">Reopen all sections</button> <x-help key="translation.reopen" />
+                        </form>
+                    @endif
+                </div>
             </div>
         </div>
 

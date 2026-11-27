@@ -29,11 +29,11 @@ class MarkModeration extends Model
     }
 
     /** Examiners edit only while open; the host (manage-exam) also while submitted; nobody once moderated. */
-    public static function allowsEdit(string $state, User $user): bool
+    public static function allowsEdit(string $state, User $user, int|string $delegationId): bool
     {
         return match ($state) {
             self::OPEN => true,
-            self::SUBMITTED => $user->isGloballyGranted('manage-exam'),
+            self::SUBMITTED => $user->hasPermissionIn('manage-exam', $delegationId),
             default => false,
         };
     }

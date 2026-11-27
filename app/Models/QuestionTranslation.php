@@ -18,6 +18,11 @@ class QuestionTranslation extends Model
         return $this->belongsTo(Question::class);
     }
 
+    public function isFinal(): bool
+    {
+        return $this->translation->isFinal($this->question->section_id);
+    }
+
     public function translation()
     {
         return $this->belongsTo(Translation::class);

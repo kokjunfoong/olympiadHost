@@ -118,6 +118,9 @@
 </footer>
 
 <div class="content">
+    @if (! empty($final))
+        <div style="font-weight: bold; border: 2px solid #000; display: inline-block; padding: 2px 8px;">FINAL</div>
+    @endif
     @foreach ($pages as $page)
         {!! $page !!}
         @if (!$loop->last)

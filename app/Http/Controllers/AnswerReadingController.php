@@ -109,7 +109,7 @@ class AnswerReadingController extends Controller
     {
         $state = MarkModeration::stateOf($delegationId, $sectionId);
 
-        return MarkModeration::allowsEdit($state, $user) ? null : "The marks of this section are $state; sheet reading is closed.";
+        return MarkModeration::allowsEdit($state, $user, $delegationId) ? null : "The marks of this section are $state; sheet reading is closed.";
     }
 
     /** The submission must be of this section and of a student of this delegation (grade was checked on it). */

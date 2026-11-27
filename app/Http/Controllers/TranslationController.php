@@ -6,6 +6,7 @@ use App\Models\Question;
 use App\Models\QuestionTranslation;
 use App\Models\Section;
 use App\Models\Translation;
+use App\Support\TranslationPdf;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiException;
 use App\Ai\Exceptions\ModelNotApproved;
@@ -23,6 +24,9 @@ class TranslationController extends Controller
     public function aiTranslation(Request $request, $questionTranslationId)
     {
         $questionTranslation = QuestionTranslation::findOrFail($questionTranslationId);
+        if ($questionTranslation->isFinal()) {
+            return $this->aiBack($questionTranslation, 'This translation is final; reopen it to change it.');
+        }
 
         // Fetch the question and translation
         $question = $questionTranslation->question;
@@ -158,6 +162,7 @@ class TranslationController extends Controller
     {
         //Find Question Translation
         $questionTranslation = QuestionTranslation::findOrFail($QuestionTranslationId);
+        abort_if($questionTranslation->isFinal(), 403, 'This translation is final; reopen it to change it.');
 
         // Retrieve the content from the request
         $content = $request->validate(['content' => 'nullable|string'])['content'] ?? '';
@@ -170,5 +175,43 @@ class TranslationController extends Controller
         return redirect()->route('question-translation.editor', [
             'questionTranslation' => $questionTranslation,
         ])->with('success', 'Content updated successfully');
+    }
+
+    public function finalise(Request $request, $translationId, $sectionId = null)
+    {
+        $translation = Translation::findOrFail($translationId);
+        $sections = $sectionId ? [Section::findOrFail($sectionId)] : Section::all()->all();
+
+        foreach ($sections as $section) {
+            $translation->finalise($section->id, $request->user());
+            TranslationPdf::refreshSection($translation, $section->id);
+        }
+
+        return $this->backToSections($translation, $sectionId, 'Translation marked final.');
+    }
+
+    /** The host, or the delegation's leader, may reopen: examiners and translators may not. */
+    public function reopen(Request $request, $translationId, $sectionId = null)
+    {
+        $translation = Translation::findOrFail($translationId);
+        $user = $request->user();
+        abort_unless($user->isGloballyGranted('manage-exam') || $user->hasBundleOn('leader', $translation->delegation_id), 403, 'Only the host or the delegation leader can reopen a final translation.');
+
+        $sections = $sectionId ? [Section::findOrFail($sectionId)] : Section::all()->all();
+        foreach ($sections as $section) {
+            $translation->reopen($section->id);
+            TranslationPdf::forget($translation, $section->id);
+        }
+
+        return $this->backToSections($translation, $sectionId, 'Translation reopened.');
+    }
+
+    private function backToSections(Translation $translation, $sectionId, string $message)
+    {
+        $route = $sectionId
+            ? redirect()->route('translations.questions', [$translation->id, $sectionId])
+            : redirect()->route('translation.sections', $translation->id);
+
+        return $route->with('success', $message);
     }
 }

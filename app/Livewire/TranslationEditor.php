@@ -11,6 +11,7 @@ class TranslationEditor extends Component
     public $language;
     public $question;
     public $sectionName;
+    public $isFinal = false;
 
     public function mount(QuestionTranslation $questionTranslation)
     {
@@ -18,6 +19,7 @@ class TranslationEditor extends Component
         $this->language = $questionTranslation->translation->language;
         $this->question = $questionTranslation->question;
         $this->sectionName = $questionTranslation->question->section->title;
+        $this->isFinal = $questionTranslation->isFinal();
     }
 
     public function render()

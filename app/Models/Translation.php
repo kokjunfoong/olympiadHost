@@ -30,6 +30,44 @@ class Translation extends Model
         return $ids === null ? $query : $query->whereIn('delegation_id', $ids);
     }
 
+    public function finalisations()
+    {
+        return $this->hasMany(TranslationFinalisation::class);
+    }
+
+    public function isFinal(int|string $sectionId): bool
+    {
+        return $this->finalisations()->where('section_id', $sectionId)->exists();
+    }
+
+    /** @return int[] */
+    public function finalSectionIds(): array
+    {
+        return $this->finalisations()->pluck('section_id')->map(fn ($id) => (int) $id)->all();
+    }
+
+    /** Final in every section of the olympiad (and there is at least one). */
+    public function isFinalOlympiad(): bool
+    {
+        $sections = Section::count();
+
+        return $sections > 0 && $this->finalisations()->count() >= $sections;
+    }
+
+    /** Idempotent under a race: the unique (translation, section) index absorbs a second insert. */
+    public function finalise(int|string $sectionId, User $by): void
+    {
+        $this->finalisations()->insertOrIgnore([[
+            'translation_id' => $this->id, 'section_id' => $sectionId, 'finalised_by' => $by->id,
+            'created_at' => now(), 'updated_at' => now(),
+        ]]);
+    }
+
+    public function reopen(int|string $sectionId): void
+    {
+        $this->finalisations()->where('section_id', $sectionId)->delete();
+    }
+
     public function delegation()
     {
         return $this->belongsTo(Delegation::class);

@@ -2,7 +2,7 @@
     <!-- Header -->
     <x-slot name="header">
         <h2 class="text-2xl font-semibold text-white leading-tight mb-6">
-            {{ $language }} Translation for Question {{ $question->title }} of {{ $sectionName }}
+            {{ $language }} Translation for Question {{ $question->title }} of {{ $sectionName }}@if ($isFinal) (final, read-only)@endif
         </h2>
     </x-slot>
 
@@ -36,6 +36,9 @@
                 <h3 class="text-lg font-semibold text-white">Translated Question</h3>
                 <textarea name="content" id="editor2" class="w-full h-40 p-2 border rounded">{!! $questionTranslation->content !!}</textarea>
 
+                @if ($isFinal)
+                    <p class="text-sm text-gray-300">This translation is final. The host or your delegation leader can reopen it. <x-help key="translation.final_readonly" /></p>
+                @endif
                 <form id="translationForm" action="{{ route('translations.update', ['questionTranslationId' => $questionTranslation->id]) }}" method="POST">
                     @csrf
                     @method('PUT')
@@ -44,12 +47,12 @@
                     <input type="hidden" name="content" id="hiddenNewTranslation">
 
                     <!-- Save Translation Button -->
-                    <button type="submit" class="bg-green-500 hover:bg-green-600 text-black font-bold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">
+                    <button type="submit" @disabled($isFinal) class="bg-green-500 hover:bg-green-600 text-black font-bold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">
                         Save Translation
                     </button> <x-help key="translation.save" /><br>
                 </form>
 
-                @if (app(\App\Ai\Contracts\AiClient::class)->available('translation'))
+                @if (! $isFinal && app(\App\Ai\Contracts\AiClient::class)->available('translation'))
                 <form method="GET" action="{{ route('AItranslation', ['questionTranslationId' => $questionTranslation->id]) }}" class="flex flex-wrap items-center gap-3 mb-2">
                     <x-ai-model-picker feature="translation" name="translation_choice" label-class="text-gray-100" />
                     <x-ai-model-picker feature="critique" name="critique_choice" label-class="text-gray-100" />
@@ -96,6 +99,9 @@
         .create(document.querySelector('#editor2'))
         .then(editor => {
             editor2Instance = editor; // Save editor instance to use later
+            @if ($isFinal)
+            editor.enableReadOnlyMode('final');
+            @endif
         })
         .catch(error => {
             console.error(error);

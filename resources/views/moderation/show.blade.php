@@ -23,7 +23,7 @@
                                 <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">Submit for moderation</button> <x-help key="moderation.submit" />
                             </form>
                         @endif
-                        @if (auth()->user()->isGloballyGranted('manage-exam'))
+                        @if (auth()->user()->hasPermissionIn('manage-exam', $delegation))
                             @if ($state === 'submitted')
                                 <form method="POST" action="{{ route('moderation.moderate', [$delegation->id, $section->id]) }}">
                                     @csrf

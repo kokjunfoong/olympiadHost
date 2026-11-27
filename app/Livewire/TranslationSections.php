@@ -27,6 +27,11 @@ class TranslationSections extends Component
 
     public function render()
     {
-        return view('livewire.translation-sections');
+        $user = auth()->user();
+
+        return view('livewire.translation-sections', [
+            'finalIds' => $this->translation->finalSectionIds(),
+            'canReopen' => $user->isGloballyGranted('manage-exam') || $user->hasBundleOn('leader', $this->translation->delegation_id),
+        ]);
     }
 }

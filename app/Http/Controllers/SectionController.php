@@ -19,7 +19,11 @@ class SectionController extends Controller
     public function dashboard()
     {
         $sections = Section::all();
-        return view('dashboard', compact('sections'));
+        $translationStatus = auth()->user()->can('manage-exam')
+            ? Translation::with('delegation')->withCount('finalisations')->orderBy('delegation_id')->orderBy('language')->get()
+            : collect();
+
+        return view('dashboard', compact('sections', 'translationStatus'));
     }
 
     public function show(Section $section)

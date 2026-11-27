@@ -39,6 +39,13 @@ const WRITE_ROUTES = [
     'delegations.destroy' => [['manage-exam'], false],
     'moderation.saveMarks' => [['grade'], true],
     'moderation.readSheet' => [['grade'], true],
+    'moderation.submit' => [['grade'], true],
+    'moderation.moderate' => [['manage-exam'], true],
+    'moderation.unlock' => [['manage-exam'], true],
+    'translations.finalise' => [['translate'], true],
+    'translations.finaliseSection' => [['translate'], true],
+    'translations.reopen' => [[], true],
+    'translations.reopenSection' => [[], true],
     'questions.store' => [['set-questions'], false],
     'questions.save-content' => [['set-questions'], false],
     'questions.destroy' => [['set-questions'], false],
@@ -108,7 +115,7 @@ function writeRequest(string $name, array $fx, int $n): array
         'section' => $fx['section']->id, 'section_id' => $fx['section']->id,
         'delegation' => $fx[$n]['delegation']->id, 'delegation_id' => $fx[$n]['delegation']->id,
         'student' => $fx[$n]['student']->id, 'id' => 999999, 'submission' => 999999,
-        'questionTranslationId' => $fx[$n]['qt']->id,
+        'questionTranslationId' => $fx[$n]['qt']->id, 'translationId' => $fx[$n]['qt']->translation_id, 'sectionId' => $fx['section']->id,
         'feature' => 'translation', 'option' => $fx['option']->id, 'poll' => $fx['poll']->id, 'user' => $fx['victim']->id,
     ];
     $url = route($name, array_intersect_key($params, array_flip($route->parameterNames())));

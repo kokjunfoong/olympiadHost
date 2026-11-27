@@ -104,6 +104,32 @@
             @endcan
             <br><br>
 
+            @can('manage-exam')
+                <div class="mt-6 bg-white shadow-sm sm:rounded-lg p-6">
+                    <h3 class="font-semibold mb-2">Translations <x-help key="dashboard.translation_status" /></h3>
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Delegation</th>
+                                <th class="px-6 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Language</th>
+                                <th class="px-6 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Final sections</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($translationStatus as $t)
+                                <tr>
+                                    <td class="px-6 py-2">{{ $t->delegation?->name }}</td>
+                                    <td class="px-6 py-2">{{ $t->language }}</td>
+                                    <td class="px-6 py-2" data-final="{{ $t->finalisations_count }}">{{ $t->finalisations_count }} / {{ $sections->count() }}@if ($sections->count() > 0 && $t->finalisations_count >= $sections->count()) (final)@endif</td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="3" class="px-6 py-2 text-center">No translations yet</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            @endcan
+
             <!-- Button to View all students -->
             @can('manage-exam')
                 <div class="mt-6">

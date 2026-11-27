@@ -127,12 +127,16 @@ Route::middleware(['can:manage-exam'])->group(function () {
     Route::get('/translation/create', [TranslationController::class, 'create'])->name('translation.create');
 });
 
-Route::middleware(['check.translation.delegation'])->group(function () {
+Route::middleware(['check.translation.delegation:view-drafts'])->group(function () {
+    Route::post('/translations/{translationId}/reopen', [TranslationController::class, 'reopen'])->name('translations.reopen')->whereNumber('translationId');
+    Route::post('/translations/{translationId}/sections/{sectionId}/reopen', [TranslationController::class, 'reopen'])->name('translations.reopenSection')->whereNumber(['translationId', 'sectionId']);
     Route::get('/translations/{translationId}/section', [TranslationController::class, 'section'])->name('translation.sections');
     Route::get('/translations/{translationId}/sections/{sectionId}/questions', [TranslationController::class, 'showQuestions'])->name('translations.questions');
 });
 
 Route::middleware(['check.translation.delegation:translate'])->group(function () {
+    Route::post('/translations/{translationId}/finalise', [TranslationController::class, 'finalise'])->name('translations.finalise')->whereNumber('translationId');
+    Route::post('/translations/{translationId}/sections/{sectionId}/finalise', [TranslationController::class, 'finalise'])->name('translations.finaliseSection')->whereNumber(['translationId', 'sectionId']);
     Route::get('/question-translation/{questionTranslation}/editor', [TranslationController::class, 'editor'])->name('question-translation.editor');
     Route::get('/translations/{translationId}/{sectionId}', [TranslationController::class, 'createTranslation'])->name('translations.createTranslation');
     Route::get('/translation/ai/{questionTranslationId}', [TranslationController::class, 'aiTranslation'])->name('AItranslation');
@@ -182,8 +186,8 @@ Route::get('moderation/{delegation}/sections', [ModerationController::class, 'sh
 Route::get('moderation/{delegation_id}/{section_id}', [ModerationController::class, 'show'])->name('moderation.show')->middleware('can:view,delegation_id');
 Route::post('moderation/{delegation_id}/{section_id}/save', [ModerationController::class, 'saveMarks'])->name('moderation.saveMarks')->middleware('can:grade,delegation_id');
 Route::post('moderation/{delegation_id}/{section_id}/submit', [ModerationController::class, 'submit'])->name('moderation.submit')->middleware('can:grade,delegation_id')->whereNumber(['delegation_id', 'section_id']);
-Route::post('moderation/{delegation_id}/{section_id}/moderate', [ModerationController::class, 'moderate'])->name('moderation.moderate')->middleware('can:grade,delegation_id')->whereNumber(['delegation_id', 'section_id']);
-Route::post('moderation/{delegation_id}/{section_id}/unlock', [ModerationController::class, 'unlock'])->name('moderation.unlock')->middleware('can:grade,delegation_id')->whereNumber(['delegation_id', 'section_id']);
+Route::post('moderation/{delegation_id}/{section_id}/moderate', [ModerationController::class, 'moderate'])->name('moderation.moderate')->middleware('can:manage-exam,delegation_id')->whereNumber(['delegation_id', 'section_id']);
+Route::post('moderation/{delegation_id}/{section_id}/unlock', [ModerationController::class, 'unlock'])->name('moderation.unlock')->middleware('can:manage-exam,delegation_id')->whereNumber(['delegation_id', 'section_id']);
 Route::post('moderation/{delegation_id}/{section_id}/read/{submission}', [AnswerReadingController::class, 'read'])->name('moderation.readSheet')->middleware('can:grade,delegation_id')->whereNumber(['delegation_id', 'section_id', 'submission']);
 Route::get('moderation/{delegation_id}/{section_id}/readings/{reading}', [AnswerReadingController::class, 'review'])->name('moderation.reading')->middleware('can:grade,delegation_id')->whereNumber(['delegation_id', 'section_id', 'reading']);
 

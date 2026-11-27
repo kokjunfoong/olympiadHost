@@ -37,12 +37,18 @@ class TranslationQuestionList extends Component
 
     public function render()
     {
-        return view('livewire.translation-question-list');
+        $user = auth()->user();
+
+        return view('livewire.translation-question-list', [
+            'isFinal' => $this->translation->isFinal($this->section->id),
+            'canReopen' => $user->isGloballyGranted('manage-exam') || $user->hasBundleOn('leader', $this->translation->delegation_id),
+        ]);
     }
 
     public function createTranslation($questionId)
     {
         $this->authorize('translate', $this->translation->delegation);
+        abort_if($this->translation->isFinal($this->section->id), 403, 'This translation is final; reopen it to change it.');
         // Logic to create a new translation for the given question
         $translation = new QuestionTranslation();
         $translation->question_id = $questionId;
@@ -61,6 +67,7 @@ class TranslationQuestionList extends Component
     public function deleteTranslation($questionId)
     {
         $this->authorize('translate', $this->translation->delegation);
+        abort_if($this->translation->isFinal($this->section->id), 403, 'This translation is final; reopen it to change it.');
         // Find the question translation to delete
         $translation = QuestionTranslation::where('question_id', $questionId)
             ->where('translation_id', $this->translation->id)

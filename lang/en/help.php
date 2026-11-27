@@ -9,6 +9,7 @@
 
 return [
     'dashboard' => [
+        'translation_status' => 'Shows for each delegation\'s translation how many sections it has marked final. Shown with the manage-exam permission.',
         'view_section' => 'Opens the section and lists its questions. Any signed-in user with the view permission can open it.',
         'delete_section' => 'Deletes the section together with all its questions, their comments and their translations; this cannot be undone. The button is shown with the manage-exam permission, but the action itself requires set-questions (host and admin have both).',
         'create_section' => 'Opens the form to add a new section (an exam paper group). The button is shown with the manage-exam permission, but the page itself requires set-questions.',
@@ -38,6 +39,10 @@ return [
     ],
 
     'translation' => [
+        'final_state' => 'A translation of a section is a draft until its delegation marks it final. A final translation is read-only and its PDFs are marked FINAL.',
+        'finalise' => 'Marks this delegation\'s translation of the section final: it becomes read-only and the section PDFs are marked FINAL. Needs the translate permission on the delegation.',
+        'reopen' => 'Makes a final translation editable again and removes its stored PDFs, which would still say FINAL. Only the host (manage-exam) or the delegation leader can do it.',
+        'final_readonly' => 'Final translations cannot be edited, replaced by an AI translation or deleted until they are reopened.',
         'delegation' => 'The delegation that owns this translation. You only see translations of delegations you are a member of, unless you have a global translate grant.',
         'view_sections' => 'Lists the exam sections so you can open a section and see its questions with their translation status.',
         'create_translation' => 'Opens the form to add a new language for a delegation. Needs the manage-exam permission.',

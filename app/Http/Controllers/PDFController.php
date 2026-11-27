@@ -2,11 +2,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Section;
+use App\Models\Translation;
 use setasign\Fpdi\Fpdi;
 use App\Models\Addition;
 use App\Models\Question;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\QuestionTranslation;
+use App\Support\TranslationPdf;
 use Illuminate\Support\Facades\Storage;
 
 class PDFController extends Controller
@@ -41,28 +43,9 @@ class PDFController extends Controller
 
     public function translationPDF($questionTranslationId)
     {
-        // Fetch the question from the database
         $questionTranslation = QuestionTranslation::findOrFail($questionTranslationId);
+        TranslationPdf::render($questionTranslation);
 
-        // Prepare the data for the PDF
-        $data = ['question' => $questionTranslation,
-            'title'             => $questionTranslation->question->title];
-
-        // Generate the PDF
-        $pdf = Pdf::loadView('pdf_layouts/pdf_template_question', $data);
-
-        // Define the file path in the public directory
-        $pdfPath = 'pdfs/questions_translated/translation_' . $questionTranslationId . '.pdf';
-
-        // Save the PDF to the public directory
-        \Illuminate\Support\Facades\File::ensureDirectoryExists(dirname(public_path($pdfPath)));
-        $pdf->save(public_path($pdfPath));
-
-        // Store the path in the database
-        $questionTranslation->file_path = $pdfPath;
-        $questionTranslation->save();
-
-        // Redirect to the editor page with a success message
         return redirect()->route('question-translation.editor', [
             'questionTranslation' => $questionTranslation])->with('success', 'PDF generated successfully!');
     }
@@ -119,6 +102,7 @@ class PDFController extends Controller
 {
     // Fetch the section
     $section = Section::findOrFail($sectionId);
+    $final = Translation::findOrFail($translationId)->isFinal($sectionId);
 
     // Find Questions belonging to the section
     $questionIds = Question::where('section_id', $sectionId)->pluck('id');
@@ -168,9 +152,10 @@ class PDFController extends Controller
         'pages'        => $pages,
         'header'       => $header, // Pass the full object now
         'footer'       => $footer?->content ?? '',
+        'final'        => $final,
     ]);
 
-    return $pdf->download('translated-section-' . $section->id . '.pdf');
+    return $pdf->download('translated-section-' . $section->id . ($final ? '-final' : '') . '.pdf');
 }
 
 }

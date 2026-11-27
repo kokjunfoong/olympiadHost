@@ -1,6 +1,24 @@
 <!-- resources/views/livewire/question-list.blade.php -->
 
 <div>
+    <div class="mb-4 flex flex-wrap items-center gap-4">
+        <span class="font-semibold">{{ $isFinal ? 'Final' : 'Draft' }}</span> <x-help key="translation.final_state" />
+        @if ($isFinal)
+            @if ($canReopen)
+                <form method="POST" action="{{ route('translations.reopenSection', [$translation->id, $section->id]) }}">
+                    @csrf
+                    <button type="submit" class="bg-red-500 hover:bg-red-700 text-black font-bold py-2 px-4 rounded">Reopen</button> <x-help key="translation.reopen" />
+                </form>
+            @endif
+        @else
+            @can('translate', $translation->delegation)
+                <form method="POST" action="{{ route('translations.finaliseSection', [$translation->id, $section->id]) }}" onsubmit="return confirm('Mark this translation final? It becomes read-only until the host or your leader reopens it.')">
+                    @csrf
+                    <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">Mark final</button> <x-help key="translation.finalise" />
+                </form>
+            @endcan
+        @endif
+    </div>
     <table class="min-w-full divide-y divide-gray-200">
         <thead class="bg-gray-50">
             <tr>
@@ -32,7 +50,11 @@
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                         @can('translate', $translation->delegation)
-                        @if ($translation1)
+                        @if ($isFinal)
+                            @if ($translation1)
+                                <a class="text-blue-600 hover:text-blue-900" href="{{ route('question-translation.editor', ['questionTranslation' => $translation1->id]) }}">View</a>
+                            @endif
+                        @elseif ($translation1)
                             <button class="text-blue-600 hover:text-blue-900"
                                 wire:click="updateTranslation({{ $question->id }})">
                                 Update Translation

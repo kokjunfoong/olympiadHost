@@ -54,7 +54,7 @@ class ModerationController extends Controller
             ->latest('id')->get()->unique('student_id')->keyBy('student_id');
 
         $state = MarkModeration::stateOf($delegationId, $sectionId);
-        $canEdit = auth()->user()->can('grade', $delegation) && MarkModeration::allowsEdit($state, auth()->user());
+        $canEdit = auth()->user()->can('grade', $delegation) && MarkModeration::allowsEdit($state, auth()->user(), $delegationId);
         $events = \App\Models\MarkModerationEvent::with('user')->where('delegation_id', $delegationId)->where('section_id', $sectionId)->latest('id')->limit(10)->get();
 
         return view('moderation.show', compact('delegation', 'section', 'students', 'questions', 'sheets', 'state', 'canEdit', 'events'));
@@ -104,7 +104,7 @@ class ModerationController extends Controller
         $user = $request->user();
         DB::transaction(function () use ($delegationId, $sectionId, $user, $students, $validatedData) {
             $state = MarkModeration::lock($delegationId, $sectionId)->state;
-            abort_unless(MarkModeration::allowsEdit($state, $user), 403, "The marks of this section are $state and cannot be changed.");
+            abort_unless(MarkModeration::allowsEdit($state, $user, $delegationId), 403, "The marks of this section are $state and cannot be changed.");
 
             foreach ($students as $studentId) {
                 foreach ($validatedData['marks'][$studentId] ?? [] as $questionId => $marks) {
@@ -129,22 +129,14 @@ class ModerationController extends Controller
 
     public function moderate(Request $request, $delegationId, $sectionId)
     {
-        $this->authorizeHost($request);
         return $this->transition($delegationId, $sectionId, [MarkModeration::SUBMITTED], MarkModeration::MODERATED, $request->user(), null, 'Marks moderated and locked.');
     }
 
     public function unlock(Request $request, $delegationId, $sectionId)
     {
-        $this->authorizeHost($request);
         $reason = $request->validate(['reason' => 'required|string|min:3|max:250'])['reason'];
 
         return $this->transition($delegationId, $sectionId, [MarkModeration::SUBMITTED, MarkModeration::MODERATED], MarkModeration::OPEN, $request->user(), $reason, 'Marks unlocked.');
-    }
-
-    /** Locking and unlocking belong to the host side only: manage-exam granted globally. */
-    private function authorizeHost(Request $request): void
-    {
-        abort_unless($request->user()->isGloballyGranted('manage-exam'), 403);
     }
 
     private function transition($delegationId, $sectionId, array $from, string $to, $user, ?string $reason, string $success)

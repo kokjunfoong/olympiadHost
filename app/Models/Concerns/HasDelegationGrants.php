@@ -138,6 +138,17 @@ trait HasDelegationGrants
         return isset($map[Permissions::GLOBAL_TEAM][$permission]) || isset($map[static::teamIdOf($delegation)][$permission]);
     }
 
+    /** Holds this role bundle on exactly this delegation (not through a global grant). */
+    public function hasBundleOn(string $bundle, Delegation|int|string $delegation): bool
+    {
+        $t = config('permission.table_names');
+
+        return DB::table($t['model_has_roles'].' as m')->join($t['roles'].' as r', 'r.id', '=', 'm.role_id')
+            ->where('m.model_type', static::class)->where('m.model_id', $this->getKey())
+            ->where('r.name', $bundle)->where('m.team_id', static::teamIdOf($delegation))
+            ->exists();
+    }
+
     public function isGloballyGranted(string $permission): bool
     {
         return isset($this->permissionMap()[Permissions::GLOBAL_TEAM][$permission]);
