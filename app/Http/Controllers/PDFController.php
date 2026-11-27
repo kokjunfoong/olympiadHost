@@ -50,6 +50,16 @@ class PDFController extends Controller
             'questionTranslation' => $questionTranslation])->with('success', 'PDF generated successfully!');
     }
 
+    /** Streams a stored translation PDF; the route's check.translation.delegation decides who may see it. */
+    public function translationFile($questionTranslationId)
+    {
+        $questionTranslation = QuestionTranslation::findOrFail($questionTranslationId);
+        $disk = Storage::disk(TranslationPdf::DISK);
+        abort_unless($questionTranslation->file_path && $disk->exists($questionTranslation->file_path), 404);
+
+        return $disk->response($questionTranslation->file_path, 'translation_'.$questionTranslation->id.'.pdf', ['Content-Type' => 'application/pdf'], 'inline');
+    }
+
     //Generate PDF for untranslated questions
     public function downloadUntranslatedSectionPDF($sectionId)
     {

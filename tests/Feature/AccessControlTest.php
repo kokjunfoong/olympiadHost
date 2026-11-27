@@ -32,11 +32,14 @@ test('the pdf route refuses path traversal', function (string $name) {
     $this->actingAs(User::factory()->create())->get('/pdfs/' . $name)->assertNotFound();
 })->with(['..%2F.env', '../../.env', '%2E%2E/%2E%2E/composer.json', 'nope.pdf']);
 
-test('the pdf route serves a file inside public/pdfs', function () {
-    $path = public_path('pdfs/access-test.pdf');
+test('the pdf route serves a question pdf but nothing outside the shared folders', function () {
+    \Illuminate\Support\Facades\File::ensureDirectoryExists(public_path('pdfs/questions'));
+    $path = public_path('pdfs/questions/access-test.pdf');
     file_put_contents($path, '%PDF-1.4 test');
+    file_put_contents(public_path('pdfs/access-test.pdf'), '%PDF-1.4 test');
     try {
-        $this->actingAs(User::factory()->create())->get('/pdfs/access-test.pdf')->assertOk();
+        $this->actingAs(User::factory()->create())->get('/pdfs/questions/access-test.pdf')->assertOk();
+        $this->actingAs(User::factory()->create())->get('/pdfs/access-test.pdf')->assertNotFound();
     } finally {
         @unlink($path);
     }

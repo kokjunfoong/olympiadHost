@@ -44,6 +44,14 @@ return [
             'throw' => false,
         ],
 
+        // Translation drafts are delegation-private: never under public/, served by PDFController::translationFile.
+        'private_pdfs' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private-pdfs'),
+            'visibility' => 'private',
+            'throw' => false,
+        ],
+
         'submissions' => [
             'driver' => 'local',
             'root' => storage_path('app/submissions'),

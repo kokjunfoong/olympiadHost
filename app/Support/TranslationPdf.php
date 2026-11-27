@@ -5,11 +5,13 @@ namespace App\Support;
 use App\Models\QuestionTranslation;
 use App\Models\Translation;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 
-/** The stored PDF of one translated question; a final one carries a FINAL mark. */
+/** The stored PDF of one translated question; a final one carries a FINAL mark. Stored on a private disk. */
 final class TranslationPdf
 {
+    public const DISK = 'private_pdfs';
+
     public static function render(QuestionTranslation $questionTranslation): void
     {
         $pdf = Pdf::loadView('pdf_layouts/pdf_template_question', [
@@ -19,8 +21,7 @@ final class TranslationPdf
         ]);
 
         $pdfPath = 'pdfs/questions_translated/translation_'.$questionTranslation->id.'.pdf';
-        File::ensureDirectoryExists(dirname(public_path($pdfPath)));
-        $pdf->save(public_path($pdfPath));
+        Storage::disk(self::DISK)->put($pdfPath, $pdf->output());
 
         $questionTranslation->file_path = $pdfPath;
         $questionTranslation->save();
@@ -39,7 +40,7 @@ final class TranslationPdf
     {
         foreach (self::ofSection($translation, $sectionId) as $questionTranslation) {
             if ($questionTranslation->file_path) {
-                File::delete(public_path($questionTranslation->file_path));
+                Storage::disk(self::DISK)->delete($questionTranslation->file_path);
                 $questionTranslation->forceFill(['file_path' => null])->save();
             }
         }

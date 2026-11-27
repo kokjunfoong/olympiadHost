@@ -326,7 +326,7 @@ final class TournamentScenario
             $tid = $d['translation']->id;
             foreach (QuestionTranslation::where('translation_id', $tid)->get() as $qt) {
                 $c->send("{$d['code']} generates translation pdf {$qt->id}", $d['leader'], 'GET', "/translationPDF/{$qt->id}", expect: 302);
-                $path = public_path($qt->fresh()->file_path);
+                $path = \Illuminate\Support\Facades\Storage::disk(\App\Support\TranslationPdf::DISK)->path($qt->fresh()->file_path);
                 $this->must(is_file($path) && str_starts_with(file_get_contents($path), '%PDF'), "pdf of translation {$qt->id} missing");
             }
             foreach ($this->sections as $section) {

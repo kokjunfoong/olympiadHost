@@ -82,6 +82,7 @@ Route::middleware(['check.translation.delegation'])->group(function () {
     Route::get('/downloads/translations/{translationId}/sectionsTranslated', [DownloadController::class, 'sectionsTranslated'])->name('downloads.sectionsTranslated');
     Route::get('/downloads/translations/{translationId}/sections/{sectionId}', [PDFController::class, 'downloadTranslatedSectionPDF'])->name('downloads.downloadTranslatedPdf');
     Route::get('/translationPDF/{questionTranslationId}', [PDFController::class, 'translationPDF'])->name('translationPDF');
+    Route::get('/translationPDF/{questionTranslationId}/file', [PDFController::class, 'translationFile'])->name('translationPDF.file');
 });
 
 //Download untranslated
@@ -222,7 +223,10 @@ Route::get('/comments/categorize/{question_id}', [CommentsController::class, 'ca
 //PDF GENERATION
 Route::get('/questions/generate-pdf/{id}', [PDFController::class, 'generatePDF'])->name('questions.generate-pdf'); //pdf generation for specific questions
 Route::get('/pdfs/{filename}', function ($filename) {
-    // Resolve the path and refuse anything outside public/pdfs (blocks ../ traversal).
+    // Only master question and header/footer PDFs are shared; translation drafts live on a private disk.
+    // Resolve the path and refuse anything outside those folders (blocks ../ traversal).
+    $folder = strtok(ltrim(urldecode($filename), '/'), '/');
+    abort_unless(in_array($folder, ['questions', 'additions'], true), 404, 'File not found.');
     $base = realpath(public_path('pdfs'));
     $filePath = realpath($base . DIRECTORY_SEPARATOR . urldecode($filename));
 

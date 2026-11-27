@@ -52,3 +52,21 @@ test('translation html cannot break out of the editor textarea and is sanitised 
     $this->actingAs($leader)->put(route('translations.update', $this->qtA->id), ['content' => '<p><em>keep</em></p><img src=x onerror=alert(1)>']);
     expect($this->qtA->fresh()->content)->toContain('<em>keep</em>')->not->toContain('onerror');
 });
+
+// H1: a draft translation PDF must not be reachable by another delegation, via /pdfs or the public folder.
+test('translation pdfs are stored privately and served only to the delegation', function () {
+    \App\Support\TranslationPdf::render($this->qtA);
+    $path = $this->qtA->fresh()->file_path;
+    expect(file_exists(public_path($path)))->toBeFalse()
+        ->and(\Illuminate\Support\Facades\Storage::disk('private_pdfs')->exists($path))->toBeTrue();
+
+    $other = User::factory()->withoutRole()->create();
+    $other->grantRole('read-only', $this->dB);
+    $this->actingAs($other)->get('/'.$path)->assertNotFound();
+    $this->actingAs($other)->get(route('translationPDF.file', $this->qtA->id))->assertForbidden();
+
+    $own = User::factory()->withoutRole()->create();
+    $own->grantRole('read-only', $this->dA);
+    $r = $this->actingAs($own)->get(route('translationPDF.file', $this->qtA->id))->assertOk();
+    expect($r->headers->get('content-type'))->toBe('application/pdf');
+});

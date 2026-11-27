@@ -73,7 +73,7 @@
             <!-- Translation Section -->
             <section>
                 @if($questionTranslation->file_path)
-                    <iframe src="{{ asset($questionTranslation->file_path) }}" width="100%" height="600px" frameborder="0"></iframe>
+                    <iframe src="{{ route('translationPDF.file', ['questionTranslationId' => $questionTranslation->id]) }}" width="100%" height="600px" frameborder="0"></iframe>
                 @else
                     <!-- Optionally display a message or content if file_path is null -->
                     <p>No file available to display.</p>

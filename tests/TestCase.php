@@ -24,12 +24,14 @@ abstract class TestCase extends BaseTestCase
             }
         }
         $this->app->usePublicPath($this->publicDir);
+        config(['filesystems.disks.private_pdfs.root' => $this->publicDir.'-private']);
     }
 
     protected function tearDown(): void
     {
         if ($this->publicDir !== null) {
             File::deleteDirectory($this->publicDir);
+            File::deleteDirectory($this->publicDir.'-private');
         }
 
         parent::tearDown();

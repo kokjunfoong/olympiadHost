@@ -129,7 +129,7 @@ test('translation pdf is generated, stored and linked to the translation', funct
 
     $path = $this->qt->fresh()->file_path;
     expect($path)->toBe('pdfs/questions_translated/translation_' . $this->qt->id . '.pdf');
-    expect(str_starts_with(File::get(public_path($path)), '%PDF'))->toBeTrue();
+    expect(str_starts_with(\Illuminate\Support\Facades\Storage::disk('private_pdfs')->get($path), '%PDF'))->toBeTrue();
 });
 
 test('translation pdf 404s for an unknown translation', function () {
