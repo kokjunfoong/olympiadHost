@@ -22,3 +22,5 @@ yarn-error.log
 /public/pdfs/*
 !/public/pdfs/.gitkeep
 /public/uploads
+/storage/framework/phpstan
+coverage.xml
