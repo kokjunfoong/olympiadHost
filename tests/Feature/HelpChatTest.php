@@ -137,7 +137,7 @@ test('the rate limit stops the eleventh question within a minute', function () {
     expect($this->transport->calls)->toHaveCount(10)->and($chat->get('notice'))->toContain('too quickly');
 });
 
-test('a model on the allowlist is used and a tampered one is a 422 without a call', function () {
+test('a model on the allowlist is used and a tampered one shows a notice without a call', function () {
     AiFeatureModel::create(['feature' => 'help_chat', 'provider' => 'openai', 'model' => 'gpt-4o-mini', 'is_default' => true]);
     AiFeatureModel::create(['feature' => 'help_chat', 'provider' => 'anthropic', 'model' => 'claude-haiku-4-5']);
     $user = chatUser();
@@ -147,7 +147,7 @@ test('a model on the allowlist is used and a tampered one is a 422 without a cal
     expect($this->transport->calls[0]['model'])->toBe('claude-haiku-4-5');
 
     foreach (['openai|gpt-4o', 'nonsense', '|'] as $bad) {
-        Livewire::actingAs($user)->test(HelpChat::class)->set('model', $bad)->set('message', 'hi')->call('ask')->assertStatus(422);
+        Livewire::actingAs($user)->test(HelpChat::class)->set('model', $bad)->set('message', 'hi')->call('ask')->assertOk()->assertSee('That model is not approved')->assertSet('notice', 'That model is not approved for this feature. Please pick one from the list.');
     }
     expect($this->transport->calls)->toHaveCount(1);
 });
@@ -233,4 +233,18 @@ test('a provider failure shows a notice and keeps no broken history', function (
 
 test('clean drops control characters but keeps newlines', function () {
     expect(HelpChatPrompt::clean("a\x00b\r\nc\x1B[31m\u{FEFF}"))->toBe("ab\r\nc[31m");
+});
+
+test('the mobile menu and the chat button render outside the desktop-only link group', function () {
+    $html = $this->actingAs(chatUser())->get('/dashboard')->assertOk()->getContent();
+    $dom = new DOMDocument;
+    @$dom->loadHTML($html, LIBXML_NOERROR);
+    $xp = new DOMXPath($dom);
+    $inside = fn (string $q) => $xp->query("//nav//div[contains(concat(' ', normalize-space(@class), ' '), ' hidden ') and contains(@class, 'lg:flex')]$q")->length;
+
+    expect($xp->query('//nav//button[@aria-label="Menu"]')->length)->toBe(1);
+    expect($inside('//button[@aria-label="Menu"]'))->toBe(0);
+    expect($inside('//button[@aria-label="Help chat"]'))->toBe(0);
+    expect($xp->query('//nav//button[@aria-label="Help chat"]')->length)->toBe(1);
+    expect($html)->toContain('Log Out')->and($html)->toContain('lg:hidden');
 });

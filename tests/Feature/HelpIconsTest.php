@@ -133,3 +133,18 @@ test('the login page explains the test account request when it is enabled', func
 
     $this->get('/login')->assertOk()->assertSee(e(trans('help.login.request_test_account')), false);
 });
+
+test('the tooltip resets inherited table text styles and has a fixed width', function () {
+    $html = Blade::render('<th class="whitespace-nowrap uppercase tracking-wider"><x-help key="ai.model_picker" /></th>');
+
+    foreach (['whitespace-normal', 'normal-case', 'font-normal', 'tracking-normal', 'text-left', 'w-64', 'max-w-[calc(100vw-1rem)]'] as $class) {
+        expect($html)->toContain($class);
+    }
+});
+
+test('the adapters page marks the output price with a help icon', function () {
+    $host = User::factory()->create(['role_id' => 1]);
+
+    $this->actingAs($host)->get(route('ai.adapters'))->assertOk()
+        ->assertSee(e(trans('help.ai.model_output_price')), false);
+});
