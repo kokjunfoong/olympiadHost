@@ -45,9 +45,16 @@ class TranslationQuestionList extends Component
         ]);
     }
 
+    /** The question id comes from the client: refuse one outside this list's section, so its finality check is the right one. */
+    private function assertQuestionInSection($questionId): void
+    {
+        abort_unless(\App\Models\Question::whereKey($questionId)->where('section_id', $this->section->id)->exists(), 404);
+    }
+
     public function createTranslation($questionId)
     {
         $this->authorize('translate', $this->translation->delegation);
+        $this->assertQuestionInSection($questionId);
         abort_if($this->translation->isFinal($this->section->id), 403, 'This translation is final; reopen it to change it.');
         // Logic to create a new translation for the given question
         $translation = new QuestionTranslation();
@@ -67,6 +74,7 @@ class TranslationQuestionList extends Component
     public function deleteTranslation($questionId)
     {
         $this->authorize('translate', $this->translation->delegation);
+        $this->assertQuestionInSection($questionId);
         abort_if($this->translation->isFinal($this->section->id), 403, 'This translation is final; reopen it to change it.');
         // Find the question translation to delete
         $translation = QuestionTranslation::where('question_id', $questionId)
@@ -88,6 +96,7 @@ class TranslationQuestionList extends Component
     public function updateTranslation($questionId)
     {
         $this->authorize('translate', $this->translation->delegation);
+        $this->assertQuestionInSection($questionId);
         // Find the question translation for the given question ID and current translation ID
         $questionTranslation = QuestionTranslation::where('question_id', $questionId)
             ->where('translation_id', $this->translation->id)

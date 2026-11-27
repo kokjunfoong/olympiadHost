@@ -70,3 +70,29 @@ test('translation pdfs are stored privately and served only to the delegation', 
     $r = $this->actingAs($own)->get(route('translationPDF.file', $this->qtA->id))->assertOk();
     expect($r->headers->get('content-type'))->toBe('application/pdf');
 });
+
+// M3: a section-A list must not create or delete translations of a question in a finalised section B.
+test('the question list refuses a question from another section', function () {
+    $u = User::factory()->withoutRole()->create();
+    $u->grantRole('translator', $this->dA);
+    $this->tA->finalise($this->secB->id, $u);
+    $qtB = QuestionTranslation::factory()->create(['translation_id' => $this->tA->id, 'question_id' => $this->qB->id, 'content' => 'final B']);
+
+    \Livewire\Livewire::actingAs($u)->test(\App\Livewire\TranslationQuestionList::class, ['translation' => $this->tA, 'section' => $this->secA])
+        ->call('deleteTranslation', $this->qB->id)->assertStatus(404);
+    \Livewire\Livewire::actingAs($u)->test(\App\Livewire\TranslationQuestionList::class, ['translation' => $this->tA, 'section' => $this->secA])
+        ->call('createTranslation', $this->qB->id)->assertStatus(404);
+    expect(QuestionTranslation::find($qtB->id))->not->toBeNull()
+        ->and(QuestionTranslation::where('question_id', $this->qB->id)->count())->toBe(1);
+});
+
+// M4: a read-only user receives live poll pushes but still cannot run write actions.
+test('a read-only user gets the poll push but no write action', function () {
+    $ro = User::factory()->readOnly()->create();
+    $poll = \App\Models\Poll::factory()->create();
+    \Livewire\Livewire::actingAs($ro)->test(\App\Livewire\VotePoll::class, ['poll' => $poll])
+        ->dispatch('echo-private:polls,.VoteChanged', [])->assertOk();
+    \Livewire\Livewire::actingAs($ro)->test(\App\Livewire\TranslationQuestionList::class, ['translation' => $this->tA, 'section' => $this->secA])
+        ->call('deleteTranslation', $this->qA->id)->assertForbidden();
+    expect(QuestionTranslation::find($this->qtA->id))->not->toBeNull();
+});
