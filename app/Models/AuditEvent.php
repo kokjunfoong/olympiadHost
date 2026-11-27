@@ -23,9 +23,13 @@ class AuditEvent extends Model
         static::deleting(fn () => throw new \LogicException('Audit events are immutable.'));
     }
 
+    /** @return ImmutableBuilder<static> */
     public function newEloquentBuilder($query): ImmutableBuilder
     {
-        return new ImmutableBuilder($query);
+        /** @var ImmutableBuilder<static> $builder */
+        $builder = new ImmutableBuilder($query);
+
+        return $builder;
     }
 
     public function actor()

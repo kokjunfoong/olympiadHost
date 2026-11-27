@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class QuestionTranslation extends Model
 {
@@ -13,7 +14,8 @@ class QuestionTranslation extends Model
 
     protected $fillable = ['question_id', 'translation_id', 'content'];
 
-    public function question()
+    /** @return BelongsTo<Question, $this> */
+    public function question(): BelongsTo
     {
         return $this->belongsTo(Question::class);
     }
@@ -23,7 +25,8 @@ class QuestionTranslation extends Model
         return $this->translation->isFinal($this->question->section_id);
     }
 
-    public function translation()
+    /** @return BelongsTo<Translation, $this> */
+    public function translation(): BelongsTo
     {
         return $this->belongsTo(Translation::class);
     }

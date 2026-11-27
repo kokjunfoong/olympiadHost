@@ -4,6 +4,11 @@ namespace App\Models\Audit;
 
 use Illuminate\Database\Eloquent\Builder;
 
+/**
+ * @template TModel of \Illuminate\Database\Eloquent\Model
+ *
+ * @extends Builder<TModel>
+ */
 class ImmutableBuilder extends Builder
 {
     public function update(array $values)

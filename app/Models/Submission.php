@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Section;
 use App\Models\Student;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Submission extends Model
@@ -13,17 +14,20 @@ class Submission extends Model
 
     protected $fillable = ['student_id', 'section_id', 'file', 'disk', 'pages', 'uploaded_by'];
 
-    public function student()
+    /** @return BelongsTo<Student, $this> */
+    public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
     }
 
-    public function section()
+    /** @return BelongsTo<Section, $this> */
+    public function section(): BelongsTo
     {
         return $this->belongsTo(Section::class);
     }
 
-    public function uploader()
+    /** @return BelongsTo<User, $this> */
+    public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'uploaded_by');
     }

@@ -6,6 +6,8 @@ use App\Models\Mark;
 use App\Models\Delegation;
 use App\Models\Submission;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Student extends Model
@@ -22,12 +24,14 @@ class Student extends Model
         'serialNo',
     ];
 
-    public function delegation()
+    /** @return BelongsTo<Delegation, $this> */
+    public function delegation(): BelongsTo
     {
         return $this->belongsTo(Delegation::class);
     }
 
-    public function submissions()
+    /** @return HasMany<Submission, $this> */
+    public function submissions(): HasMany
     {
         return $this->hasMany(Submission::class);
     }

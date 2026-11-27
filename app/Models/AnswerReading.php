@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** Audit of one AI reading of an answer sheet; marks are only written when the examiner submits. */
 class AnswerReading extends Model
@@ -17,12 +18,14 @@ class AnswerReading extends Model
 
     protected $casts = ['parsed' => 'array'];
 
-    public function submission()
+    /** @return BelongsTo<Submission, $this> */
+    public function submission(): BelongsTo
     {
         return $this->belongsTo(Submission::class);
     }
 
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }

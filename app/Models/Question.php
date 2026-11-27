@@ -5,6 +5,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Question extends Model
 {
@@ -12,17 +14,20 @@ class Question extends Model
 
     protected $casts = ['max_marks' => 'float'];
 
-    public function section()
+    /** @return BelongsTo<Section, $this> */
+    public function section(): BelongsTo
     {
         return $this->belongsTo(Section::class);
     }
 
-    public function comments()
+    /** @return HasMany<Comment, $this> */
+    public function comments(): HasMany
     {
         return $this->hasMany(Comment::class);
     }
 
-    public function translations()
+    /** @return HasMany<QuestionTranslation, $this> */
+    public function translations(): HasMany
     {
         return $this->hasMany(QuestionTranslation::class);
     }

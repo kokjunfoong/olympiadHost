@@ -115,6 +115,7 @@ class TranslationCompare extends Component
         $i = array_search($key, array_column($this->columns, 'key'), true);
 
         $skip = null;
+        $choice = null;
         if ($qt->isFinal()) {
             $skip = 'This translation is final; reopen it to change it.';
         } elseif ($refusal = $limits->costRefusal(auth()->user())) {

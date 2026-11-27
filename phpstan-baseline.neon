@@ -13,40 +13,10 @@ parameters:
 			path: app/Ai/ModelCatalog.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Submission\:\:\$student\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/AnswerReadingController.php
-
-		-
-			message: '#^Relation ''student'' is not found in App\\Models\\Submission model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/AnswerReadingController.php
-
-		-
 			message: '#^Parameter \#1 \$user of class Illuminate\\Auth\\Events\\Verified constructor expects Illuminate\\Contracts\\Auth\\MustVerifyEmail, App\\Models\\User\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/Auth/VerifyEmailController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Question\:\:\$comments\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/CommentsController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\QuestionTranslation\:\:\$question\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/PDFController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\QuestionTranslation\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\QuestionTranslation\>\:\:\$question\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/PDFController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Section\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Section\>\:\:\$questions\.$#'
@@ -65,36 +35,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 2
 			path: app/Http/Controllers/PDFController.php
-
-		-
-			message: '#^Relation ''delegation'' is not found in App\\Models\\Student model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/StudentController.php
-
-		-
-			message: '#^Relation ''section'' is not found in App\\Models\\Submission model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/SubmissionsController.php
-
-		-
-			message: '#^Relation ''student'' is not found in App\\Models\\Submission model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/SubmissionsController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\QuestionTranslation\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\QuestionTranslation\>\:\:\$question\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/TranslationController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\QuestionTranslation\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\QuestionTranslation\>\:\:\$translation\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/TranslationController.php
 
 		-
 			message: '#^Method App\\Http\\Controllers\\TranslationController\:\:create\(\) should return Illuminate\\Http\\Response but returns Illuminate\\View\\View\.$#'
@@ -133,12 +73,6 @@ parameters:
 			path: app/Http/Controllers/VotingController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\QuestionTranslation\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\QuestionTranslation\>\:\:\$translation\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Middleware/CheckTranslationDelegation.php
-
-		-
 			message: '#^Parameter \#1 \$view of function view expects view\-string\|null, string given\.$#'
 			identifier: argument.type
 			count: 1
@@ -149,30 +83,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Livewire/Sections.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\QuestionTranslation\:\:\$question\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Livewire/TranslationEditor.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\QuestionTranslation\:\:\$translation\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/TranslationEditor.php
-
-		-
-			message: '#^Relation ''question'' is not found in App\\Models\\QuestionTranslation model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Livewire/TranslationQuestionList.php
-
-		-
-			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(string\)\: bool\)\|null, ''strlen'' given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/Option.php
 
 		-
 			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\User\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
@@ -201,24 +111,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Option\:\:\$votes\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Support/Simulation/TournamentScenario.php
-
-		-
-			message: '#^Binary operation "\+" between 0\|array\<int, int\> and 1 results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Support/Simulation/TournamentScenario.php
-
-		-
-			message: '#^Cannot use \+\+ on array\<int, int\>\.$#'
-			identifier: postInc.type
-			count: 1
-			path: app/Support/Simulation/TournamentScenario.php
-
-		-
-			message: '#^Cannot use \-\- on array\<int, int\>\.$#'
-			identifier: postDec.type
 			count: 1
 			path: app/Support/Simulation/TournamentScenario.php
 

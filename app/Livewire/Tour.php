@@ -13,16 +13,14 @@ class Tour extends Component
 {
     public function complete(): void
     {
-        $user = auth()->user();
-        abort_unless($user, 403);
+        $user = auth()->user() ?? abort(403);
 
         $user->forceFill(['tour_version' => (int) config('olym.tour_version', 1), 'tour_completed_at' => now()])->save();
     }
 
     public function restart(): void
     {
-        $user = auth()->user();
-        abort_unless($user, 403);
+        $user = auth()->user() ?? abort(403);
 
         $user->forceFill(['tour_version' => null, 'tour_completed_at' => null])->save();
     }

@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Translation extends Model
 {
@@ -30,7 +32,8 @@ class Translation extends Model
         return $ids === null ? $query : $query->whereIn('delegation_id', $ids);
     }
 
-    public function finalisations()
+    /** @return HasMany<TranslationFinalisation, $this> */
+    public function finalisations(): HasMany
     {
         return $this->hasMany(TranslationFinalisation::class);
     }
@@ -68,7 +71,8 @@ class Translation extends Model
         return $this->finalisations()->where('section_id', $sectionId)->delete() > 0;
     }
 
-    public function delegation()
+    /** @return BelongsTo<Delegation, $this> */
+    public function delegation(): BelongsTo
     {
         return $this->belongsTo(Delegation::class);
     }
