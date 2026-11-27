@@ -106,3 +106,10 @@ test('https is forced only for an https APP_URL unless FORCE_HTTPS says otherwis
         ->and($f('false', 'https://olymp.example'))->toBeFalse()
         ->and($f(false, 'https://olymp.example'))->toBeFalse();
 });
+
+// L8: the read-only guard lets through the Livewire update route by name, not any path ending in livewire/update.
+test('a read-only user cannot post to a path that merely ends in livewire/update', function () {
+    $ro = User::factory()->readOnly()->create();
+    \Illuminate\Support\Facades\Route::middleware('web')->post('/evil/livewire/update', fn () => 'wrote')->name('evil');
+    $this->actingAs($ro)->post('/evil/livewire/update')->assertForbidden();
+});
