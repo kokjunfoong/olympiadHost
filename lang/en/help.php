@@ -17,7 +17,7 @@ return [
         'all_students' => 'Lists every student with their delegation and serial number. The button is shown with the manage-exam permission.',
         'all_delegations' => 'Lists the delegations (countries or teams) and lets you add or remove them. Needs the manage-exam permission.',
         'manage_users' => 'Opens the user list where accounts are created, deleted and given grants. Needs the manage-users permission.',
-        'ai_settings' => 'Opens the AI provider and model settings for the translation, critique and comment grouping features. Needs the manage-users permission.',
+        'ai_settings' => 'Opens the AI provider and model settings for the translation, critique, comment grouping and help chat features. Needs the manage-users permission.',
     ],
 
     'questions' => [
@@ -157,6 +157,12 @@ return [
         'save_allowlist' => 'Saves the approved models and the default for this feature only.',
         'models_catalog' => 'Every AI model the server offers, its price and which features may use it. Default marks the model preselected for that feature.',
         'model_picker' => 'Choose which approved AI model answers this request. The host decides which models are offered; the first one is the default.',
+    ],
+
+    'help_chat' => [
+        'panel' => 'Ask in your own words how to do something on this site. It answers from the site help texts and your own permissions, and it cannot change anything for you.',
+        'model' => 'Which approved AI model answers your questions. The host chooses which models are offered.',
+        'clear' => 'Forgets this conversation. It is kept only for your current sign-in, never saved in the database.',
     ],
 
     'login' => [

@@ -63,6 +63,12 @@ new class extends Component {
                         </div>
                     </div>
 
+                    @if (\App\Livewire\HelpChat::visibleTo(auth()->user()))
+                        <div class="flex items-center ms-auto sm:ms-6">
+                            <livewire:help-chat :page="request()->route()?->getName()" />
+                        </div>
+                    @endif
+
                     <!-- Settings Dropdown -->
                     <div class="hidden sm:flex sm:items-center sm:ms-6">
                         <x-dropdown align="right" width="48">

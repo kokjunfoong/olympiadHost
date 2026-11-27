@@ -1,0 +1,62 @@
+<div x-data="{ open: false }" @keydown.escape.window="open = false" class="flex items-center">
+    <button type="button" @click="open = true" aria-label="{{ __('Help chat') }}" :aria-expanded="open.toString()"
+        class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.84 8.84 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7z" clip-rule="evenodd" />
+        </svg>
+        <span class="hidden md:inline">{{ __('Help') }}</span>
+    </button>
+
+    <div x-show="open" x-cloak style="display: none;" class="fixed inset-0 z-40 bg-black/30" @click="open = false"></div>
+    <aside x-show="open" x-cloak style="display: none;" role="dialog" aria-modal="true" aria-labelledby="help-chat-title"
+        class="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col bg-white shadow-xl dark:bg-gray-800">
+        <div class="flex items-center justify-between border-b px-4 py-3 dark:border-gray-700">
+            <h2 id="help-chat-title" class="font-semibold text-gray-800 dark:text-gray-200">
+                {{ __('How do I use this site?') }} <x-help key="help_chat.panel" />
+            </h2>
+            <button type="button" @click="open = false" aria-label="{{ __('Close') }}" class="text-gray-500 hover:text-gray-700">&times;</button>
+        </div>
+
+        <div class="flex-1 space-y-3 overflow-y-auto px-4 py-3 text-sm" aria-live="polite">
+            @forelse ($history as $turn)
+                @if ($turn['role'] === 'user')
+                    <div class="ml-8 whitespace-pre-wrap rounded-lg bg-indigo-50 px-3 py-2 text-gray-800 dark:bg-indigo-900/40 dark:text-gray-100">{{ $turn['text'] }}</div>
+                @else
+                    <div class="mr-8 rounded-lg bg-gray-100 px-3 py-2 text-gray-800 dark:bg-gray-700 dark:text-gray-100">{!! \App\Ai\HelpChat\ReplyFormatter::toHtml($turn['text']) !!}</div>
+                @endif
+            @empty
+                <p class="text-gray-500">{{ __('Ask how to do something on this site, for example "How do I start a translation?". The assistant only explains; it cannot change anything for you.') }}</p>
+            @endforelse
+            @if ($notice)
+                <p class="rounded bg-yellow-50 px-3 py-2 text-yellow-800">{{ $notice }}</p>
+            @endif
+        </div>
+
+        <form wire:submit="ask" class="space-y-2 border-t px-4 py-3 dark:border-gray-700">
+            @if ($models->count() > 1)
+                <label class="inline-flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
+                    <span>{{ __('Model') }}</span>
+                    <select wire:model="model" class="rounded border-gray-300 text-xs">
+                        @foreach ($models as $row)
+                            <option value="{{ $row->provider.'|'.$row->model }}">{{ ($adapters[$row->provider] ?? $row->provider).' / '.$row->model }}</option>
+                        @endforeach
+                    </select>
+                    <x-help key="help_chat.model" />
+                </label>
+            @endif
+            <textarea wire:model="message" rows="3" maxlength="{{ config('ai.help_chat.max_chars') }}" aria-label="{{ __('Your question') }}"
+                class="w-full rounded border-gray-300 text-sm dark:bg-gray-900 dark:text-gray-100"
+                @keydown.enter="if (! $event.shiftKey) { $event.preventDefault(); $wire.ask(); }"></textarea>
+            <div class="flex items-center justify-between">
+                <span>
+                    <button type="button" wire:click="clear" class="text-xs text-gray-500 hover:text-gray-700">{{ __('Clear') }}</button>
+                    <x-help key="help_chat.clear" />
+                </span>
+                <button type="submit" wire:loading.attr="disabled" class="rounded-lg bg-indigo-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">
+                    <span wire:loading.remove wire:target="ask">{{ __('Ask') }}</span>
+                    <span wire:loading wire:target="ask">{{ __('Thinking...') }}</span>
+                </button>
+            </div>
+        </form>
+    </aside>
+</div>

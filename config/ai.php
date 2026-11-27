@@ -45,6 +45,26 @@ return [
             'fallback_provider' => env('AI_COMMENT_GROUPING_FALLBACK_PROVIDER', 'none'),
             'fallback_model' => env('AI_COMMENT_GROUPING_FALLBACK_MODEL', ''),
         ],
+        'help_chat' => [
+            'label' => 'Help chat',
+            'provider' => env('AI_HELP_CHAT_PROVIDER', 'none'),
+            'model' => env('AI_HELP_CHAT_MODEL', 'gpt-4o-mini'),
+            'temperature' => (float) env('AI_HELP_CHAT_TEMPERATURE', 0.2),
+            'max_tokens' => (int) env('AI_HELP_CHAT_MAX_TOKENS', 800),
+            'fallback_provider' => env('AI_HELP_CHAT_FALLBACK_PROVIDER', 'none'),
+            'fallback_model' => env('AI_HELP_CHAT_FALLBACK_MODEL', ''),
+        ],
+    ],
+
+    // Limits of the "how do I use this site" chat. Every limit is checked before any provider call.
+    'help_chat' => [
+        'max_chars' => (int) env('AI_HELP_CHAT_MAX_CHARS', 1000),
+        'per_minute' => (int) env('AI_HELP_CHAT_PER_MINUTE', 10),
+        'history_turns' => (int) env('AI_HELP_CHAT_HISTORY_TURNS', 6),
+        // Input plus output tokens one user may spend on the chat per day.
+        'daily_tokens_per_user' => (int) env('AI_HELP_CHAT_DAILY_TOKENS', 40000),
+        // USD the chat may cost per day across all users; 0 turns the cap off.
+        'daily_cost_cap' => (float) env('AI_HELP_CHAT_DAILY_COST_CAP', 2.00),
     ],
 
     // Models each adapter offers; the host approves a subset per feature on /admin/ai/adapters.

@@ -38,11 +38,22 @@ class AppServiceProvider extends ServiceProvider
         // lets the shared livewire/update endpoint through for this check).
         \Livewire\on('call', function ($component, string $method) {
             $user = auth()->user();
-            if ($user && $user->isReadOnly() && ! in_array($method, self::READ_ONLY_LIVEWIRE_ACTIONS, true)) {
+            if ($user && $user->isReadOnly()
+                && ! in_array($method, self::READ_ONLY_LIVEWIRE_ACTIONS, true)
+                && ! in_array($method, self::READ_ONLY_COMPONENT_ACTIONS[$component::class] ?? [], true)) {
                 abort(403, 'This account is read-only.');
             }
         });
     }
 
     public const READ_ONLY_LIVEWIRE_ACTIONS = ['logout', '$refresh', '$set'];
+
+    /**
+     * Actions allowed to read-only users on one component only, so a same-named
+     * write action elsewhere stays refused. The help chat only answers questions:
+     * it writes nothing but its session history and an ai_usage_logs row.
+     */
+    public const READ_ONLY_COMPONENT_ACTIONS = [
+        \App\Livewire\HelpChat::class => ['ask', 'clear'],
+    ];
 }
