@@ -392,3 +392,19 @@ test('all migrations run up and roll back fully on a fresh sqlite file', functio
         @unlink($file);
     }
 });
+
+// L7: a test account whose expiry passed is logged out on its next request, before the sweep deletes it.
+test('an expired test account with a live session is logged out and sent to the login page', function () {
+    $u = User::factory()->withoutRole()->create();
+    $u->grantRole('leader', $this->dA);
+    $u->forceFill(['expires_at' => now()->addHour()])->save();
+    $this->actingAs($u)->get('/dashboard')->assertOk();
+
+    $this->travel(2)->hours();
+    $this->get('/dashboard')->assertRedirect(route('login'))->assertSessionHas('status', 'Your test account has expired.');
+    $this->assertGuest();
+    $this->get(route('login'))->assertSee('Your test account has expired.');
+
+    $this->actingAs($u)->postJson(route('comments.store', $this->qA->id), ['content' => 'x'])->assertUnauthorized();
+    expect(Comment::count())->toBe(0);
+});
