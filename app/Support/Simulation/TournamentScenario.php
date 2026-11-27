@@ -352,7 +352,8 @@ final class TournamentScenario
         $this->c->livewire("{$d['code']} compares two models on a draft", $d['leader'], TranslationCompare::class, ['questionTranslationId' => $qt->id], function ($t) {
             $t->set('selected', ['openai|gpt-4o-mini', 'anthropic|claude-haiku-4-5'])->call('start')->call('step')->call('step')->call('use', 1);
             $this->must(str_contains($t->html(), 'Comparison finished') && str_contains($t->html(), '&lt;p&gt;AI translated text') && ! str_contains($t->html(), '<p>AI translated text'), 'comparison did not finish or leaked unescaped markup');
-            $t->assertDispatched('compare-use', text: self::AI_TEXT);
+            $used = collect(data_get($t->effects, 'dispatches'))->first(fn ($e) => $e['name'] === 'compare-use');
+            $this->must($used !== null && ($used['params']['text'] ?? null) === self::AI_TEXT, 'using a model output did not dispatch compare-use with its text');
         });
 
         $this->must(AuditEvent::where('action', 'ai.compare')->count() === $audits + 1, 'comparison was not audited');
