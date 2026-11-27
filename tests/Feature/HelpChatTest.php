@@ -112,13 +112,13 @@ test('limits refuse with a friendly notice and no transport call', function (Clo
     'too long' => [fn () => null, str_repeat('a', 1001), 'under 1000 characters'],
     'empty' => [fn () => null, "  \x01 ", 'type a question'],
     'rate limit' => [fn ($u) => RateLimiter::increment('help-chat:'.$u->id, 60, 10), 'hi', 'too quickly'],
-    'daily tokens' => [fn ($u) => AiUsageLog::create(['feature' => 'help_chat', 'provider' => 'openai', 'model' => 'gpt-4o-mini', 'input_tokens' => 39000, 'output_tokens' => 1000, 'duration_ms' => 1, 'success' => true, 'user_id' => $u->id]), 'hi', 'allowance for today'],
+    'daily tokens' => [fn ($u) => AiUsageLog::create(['feature' => 'help_chat', 'provider' => 'openai', 'model' => 'gpt-4o-mini', 'input_tokens' => 149000, 'output_tokens' => 1000, 'duration_ms' => 1, 'success' => true, 'user_id' => $u->id]), 'hi', 'allowance for today'],
     'global cost' => [fn () => AiUsageLog::create(['feature' => 'help_chat', 'provider' => 'openai', 'model' => 'gpt-4o-mini', 'input_tokens' => 1, 'output_tokens' => 1, 'duration_ms' => 1, 'cost' => 2.5, 'success' => true, 'user_id' => User::factory()->create()->id]), 'hi', 'daily limit for everyone'],
 ]);
 
 test('yesterday usage and other features do not count against the chat limits', function () {
     $user = chatUser();
-    $row = ['provider' => 'openai', 'model' => 'gpt-4o-mini', 'input_tokens' => 50000, 'output_tokens' => 0, 'duration_ms' => 1, 'cost' => 9, 'success' => true, 'user_id' => $user->id];
+    $row = ['provider' => 'openai', 'model' => 'gpt-4o-mini', 'input_tokens' => 500000, 'output_tokens' => 0, 'duration_ms' => 1, 'cost' => 9, 'success' => true, 'user_id' => $user->id];
     AiUsageLog::create(['feature' => 'translation'] + $row);
     AiUsageLog::create(['feature' => 'help_chat'] + $row)->forceFill(['created_at' => now()->subDay()])->save();
 

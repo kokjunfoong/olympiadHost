@@ -61,8 +61,9 @@ return [
         'max_chars' => (int) env('AI_HELP_CHAT_MAX_CHARS', 1000),
         'per_minute' => (int) env('AI_HELP_CHAT_PER_MINUTE', 10),
         'history_turns' => (int) env('AI_HELP_CHAT_HISTORY_TURNS', 6),
-        // Input plus output tokens one user may spend on the chat per day.
-        'daily_tokens_per_user' => (int) env('AI_HELP_CHAT_DAILY_TOKENS', 40000),
+        // Input plus output tokens one user may spend on the chat per day. Each question
+        // resends the ~5k-token grounding prompt, so this is roughly 25 questions.
+        'daily_tokens_per_user' => (int) env('AI_HELP_CHAT_DAILY_TOKENS', 150000),
         // USD the chat may cost per day across all users; 0 turns the cap off.
         'daily_cost_cap' => (float) env('AI_HELP_CHAT_DAILY_COST_CAP', 2.00),
     ],
