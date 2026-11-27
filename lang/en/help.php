@@ -108,6 +108,22 @@ return [
         'reading_save' => 'Saves these marks for this student exactly as the Save Marks button on the marking table does, with the same checks.',
     ],
 
+    'results' => [
+        'visibility' => 'The host sees every mark at any time. Before the results are published a delegation sees only its own students and only the sections already moderated, ranked among themselves; after publishing everyone with the view permission sees the full ranking.',
+        'rank' => 'Students with the same total share a rank and the next rank is skipped (1, 2, 2, 4). Students without any mark in what is shown are listed without a rank.',
+        'percent' => 'Marks on questions with a known maximum divided by the sum of those maximums. Questions without a maximum count in the total but not in the percentage.',
+        'provisional' => 'Provisional means the results are not published or a section of this delegation is not moderated yet, so a mark may still change.',
+        'filter' => 'Narrow the table to one delegation, or score by a single section. You can only choose delegations you are allowed to see.',
+        'summary' => 'Per delegation: students listed, how many have marks, the average total of those and the best total.',
+        'medals' => 'Optional cut-offs: each share is a part of the ranked students (default gold 8%, silver 17%, bronze 25%), counted cumulatively from the top. A tie on a boundary gets the better medal; an honourable mention is full marks on a question with a known maximum. Needs the manage-exam permission.',
+        'medal_column' => 'Medal worked out from the rank and the cut-offs below. Shown only to the host or after publishing.',
+        'publish' => 'Makes the full ranking visible to everyone with the view permission. Every delegation and section must be moderated, or you confirm an override with a reason; the action is recorded. Needs the manage-exam permission.',
+        'unpublish' => 'Hides the full ranking again so delegations see only their own moderated sections. A reason is required and recorded. Needs the manage-exam permission.',
+        'export_csv' => 'Downloads the table as it is shown to you, with the same visibility and filters. Text cells that could run as a spreadsheet formula get a leading apostrophe.',
+        'export_pdf' => 'Downloads a printable results sheet with the same visibility and filters as the table.',
+        'history' => 'Who published or hid the results and when, with the reason given.',
+    ],
+
     'downloads' => [
         'select_language' => 'Pick the original paper or a translation. You only see translations of delegations you belong to, unless you have a global translate grant.',
         'untranslated' => 'Opens the original, untranslated exam sections for download.',

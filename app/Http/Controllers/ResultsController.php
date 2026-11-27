@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ResultsPublicationEvent;
+use App\Support\Results\MedalRules;
+use App\Support\Results\ResultsBoard;
+use App\Support\Results\ResultsExport;
+use App\Support\Results\ResultsPublication;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class ResultsController extends Controller
+{
+    public function index(Request $request)
+    {
+        $board = ResultsBoard::build($request->user(), $this->options($request));
+        $events = $board['host'] ? ResultsPublicationEvent::with('user')->latest('id')->limit(10)->get() : collect();
+        $pending = $board['host'] && ! $board['published'] ? ResultsPublication::pending() : [];
+
+        return view('results.index', ['board' => $board, 'events' => $events, 'pending' => $pending, 'query' => $request->only(['delegation', 'section', 'sort', 'dir'])]);
+    }
+
+    public function csv(Request $request)
+    {
+        $board = ResultsBoard::build($request->user(), $this->options($request));
+
+        return response(ResultsExport::csv($board), 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="results.csv"',
+        ]);
+    }
+
+    public function pdf(Request $request)
+    {
+        $board = ResultsBoard::build($request->user(), $this->options($request));
+
+        return Pdf::loadView('results.pdf', ['board' => $board])->setPaper('a4', 'landscape')->download('results.pdf');
+    }
+
+    public function publish(Request $request)
+    {
+        $data = $request->validate(['reason' => 'nullable|string|max:250']);
+        $error = ResultsPublication::publish($request->user(), $data['reason'] ?? null);
+
+        return redirect()->route('results.index')->with($error ? 'error' : 'success', $error ?? 'The results are published.');
+    }
+
+    public function unpublish(Request $request)
+    {
+        $data = $request->validate(['reason' => 'required|string|min:3|max:250']);
+        $error = ResultsPublication::unpublish($request->user(), $data['reason']);
+
+        return redirect()->route('results.index')->with($error ? 'error' : 'success', $error ?? 'The results are hidden again.');
+    }
+
+    public function medals(Request $request)
+    {
+        $data = $request->validate([
+            'enabled' => 'sometimes|boolean',
+            'gold' => 'required|numeric|min:0|max:100',
+            'silver' => 'required|numeric|min:0|max:100',
+            'bronze' => 'required|numeric|min:0|max:100',
+            'honourable_mention' => 'sometimes|boolean',
+        ]);
+        if ($data['gold'] + $data['silver'] + $data['bronze'] > 100) {
+            return back()->withErrors(['gold' => 'The three shares together cannot be more than 100 percent.'])->withInput();
+        }
+        MedalRules::save([
+            'enabled' => $request->boolean('enabled'), 'gold' => (float) $data['gold'], 'silver' => (float) $data['silver'],
+            'bronze' => (float) $data['bronze'], 'honourable_mention' => $request->boolean('honourable_mention'),
+        ]);
+
+        return redirect()->route('results.index')->with('success', 'Medal rules saved.');
+    }
+
+    private function options(Request $request): array
+    {
+        $data = $request->validate([
+            'delegation' => 'nullable|integer|min:1',
+            'section' => 'nullable|integer|min:1',
+            'sort' => ['nullable', Rule::in(ResultsBoard::SORTS)],
+            'dir' => ['nullable', Rule::in(['asc', 'desc'])],
+        ]);
+
+        return array_map(fn ($v) => $v === null || $v === '' ? null : $v, $data);
+    }
+}

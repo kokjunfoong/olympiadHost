@@ -44,6 +44,9 @@ new class extends Component {
                     <x-nav-link :href="route('moderation.index')" :active="request()->routeIs('moderation*')" wire:navigate>
                         {{ __('Moderation') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('results.index')" :active="request()->routeIs('results*')" wire:navigate>
+                        {{ __('Results') }}
+                    </x-nav-link>
                     <x-nav-link :href="route('downloads.translations')" :active="request()->routeIs('downloads*')" wire:navigate>
                         {{ __('Downloads') }}
                     </x-nav-link>
@@ -126,6 +129,9 @@ new class extends Component {
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('moderation.index')" :active="request()->routeIs('moderation*')" wire:navigate>
                     {{ __('Moderation') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('results.index')" :active="request()->routeIs('results*')" wire:navigate>
+                    {{ __('Results') }}
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('downloads.translations')" :active="request()->routeIs('downloads*')" wire:navigate>
                     {{ __('Downloads') }}

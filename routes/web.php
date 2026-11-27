@@ -13,6 +13,7 @@ use App\Http\Controllers\CommentsController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\QuestionsController;
 use App\Http\Controllers\ModerationController;
+use App\Http\Controllers\ResultsController;
 use App\Http\Controllers\ImageUploadController;
 use App\Http\Controllers\SubmissionsController;
 use App\Http\Controllers\AnswerReadingController;
@@ -191,6 +192,16 @@ Route::post('moderation/{delegation_id}/{section_id}/unlock', [ModerationControl
 Route::post('moderation/{delegation_id}/{section_id}/read/{submission}', [AnswerReadingController::class, 'read'])->name('moderation.readSheet')->middleware('can:grade,delegation_id')->whereNumber(['delegation_id', 'section_id', 'submission']);
 Route::get('moderation/{delegation_id}/{section_id}/readings/{reading}', [AnswerReadingController::class, 'review'])->name('moderation.reading')->middleware('can:grade,delegation_id')->whereNumber(['delegation_id', 'section_id', 'reading']);
 
+
+//results
+Route::get('results', [ResultsController::class, 'index'])->name('results.index');
+Route::get('results/export.csv', [ResultsController::class, 'csv'])->name('results.csv');
+Route::get('results/export.pdf', [ResultsController::class, 'pdf'])->name('results.pdf');
+Route::middleware(['can:manage-exam'])->group(function () {
+    Route::post('results/publish', [ResultsController::class, 'publish'])->name('results.publish');
+    Route::post('results/unpublish', [ResultsController::class, 'unpublish'])->name('results.unpublish');
+    Route::post('results/medals', [ResultsController::class, 'medals'])->name('results.medals');
+});
 
 Route::get('/submissionsf', [SubmissionsController::class, 'index'])->name('moderations.index');
 
