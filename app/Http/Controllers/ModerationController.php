@@ -71,6 +71,15 @@ class ModerationController extends Controller
                 ->with('error', 'No students selected.');
         }
 
+        $sectionQuestionIds = Question::where('section_id', $sectionId)->pluck('id')->all();
+        foreach ($students as $studentId) {
+            foreach (array_keys($validatedData['marks'][$studentId] ?? []) as $questionId) {
+                if (! in_array((int) $questionId, $sectionQuestionIds, true)) {
+                    return redirect()->back()->withErrors(['marks' => "Question $questionId is not part of this section."]);
+                }
+            }
+        }
+
         // Loop through selected students and save their marks
         foreach ($students as $studentId) {
             // Retrieve marks for the student for each question

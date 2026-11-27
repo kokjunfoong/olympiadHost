@@ -97,3 +97,17 @@ test('the moderation page lists the delegation students', function () {
         ->assertOk()
         ->assertSee($this->student->serialNo);
 });
+
+test('a mark for a question outside the section is rejected and nothing is stored', function () {
+    $otherSection = Section::factory()->create();
+    $foreign = QuestionFactory::new()->create(['section_id' => $otherSection->id]);
+
+    foreach ([$foreign->id, 999999] as $questionId) {
+        $this->actingAs($this->admin)->post($this->url, [
+            'students' => [$this->student->id],
+            'marks' => [$this->student->id => [$this->question->id => '4', $questionId => '5']],
+        ])->assertSessionHasErrors('marks');
+    }
+
+    expect(Mark::count())->toBe(0);
+});
