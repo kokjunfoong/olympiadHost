@@ -59,7 +59,9 @@ covered by 543 Pest tests and a whole-tournament simulation that drives the real
   all of it at `/admin/audit`, everyone sees their own at `/audit/mine`.
 - **Test-account provisioning**: visitors can ask for a temporary account; `olym:provision` creates a delegation and
   accounts with the requested permissions, limits requests per requester and per day, and a scheduled job expires them
-  (see [docs/test-accounts.md](docs/test-accounts.md)).
+  (see [docs/test-accounts.md](docs/test-accounts.md)). With `OLYM_TEAM_GENERATOR=true` the login page also offers
+  "Generate team accounts": a guest picks a country and gets a new delegation with a leader, a grader and a translator
+  (credentials shown once, AI features off, no expiry, one team per network per day).
 - **Tournament simulation**: `olym:simulate` runs a complete tournament (delegations, students, translations, voting,
   marking, optionally answer reading with a fake AI) through the real HTTP routes and checks that no request returns
   5xx, that permission refusals hold and that totals add up. `--ocr` adds the answer-sheet reading phase with a fake AI;

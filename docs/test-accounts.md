@@ -49,3 +49,14 @@ Success:
 ```
 
 Failure: `{"error":"message","code":2}` with the same exit code. The password appears only in this output; keep it just long enough to send the mail.
+
+## Generate team accounts (login page)
+
+Off by default; set `OLYM_TEAM_GENERATOR=true` for a demo. A guest picks a country from the `olym.provision.countries` list (checked again on the server) and presses the button. `TestAccountProvisioner::generateTeam()` then creates, under the same lock and numbering as `olym:provision` (next free number for that country, taken addresses skipped):
+
+- one delegation, for example `USA-12`, with its translation;
+- three accounts `usa-12-leader@…`, `usa-12-grader@…`, `usa-12-translator@…` holding the `leader`, `grader` and `translator` bundles on that delegation only.
+
+The emails, passwords, country, delegation code and login link are shown once in that response and never stored or sent back by Livewire. Generated teams have no expiry (`expires_at` stays null), so `olym:expire-test-accounts` keeps them. Their users have `users.ai_disabled` set: every AI feature is hidden and refused for them (`App\Ai\AiAccess`, checked by `AiClient::available()`, before every AI call and in `FeatureLimits::guarded()`).
+
+Limits: `OLYM_TEAM_GENERATOR_PER_IP` teams per IP per day (default 1, stored as a keyed hash of the IP in `test_account_requests.ip_hash`), the shared `OLYM_PROVISION_DAILY_CAP`, 5 attempts per minute per IP, and a honeypot field.

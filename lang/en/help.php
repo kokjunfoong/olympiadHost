@@ -214,6 +214,8 @@ return [
 
     'login' => [
         'request_test_account' => 'To get a temporary test account, email the address shown with your country code and the bundles or permissions you want from the lists. The account belongs to a new test delegation and expires after the number of days stated. Bundles and permissions that include set-questions, manage-exam or manage-users are not offered by default.',
+        'team_generator' => 'Creates a new test delegation for the country you choose, with three accounts: a leader, a grader and a translator. The emails and passwords are shown once, right after you generate them, so copy them before leaving the page. The accounts cannot use the AI features, and one team can be generated per network per day.',
+        'team_country' => 'The country of the new test delegation, as an ISO 3166-1 alpha-3 code such as USA. The delegation gets the next free number for that country, for example USA-12.',
     ],
 
     /*

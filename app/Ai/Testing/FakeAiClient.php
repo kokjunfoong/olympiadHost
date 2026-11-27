@@ -2,6 +2,7 @@
 
 namespace App\Ai\Testing;
 
+use App\Ai\AiAccess;
 use App\Ai\AiResult;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiFailed;
@@ -22,7 +23,8 @@ final class FakeAiClient implements AiClient
 
     public function available(string $feature): bool
     {
-        return array_key_exists($feature, $this->replies);
+        // Same per-user gate as ManagedAiClient, so controller tests see generated accounts refused.
+        return ! AiAccess::denied() && array_key_exists($feature, $this->replies);
     }
 
     public function text(string $feature, string $system, string $prompt, ?ModelChoice $choice = null): AiResult

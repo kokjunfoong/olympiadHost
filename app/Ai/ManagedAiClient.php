@@ -17,6 +17,9 @@ final class ManagedAiClient implements AiClient
 
     public function available(string $feature): bool
     {
+        if (AiAccess::denied()) {
+            return false;
+        }
         $vision = $this->settings->needsVision($feature);
         $attempts = $vision ? array_filter($this->settings->usableAttempts($feature), fn ($a) => $this->catalog()->isVision($a['provider'], $a['model'])) : $this->settings->usableAttempts($feature);
 
@@ -43,6 +46,9 @@ final class ManagedAiClient implements AiClient
 
     private function run(string $feature, ?ModelChoice $choice, bool $vision, Closure $call): AiResult
     {
+        if (AiAccess::denied()) {
+            throw new AiUnavailable(AiAccess::REFUSAL);
+        }
         $attempts = $this->settings->usableAttempts($feature);
         if ($choice !== null && ProviderKeys::isSet($choice->provider)) {
             $attempts = [$choice->attempt(), ...array_values(array_filter($attempts, fn ($a) => $a !== $choice->attempt()))];

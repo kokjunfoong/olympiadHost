@@ -61,6 +61,7 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
         'tour_completed_at' => 'datetime',
+        'ai_disabled' => 'boolean',
     ];
 
     public function needsTour(): bool

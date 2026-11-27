@@ -2,6 +2,9 @@
 
 use App\Livewire\Forms\LoginForm;
 use App\Providers\RouteServiceProvider;
+use App\Support\ProvisionException;
+use App\Support\TestAccountProvisioner;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
@@ -22,6 +25,53 @@ new #[Layout('layouts.guest')] class extends Component
         Session::regenerate();
 
         $this->redirectIntended(default: RouteServiceProvider::HOME, navigate: true);
+    }
+
+    public string $teamCountry = '';
+
+    // Honeypot: hidden from people, filled in by naive bots.
+    public string $website = '';
+
+    public ?string $teamNotice = null;
+
+    // Protected, so the passwords are rendered in this one response and never
+    // round-trip in the Livewire snapshot: they are shown exactly once.
+    protected ?array $generated = null;
+
+    public function generateTeam(TestAccountProvisioner $provisioner): void
+    {
+        abort_unless(config('olym.team_generator.enabled'), 404);
+        $this->teamNotice = null;
+
+        $ip = (string) request()->ip();
+        $key = 'team-generator:'.sha1($ip);
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            $this->teamNotice = __('Too many attempts. Please wait a minute and try again.');
+
+            return;
+        }
+        RateLimiter::hit($key, 60);
+
+        if ($this->website !== '') {
+            $this->teamNotice = __('Could not generate a team. Please try again later.');
+
+            return;
+        }
+
+        $this->validate(['teamCountry' => ['required', 'string', 'in:'.implode(',', (array) config('olym.provision.countries'))]], [], ['teamCountry' => __('country')]);
+
+        try {
+            $this->generated = $provisioner->generateTeam($this->teamCountry, $ip) + ['country' => $this->teamCountry];
+        } catch (ProvisionException $e) {
+            $this->teamNotice = in_array($e->getCode(), [TestAccountProvisioner::EXIT_IP_LIMIT, TestAccountProvisioner::EXIT_DAILY_CAP], true)
+                ? $e->getMessage()
+                : __('Could not generate a team. Please try again later.');
+        }
+    }
+
+    public function with(): array
+    {
+        return ['generated' => $this->generated];
     }
 }; ?>
 
@@ -69,6 +119,57 @@ new #[Layout('layouts.guest')] class extends Component
             </x-primary-button>
         </div>
     </form>
+
+    @if (config('olym.team_generator.enabled'))
+        <div id="team-generator" class="mt-6 p-4 text-sm text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-900 rounded-md">
+            <h2 class="font-semibold">{{ __('Generate team accounts') }} <x-help key="login.team_generator" /></h2>
+            @if ($generated)
+                <div id="team-credentials" role="status" class="mt-2">
+                    <p class="font-semibold text-red-700 dark:text-red-400">{{ __('Copy these now: they will not be shown again.') }}</p>
+                    <dl class="mt-2 grid grid-cols-[auto,1fr] gap-x-3 gap-y-1">
+                        <dt>{{ __('Country') }}</dt><dd><code>{{ $generated['country'] }}</code></dd>
+                        <dt>{{ __('Delegation') }}</dt><dd><code>{{ $generated['delegation'] }}</code></dd>
+                        <dt>{{ __('Log in at') }}</dt><dd><a class="underline" href="{{ $generated['login_url'] }}">{{ $generated['login_url'] }}</a></dd>
+                    </dl>
+                    <table class="mt-2 w-full text-left">
+                        <thead><tr><th>{{ __('Role') }}</th><th>{{ __('Email') }}</th><th>{{ __('Password') }}</th></tr></thead>
+                        <tbody>
+                            @foreach ($generated['accounts'] as $account)
+                                <tr>
+                                    <td>{{ implode(', ', $account['roles']) }}</td>
+                                    <td><code class="select-all">{{ $account['email'] }}</code></td>
+                                    <td><code class="select-all">{{ $account['password'] }}</code></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                    <p class="mt-2">{{ __('AI features are turned off for these accounts.') }}</p>
+                </div>
+            @else
+                <p class="mt-1">{{ __('Creates a new test delegation with a leader, a grader and a translator account. AI features are off for them.') }}</p>
+                <form wire:submit="generateTeam" class="mt-2">
+                    <div>
+                        <x-input-label for="team-country">{{ __('Country') }} <x-help key="login.team_country" /></x-input-label>
+                        <select wire:model="teamCountry" id="team-country" name="team_country" required class="block mt-1 w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 rounded-md shadow-sm">
+                            <option value="">{{ __('Choose a country') }}</option>
+                            @foreach ((array) config('olym.provision.countries') as $code)
+                                <option value="{{ $code }}">{{ $code }}</option>
+                            @endforeach
+                        </select>
+                        <x-input-error :messages="$errors->get('teamCountry')" class="mt-2" />
+                    </div>
+                    <div class="hidden" aria-hidden="true">
+                        <label for="team-website">Website</label>
+                        <input wire:model="website" id="team-website" name="website" type="text" tabindex="-1" autocomplete="off">
+                    </div>
+                    <x-primary-button class="mt-3" id="generate-team">{{ __('Generate team accounts') }}</x-primary-button>
+                </form>
+            @endif
+            @if ($teamNotice)
+                <p id="team-notice" class="mt-2 text-red-700 dark:text-red-400">{{ $teamNotice }}</p>
+            @endif
+        </div>
+    @endif
 
     @if (filled(config('olym.request_email')))
         <div id="request-test-account" class="mt-6 p-4 text-sm text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-900 rounded-md">

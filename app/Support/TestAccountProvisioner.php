@@ -22,6 +22,11 @@ final class TestAccountProvisioner
 
     public const EXIT_DAILY_CAP = 4;
 
+    public const EXIT_IP_LIMIT = 5;
+
+    /** The accounts of a generated team: email suffix => bundle. */
+    public const TEAM = ['leader' => 'leader', 'grader' => 'grader', 'translator' => 'translator'];
+
     /**
      * @return array{delegation: string, accounts: array<int, array{email: string, password: string, roles: string[]}>, expires_at: string, login_url: string}
      *
@@ -37,12 +42,40 @@ final class TestAccountProvisioner
             throw new ProvisionException($e->getMessage(), self::EXIT_INVALID);
         }
 
+        return $this->locked(fn () => $this->create($country, ['' => $parsed], $requester, null, false));
+    }
+
+    /**
+     * The login-page team generator: one new delegation of $country with a leader, a grader and a
+     * translator account, all with AI features off and no expiry (owner decision: generated teams are
+     * kept, so olym:expire-test-accounts and LogoutExpiredTestAccount leave them alone).
+     * $ip is hashed with the app key before it is stored.
+     *
+     * @return array{delegation: string, accounts: array<int, array{email: string, password: string, roles: string[]}>, expires_at: null, login_url: string}
+     *
+     * @throws ProvisionException
+     */
+    public function generateTeam(string $country, string $ip): array
+    {
+        try {
+            $country = TestAccountPolicy::country($country);
+        } catch (\InvalidArgumentException $e) {
+            throw new ProvisionException($e->getMessage(), self::EXIT_INVALID);
+        }
+        $accounts = array_map(fn (string $bundle) => ['bundles' => [$bundle], 'permissions' => []], self::TEAM);
+        $ipHash = hash_hmac('sha256', $ip, (string) config('app.key'));
+
+        return $this->locked(fn () => $this->create($country, $accounts, null, $ipHash, true));
+    }
+
+    private function locked(\Closure $create): array
+    {
         // One run at a time, so numbering and the limits cannot race; the unique
         // code and the retry below are the backstop where cache locks are per-host.
-        return Cache::lock('olym-provision', 30)->block(15, function () use ($country, $parsed, $requester) {
+        return Cache::lock('olym-provision', 30)->block(15, function () use ($create) {
             for ($attempt = 1; ; $attempt++) {
                 try {
-                    return DB::transaction(fn () => $this->create($country, $parsed, $requester));
+                    return DB::transaction($create);
                 } catch (UniqueConstraintViolationException $e) {
                     if ($attempt >= 5) {
                         throw new ProvisionException('Could not allocate a free delegation number.', self::EXIT_ERROR);
@@ -52,20 +85,21 @@ final class TestAccountProvisioner
         });
     }
 
-    private function create(string $country, array $parsed, ?string $requester): array
+    /** @param  array<string, array{bundles: string[], permissions: string[]}>  $accounts  email suffix ('' = none) => grants */
+    private function create(string $country, array $accounts, ?string $requester, ?string $ipHash, bool $generated): array
     {
-        $this->enforceLimits($requester);
+        $this->enforceLimits($requester, $ipHash);
 
         $number = max((int) config('olym.provision.first_number'), 1 + (int) Delegation::where('country_code', $country)->max('number'));
         // Never reuse an address someone already holds (e.g. a self-registered usa-10@...): skip to a number whose
-        // test address is free rather than failing or touching that account.
-        for ($skips = 0; $this->emailTaken($this->accountEmail("$country-$number")); $skips++) {
+        // test addresses are all free rather than failing or touching that account.
+        for ($skips = 0; $this->anyEmailTaken("$country-$number", array_keys($accounts)); $skips++) {
             if ($skips >= 50) {
                 throw new ProvisionException('No free test account address for this country.', self::EXIT_ERROR);
             }
             $number++;
         }
-        $expires = now()->addDays((int) config('olym.provision.ttl_days'));
+        $expires = $generated ? null : now()->addDays((int) config('olym.provision.ttl_days'));
 
         $delegation = Delegation::create([
             'name' => "$country $number (test)",
@@ -79,55 +113,73 @@ final class TestAccountProvisioner
         $delegation->forceFill(['expires_at' => $expires])->save();
         Translation::create(['language' => $country, 'delegation_id' => $delegation->id]);
 
-        $roles = array_merge($parsed['bundles'], $parsed['permissions']);
-        $password = Str::password(20, symbols: false);
-        $email = $this->accountEmail($delegation->code);
-        $user = User::create(['name' => "{$delegation->code} test account", 'email' => $email, 'password' => $password]);
-        $user->forceFill(['expires_at' => $expires])->save();
+        $out = $userIds = $allRoles = [];
+        foreach ($accounts as $suffix => $parsed) {
+            $roles = array_merge($parsed['bundles'], $parsed['permissions']);
+            $password = Str::password(20, symbols: false);
+            $email = $this->accountEmail($delegation->code, $suffix);
+            $name = $suffix === '' ? "{$delegation->code} test account" : "{$delegation->code} $suffix (test)";
+            $user = User::create(['name' => $name, 'email' => $email, 'password' => $password]);
+            $user->forceFill(['expires_at' => $expires, 'ai_disabled' => $generated])->save();
 
-        foreach ($parsed['bundles'] as $bundle) {
-            $user->grantRole($bundle, $delegation);
-        }
-        foreach ($parsed['permissions'] as $permission) {
-            $user->grantPermission($permission, $delegation);
-        }
-        if (! $parsed['bundles'] && ! in_array('view', $parsed['permissions'], true)) {
-            $user->grantPermission('view', $delegation);
+            foreach ($parsed['bundles'] as $bundle) {
+                $user->grantRole($bundle, $delegation);
+            }
+            foreach ($parsed['permissions'] as $permission) {
+                $user->grantPermission($permission, $delegation);
+            }
+            if (! $parsed['bundles'] && ! in_array('view', $parsed['permissions'], true)) {
+                $user->grantPermission('view', $delegation);
+            }
+
+            Audit::record('test_account.provision', 'user', $user->id, $delegation, null, [
+                'email' => $email, 'delegation' => $delegation->code, 'roles' => $roles, 'expires_at' => $expires?->toIso8601String(), 'requester' => $requester,
+            ] + ($generated ? ['origin' => 'team_generator'] : []));
+
+            $out[] = ['email' => $email, 'password' => $password, 'roles' => $roles];
+            $userIds[] = $user->id;
+            $allRoles = array_merge($allRoles, $roles);
         }
 
         TestAccountRequest::create([
             'requester' => $requester,
+            'ip_hash' => $ipHash,
             'country' => $country,
-            'permissions' => $roles,
+            'permissions' => array_values(array_unique($allRoles)),
             'delegation_code' => $delegation->code,
-            'user_ids' => [$user->id],
+            'user_ids' => $userIds,
             'expires_at' => $expires,
-        ]);
-
-        Audit::record('test_account.provision', 'user', $user->id, $delegation, null, [
-            'email' => $email, 'delegation' => $delegation->code, 'roles' => $roles, 'expires_at' => $expires->toIso8601String(), 'requester' => $requester,
         ]);
 
         return [
             'delegation' => $delegation->code,
-            'accounts' => [['email' => $email, 'password' => $password, 'roles' => $roles]],
-            'expires_at' => $expires->toIso8601String(),
+            'accounts' => $out,
+            'expires_at' => $expires?->toIso8601String(),
             'login_url' => route('login'),
         ];
     }
 
-    private function accountEmail(string $code): string
+    private function accountEmail(string $code, string $suffix = ''): string
     {
-        return strtolower($code).'@'.strtolower((string) config('olym.provision.account_domain'));
+        return strtolower($code).($suffix === '' ? '' : "-$suffix").'@'.strtolower((string) config('olym.provision.account_domain'));
     }
 
-    private function emailTaken(string $email): bool
+    /** @param  string[]  $suffixes */
+    private function anyEmailTaken(string $code, array $suffixes): bool
     {
-        return User::withoutGlobalScopes()->whereRaw('lower(email) = ?', [$email])->exists();
+        $emails = array_map(fn ($s) => $this->accountEmail($code, (string) $s), $suffixes);
+
+        return User::withoutGlobalScopes()->whereIn(DB::raw('lower(email)'), $emails)->exists();
     }
 
-    private function enforceLimits(?string $requester): void
+    private function enforceLimits(?string $requester, ?string $ipHash = null): void
     {
+        if ($ipHash !== null) {
+            $recent = TestAccountRequest::where('ip_hash', $ipHash)->where('created_at', '>', now()->subDay())->count();
+            if ($recent >= max(1, (int) config('olym.team_generator.per_ip_per_day'))) {
+                throw new ProvisionException('A team was already generated from your network today. Please try again tomorrow.', self::EXIT_IP_LIMIT);
+            }
+        }
         if ($requester !== null) {
             $recent = TestAccountRequest::where('requester', $requester)
                 ->where('created_at', '>', now()->subDays((int) config('olym.provision.requester_window_days')))

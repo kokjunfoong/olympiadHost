@@ -29,6 +29,14 @@ return [
         'scheme' => env('OLYM_LIVE_SCHEME', env('REVERB_SCHEME')),
     ],
 
+    // "Generate team accounts" on the login page: a guest gets a new test delegation of the chosen
+    // country with a leader, a grader and a translator (AI off, no expiry), shown once. Off unless
+    // turned on; the provision daily_cap below applies too.
+    'team_generator' => [
+        'enabled' => (bool) env('OLYM_TEAM_GENERATOR', false),
+        'per_ip_per_day' => (int) env('OLYM_TEAM_GENERATOR_PER_IP', 1),
+    ],
+
     'provision' => [
         'account_domain' => env('OLYM_TEST_ACCOUNT_DOMAIN', 'demo.test'),
         'ttl_days' => (int) env('OLYM_PROVISION_TTL_DAYS', 14),
