@@ -35,7 +35,11 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('ai_usage_logs', fn (Blueprint $table) => $table->dropColumn('chosen_by_user'));
+        // Index first: SQLite cannot drop a column an index still uses.
+        Schema::table('ai_usage_logs', function (Blueprint $table) {
+            $table->dropIndex(['chosen_by_user']);
+            $table->dropColumn('chosen_by_user');
+        });
         Schema::dropIfExists('ai_custom_models');
         Schema::dropIfExists('ai_feature_models');
     }

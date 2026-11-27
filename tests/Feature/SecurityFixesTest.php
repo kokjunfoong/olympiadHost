@@ -370,3 +370,25 @@ test('the votes migration keeps the earliest vote per poll and delegation when d
         ->and([(int) $votes[0]->delegation_id, (int) $votes[0]->option_id, (int) $votes[0]->user_id])->toBe([$this->dA->id, $o2->id, $a2->id])
         ->and([(int) $votes[1]->delegation_id, (int) $votes[1]->option_id])->toBe([$this->dB->id, $o3->id]);
 });
+
+// L6: every down() drops its indexes before the columns, so a full rollback works on SQLite.
+test('all migrations run up and roll back fully on a fresh sqlite file', function () {
+    $file = tempnam(sys_get_temp_dir(), 'olym-rollback-');
+    $default = config('database.default');
+    config(['database.connections.rollback_probe' => ['driver' => 'sqlite', 'database' => $file, 'prefix' => '', 'foreign_key_constraints' => true]]);
+    try {
+        expect(\Illuminate\Support\Facades\Artisan::call('migrate', ['--database' => 'rollback_probe', '--force' => true]))->toBe(0);
+        expect(\Illuminate\Support\Facades\Schema::connection('rollback_probe')->hasTable('audit_events'))->toBeTrue();
+        expect(\Illuminate\Support\Facades\Artisan::call('migrate:reset', ['--database' => 'rollback_probe', '--force' => true]))->toBe(0);
+        // questions_logs comes from a guarded pre-branch migration whose down() is empty on purpose (the table may predate it).
+        $left = collect(\Illuminate\Support\Facades\Schema::connection('rollback_probe')->getTableListing())
+            ->map(fn ($t) => \Illuminate\Support\Str::afterLast($t, '.'))
+            ->reject(fn ($t) => in_array($t, ['migrations', 'questions_logs'], true));
+        expect($left->values()->all())->toBe([]);
+    } finally {
+        \Illuminate\Support\Facades\DB::purge('rollback_probe');
+        config(['database.default' => $default]);
+        \Illuminate\Support\Facades\DB::setDefaultConnection($default);
+        @unlink($file);
+    }
+});

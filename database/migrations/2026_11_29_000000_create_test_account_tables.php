@@ -31,7 +31,12 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('test_account_requests');
-        Schema::table('delegations', fn (Blueprint $table) => $table->dropColumn('expires_at'));
-        Schema::table('users', fn (Blueprint $table) => $table->dropColumn('expires_at'));
+        // Index first: SQLite cannot drop a column an index still uses.
+        foreach (['delegations', 'users'] as $name) {
+            Schema::table($name, function (Blueprint $table) {
+                $table->dropIndex(['expires_at']);
+                $table->dropColumn('expires_at');
+            });
+        }
     }
 };
