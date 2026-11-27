@@ -9,7 +9,7 @@
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
             <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                <h3 class="font-semibold mb-2">Providers</h3> <x-help key="ai.providers" />
+                <h3 class="font-semibold mb-2 flex items-center">Providers <x-help key="ai.providers" /></h3>
                 <p class="text-sm text-gray-600 mb-2">API keys are set in the server .env file, never here.</p>
                 <ul>
                     @foreach ($providers as $id => $label)

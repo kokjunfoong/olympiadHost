@@ -45,7 +45,7 @@
                     </label>
                     <label class="text-sm">New model id <input name="model" required maxlength="100" class="block rounded border-gray-300" value="{{ old('model') }}"></label>
                     <label class="text-sm">Input price <x-help key="ai.model_price" /> <input name="input_price" type="number" step="0.0001" min="0" class="block rounded border-gray-300 w-28"></label>
-                    <label class="text-sm">Output price <input name="output_price" type="number" step="0.0001" min="0" class="block rounded border-gray-300 w-28"></label>
+                    <label class="text-sm">Output price <x-help key="ai.model_output_price" /> <input name="output_price" type="number" step="0.0001" min="0" class="block rounded border-gray-300 w-28"></label>
                     <button class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Add model</button> <x-help key="ai.add_model" />
                 </form>
             </div>
