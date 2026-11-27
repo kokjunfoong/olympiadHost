@@ -330,7 +330,8 @@ test('legacy role ids and teams map to grants, and changing them re-maps', funct
     $teamless = User::factory()->create(['role_id' => 4, 'team' => null]);
     expect($teamless->hasPermissionIn('vote'))->toBeTrue()
         ->and($teamless->hasPermissionIn('translate', $own))->toBeFalse()
-        ->and($teamless->hasPermissionIn('view', $own))->toBeFalse();
+        ->and($teamless->hasPermissionIn('view', $own))->toBeTrue()
+        ->and($teamless->canViewDraftsOf($own))->toBeFalse();
 });
 
 test('legacy sync keeps grants given through the admin page', function () {
@@ -401,3 +402,85 @@ test('malformed delegation ids in the URL never match a grant', function (string
 
     $this->actingAs($grader)->post(url("moderation/$id/{$fx['section']->id}/save"))->assertForbidden();
 })->with(['%dabc', '0', '-1', ' %d', '%d.0']);
+
+test('draft downloads follow the workspace rule: own delegation lists, other ids are 403', function () {
+    $fx = permFixtures();
+    $member = User::factory()->withoutRole()->create();
+    $member->grantRole('read-only', $fx[10]['delegation']);
+    [$t10, $t11] = [$fx[10]['qt']->translation, $fx[11]['qt']->translation];
+    $t10->update(['language' => 'Lang-Ten']);
+    $t11->update(['language' => 'Lang-Eleven']);
+    $this->actingAs($member);
+
+    $this->get('/downloads/translations')->assertOk()->assertSee('Lang-Ten')->assertDontSee('Lang-Eleven');
+    $this->get('/translation')->assertOk()->assertSee('Lang-Ten')->assertDontSee('Lang-Eleven');
+    $this->get(route('downloads.sectionsTranslated', $t10->id))->assertOk();
+
+    // Guessing the other delegation's ids.
+    $this->get(route('downloads.sectionsTranslated', $t11->id))->assertForbidden();
+    $this->get(route('downloads.downloadTranslatedPdf', [$t11->id, $fx['section']->id]))->assertForbidden();
+    $this->get(route('translationPDF', $fx[11]['qt']->id))->assertForbidden();
+    $this->get('/downloads/translations/999999/sectionsTranslated')->assertNotFound();
+});
+
+test('global read-only sees no drafts anywhere; a global translator sees them all', function () {
+    $fx = permFixtures();
+    $ro = User::factory()->readOnly()->create();
+    $this->actingAs($ro)->get('/downloads/translations')->assertOk()->assertDontSee($fx[10]['qt']->translation->language);
+    foreach ([10, 11] as $n) {
+        $this->actingAs($ro)->get(route('translationPDF', $fx[$n]['qt']->id))->assertForbidden();
+        $this->actingAs($ro)->get(route('downloads.downloadTranslatedPdf', [$fx[$n]['qt']->translation_id, $fx['section']->id]))->assertForbidden();
+    }
+
+    $translator = User::factory()->withoutRole()->create();
+    $translator->grantRole('translator');
+    expect(Translation::visibleTo($translator)->count())->toBe(2)
+        ->and(Translation::visibleTo($ro)->count())->toBe(0);
+});
+
+test('the list scope and the single-record check agree for every user', function () {
+    $fx = permFixtures();
+    $users = [User::factory()->readOnly()->create(), User::factory()->withoutRole()->create(), User::factory()->create(['role_id' => 2])];
+    $users[1]->grantRole('grader', $fx[11]['delegation']);
+
+    foreach ($users as $u) {
+        $listed = Translation::visibleTo($u)->pluck('id')->sort()->values()->all();
+        $single = Translation::all()->filter(fn ($t) => $u->can('view-drafts', $t->delegation))->pluck('id')->sort()->values()->all();
+        expect($listed)->toBe($single);
+    }
+});
+
+test('a signed-in user without any view grant gets 403 on read pages but keeps profile, logout and the unauthorized page', function () {
+    $fx = permFixtures();
+    $nobody = User::factory()->withoutRole()->create();
+    $this->actingAs($nobody);
+
+    foreach (['/dashboard', '/sections', '/voting', '/students', '/submissions', '/comments', '/translation', '/moderation',
+        '/downloads/translations', '/downloads/untranslated', route('sections.show', $fx['section'])] as $url) {
+        $this->get($url)->assertForbidden();
+    }
+    $this->get('/profile')->assertOk();
+    $this->get('/unauthorized')->assertOk();
+    Livewire::actingAs($nobody)->test('layout.navigation')->call('logout')->assertRedirect('/');
+});
+
+test('read pages pass with view on a single delegation; a write-only grant still writes but cannot read', function () {
+    $fx = permFixtures();
+    $viewer = User::factory()->withoutRole()->create();
+    $viewer->grantRole('read-only', $fx[11]['delegation']);
+    $this->actingAs($viewer)->get('/dashboard')->assertOk();
+
+    $gradeOnly = User::factory()->withoutRole()->create();
+    $gradeOnly->grantPermission('grade', $fx[10]['delegation']);
+    $this->actingAs($gradeOnly)->get('/dashboard')->assertForbidden();
+    $this->actingAs($gradeOnly)->post(route('moderation.saveMarks', [$fx[10]['delegation']->id, $fx['section']->id]))->assertRedirect();
+});
+
+test('deleting a delegation removes the grants on it', function () {
+    $d = Delegation::create(['name' => 'Gone', 'tag' => 'GON']);
+    $u = User::factory()->withoutRole()->create();
+    $u->grantRole('leader', $d);
+    $d->delete();
+
+    expect($u->fresh()->grants())->toBeEmpty();
+});

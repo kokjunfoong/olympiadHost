@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class Delegation extends Model
 {
@@ -19,6 +20,8 @@ class Delegation extends Model
 
     protected static function booted(): void
     {
+        static::deleteGrantsWithDelegation();
+
         static::creating(function (Delegation $d) {
             $d->country_code = strtoupper($d->country_code ?: substr((string) ($d->tag ?: $d->name), 0, 3));
             if (! $d->code) {
@@ -30,6 +33,16 @@ class Delegation extends Model
                 $d->code = $code;
             }
             $d->code = strtoupper($d->code);
+        });
+    }
+
+    /** Grants on a deleted delegation must not pass to a later one that reuses its id. */
+    protected static function deleteGrantsWithDelegation(): void
+    {
+        static::deleted(function (Delegation $d) {
+            foreach (['model_has_roles', 'model_has_permissions'] as $table) {
+                DB::table(config("permission.table_names.$table"))->where('team_id', $d->id)->delete();
+            }
         });
     }
 

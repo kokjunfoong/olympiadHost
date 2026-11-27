@@ -23,8 +23,14 @@ Route::get('/login', function () {
     return view('livewire.login');
 });
 
-// Everything below needs a signed-in user; role guards narrow it further.
-Route::middleware(['auth'])->group(function () {
+// The profile stays reachable for a signed-in user with no grants.
+Route::view('profile', 'profile')
+    ->middleware(['auth'])
+    ->name('profile');
+
+// Everything below needs a signed-in user; its read pages need `view` on some
+// delegation (EnsureCanRead), and per-route permissions narrow it further.
+Route::middleware(['auth', 'can.read'])->group(function () {
 
 Route::get('/sections', [SectionController::class, 'index'])->name('sections.index');
 Route::get('/sections/{section}', [SectionController::class, 'show'])->name('sections.show');
@@ -64,8 +70,12 @@ Route::middleware(['can:set-questions'])->group(function () {
 
 //Downloads Route
 Route::get('/downloads/translations', [DownloadController::class, 'translations'])->name('downloads.translations');
-Route::get('/downloads/translations/{translationId}/sectionsTranslated', [DownloadController::class, 'sectionsTranslated'])->name('downloads.sectionsTranslated');
-Route::get('/downloads/translations/{translationId}/sections/{sectionId}', [PDFController::class, 'downloadTranslatedSectionPDF'])->name('downloads.downloadTranslatedPdf');
+// Draft downloads: same view-drafts rule as the translation workspace.
+Route::middleware(['check.translation.delegation'])->group(function () {
+    Route::get('/downloads/translations/{translationId}/sectionsTranslated', [DownloadController::class, 'sectionsTranslated'])->name('downloads.sectionsTranslated');
+    Route::get('/downloads/translations/{translationId}/sections/{sectionId}', [PDFController::class, 'downloadTranslatedSectionPDF'])->name('downloads.downloadTranslatedPdf');
+    Route::get('/translationPDF/{questionTranslationId}', [PDFController::class, 'translationPDF'])->name('translationPDF');
+});
 
 //Download untranslated
 Route::get('/downloads/untranslated', [DownloadController::class, 'sectionsUntranslated'])->name('downloads.sectionsUntranslated');
@@ -135,10 +145,6 @@ Route::middleware(['can:manage-users'])->group(function () {
 Route::post('/vote/{option}', [VotingController::class, 'vote'])->name('vote')->middleware('can:vote');
 
 
-// Define the profile route
-Route::view('profile', 'profile')
-    ->middleware(['auth'])
-    ->name('profile');
 
 
 
@@ -179,7 +185,6 @@ Route::get('/comments/categorize/{question_id}', [CommentsController::class, 'ca
 
 //PDF GENERATION
 Route::get('/questions/generate-pdf/{id}', [PDFController::class, 'generatePDF'])->name('questions.generate-pdf'); //pdf generation for specific questions
-Route::get('/translationPDF/{id}', [PDFController::class, 'translationPDF'])->name('translationPDF');
 Route::get('/pdfs/{filename}', function ($filename) {
     // Resolve the path and refuse anything outside public/pdfs (blocks ../ traversal).
     $base = realpath(public_path('pdfs'));

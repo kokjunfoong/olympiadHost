@@ -53,7 +53,7 @@ class TranslationController extends Controller
      */
     public function index()
     {
-        $translations = Translation::all();
+        $translations = Translation::visibleTo(auth()->user())->get();
 
         return view('translations.index', compact('translations'));
     }

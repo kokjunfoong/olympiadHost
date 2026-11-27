@@ -143,6 +143,32 @@ trait HasDelegationGrants
         return isset($this->permissionMap()[Permissions::GLOBAL_TEAM][$permission]);
     }
 
+    /**
+     * The one draft-visibility rule (gate view-drafts, Translation::visibleTo):
+     * null = every delegation (translate granted globally), else the ids of the
+     * delegations the user is a member of.
+     *
+     * @return int[]|null
+     */
+    public function draftDelegationIds(): ?array
+    {
+        if ($this->isGloballyGranted('translate')) {
+            return null;
+        }
+
+        return array_values(array_filter(
+            array_keys($this->permissionMap()),
+            fn (int $id) => $id !== Permissions::GLOBAL_TEAM && ! empty($this->permissionMap()[$id]),
+        ));
+    }
+
+    public function canViewDraftsOf(Delegation|int|string|null $delegation): bool
+    {
+        $ids = $this->draftDelegationIds();
+
+        return $delegation !== null && ($ids === null || in_array(static::teamIdOf($delegation), $ids, true));
+    }
+
     /** Holds any grant on exactly this delegation (not a global one). */
     public function isMemberOf(Delegation|int|string $delegation): bool
     {

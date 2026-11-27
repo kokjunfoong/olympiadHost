@@ -31,7 +31,7 @@
                         </thead>
                         <!-- Table body -->
                         <tbody class="bg-white divide-y divide-gray-200">
-                            @php($visibleTranslations = $translations->filter(fn ($t) => $t->isVisibleTo(Auth::user())))
+                            @php($visibleTranslations = $translations)
                             @forelse ($visibleTranslations as $translation)
                                 <tr>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $translation->delegation->name }}</td>

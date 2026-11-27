@@ -15,7 +15,6 @@ beforeEach(function () {
     $this->before = collect(File::allFiles($this->pdfDir))->map->getPathname()->all();
     $this->before_dirs = File::directories($this->pdfDir);
 
-    $this->user = User::factory()->create(['role_id' => 4]);
     $this->section = Section::factory()->create(['title' => 'Algebra']);
     $this->question = QuestionFactory::new()->create(['section_id' => $this->section->id]);
     $this->translation = Translation::factory()->create();
@@ -23,6 +22,8 @@ beforeEach(function () {
         'question_id' => $this->question->id,
         'translation_id' => $this->translation->id,
     ]);
+    // Translated PDFs are drafts: only the owning delegation (or global translators) may fetch them.
+    $this->user = User::factory()->create(['role_id' => 4, 'team' => $this->translation->delegation->name]);
 });
 
 afterEach(function () {

@@ -50,8 +50,8 @@ test('the dashboard renders for every role', function (Role $role, bool $admin, 
     expect(str_contains($response->getContent(), route('users.index')))->toBe($host);
 })->with('roles');
 
-test('the dashboard renders for a role id with no row', function () {
-    $this->actingAs(userWithRole(99))->get('/dashboard')->assertOk();
+test('a role id with no row has no read access', function () {
+    $this->actingAs(userWithRole(99))->get('/dashboard')->assertForbidden();
 });
 
 test('guards let through only the matching roles', function (Role $role, bool $admin, bool $host) {

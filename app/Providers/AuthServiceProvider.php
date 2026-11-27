@@ -32,7 +32,7 @@ class AuthServiceProvider extends ServiceProvider
         }
 
         // A delegation's translation drafts: its own members and global translators only.
-        Gate::define('view-drafts', fn (User $user, $delegation) => $user->isMemberOf($delegation) || $user->isGloballyGranted('translate'));
+        Gate::define('view-drafts', fn (User $user, $delegation) => $user->canViewDraftsOf($delegation));
 
         Gate::define('upload-images', fn (User $user) => $user->hasPermissionIn('set-questions')
             || $user->hasPermissionIn('translate') || $user->hasPermissionIn('manage-exam'));

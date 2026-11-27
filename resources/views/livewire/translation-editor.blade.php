@@ -52,7 +52,7 @@
                 <a href="{{ route('AItranslation', ['questionTranslationId' => $questionTranslation->id]) }}" class="bg-blue-500 hover:bg-blue-600 text-black font-bold py-2 px-4 rounded-full focus:outline-none">
                     Generate AI Translation
                 </a><br>
-                <a href="{{ route('translationPDF', ['id' => $questionTranslation->id]) }}" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-full focus:outline-none">
+                <a href="{{ route('translationPDF', ['questionTranslationId' => $questionTranslation->id]) }}" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-full focus:outline-none">
                     Generate PDF
                 </a><br>
             </section>

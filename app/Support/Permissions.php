@@ -32,7 +32,7 @@ final class Permissions
         'translator' => ['view', 'translate'],
         'grader' => ['view', 'grade'],
         'voter' => ['view', 'vote'],
-        'participant' => ['comment', 'vote'],
+        'participant' => ['view', 'comment', 'vote'],
         'examiner' => ['view', 'translate', 'comment', 'vote', 'grade'],
         'leader' => ['view', 'translate', 'comment', 'vote', 'grade'],
         'delegation-full' => ['view', 'translate', 'comment', 'vote', 'grade', 'manage-polls'],
@@ -46,7 +46,7 @@ final class Permissions
     /**
      * The grant a legacy role_id maps to: [bundle, onOwnDelegation].
      * Host and admin act on every delegation; leaders and examiners on their
-     * team's delegation, or only comment and vote when they have none.
+     * team's delegation, or only view, comment and vote when they have none.
      */
     public static function legacyGrant(?int $roleId, bool $hasDelegation): ?array
     {

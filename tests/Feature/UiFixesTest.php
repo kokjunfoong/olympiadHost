@@ -34,7 +34,11 @@ test('translations list shows the empty state when nothing is visible', function
         ->assertOk()->assertSee('No translations found')->assertDontSee('Klingon');
 });
 
-test('moderation index shows an empty state for a delegation-less leader', function () {
+test('moderation index shows an empty state when there are no delegations', function () {
+    // A delegation-less leader now holds global `view`, so they see every delegation;
+    // the empty state is what a reader sees when there are none.
+    Delegation::query()->delete();
+
     $this->actingAs(uiUser(3, 'Nowhere'))->get(route('moderation.index'))
         ->assertOk()->assertSee('No delegations available');
 });

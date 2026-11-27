@@ -39,10 +39,10 @@ class PDFController extends Controller
         return redirect()->route('questions.editor', ['question' => $question])->with('success', 'PDF generated successfully!');
     }
 
-    public function translationPDF($id)
+    public function translationPDF($questionTranslationId)
     {
         // Fetch the question from the database
-        $questionTranslation = QuestionTranslation::findOrFail($id);
+        $questionTranslation = QuestionTranslation::findOrFail($questionTranslationId);
 
         // Prepare the data for the PDF
         $data = ['question' => $questionTranslation,
@@ -52,7 +52,7 @@ class PDFController extends Controller
         $pdf = Pdf::loadView('pdf_layouts/pdf_template_question', $data);
 
         // Define the file path in the public directory
-        $pdfPath = 'pdfs/questions_translated/translation_' . $id . '.pdf';
+        $pdfPath = 'pdfs/questions_translated/translation_' . $questionTranslationId . '.pdf';
 
         // Save the PDF to the public directory
         \Illuminate\Support\Facades\File::ensureDirectoryExists(dirname(public_path($pdfPath)));

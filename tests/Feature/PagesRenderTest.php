@@ -24,12 +24,18 @@ function pageUserWithRole(int $role): User
 }
 
 test('downloads translations page lists languages for every role', function (int $role) {
-    $this->actingAs(pageUserWithRole($role))->get('/downloads/translations')
+    // Drafts: delegates see them only for their own delegation.
+    $this->actingAs(User::factory()->create(['role_id' => $role, 'team' => $role > 2 ? 'Freedonia' : null]))->get('/downloads/translations')
         ->assertOk()->assertSee('Klingon');
 })->with([1, 2, 3, 4]);
 
+test('downloads translations page hides drafts of other delegations', function () {
+    $this->actingAs(pageUserWithRole(4))->get('/downloads/translations')
+        ->assertOk()->assertDontSee('Klingon');
+});
+
 test('downloads sectionsTranslated lists sections', function () {
-    $this->actingAs(pageUserWithRole(4))
+    $this->actingAs(User::factory()->create(['role_id' => 4, 'team' => 'Freedonia']))
         ->get(route('downloads.sectionsTranslated', $this->translation->id))
         ->assertOk()->assertSee('Geometry Round');
 });
@@ -79,6 +85,9 @@ test('moderation index sections and show render', function () {
 
     $this->actingAs(pageUserWithRole(1))->get(route('moderation.index'))->assertOk()->assertSee('Freedonia');
     $this->actingAs($user)->get(route('moderation.index'))->assertOk()->assertSee('Freedonia');
+    // A delegation-less examiner now holds global `view` (see Permissions::legacyGrant), so the
+    // "other delegation cannot see Freedonia" case needs a real other delegation.
+    Delegation::factory()->create(['name' => 'Elsewhere']);
     $this->actingAs(User::factory()->create(['role_id' => 4, 'team' => 'Elsewhere']))
         ->get(route('moderation.index'))->assertOk()->assertDontSee('Freedonia');
     $this->actingAs(User::factory()->create(['role_id' => 4, 'team' => 'FREEDONIA']))
