@@ -115,6 +115,10 @@ return [
         ],
     ],
 
+    // Calls of one capped feature that may run at once for everyone; the global daily cost cap can be
+    // overshot by at most this many calls. Each user also runs one call per feature at a time.
+    'concurrent_calls' => (int) env('AI_CONCURRENT_CALLS', 3),
+
     // USD per million tokens the cost caps count for a model with no price (below or host-entered),
     // so a local or unlisted model still uses up the caps. The usage log keeps its cost empty.
     'fallback_price' => [

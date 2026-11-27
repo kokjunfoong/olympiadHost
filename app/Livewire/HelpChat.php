@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiException;
 use App\Ai\Exceptions\ModelNotApproved;
+use App\Ai\Limits\FeatureLimits;
 use App\Ai\HelpChat\HelpChatLimits;
 use App\Ai\HelpChat\HelpChatPrompt;
 use App\Ai\ModelAllowlist;
@@ -56,17 +57,19 @@ class HelpChat extends Component
             return;
         }
 
-        if ($refusal = $limits->refusal($user, $text)) {
-            $this->notice = $refusal;
+        $history = self::history();
+        $reply = '';
+        try {
+            $refusal = (new FeatureLimits)->guarded($user, self::FEATURE, fn () => $limits->refusal($user, $text), function () use (&$reply, $ai, $prompt, $user, $history, $text, $choice) {
+                $reply = $ai->text(self::FEATURE, $prompt->system($user, $this->page), $prompt->userMessage($history, $text), $choice)->text;
+            });
+        } catch (AiException) {
+            $this->notice = 'The help assistant could not answer just now. Please try again later.';
 
             return;
         }
-
-        $history = self::history();
-        try {
-            $reply = $ai->text(self::FEATURE, $prompt->system($user, $this->page), $prompt->userMessage($history, $text), $choice)->text;
-        } catch (AiException) {
-            $this->notice = 'The help assistant could not answer just now. Please try again later.';
+        if ($refusal) {
+            $this->notice = $refusal;
 
             return;
         }

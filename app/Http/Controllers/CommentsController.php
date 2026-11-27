@@ -47,16 +47,19 @@ class CommentsController extends Controller
                 return redirect()->route('comment.show', ['question' => $questionId])
                     ->with('error', 'AI comment grouping is not enabled.');
             }
-            if ($refusal = $this->limits->refusal($request->user(), 'comment_grouping')) {
-                return redirect()->route('comment.show', ['question' => $questionId])->with('error', $refusal);
-            }
-
+            $user = $request->user();
+            $summary = '';
             try {
                 [$system, $prompt] = Prompts::commentGrouping($commentTexts);
-                $summary = $this->ai->text('comment_grouping', $system, $prompt, $choice)->text;
+                $refusal = $this->limits->guarded($user, 'comment_grouping', fn () => $this->limits->refusal($user, 'comment_grouping'), function () use (&$summary, $system, $prompt, $choice) {
+                    $summary = $this->ai->text('comment_grouping', $system, $prompt, $choice)->text;
+                });
             } catch (AiException) {
                 return redirect()->route('comment.show', ['question' => $questionId])
                     ->with('error', 'The AI service is unavailable. Please try again later.');
+            }
+            if ($refusal) {
+                return redirect()->route('comment.show', ['question' => $questionId])->with('error', $refusal);
             }
 
             // Parse the summary into categories

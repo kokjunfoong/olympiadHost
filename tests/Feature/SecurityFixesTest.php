@@ -184,3 +184,42 @@ test('comment grouping is POST only, capped, and needs manage-polls on every del
     }
     expect($fake->calls)->toHaveCount(2);
 });
+
+// L4: a request of a user whose previous call of the feature still runs is refused before any check or call.
+test('a parallel AI request of the same user is refused while the first one holds the lock', function () {
+    $fake = new \App\Ai\Testing\FakeAiClient(['translation' => 'neu', 'critique' => 'ok', 'comment_grouping' => 'Category 1: x']);
+    $this->app->instance(\App\Ai\Contracts\AiClient::class, $fake);
+    $u = User::factory()->withoutRole()->create();
+    $u->grantRole('translator', $this->dA);
+
+    $held = \Illuminate\Support\Facades\Cache::lock('ai-run:translation:user:'.$u->id, 60);
+    expect($held->get())->toBeTrue();
+    $this->actingAs($u)->post(route('AItranslation', $this->qtA->id))->assertSessionHas('error', fn ($m) => str_contains($m, 'still running'));
+    expect($fake->calls)->toBe([]);
+
+    // Another user is not blocked by it, and the lock is free again once released.
+    $other = User::factory()->withoutRole()->create();
+    $other->grantRole('translator', $this->dA);
+    $this->actingAs($other)->post(route('AItranslation', $this->qtA->id))->assertOk();
+    $held->release();
+    $this->actingAs($u)->post(route('AItranslation', $this->qtA->id))->assertOk();
+    expect(collect($fake->calls)->where('feature', 'translation'))->toHaveCount(2);
+});
+
+test('the global slots bound how many capped calls run at once and are freed after a failed call', function () {
+    config(['ai.concurrent_calls' => 2]);
+    $limits = new \App\Ai\Limits\FeatureLimits;
+    $u = User::factory()->create();
+    $slots = [\Illuminate\Support\Facades\Cache::lock('ai-run:comment_grouping:slot:0', 60), \Illuminate\Support\Facades\Cache::lock('ai-run:comment_grouping:slot:1', 60)];
+    array_map(fn ($l) => $l->get(), $slots);
+
+    $ran = false;
+    expect($limits->guarded($u, 'comment_grouping', fn () => null, function () use (&$ran) { $ran = true; }))->toContain('busy for everyone')
+        ->and($ran)->toBeFalse();
+    $slots[1]->release();
+
+    expect(fn () => $limits->guarded($u, 'comment_grouping', fn () => null, fn () => throw new \App\Ai\Exceptions\AiFailed('down')))->toThrow(\App\Ai\Exceptions\AiFailed::class);
+    expect($limits->guarded($u, 'comment_grouping', fn () => null, function () use (&$ran) { $ran = true; }))->toBeNull()
+        ->and($ran)->toBeTrue();
+    $slots[0]->release();
+});

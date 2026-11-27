@@ -4,6 +4,9 @@ namespace App\Ai\Limits;
 
 use App\Models\AiUsageLog;
 use App\Models\User;
+use Closure;
+use Illuminate\Contracts\Cache\Lock;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 
 /**
@@ -63,6 +66,61 @@ final class FeatureLimits
         }
 
         return null;
+    }
+
+    /**
+     * Runs $refusal then $call while holding this user's lock for the feature, so parallel requests of
+     * one user cannot all pass the checks before any cost is logged: the cap is overshot by at most
+     * the one call in flight. The global cap is guarded by config('ai.concurrent_calls') slots per
+     * feature, so everyone together overshoots it by at most that many calls.
+     * Returns the refusal shown to the user, or null after $call ran (its exceptions pass through).
+     *
+     * @param  Closure(): ?string  $refusal
+     */
+    public function guarded(User $user, string $feature, Closure $refusal, Closure $call): ?string
+    {
+        $label = self::label($feature);
+        $mine = Cache::lock("ai-run:$feature:user:".$user->getKey(), self::lockSeconds());
+        if (! $mine->get()) {
+            return "Your previous $label request is still running. Please wait for it to finish and try again.";
+        }
+
+        try {
+            if ($message = $refusal()) {
+                return $message;
+            }
+            $slot = $this->slot($feature);
+            if (! $slot) {
+                return ucfirst($label).' is busy for everyone right now. Please try again in a moment.';
+            }
+            try {
+                $call();
+
+                return null;
+            } finally {
+                $slot->release();
+            }
+        } finally {
+            $mine->release();
+        }
+    }
+
+    private function slot(string $feature): ?Lock
+    {
+        for ($i = 0; $i < max(1, (int) config('ai.concurrent_calls', 3)); $i++) {
+            $lock = Cache::lock("ai-run:$feature:slot:$i", self::lockSeconds());
+            if ($lock->get()) {
+                return $lock;
+            }
+        }
+
+        return null;
+    }
+
+    /** Longer than a primary plus a fallback call with retries, so a lock outlives its call; a crashed request frees it at expiry. */
+    private static function lockSeconds(): int
+    {
+        return 2 * (int) config('ai.timeout', 30) * (1 + max(0, (int) config('ai.retries', 1))) + 30;
     }
 
     public static function label(string $feature): string
