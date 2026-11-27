@@ -340,3 +340,33 @@ test('submission downloads use a safe filename built from the serial and section
         ->toBe('attachment; filename=submission-'.$s->id.'.pdf');
     expect(\App\Support\DownloadName::make([str_repeat('a', 300)], '.csv'))->toHaveLength(124);
 });
+
+// L5: the per-delegation unique index is built by copy and swap, keeping each delegation's earliest vote.
+test('the votes migration keeps the earliest vote per poll and delegation when duplicates exist', function () {
+    $migration = require database_path('migrations/2026_12_02_000000_make_votes_per_delegation.php');
+    $migration->down();
+
+    $poll = \App\Models\Poll::factory()->create();
+    [$o1, $o2, $o3] = \App\Models\Option::factory()->count(3)->create(['poll_id' => $poll->id])->all();
+    $a1 = User::factory()->withoutRole()->create();
+    $a1->grantRole('leader', $this->dA);
+    $a2 = User::factory()->withoutRole()->create();
+    $a2->grantRole('leader', $this->dA);
+    $b1 = User::factory()->withoutRole()->create();
+    $b1->grantRole('leader', $this->dB);
+    $at = fn ($t) => ['created_at' => $t, 'updated_at' => $t];
+    \Illuminate\Support\Facades\DB::table('votes')->insert([
+        ['user_id' => $a1->id, 'option_id' => $o1->id] + $at('2026-01-02 10:00:00'),
+        ['user_id' => $a2->id, 'option_id' => $o2->id] + $at('2026-01-02 09:00:00'),
+        ['user_id' => $a1->id, 'option_id' => $o3->id] + $at('2026-01-02 09:00:00'),
+        ['user_id' => $b1->id, 'option_id' => $o3->id] + $at('2026-01-03 00:00:00'),
+    ]);
+    \Illuminate\Support\Facades\DB::table('options')->where('id', $o1->id)->update(['voter_id' => (string) $b1->id]);
+
+    $migration->up();
+
+    $votes = \Illuminate\Support\Facades\DB::table('votes')->orderBy('delegation_id')->get();
+    expect($votes)->toHaveCount(2)
+        ->and([(int) $votes[0]->delegation_id, (int) $votes[0]->option_id, (int) $votes[0]->user_id])->toBe([$this->dA->id, $o2->id, $a2->id])
+        ->and([(int) $votes[1]->delegation_id, (int) $votes[1]->option_id])->toBe([$this->dB->id, $o3->id]);
+});

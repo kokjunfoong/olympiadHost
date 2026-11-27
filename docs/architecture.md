@@ -85,7 +85,8 @@ duration, cost and error; the host sees it at `/admin/ai/usage`.
   delegation and section: `open` (examiners edit) to `submitted` (examiners locked, `manage-exam` may edit) to `moderated`
   (locked for all until `unlock`, which requires a reason). Transitions run under a row lock and are audited.
 - **Translations** are made final per section (`translation_finalisations`); a final question translation is read-only until reopened.
-- **Voting**: one vote per delegation per poll (`votes` is unique on poll and delegation); `VoteChanged` and
+- **Voting**: one vote per delegation per poll (`votes` is unique on poll and delegation; the migration that added the
+  index kept the earliest vote of each delegation by `created_at`, then id, and dropped the rest); `VoteChanged` and
   `PollStateChanged` are broadcast on the private `polls` channel through `LivePolls`, which swallows broadcaster errors.
 - **Results** (`ResultsBoard`, `ResultsExport`, `MedalRules`, `ResultsPublication`): one builder decides what a viewer may see,
   and the page, the CSV and the PDF all use it. Medal cut-offs live in `tournament_settings`. Publishing is derived from the

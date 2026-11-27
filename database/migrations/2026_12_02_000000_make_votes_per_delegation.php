@@ -11,8 +11,11 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Copy and swap, so existing duplicates cannot make the unique index fail. When a delegation voted more
+        // than once in a poll the earliest vote counts: timed rows by created_at then id, then untimed rows by id,
+        // then the legacy options.voter_id lists (no time recorded) in option order.
         $candidates = [];
-        foreach (DB::table('votes')->orderBy('id')->get() as $row) {
+        foreach (DB::table('votes')->orderByRaw('created_at is null')->orderBy('created_at')->orderBy('id')->get() as $row) {
             $candidates[] = [(int) $row->option_id, (int) $row->user_id, $row->created_at];
         }
         foreach (DB::table('options')->whereNotNull('voter_id')->orderBy('id')->get(['id', 'voter_id']) as $option) {
