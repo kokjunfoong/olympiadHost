@@ -39,8 +39,17 @@ class AppServiceProvider extends ServiceProvider
         // Read-only users may run no Livewire action except these; deny by
         // default so a new write action cannot slip past (ReadOnlyGuard
         // lets the shared livewire/update endpoint through for this check).
-        \Livewire\on('call', function ($component, string $method) {
+        \Livewire\on('call', function ($component, string $method, array $params = []) {
             $user = auth()->user();
+            // A dispatched event runs its listener without a second 'call' hook,
+            // so judge the listener method the event resolves to.
+            if ($method === '__dispatch' && $user && $user->isReadOnly()) {
+                try {
+                    $method = \Livewire\Features\SupportEvents\SupportEvents::getListenerMethodName($component, $params[0] ?? '');
+                } catch (\Throwable) {
+                    return;
+                }
+            }
             if ($user && $user->isReadOnly()
                 && ! in_array($method, self::READ_ONLY_LIVEWIRE_ACTIONS, true)
                 && ! in_array($method, self::READ_ONLY_COMPONENT_ACTIONS[$component::class] ?? [], true)) {
@@ -60,5 +69,7 @@ class AppServiceProvider extends ServiceProvider
     public const READ_ONLY_COMPONENT_ACTIONS = [
         \App\Livewire\HelpChat::class => ['ask', 'clear'],
         \App\Livewire\Tour::class => ['complete', 'restart'],
+        // Live poll pushes only re-read the poll.
+        \App\Livewire\VotePoll::class => ['liveUpdate'],
     ];
 }
