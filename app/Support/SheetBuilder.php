@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Ai\AnswerReading\Poppler;
 use App\Ai\AnswerReading\SheetPages;
 use App\Ai\AnswerReading\SheetRejected;
 use FPDF;
@@ -55,15 +56,7 @@ class SheetBuilder
         file_put_contents("$dir/sheet.pdf", $bytes);
 
         try {
-            $info = Process::timeout(20)->run([config('ai.answer_reading.pdfinfo'), "$dir/sheet.pdf"]);
-            if (! $info->successful() || ! preg_match('/^Pages:\s+(\d+)/m', $info->output(), $m) || (int) $m[1] < 1) {
-                throw new SheetRejected('The PDF could not be opened. Please check the file and upload it again.');
-            }
-            if ((int) $m[1] > $maxPages) {
-                throw new SheetRejected("The PDF has {$m[1]} pages; at most $maxPages are accepted.");
-            }
-
-            return (int) $m[1];
+            return Poppler::checkedPages("$dir/sheet.pdf", $maxPages);
         } catch (ExceptionInterface|\Illuminate\Process\Exceptions\ProcessFailedException) {
             throw new SheetRejected('The PDF could not be checked right now. Please try again later.');
         } finally {

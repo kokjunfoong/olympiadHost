@@ -52,22 +52,8 @@ class SheetPages
         file_put_contents($pdf, $bytes);
 
         try {
-            $info = Process::timeout(20)->run([config('ai.answer_reading.pdfinfo'), $pdf]);
-            if (! $info->successful() || ! preg_match('/^Pages:\s+(\d+)/m', $info->output(), $m)) {
-                throw new SheetRejected('The PDF could not be opened. Please upload it again.');
-            }
-            $pages = (int) $m[1];
-            if ($pages < 1) {
-                throw new SheetRejected('The PDF has no pages.');
-            }
-            if ($pages > $maxPages) {
-                throw new SheetRejected("The PDF has $pages pages; at most $maxPages can be read at once.");
-            }
-
-            $render = Process::timeout(60)->run([
-                config('ai.answer_reading.pdftoppm'), '-png', '-r', (string) (int) config('ai.answer_reading.dpi'),
-                '-f', '1', '-l', (string) $maxPages, $pdf, "$dir/page",
-            ]);
+            Poppler::checkedPages($pdf, $maxPages);
+            $render = Process::timeout(Poppler::timeout())->run(Poppler::renderCommand($pdf, $maxPages, "$dir/page"));
             $files = glob("$dir/page*.png") ?: [];
             sort($files, SORT_NATURAL);
             if (! $render->successful() || $files === []) {

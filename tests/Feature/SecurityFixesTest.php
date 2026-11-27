@@ -223,3 +223,42 @@ test('the global slots bound how many capped calls run at once and are freed aft
         ->and($ran)->toBeTrue();
     $slots[0]->release();
 });
+
+// M2: a tiny PDF with a 200 x 200 inch page must not be rendered (it would need gigabytes at the render resolution).
+const BIG_PAGE_PDF = 'JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAxNDQwMCAxNDQwMF0gL0NvbnRlbnRzIDQgMCBSID4+CmVuZG9iago0IDAgb2JqCjw8IC9MZW5ndGggMjkgPj4Kc3RyZWFtCjAgMCAxIHJnIDAgMCAxNDQwMCAxNDQwMCByZSBmCmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDUKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjA2IDAwMDAwIG4gCnRyYWlsZXIKPDwgL1NpemUgNSAvUm9vdCAxIDAgUiA+PgpzdGFydHhyZWYKMjg1CiUlRU9GCg==';
+
+test('an oversized PDF page is refused at upload and at reading, a normal A4 PDF still renders', function () {
+    if (! is_executable(trim((string) shell_exec('command -v pdftoppm')))) {
+        $this->markTestSkipped('poppler-utils not installed');
+    }
+    $big = base64_decode(BIG_PAGE_PDF);
+    expect(fn () => app(\App\Support\SheetBuilder::class)->build([$big]))->toThrow(\App\Ai\AnswerReading\SheetRejected::class, 'larger than A3')
+        ->and(fn () => app(\App\Ai\AnswerReading\SheetPages::class)->images($big))->toThrow(\App\Ai\AnswerReading\SheetRejected::class, 'larger than A3');
+
+    $a4 = \Barryvdh\DomPDF\Facade\Pdf::loadHTML('<p>one</p>')->setPaper('a4')->output();
+    expect(app(\App\Support\SheetBuilder::class)->build([$a4])['pages'])->toBe(1);
+    $images = app(\App\Ai\AnswerReading\SheetPages::class)->images($a4);
+    $size = getimagesizefromstring(base64_decode($images[0]->base64));
+    expect(max($size[0], $size[1]))->toBe((int) config('ai.answer_reading.render_px'));
+});
+
+test('poppler runs under a memory cap, with prlimit or a ulimit wrapper', function () {
+    config(['ai.answer_reading.poppler_memory_bytes' => 1048576, 'ai.answer_reading.prlimit' => '/nonexistent/prlimit']);
+    expect(\App\Ai\AnswerReading\Poppler::capped(['pdfinfo', 'x.pdf']))->toBe(['bash', '-c', 'ulimit -v 1024 && exec "$@"', 'poppler', 'pdfinfo', 'x.pdf']);
+    if (is_executable('/usr/bin/prlimit')) {
+        config(['ai.answer_reading.prlimit' => '/usr/bin/prlimit']);
+        expect(\App\Ai\AnswerReading\Poppler::capped(['pdfinfo', 'x.pdf']))->toBe(['/usr/bin/prlimit', '--as=1048576', '--', 'pdfinfo', 'x.pdf']);
+    }
+    config(['ai.answer_reading.poppler_memory_bytes' => 0]);
+    expect(\App\Ai\AnswerReading\Poppler::capped(['pdfinfo']))->toBe(['pdfinfo']);
+});
+
+test('page sizes are parsed from per-page, single-page and odd pdfinfo output', function () {
+    $sizes = fn (string $out) => \App\Ai\AnswerReading\Poppler::pageSizes($out);
+    expect($sizes("Pages:          2\nPage    1 size:  595.276 x 841.89 pts (A4)\nPage    1 rot:   0\nPage    2 size:  14400 x 200 pts\n"))
+        ->toBe([1 => [595.276, 841.89], 2 => [14400.0, 200.0]])
+        ->and($sizes("Page size:      612 x 792 pts (letter)\n"))->toBe([1 => [612.0, 792.0]])
+        ->and($sizes("Page    1 size:  -5 x 1e9 pts\nPage size: lots\n"))->toBe([])
+        ->and($sizes("Title: Page    1 size:  1 x 1 pts\n"))->toBe([])
+        ->and($sizes(''))->toBe([]);
+});

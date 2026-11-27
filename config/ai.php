@@ -73,7 +73,17 @@ return [
     'answer_reading' => [
         'max_bytes' => (int) env('AI_ANSWER_READING_MAX_BYTES', 10 * 1024 * 1024),
         'max_pages' => (int) env('AI_ANSWER_READING_MAX_PAGES', 8),
-        'dpi' => (int) env('AI_ANSWER_READING_DPI', 120),
+        // Pixels of a rendered page's long side (pdftoppm -scale-to), whatever the page's size.
+        'render_px' => (int) env('AI_ANSWER_READING_RENDER_PX', 2000),
+        // Points (1/72 inch) a page may measure on either side; A3 is 842 x 1191, so 1300 leaves some tolerance.
+        'max_page_points' => (float) env('AI_ANSWER_READING_MAX_PAGE_POINTS', 1300),
+        // Address-space cap of each pdfinfo/pdftoppm run, applied with prlimit (util-linux) when that is
+        // installed at the path below, else with a bash `ulimit -v` wrapper; 0 turns the cap off.
+        'poppler_memory_bytes' => (int) env('AI_POPPLER_MEMORY_BYTES', 512 * 1024 * 1024),
+        'prlimit' => env('AI_PRLIMIT', '/usr/bin/prlimit'),
+        // Seconds per poppler run. A read runs pdfinfo then pdftoppm (2x this) before the AI call
+        // (ai.timeout, retried); the read-sheet route raises PHP's max_execution_time above that sum.
+        'poppler_timeout' => (int) env('AI_POPPLER_TIMEOUT', 20),
         'per_minute' => (int) env('AI_ANSWER_READING_PER_MINUTE', 5),
         'daily_per_user' => (int) env('AI_ANSWER_READING_DAILY_PER_USER', 200),
         // USD all readings may cost per day; 0 turns the cap off.
