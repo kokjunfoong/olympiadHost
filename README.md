@@ -9,7 +9,7 @@ record marks. Access is granted per delegation with fine-grained permissions (in
 that the server enforces), and a provider-agnostic AI layer (OpenAI, Anthropic, Gemini, Ollama) assists with
 translation drafts, translation critique, comment grouping, an in-app help chat and reading scanned
 answer sheets, always with a human making the final call. Built with Laravel 12, Livewire 3 and Tailwind CSS,
-covered by roughly 400 Pest tests and a whole-tournament simulation that drives the real routes.
+covered by 543 Pest tests and a whole-tournament simulation that drives the real routes.
 
 ## Features
 
@@ -18,26 +18,52 @@ covered by roughly 400 Pest tests and a whole-tournament simulation that drives 
 - **Translation workflow**: each delegation translates the questions into its own language; an AI assistant can
   draft a translation or critique a human one against the original.
 - **Discussion and voting**: delegations comment on questions (comments can be grouped into themes by AI), and
-  live polls built with Livewire let them vote on decisions, closing automatically when they expire.
+  polls built with Livewire let them vote on decisions, closing automatically when they expire. **One vote per
+  delegation per poll**: any member may cast it or move it. Tallies update live over Laravel Reverb websockets
+  (see Live voting below) and fall back to polling when no broadcaster is configured or the socket is down.
 - **PDF papers**: original and translated papers per section, generated with dompdf, with an admin-designed
   header and footer.
 - **Per-delegation permissions and read-only login**: nine permissions (`view`, `translate`, `comment`, `vote`,
   `grade`, `set-questions`, `manage-polls`, `manage-exam`, `manage-users`) are grouped into bundles and granted to a
-  user on one delegation or on all of them. An account with nothing beyond `view` is read-only, and the server refuses
-  its writes (HTTP and Livewire) regardless of what the UI shows.
+  user on one delegation or on all of them. Actions that are not about one delegation are **global-only** (route
+  middleware `can.global`): managing users, grants, AI settings and the audit log (`manage-users`), creating and deleting delegations (`manage-exam`), and editing the paper header and
+  footer. An account with nothing beyond `view` is read-only, and the server refuses its writes (HTTP and Livewire)
+  regardless of what the UI shows.
 - **AI provider adapters**: one `AiClient` contract over [Prism](https://github.com/prism-php/prism). Each feature has a
   provider, model and fallback that the host can change at runtime; a model allowlist and a per-call model picker let
-  users choose among approved models; every attempt is written to a usage log with tokens, duration and cost.
-- **Help chat and info tooltips**: a help icon on each page explains it in place, and a rate- and budget-limited help
-  chat answers questions about using the app.
+  users choose among approved models (`/admin/ai/adapters`); every attempt is written to a usage log with tokens,
+  duration and cost (`/admin/ai/usage`).
+- **Model comparison**: on a draft translation a user runs the same text through two or three approved models side by
+  side, rate- and cost-limited (`CompareLimits`), and may adopt one output; comparing never saves a translation by itself.
+- **Help chat, info tooltips and guided tour**: info icons (texts in `lang/en/help.php`) explain a control in place, a
+  rate- and budget-limited help chat answers questions about using the app, and a first-login tour is built from what
+  the signed-in user can actually do, so it never points at a page that would answer 403. Bump `OLYM_TOUR_VERSION` to show it again.
 - **AI answer-sheet reading**: scanned or PDF answer sheets are rendered to images, sent to a vision model, and come back
-  as transcriptions and suggested marks that an examiner confirms or corrects before anything is saved.
+  as transcriptions and suggested marks that an examiner confirms or corrects before anything is saved. Needs a vision
+  model and `poppler-utils` (`pdftoppm`) on the host; the Docker image includes it.
+- **Examiner and photo uploads**: an examiner uploads a student's answer sheet as a PDF or as photos of the pages. Photos
+  are rebuilt into one PDF with all metadata (EXIF, GPS, camera, thumbnails) stripped and the EXIF orientation applied as
+  page rotation; file types are checked by magic bytes, and size, page and pixel limits apply (`config/submissions.php`).
+  Every upload is kept as a new **version**; the newest one for a student and section is the sheet that is graded.
+- **Tournament rules and marking**: each marked section moves per delegation through `open`, `submitted` and `moderated`.
+  Examiners edit only while open, the host (`manage-exam`) can still edit a submitted section, and a moderated one is locked
+  for everyone until the host unlocks it with a stated reason. Marks are capped at each question's `max_marks`. A translation
+  is final per section (or for the whole olympiad) and a final translation cannot be edited until it is reopened.
+- **Results, ranking and medals**: a ranking with ties handled exactly (marks are summed in hundredths), sortable and
+  filterable, exportable as CSV and PDF. Optional medal cut-offs (default gold 8%, silver 17%, bronze 25% of ranked
+  students, cumulative) and an honourable mention. Until the host **publishes** the results, a delegation sees only its
+  own students and only sections already moderated; publishing is gated on every delegation and section pair being
+  moderated (or an override with a stated reason) and can be reverted. The same visibility rule feeds the page, the CSV and the PDF.
+- **Audit log**: an append-only trail of state-changing events (publish and unpublish, unlocks, grants, AI settings, model
+  comparisons, ...) written by `App\Support\Audit`; the model and its query builder refuse update and delete. The host reads
+  all of it at `/admin/audit`, everyone sees their own at `/audit/mine`.
 - **Test-account provisioning**: visitors can ask for a temporary account; `olym:provision` creates a delegation and
   accounts with the requested permissions, limits requests per requester and per day, and a scheduled job expires them
   (see [docs/test-accounts.md](docs/test-accounts.md)).
 - **Tournament simulation**: `olym:simulate` runs a complete tournament (delegations, students, translations, voting,
   marking, optionally answer reading with a fake AI) through the real HTTP routes and checks that no request returns
-  5xx, that permission refusals hold and that totals add up.
+  5xx, that permission refusals hold and that totals add up. `--ocr` adds the answer-sheet reading phase with a fake AI;
+  it needs no network and no dev dependencies, so it also runs inside the Docker image.
 
 ## Screenshots
 
@@ -67,6 +93,8 @@ flowchart LR
     AI --> LOG[(ai_usage_logs)]
     S[Scheduler container:<br/>schedule:run every minute] --> X[olym:expire-test-accounts]
     X --> DB
+    C -- events --> RV[Reverb :8080]
+    RV -. websocket via nginx /app .-> U
 ```
 
 A request passes route middleware (`auth`, `can.read` for read pages, `ReadOnlyGuard` as a second wall against writes by
@@ -90,8 +118,11 @@ DEMO_SEED=true docker compose up -d --build
 Open <http://localhost:8088> (set `WEB_PORT` to change it). The `app` container waits for the database, runs
 `php artisan migrate --force` and, when `DEMO_SEED=true`, `olym:simulate --fresh --force`; the host login is printed
 in the `app` container log (`docker compose logs app`). Services: `web` (nginx), `app` (PHP-FPM 8.4, non-root),
-`db` (MySQL 8.4, not published) and `scheduler` (runs `schedule:run` every minute, which expires test accounts).
-The app key is generated once and kept in the storage volume unless you set `APP_KEY`. Pass AI keys as environment
+`db` (MySQL 8.4, not published), `reverb` (websocket server, reached through nginx on the same host and port as the site) and `scheduler` (runs `schedule:run` every minute, which expires test accounts).
+Live voting works out of the box: `BROADCAST_CONNECTION=reverb`, the `REVERB_*` credentials default to local placeholders
+(`olym-local-key`, `olym-local-secret`; set your own `REVERB_APP_KEY` and `REVERB_APP_SECRET` for anything public) and nginx
+proxies `/app` and `/apps` to Reverb, so the browser needs no extra port. Behind another proxy or TLS, set `OLYM_LIVE_HOST`,
+`OLYM_LIVE_PORT` and `OLYM_LIVE_SCHEME` to the public address. The app key is generated once and kept in the storage volume unless you set `APP_KEY`. Pass AI keys as environment
 variables (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`), for example from a `.env` file next to
 `docker-compose.yml` that Compose reads. Reset everything with `docker compose down -v`.
 
@@ -125,6 +156,14 @@ php artisan tinker --execute="App\Models\User::where('email','you@example.com')-
 
 Run `php artisan schedule:run` every minute from cron to expire test accounts.
 
+### Live voting (Reverb)
+
+`config/olym.php` (`live`) turns live updates on when `BROADCAST_CONNECTION` is anything but `null` or `log`; the layout then
+puts `window.OLYM_LIVE` (key, host, port, scheme) on the page for signed-in users and `resources/js/bootstrap.js` starts
+Laravel Echo. Without it, or while the socket is not connected, poll pages refresh every `OLYM_LIVE_POLL_SECONDS` (default 10).
+Locally set `BROADCAST_CONNECTION=reverb` plus the `REVERB_*` values from `.env.example` and run `php artisan reverb:start`.
+A dead broadcaster never fails a request (`LivePolls` reports and carries on).
+
 ## Testing and quality
 
 ```bash
@@ -139,8 +178,8 @@ composer format       # pint
 CI (`.github/workflows/ci.yml`) runs on every push and pull request with PHP 8.4: Larastan, Pint, the test suite with
 pcov coverage, and an optional coverage upload when a `CODECOV_TOKEN` secret exists.
 
-- **Larastan** runs at level 5 with a baseline (`phpstan-baseline.neon`) that records the findings that existed when it
-  was introduced, so CI is green today and any new finding fails. Shrink the baseline as files are touched.
+- **Larastan** runs at level 5 with a baseline (`phpstan-baseline.neon`) that records only legacy findings (untyped
+  relations and similar in the original code), so any new finding fails CI. Newer code is clean; shrink the baseline as legacy files are touched.
 - **Pint** (`pint.json`, Laravel preset) is checked in CI **only on PHP files changed in the push or pull request**,
   because many legacy files do not pass yet. `composer lint` checks the whole tree and currently fails. Follow-up:
   run `composer format` in a dedicated formatting-only commit, then make CI check everything.
@@ -156,13 +195,25 @@ pcov coverage, and an optional coverage upload when a `CODECOV_TOKEN` secret exi
   per-minute, per-day and daily-cost limits apply; and the model only suggests marks that an examiner confirms.
 - Test accounts expire automatically, cannot hold management permissions unless the owner allows them, and are rate
   limited per requester and per day.
+- Uploaded photos lose all metadata (GPS, camera) before they are stored; the audit log cannot be edited or deleted
+  through the app; results stay hidden from other delegations until the host publishes them.
+- Reverb credentials in `docker-compose.yml` are local placeholders; override them with your own for any shared deployment.
 - Containers run as a non-root user with `APP_DEBUG=false`; the database port is not published.
+
+## Known issues
+
+- On a fresh MySQL database `php artisan migrate` can fail with a foreign-key error (1824): the migrations
+  `2024_03_09_123512_create_questions_table` and `create_sections_table` share a timestamp and the questions table sorts
+  first. Renaming one of them fixes it but changes migration history for existing installs, so it is pending the owner's
+  decision. SQLite (the test suite) is unaffected.
+- A full-tree `composer lint` still fails on legacy files (see Testing and quality).
 
 ## Project layout
 
 ```
-app/Ai/            AiClient contract, ManagedAiClient, Prism transport, allowlist, answer-reading and help-chat helpers
-app/Support/       Permissions catalogue, test-account provisioning, tournament simulation
+app/Ai/            AiClient contract, ManagedAiClient, Prism transport, allowlist, answer-reading, help-chat and comparison helpers
+app/Support/       Permissions catalogue, audit, results (ranking, medals, export, publication), live polls, tour,
+                   test-account provisioning, tournament simulation
 app/Console/       olym:provision, olym:expire-test-accounts, olym:simulate
 app/Livewire/      Interactive components (translation editor, polls, help chat, ...)
 docs/              architecture.md, test-accounts.md
