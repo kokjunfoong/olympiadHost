@@ -96,3 +96,13 @@ test('a read-only user gets the poll push but no write action', function () {
         ->call('deleteTranslation', $this->qA->id)->assertForbidden();
     expect(QuestionTranslation::find($this->qtA->id))->not->toBeNull();
 });
+
+// M5: https is forced from APP_URL or FORCE_HTTPS, not from APP_ENV, so http://localhost:8088 loads its assets.
+test('https is forced only for an https APP_URL unless FORCE_HTTPS says otherwise', function () {
+    $f = [\App\Providers\AppServiceProvider::class, 'shouldForceHttps'];
+    expect($f(null, 'http://localhost:8088'))->toBeFalse()
+        ->and($f(null, 'https://olymp.example'))->toBeTrue()
+        ->and($f('true', 'http://localhost:8088'))->toBeTrue()
+        ->and($f('false', 'https://olymp.example'))->toBeFalse()
+        ->and($f(false, 'https://olymp.example'))->toBeFalse();
+});

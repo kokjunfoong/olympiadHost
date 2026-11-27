@@ -57,6 +57,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // null: force https links only when APP_URL is https. true/false overrides.
+    'force_https' => env('FORCE_HTTPS'),
+
     'asset_url' => env('ASSET_URL'),
 
     /*

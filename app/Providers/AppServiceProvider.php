@@ -24,7 +24,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AiClient::class, ManagedAiClient::class);
         $this->app->singleton(\App\Ai\ModelAllowlist::class);
 
-        if (env(key: 'APP_ENV') !== 'local') {
+        if (self::shouldForceHttps(config('app.force_https'), (string) config('app.url'))) {
             URL::forceScheme(scheme: 'https');
         }
     }
@@ -56,6 +56,16 @@ class AppServiceProvider extends ServiceProvider
                 abort(403, 'This account is read-only.');
             }
         });
+    }
+
+    /** FORCE_HTTPS wins when set; otherwise follow APP_URL, so the http Docker quickstart keeps working. */
+    public static function shouldForceHttps(mixed $flag, string $appUrl): bool
+    {
+        if ($flag !== null && $flag !== '') {
+            return filter_var($flag, FILTER_VALIDATE_BOOL);
+        }
+
+        return str_starts_with(strtolower($appUrl), 'https://');
     }
 
     public const READ_ONLY_LIVEWIRE_ACTIONS = ['logout', '$refresh', '$set'];
