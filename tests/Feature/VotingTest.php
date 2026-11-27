@@ -1,13 +1,16 @@
 <?php
 
 use App\Livewire\VotePoll;
+use App\Models\Delegation;
 use App\Models\Option;
 use App\Models\Poll;
 use App\Models\User;
 use Livewire\Livewire;
 
 beforeEach(function () {
-    $this->user = User::factory()->create(['role_id' => 4]);
+    Delegation::factory()->create(['name' => 'Gaul']);
+    Delegation::factory()->create(['name' => 'Rome']);
+    $this->user = User::factory()->create(['role_id' => 4, 'team' => 'Gaul']);
     $this->poll = Poll::factory()->create();
     $this->opts = Option::factory()->count(2)->create(['poll_id' => $this->poll->id]);
 });
@@ -21,7 +24,6 @@ test('a user can vote for an option', function () {
         ->assertSessionHas('success');
 
     $option->refresh();
-    expect($option->hasVoted($this->user->id))->toBeTrue();
     expect($option->votes)->toBe(1);
 });
 
@@ -35,9 +37,9 @@ test('voting twice for the same option is not double counted', function () {
     expect($option->fresh()->votes)->toBe(1);
 });
 
-test('several users each count once', function () {
+test('several delegations each count once', function () {
     $option = $this->opts[0];
-    $other = User::factory()->create();
+    $other = User::factory()->create(['role_id' => 4, 'team' => 'Rome']);
 
     $this->actingAs($this->user)->post(route('vote', $option->id));
     $this->actingAs($other)->post(route('vote', $option->id));
@@ -47,7 +49,7 @@ test('several users each count once', function () {
 
 test('a user can unvote and the count drops', function () {
     $option = $this->opts[0];
-    $other = User::factory()->create();
+    $other = User::factory()->create(['role_id' => 4, 'team' => 'Rome']);
 
     $this->actingAs($this->user)->post(route('vote', $option->id));
     $this->actingAs($other)->post(route('vote', $option->id));
@@ -55,8 +57,6 @@ test('a user can unvote and the count drops', function () {
         ->assertSessionHas('success');
 
     $option->refresh();
-    expect($option->hasVoted($this->user->id))->toBeFalse();
-    expect($option->hasVoted($other->id))->toBeTrue();
     expect($option->votes)->toBe(1);
 });
 

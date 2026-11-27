@@ -20,18 +20,27 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 border-b border-gray-200">
 
+                    @if ($delegationId)
+                        <p class="mb-3 text-sm text-gray-600">
+                            @if ($ownVote)
+                                Your delegation has voted: {{ $ownVote->option->name }}@if ($ownVote->user) (cast by {{ $ownVote->user->name }})@endif.
+                            @else
+                                Your delegation has not voted yet.
+                            @endif
+                            <x-help key="voting.delegation_vote" />
+                        </p>
+                    @endif
+
                     <table class="w-full min-w-full divide-y divide-gray-200 border-collapse">
                         <thead>
                             <tr class="text-center bg-gray-100">
                                 <th class="border">Option</th>
-                                <th class="border">Votes <x-help key="voting.votes" /></th>
+                                <th class="border">Delegations <x-help key="voting.votes" /></th>
                                 <th class="border">Action</th>
                             </tr>
                         </thead>
                         <tbody>
                             @php
-                                $userId = auth()->id();
-                                $hasVotedInPoll = $options->contains(fn ($o) => $o->hasVoted($userId));
                                 $pollOpen = $poll->isOpen();
                             @endphp
                             @foreach ($options as $index => $option)
@@ -40,10 +49,12 @@
                                     <td class="border">{{ $option->votes }}</td>
                                     <td class="border">
                                         @if (!$pollOpen)
-                                            <span class="text-gray-500">{{ $option->hasVoted($userId) ? 'Your vote' : 'Voting closed' }}</span>
+                                            <span class="text-gray-500">{{ $ownVote?->option_id === $option->id ? 'Your delegation\'s vote' : 'Voting closed' }}</span>
                                         @elseif (Auth::user()->cannot('vote'))
                                             <span class="text-gray-500">Read only</span> <x-help key="voting.read_only" />
-                                        @elseif ($option->hasVoted($userId))
+                                        @elseif (!$delegationId)
+                                            <span class="text-gray-500">No delegation, no vote</span> <x-help key="voting.no_delegation" />
+                                        @elseif ($ownVote?->option_id === $option->id)
                                             <form action="{{ route('unvote', $option->id) }}" method="POST">
                                                 @csrf
                                                 <button type="submit"
@@ -51,12 +62,12 @@
                                                     Unvote
                                                 </button> <x-help key="voting.unvote" />
                                             </form>
-                                        @elseif (!$hasVotedInPoll)
+                                        @else
                                             <form action="{{ route('vote', $option->id) }}" method="POST">
                                                 @csrf
                                                 <button type="submit"
                                                     class="bg-blue-500 hover:bg-blue-600 text-black font-bold py-2 px-4 rounded">
-                                                    Vote
+                                                    {{ $ownVote ? 'Change vote' : 'Vote' }}
                                                 </button> <x-help key="voting.vote" />
                                             </form>
                                         @endif

@@ -67,8 +67,8 @@ test('create poll link is hidden from leaders and shown to admins', function () 
         ->assertOk()->assertSee(route('createPoll'), false);
 });
 
-test('after voting the other options lose their vote button and flashes render', function () {
-    $user = uiUser(4);
+test('after voting the other options offer a change of vote and flashes render', function () {
+    $user = uiUser(4, 'Freedonia');
     $poll = Poll::factory()->create();
     [$a, $b] = Option::factory()->count(2)->create(['poll_id' => $poll->id]);
 
@@ -76,7 +76,7 @@ test('after voting the other options lose their vote button and flashes render',
 
     $page = $this->actingAs($user)->get(route('voting.show', $poll))->assertOk();
     $page->assertSee(route('unvote', $a->id), false)
-        ->assertDontSee(route('vote', $b->id), false);
+        ->assertSee(route('vote', $b->id), false)->assertSee('Change vote');
 
     $this->actingAs($user)->withSession(['error' => 'You have already voted in this poll!'])
         ->get(route('voting.show', $poll))->assertSee('You have already voted in this poll!');

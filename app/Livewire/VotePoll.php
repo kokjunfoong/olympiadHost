@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Poll;
+use App\Models\Vote;
 use Livewire\Component;
 
 // Displays a poll; votes are cast through VotingController@vote/unvote form posts.
@@ -14,12 +15,14 @@ class VotePoll extends Component
     public function mount(Poll $poll)
     {
         $this->poll = $poll;
-        // Load the options with the poll and sort them by their IDs
         $this->options = $poll->options()->orderBy('id')->get();
     }
 
     public function render()
     {
-        return view('livewire.vote-poll');
+        $delegationId = auth()->user()->votingDelegationId();
+        $own = $delegationId ? Vote::with('user')->where('poll_id', $this->poll->id)->where('delegation_id', $delegationId)->first() : null;
+
+        return view('livewire.vote-poll', ['delegationId' => $delegationId, 'ownVote' => $own]);
     }
 }

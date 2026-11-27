@@ -169,6 +169,23 @@ trait HasDelegationGrants
         return $delegation !== null && ($ids === null || in_array(static::teamIdOf($delegation), $ids, true));
     }
 
+    /**
+     * The delegation this user votes for: the one they hold `vote` on directly
+     * (lowest id if several). A global grant names no delegation, so the host and
+     * accounts without a delegation have no vote.
+     */
+    public function votingDelegationId(): ?int
+    {
+        $ids = [];
+        foreach ($this->permissionMap() as $team => $perms) {
+            if ($team !== Permissions::GLOBAL_TEAM && isset($perms['vote'])) {
+                $ids[] = (int) $team;
+            }
+        }
+
+        return $ids ? min($ids) : null;
+    }
+
     /** Holds any grant on exactly this delegation (not a global one). */
     public function isMemberOf(Delegation|int|string $delegation): bool
     {

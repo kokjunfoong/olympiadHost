@@ -89,9 +89,12 @@ class DemoSeeder extends Seeder
             'state' => 'live',
             'end_time' => now()->addDays(2),
         ]);
-        $yes = Option::create(['poll_id' => $poll->id, 'name' => 'Accept', 'voter_id' => $delegations[0]->leader->id . ',' . $delegations[1]->leader->id]);
-        Option::create(['poll_id' => $poll->id, 'name' => 'Reject', 'voter_id' => '']);
-        Option::create(['poll_id' => $poll->id, 'name' => 'Abstain', 'voter_id' => '']);
+        $yes = Option::create(['poll_id' => $poll->id, 'name' => 'Accept']);
+        Option::create(['poll_id' => $poll->id, 'name' => 'Reject']);
+        Option::create(['poll_id' => $poll->id, 'name' => 'Abstain']);
+        foreach ([$delegations[0], $delegations[1]] as $voting) {
+            \App\Models\Vote::create(['poll_id' => $poll->id, 'option_id' => $yes->id, 'delegation_id' => $voting->id, 'user_id' => $voting->leader->id]);
+        }
 
         Poll::create([
             'user_id' => $host->id,

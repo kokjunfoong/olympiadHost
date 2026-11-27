@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use Carbon\Carbon;
 use App\Models\Poll;
+use App\Models\Delegation;
 use App\Models\Option;
+use App\Models\Vote;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -99,57 +101,57 @@ class VotingController extends Controller
         return view('voting.show', compact('poll'));
     }
 
+    /** One vote per delegation per poll: any member may cast it or move it to another option. */
     public function vote($optionId)
     {
-        return $this->changeVote($optionId, function (Option $option, int $userId, $pollOptions) {
-            // One vote per user per poll: switching options means unvoting first.
-            $alreadyVoted = $pollOptions->contains(fn (Option $o) => $o->hasVoted($userId));
-            if ($alreadyVoted) {
-                return 'You have already voted in this poll!';
+        return $this->changeVote($optionId, function (Option $option, int $delegationId, int $userId) {
+            $current = Vote::where('poll_id', $option->poll_id)->where('delegation_id', $delegationId)->lockForUpdate()->first();
+            if ($current?->option_id === $option->id) {
+                return 'Your delegation has already voted for this option!';
+            }
+            if ($current) {
+                $current->update(['option_id' => $option->id, 'user_id' => $userId]);
+
+                return null;
             }
 
-            $option->voter_id = implode(',', [...$option->voterIds(), $userId]);
-            $option->save();
+            // The unique (poll, delegation) index decides a race between two members.
+            $inserted = DB::table('votes')->insertOrIgnore([
+                'poll_id' => $option->poll_id, 'option_id' => $option->id, 'delegation_id' => $delegationId,
+                'user_id' => $userId, 'created_at' => now(), 'updated_at' => now(),
+            ]);
 
-            return null;
-        }, 'Your vote has been recorded!');
+            return $inserted ? null : 'Your delegation has already voted in this poll!';
+        }, 'Your delegation\'s vote has been recorded!');
     }
 
     public function unvote($optionId)
     {
-        return $this->changeVote($optionId, function (Option $option, int $userId) {
-            if (!$option->hasVoted($userId)) {
-                return 'You have not voted yet!';
-            }
+        return $this->changeVote($optionId, function (Option $option, int $delegationId) {
+            $deleted = Vote::where('poll_id', $option->poll_id)->where('delegation_id', $delegationId)->where('option_id', $option->id)->delete();
 
-            $option->voter_id = implode(',', array_diff($option->voterIds(), [$userId]));
-            $option->save();
-
-            return null;
-        }, 'Your vote has been removed!');
+            return $deleted ? null : 'Your delegation has not voted for this option!';
+        }, 'Your delegation\'s vote has been removed!');
     }
 
-    /**
-     * Runs a vote change inside a transaction with the poll's options locked, so two
-     * requests cannot overwrite each other's edit of the comma-separated voter list.
-     * The callback returns an error message, or null on success.
-     */
     private function changeVote($optionId, callable $change, string $success)
     {
-        $error = DB::transaction(function () use ($optionId, $change) {
+        $user = Auth::user();
+        $delegationId = $user->votingDelegationId();
+
+        $error = DB::transaction(function () use ($optionId, $change, $delegationId, $user) {
             $option = Option::find($optionId);
             if (!$option) {
                 return 'Option not found!';
             }
-
-            $pollOptions = $option->poll->options()->lockForUpdate()->get();
-            $option = $pollOptions->firstWhere('id', $option->id);
-
             if (!$option->poll->isOpen()) {
                 return 'This poll is not open for voting.';
             }
+            if (!$delegationId || !Delegation::whereKey($delegationId)->exists()) {
+                return 'Only a member of a delegation can vote; the host has no vote.';
+            }
 
-            return $change($option, Auth::id(), $pollOptions);
+            return $change($option, $delegationId, $user->id);
         });
 
         return redirect()->back()->with($error ? 'error' : 'success', $error ?? $success);

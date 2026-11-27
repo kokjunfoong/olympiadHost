@@ -12,7 +12,6 @@ class OptionFactory extends Factory
         return [
             'poll_id' => Poll::factory(),
             'name' => fake()->word(),
-            'voter_id' => null,
         ];
     }
 }
