@@ -6,6 +6,7 @@ use App\Ai\AiResult;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiFailed;
 use App\Ai\Exceptions\AiUnavailable;
+use App\Ai\ModelChoice;
 
 /**
  * Feature-level stand-in for controller tests: canned replies per feature,
@@ -13,7 +14,7 @@ use App\Ai\Exceptions\AiUnavailable;
  */
 final class FakeAiClient implements AiClient
 {
-    /** @var list<array{feature:string,system:string,prompt:string}> */
+    /** @var list<array{feature:string,system:string,prompt:string,choice:?ModelChoice}> */
     public array $calls = [];
 
     /** @param array<string,string|\Throwable> $replies */
@@ -24,13 +25,13 @@ final class FakeAiClient implements AiClient
         return array_key_exists($feature, $this->replies);
     }
 
-    public function text(string $feature, string $system, string $prompt): AiResult
+    public function text(string $feature, string $system, string $prompt, ?ModelChoice $choice = null): AiResult
     {
         if (! $this->available($feature)) {
             throw new AiUnavailable("No usable AI provider for [$feature].");
         }
 
-        $this->calls[] = compact('feature', 'system', 'prompt');
+        $this->calls[] = compact('feature', 'system', 'prompt', 'choice');
         $reply = $this->replies[$feature];
 
         if ($reply instanceof \Throwable) {

@@ -19,6 +19,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(AiTransport::class, PrismTransport::class);
         $this->app->bind(AiClient::class, ManagedAiClient::class);
+        $this->app->singleton(\App\Ai\ModelAllowlist::class);
 
         if (env(key: 'APP_ENV') !== 'local') {
             URL::forceScheme(scheme: 'https');

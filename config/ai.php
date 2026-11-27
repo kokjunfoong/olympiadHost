@@ -47,6 +47,24 @@ return [
         ],
     ],
 
+    // Models each adapter offers; the host approves a subset per feature on /admin/ai/adapters.
+    // Prices below are matched by id; the host can add models that are not listed here.
+    'models' => [
+        'openai' => [
+            'gpt-4o-mini' => ['name' => 'GPT-4o mini', 'note' => 'Fast and cheap; 128k context'],
+            'gpt-4o' => ['name' => 'GPT-4o', 'note' => 'Stronger general model; 128k context'],
+        ],
+        'anthropic' => [
+            'claude-haiku-4-5' => ['name' => 'Claude Haiku 4.5', 'note' => 'Fast and cheap; 200k context'],
+            'claude-sonnet-4-5' => ['name' => 'Claude Sonnet 4.5', 'note' => 'Balanced quality and cost; 200k context'],
+        ],
+        'gemini' => [
+            'gemini-2.5-flash' => ['name' => 'Gemini 2.5 Flash', 'note' => 'Fast; 1M context'],
+            'gemini-2.5-pro' => ['name' => 'Gemini 2.5 Pro', 'note' => 'Strongest Gemini; 1M context'],
+        ],
+        'ollama' => [],
+    ],
+
     // USD per million tokens: [input, output]. Unlisted models log no cost.
     'prices' => [
         'openai' => [
