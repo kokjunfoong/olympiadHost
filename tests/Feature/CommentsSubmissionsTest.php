@@ -6,6 +6,7 @@ use App\Models\Section;
 use App\Models\Student;
 use App\Models\Submission;
 use App\Models\User;
+use App\Support\Simulation\SheetFiles;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Testing\FakeAiClient;
 use Database\Factories\QuestionFactory;
@@ -64,18 +65,18 @@ test('categorize with no comments redirects with an error and never calls the se
 });
 
 test('an admin can upload a submission pdf', function () {
-    Storage::fake('public');
+    Storage::fake('submissions');
 
     $this->actingAs(User::factory()->create(['role_id' => 2]))
         ->post(route('submissions.store'), [
             'student_id' => $this->student->id,
             'section_id' => $this->section->id,
-            'file' => UploadedFile::fake()->create('answer.pdf', 100, 'application/pdf'),
+            'file' => UploadedFile::fake()->createWithContent('answer.pdf', SheetFiles::pdf()),
         ])->assertRedirect(route('submissions.index'))->assertSessionHas('success');
 
     $submission = Submission::first();
     expect($submission->student_id)->toBe($this->student->id);
-    Storage::disk('public')->assertExists($submission->file);
+    Storage::disk('submissions')->assertExists($submission->file);
 });
 
 test('submission upload rejects non pdf files and missing fields', function () {
@@ -101,7 +102,7 @@ test('an examiner cannot upload a submission', function () {
         ->post(route('submissions.store'), [
             'student_id' => $this->student->id,
             'section_id' => $this->section->id,
-            'file' => UploadedFile::fake()->create('answer.pdf', 100, 'application/pdf'),
+            'file' => UploadedFile::fake()->createWithContent('answer.pdf', SheetFiles::pdf()),
         ])->assertForbidden();
 
     expect(Submission::count())->toBe(0);

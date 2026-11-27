@@ -2,10 +2,8 @@
 
 namespace App\Support\Simulation;
 
-use App\Ai\AiImage;
 use App\Ai\AiResult;
 use App\Ai\AiSettings;
-use App\Ai\AnswerReading\SheetPages;
 use App\Ai\Contracts\AiClient;
 use App\Ai\ManagedAiClient;
 use App\Ai\ModelAllowlist;
@@ -437,23 +435,51 @@ final class TournamentScenario
     {
         $c = $this->c;
         foreach ($this->delegations as $d) {
-            foreach ($d['students'] as $student) {
+            foreach ($d['students'] as $si => $student) {
                 foreach ($this->sections as $k => $section) {
-                    $file = UploadedFile::fake()->createWithContent("{$student->serialNo}-$k.pdf", "%PDF-1.4\n% answers of {$student->serialNo}\n%%EOF");
+                    if ($si === 0 && $k === 1) {
+                        continue;
+                    }
+                    $file = UploadedFile::fake()->createWithContent("{$student->serialNo}-$k.pdf", SheetFiles::pdf("answers of {$student->serialNo}"));
                     $c->send("admin uploads {$student->serialNo} section $k", $this->admin, 'POST', '/submissions/store', ['student_id' => $student->id, 'section_id' => $section->id, 'file' => $file], expect: 302);
                 }
             }
         }
-        $expected = $this->countries * $this->studentsPer * $this->sectionCount;
-        $this->must(Submission::count() === $expected, 'submission count '.Submission::count()." != $expected");
 
-        $c->send('leader cannot upload a submission', $this->delegations[0]['leader'], 'POST', '/submissions/store', ['student_id' => $this->delegations[0]['students'][0]->id, 'section_id' => $this->sections[1]->id, 'file' => UploadedFile::fake()->createWithContent('x.pdf', '%PDF-1.4')], expect: 403);
+        $photos = fn () => [
+            UploadedFile::fake()->createWithContent('page1.jpg', SheetFiles::jpeg(gps: true)),
+            UploadedFile::fake()->createWithContent('page2.png', SheetFiles::png()),
+            UploadedFile::fake()->createWithContent('page3.jpg', SheetFiles::jpeg(orientation: 6)),
+        ];
+        foreach ($this->delegations as $di => $d) {
+            $own = $d['students'][0];
+            $foreign = $this->delegations[($di + 1) % $this->countries]['students'][0];
+            $upload = fn (string $step, ?User $user, Student $student, array $payload, int $expect = 302) => $c->send($step, $user, 'POST', '/submissions/store', ['student_id' => $student->id, 'section_id' => $this->sections[1]->id] + $payload, expect: $expect, allowErrors: true);
+
+            $upload("examiner {$d['code']} cannot upload for another delegation", $d['examiner'], $foreign, ['files' => $photos()], 403);
+            $upload("observer cannot upload for {$d['code']}", $this->observer, $own, ['files' => $photos()], 403);
+            $upload("examiner {$d['code']} uploads a spoofed file", $d['examiner'], $own, ['files' => [UploadedFile::fake()->createWithContent('scan.jpg', '<html><script>alert(1)</script></html>')]]);
+            $this->must(session('errors') !== null && session('errors')->any(), "{$d['code']} spoofed upload was not rejected");
+            $upload("examiner {$d['code']} uploads photos of {$own->serialNo}'s sheet", $d['examiner'], $own, ['files' => $photos()]);
+        }
+        $sheetCount = $this->countries * $this->studentsPer * $this->sectionCount;
+        $this->must(Submission::count() === $sheetCount, 'submission count '.Submission::count()." != $sheetCount");
+        $this->must(Submission::where('pages', 3)->count() === $this->countries, 'photo sets were not stored as three-page sheets');
+
+        foreach ($this->delegations as $d) {
+            $mine = $d['students'][1];
+            $c->send("examiner {$d['code']} replaces {$mine->serialNo}'s sheet", $d['examiner'], 'POST', '/submissions/store', ['student_id' => $mine->id, 'section_id' => $this->sections[2]->id, 'file' => UploadedFile::fake()->createWithContent('second.pdf', SheetFiles::pdf('second try'))], expect: 302);
+            $this->must(Submission::where(['student_id' => $mine->id, 'section_id' => $this->sections[2]->id])->count() === 2, "{$d['code']} replacing a sheet did not keep the old version");
+        }
+
+        $c->send('leader cannot upload another country\'s sheet', $this->delegations[0]['leader'], 'POST', '/submissions/store', ['student_id' => $this->delegations[1]['students'][0]->id, 'section_id' => $this->sections[1]->id, 'file' => UploadedFile::fake()->createWithContent('x.pdf', SheetFiles::pdf())], expect: 403);
         $c->send('observer cannot delete a submission', $this->observer, 'DELETE', '/submissions/'.Submission::first()->id, expect: 403);
 
         foreach ($this->delegations as $di => $d) {
             $own = Submission::whereIn('student_id', collect($d['students'])->pluck('id'))->first();
             $foreign = Submission::whereNotIn('student_id', collect($d['students'])->pluck('id'))->first();
-            $c->send("examiner {$d['code']} downloads an own submission", $d['examiner'], 'GET', "/submissions/{$own->id}/download");
+            $r = $c->send("examiner {$d['code']} downloads an own submission", $d['examiner'], 'GET', "/submissions/{$own->id}/download");
+            $this->must($r->headers->get('X-Content-Type-Options') === 'nosniff' && str_contains((string) $r->headers->get('Content-Disposition'), 'attachment'), 'a download is not an attachment with nosniff');
             $c->send("{$d['code']} cannot download another country's submission", $d['examiner'], 'GET', "/submissions/{$foreign->id}/download", expect: 403);
         }
         $c->send('host lists submissions', $this->host, 'GET', '/submissions');
@@ -513,7 +539,7 @@ final class TournamentScenario
     }
 
     /**
-     * Optional: an examiner has one sheet read by the AI (fake transport, fake page renderer),
+     * Optional: an examiner has one sheet read by the AI (fake transport; the sheet is the photo set an examiner uploaded, rendered by poppler),
      * corrects one suggestion and submits; marks change only on submit, and other delegations are refused.
      */
     public function answerReading(): void
@@ -525,7 +551,7 @@ final class TournamentScenario
         $section = $this->sections[1];
         $questions = array_values($this->questions[1]);
         $student = $d['students'][0];
-        $submission = Submission::where(['student_id' => $student->id, 'section_id' => $section->id])->firstOrFail();
+        $submission = Submission::where(['student_id' => $student->id, 'section_id' => $section->id])->latest('id')->firstOrFail();
 
         $first = $questions[0];
         $c->send('host sets max marks on a question', $this->host, 'PUT', "/questions/{$first->id}/update-title", ['title' => $first->title, 'max_marks' => 5], expect: 302);
@@ -539,13 +565,6 @@ final class TournamentScenario
         ])->all();
         $transport = new FakeTransport([new AiResult(json_encode(['answers' => $answers]), 'openai', 'gpt-4o', 900, 150)]);
         $app->instance(AiClient::class, new ManagedAiClient($app->make(AiSettings::class), $transport, $app->make(ModelAllowlist::class)));
-        $app->instance(SheetPages::class, new class extends SheetPages
-        {
-            protected function renderPdf(string $bytes): array
-            {
-                return [AiImage::fromBytes("\x89PNG\r\n\x1a\nsim page", 'image/png')];
-            }
-        });
 
         $snapshot = fn () => Mark::orderBy('id')->get(['student_id', 'question_id', 'marks'])->toArray();
         $before = $snapshot();
@@ -559,7 +578,7 @@ final class TournamentScenario
         $r = $c->send("examiner {$d['code']} reads {$student->serialNo}'s sheet", $d['examiner'], 'POST', $readUrl, expect: 302);
         $reading = AnswerReading::latest('id')->firstOrFail();
         $this->must($reading->status === AnswerReading::OK && str_contains((string) $r->headers->get('Location'), "/readings/{$reading->id}"), 'the reading did not lead to its review');
-        $this->must(count($transport->calls) === 1 && count($transport->calls[0]['images']) === 1, 'the sheet was not sent as one image');
+        $this->must(count($transport->calls) === 1 && count($transport->calls[0]['images']) === 3, 'the uploaded photo set was not sent as three page images');
         $this->must($snapshot() === $before, 'reading a sheet changed marks before the examiner submitted');
 
         $reviewUrl = "/moderation/{$d['model']->id}/{$section->id}/readings/{$reading->id}";
@@ -616,6 +635,8 @@ final class TournamentScenario
             $c->send("{$d['code']} examiner submits section 1 for moderation", $d['examiner'], 'POST', "/moderation/$did/{$section->id}/submit", expect: 302);
             $this->must(MarkModeration::stateOf($did, $section->id) === 'submitted', 'marks are not submitted');
 
+            $c->send("{$d['code']} examiner cannot upload a sheet to submitted marks", $d['examiner'], 'POST', '/submissions/store', ['student_id' => $student->id, 'section_id' => $section->id, 'file' => UploadedFile::fake()->createWithContent('late.pdf', SheetFiles::pdf('late'))], expect: 403);
+
             $before = $snapshot();
             $save("{$d['code']} examiner cannot change submitted marks", $d['examiner'], [$capped->id => 1], 403);
             $save("{$d['code']} leader cannot change submitted marks", $d['leader'], [$capped->id => 1], 403);
@@ -634,6 +655,9 @@ final class TournamentScenario
             $before = $snapshot();
             $save("{$d['code']} examiner cannot change moderated marks", $d['examiner'], [$capped->id => 1], 403);
             $save("host cannot change moderated marks either", $this->host, [$capped->id => 1], 403);
+            $upload = ['student_id' => $student->id, 'section_id' => $section->id, 'file' => UploadedFile::fake()->createWithContent('late.pdf', SheetFiles::pdf('late'))];
+            $c->send("{$d['code']} examiner cannot upload a sheet to moderated marks", $d['examiner'], 'POST', '/submissions/store', $upload, expect: 403);
+            $c->send("host cannot upload a sheet to moderated marks either", $this->host, 'POST', '/submissions/store', $upload, expect: 403);
             $c->send("{$d['code']} examiner cannot resubmit", $d['examiner'], 'POST', "/moderation/$did/{$section->id}/submit", expect: 302);
             $this->must(session('error') !== null && $snapshot() === $before, 'resubmitting moderated marks was not refused');
             $page = $c->send("{$d['code']} examiner sees the lock", $d['examiner'], 'GET', "/moderation/$did/{$section->id}")->getContent();
@@ -839,7 +863,7 @@ final class TournamentScenario
 
         $this->observations = array_values(array_unique(array_merge($this->observations, [
             'No XLSX export of results: no spreadsheet library is installed, only CSV and PDF.',
-            'Examiners cannot upload submissions; only host/admin (manage-exam) can.',
+            'Uploaded PDFs are stored as received (only photos are stripped of metadata) and are not scanned for malware; a replaced sheet is kept but there is no screen to browse old versions.',
             'No comment categorisation is stored; it is only shown once.',
             'Translation finalise/reopen is not audited (only who finalised is stored); mark locking keeps a full history.',
             'An account in several delegations votes for the lowest delegation id only; there is no way to choose.',

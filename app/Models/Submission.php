@@ -11,7 +11,7 @@ class Submission extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['student_id', 'section_id','file'];
+    protected $fillable = ['student_id', 'section_id', 'file', 'disk', 'pages', 'uploaded_by'];
 
     public function student()
     {
@@ -21,5 +21,16 @@ class Submission extends Model
     public function section()
     {
         return $this->belongsTo(Section::class);
+    }
+
+    public function uploader()
+    {
+        return $this->belongsTo(User::class, 'uploaded_by');
+    }
+
+    /** Every upload is kept; the newest one for a student and section is the sheet that is graded. */
+    public function isCurrent(): bool
+    {
+        return ! static::where('student_id', $this->student_id)->where('section_id', $this->section_id)->where('id', '>', $this->id)->exists();
     }
 }
