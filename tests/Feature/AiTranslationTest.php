@@ -4,16 +4,13 @@ use App\Models\Delegation;
 use App\Models\QuestionTranslation;
 use App\Models\Translation;
 use App\Models\User;
-use App\Services\ChatGPTService;
+use App\Ai\Contracts\AiClient;
+use App\Ai\Testing\FakeAiClient;
 use Database\Factories\QuestionFactory;
 
 test('the AI endpoint translates, compares and renders without touching the network', function () {
-    $service = $this->mock(ChatGPTService::class);
-    $service->shouldReceive('translate')->once()
-        ->with('<p>Original text</p>', 'French')->andReturn('<p>Texte nouveau</p>');
-    $service->shouldReceive('compareTranslations')->once()
-        ->with('<p>Original text</p>', '<p>Texte ancien</p>', '<p>Texte nouveau</p>')
-        ->andReturn('Looks fine overall');
+    $fake = new FakeAiClient(['translation' => '<p>Texte nouveau</p>', 'critique' => 'Looks fine overall']);
+    $this->app->instance(AiClient::class, $fake);
 
     $delegation = Delegation::factory()->create(['name' => 'Gaul']);
     $translation = Translation::factory()->create(['delegation_id' => $delegation->id, 'language' => 'French']);
@@ -29,22 +26,25 @@ test('the AI endpoint translates, compares and renders without touching the netw
         ->assertOk()
         ->assertSee('Texte nouveau', false)
         ->assertSee('Looks fine overall');
+
+    expect(array_column($fake->calls, 'feature'))->toBe(['translation', 'critique']);
+    expect($fake->calls[0]['prompt'])->toContain('French')->toContain('<p>Original text</p>');
+    expect($fake->calls[1]['prompt'])->toContain('<p>Texte ancien</p>')->toContain('<p>Texte nouveau</p>');
 });
 
 test('the AI endpoint is closed to another delegation and never calls the service', function () {
-    $service = $this->mock(ChatGPTService::class);
-    $service->shouldReceive('translate')->never();
-    $service->shouldReceive('compareTranslations')->never();
+    $fake = new FakeAiClient(['translation' => 'x', 'critique' => 'y']);
+    $this->app->instance(AiClient::class, $fake);
 
     $qt = QuestionTranslation::factory()->create();
     $outsider = User::factory()->create(['role_id' => 3, 'team' => 'Elsewhere']);
 
     $this->actingAs($outsider)->get(route('AItranslation', $qt->id))->assertForbidden();
+    expect($fake->calls)->toBe([]);
 });
 
 test('the AI endpoint returns 404 for an unknown question translation', function () {
-    $service = $this->mock(ChatGPTService::class);
-    $service->shouldReceive('translate')->never();
+    $this->app->instance(AiClient::class, new FakeAiClient(['translation' => 'x']));
 
     $this->actingAs(User::factory()->create(['role_id' => 2]))
         ->get(route('AItranslation', 99999))->assertNotFound();

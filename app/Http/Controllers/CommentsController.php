@@ -7,20 +7,17 @@ use App\Models\Comment;
 use App\Models\Section;
 use App\Models\Question;
 use Illuminate\Http\Request;
-use App\Services\ChatGPTService;
-use OpenAI\Laravel\Facades\OpenAI;
+use App\Ai\Contracts\AiClient;
+use App\Ai\Exceptions\AiException;
+use App\Ai\Prompts;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 
 class CommentsController extends Controller
 {
 
-    protected $chatGPTService;
-
-    // Inject ChatGPTService into the controller
-    public function __construct(ChatGPTService $chatGPTService)
+    public function __construct(protected AiClient $ai)
     {
-        $this->chatGPTService = $chatGPTService;
     }
 
     public function categorize($questionId)
@@ -37,8 +34,18 @@ class CommentsController extends Controller
                     ->with('error', 'No comments found for this question.');
             }
 
-            // Categorize comments using ChatGPT
-            $summary = $this->chatGPTService->categorizeComments($commentTexts);
+            if (! $this->ai->available('comment_grouping')) {
+                return redirect()->route('comment.show', ['question' => $questionId])
+                    ->with('error', 'AI comment grouping is not enabled.');
+            }
+
+            try {
+                [$system, $prompt] = Prompts::commentGrouping($commentTexts);
+                $summary = $this->ai->text('comment_grouping', $system, $prompt)->text;
+            } catch (AiException) {
+                return redirect()->route('comment.show', ['question' => $questionId])
+                    ->with('error', 'The AI service is unavailable. Please try again later.');
+            }
 
             // Parse the summary into categories
             return view('comments.categorize', [

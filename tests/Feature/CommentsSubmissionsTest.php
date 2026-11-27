@@ -6,7 +6,8 @@ use App\Models\Section;
 use App\Models\Student;
 use App\Models\Submission;
 use App\Models\User;
-use App\Services\ChatGPTService;
+use App\Ai\Contracts\AiClient;
+use App\Ai\Testing\FakeAiClient;
 use Database\Factories\QuestionFactory;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -36,27 +37,30 @@ test('an empty comment is rejected', function () {
     expect(Comment::count())->toBe(0);
 });
 
-test('categorize passes the comment texts to the ChatGPT service and shows the summary', function () {
+test('categorize passes the comment texts to the AI client and shows the summary', function () {
     $user = User::factory()->create(['role_id' => 2]);
     Comment::create(['content' => 'first remark', 'user_id' => $user->id, 'question_id' => $this->question->id]);
     Comment::create(['content' => 'second remark', 'user_id' => $user->id, 'question_id' => $this->question->id]);
 
-    $this->mock(ChatGPTService::class, function ($mock) {
-        $mock->shouldReceive('categorizeComments')->once()
-            ->with(['first remark', 'second remark'])
-            ->andReturn('Category 1: Wording summary');
-    });
+    $fake = new FakeAiClient(['comment_grouping' => 'Category 1: Wording summary']);
+    $this->app->instance(AiClient::class, $fake);
 
     $this->actingAs($user)->get(route('comments.categorize', $this->question->id))
         ->assertOk()->assertSee('Wording summary');
+
+    expect($fake->calls)->toHaveCount(1);
+    expect($fake->calls[0]['prompt'])->toContain('- first remark')->toContain('- second remark');
 });
 
 test('categorize with no comments redirects with an error and never calls the service', function () {
-    $this->mock(ChatGPTService::class, fn ($mock) => $mock->shouldNotReceive('categorizeComments'));
+    $fake = new FakeAiClient(['comment_grouping' => 'x']);
+    $this->app->instance(AiClient::class, $fake);
 
     $this->actingAs(User::factory()->create(['role_id' => 2]))
         ->get('/comments/categorize/' . $this->question->id)
         ->assertRedirect();
+
+    expect($fake->calls)->toBe([]);
 });
 
 test('an admin can upload a submission pdf', function () {

@@ -6,13 +6,15 @@ use App\Models\Question;
 use App\Models\QuestionTranslation;
 use App\Models\Section;
 use App\Models\Translation;
-use App\Services\ChatGPTService;
+use App\Ai\Contracts\AiClient;
+use App\Ai\Exceptions\AiException;
+use App\Ai\Prompts;
 use Illuminate\Http\Request;
 
 class TranslationController extends Controller
 {
 
-    public function __construct(protected ChatGPTService $chatGPTService)
+    public function __construct(protected AiClient $ai)
     {
     }
 
@@ -30,11 +32,26 @@ class TranslationController extends Controller
         // Fetch the target language from the translation model
         $language = $translation->language; // Ensure this attribute is available and correct
 
-        // Use the ChatGPTService to translate the content
-        $newTranslation = $this->chatGPTService->translate($originalContent, $language);
+        if (! $this->ai->available('translation')) {
+            return $this->aiBack($questionTranslation, 'AI translation is not enabled.');
+        }
 
-        // Fetch comparisons and suggestions
-        $comparisons = $this->chatGPTService->compareTranslations($originalContent, $originalTranslation, $newTranslation);
+        try {
+            [$system, $prompt] = Prompts::translate($originalContent, $language);
+            $newTranslation = $this->ai->text('translation', $system, $prompt)->text;
+        } catch (AiException) {
+            return $this->aiBack($questionTranslation, 'The AI translation service is unavailable. Please try again later.');
+        }
+
+        $comparisons = 'Critique is not available.';
+        if ($this->ai->available('critique')) {
+            try {
+                [$system, $prompt] = Prompts::critique($originalContent, $originalTranslation, $newTranslation);
+                $comparisons = $this->ai->text('critique', $system, $prompt)->text;
+            } catch (AiException) {
+                $comparisons = 'Critique failed; the translation above is still usable.';
+            }
+        }
 
         // Pass the data to the new view
         return view('translations.comparison', [
@@ -44,6 +61,12 @@ class TranslationController extends Controller
             'comparisons' => $comparisons,
             'questionTranslation' => $questionTranslation,
         ]);
+    }
+
+    private function aiBack(QuestionTranslation $questionTranslation, string $message)
+    {
+        return redirect()->route('question-translation.editor', ['questionTranslation' => $questionTranslation->id])
+            ->with('error', $message);
     }
 
     /**

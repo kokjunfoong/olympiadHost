@@ -37,11 +37,11 @@
                         console.error(error);
                     });
             </script>
-            @can('manage-polls')
+            @if (auth()->user()->can('manage-polls') && app(\App\Ai\Contracts\AiClient::class)->available('comment_grouping'))
             <a href="{{ route('comments.categorize', ['question_id' => $question->id]) }}" class="btn btn-primary text-white">
                 Categorize Comments
             </a>
-            @endcan
+            @endif
 
             @if ($errors->any())
                 <div class="bg-red-500 text-white p-4 mb-4 rounded">

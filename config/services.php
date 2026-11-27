@@ -31,9 +31,4 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
-    'openai' => [
-        'api_key' => env(key:'OPENAI_API_KEY'),
-        'organization' => env(key:'OPENAI_ORGANIZATION'),
-    ],
-
 ];
