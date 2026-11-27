@@ -11,7 +11,9 @@ use App\Ai\Testing\FakeAiClient;
 use App\Ai\Testing\FakeTransport;
 use App\Livewire\CreateTranslationForm;
 use App\Livewire\PollForm;
+use App\Livewire\TranslationCompare;
 use App\Livewire\TranslationQuestionList;
+use App\Models\AiFeatureModel;
 use App\Models\AnswerReading;
 use App\Models\Delegation;
 use App\Models\Mark;
@@ -317,6 +319,7 @@ final class TournamentScenario
             }
         }
 
+        $this->compareModels();
         $this->translationRefusals();
 
         foreach ($this->delegations as $d) {
@@ -331,6 +334,29 @@ final class TournamentScenario
                 $this->must(str_starts_with((string) $r->getContent(), '%PDF'), 'downloaded section is not a pdf');
             }
         }
+    }
+
+    /** A translator compares two approved models on one draft and loads one output without saving it. */
+    private function compareModels(): void
+    {
+        $d = $this->delegations[0];
+        $qt = QuestionTranslation::where('translation_id', $d['translation']->id)->orderBy('id')->firstOrFail();
+        $before = $qt->content;
+        $audits = AuditEvent::where('action', 'ai.compare')->count();
+
+        config(['prism.providers.openai.api_key' => 'simulation', 'prism.providers.anthropic.api_key' => 'simulation']);
+        foreach ([['openai', 'gpt-4o-mini', true], ['anthropic', 'claude-haiku-4-5', false]] as [$provider, $model, $default]) {
+            AiFeatureModel::firstOrCreate(['feature' => 'translation', 'provider' => $provider, 'model' => $model], ['is_default' => $default]);
+        }
+
+        $this->c->livewire("{$d['code']} compares two models on a draft", $d['leader'], TranslationCompare::class, ['questionTranslationId' => $qt->id], function ($t) {
+            $t->set('selected', ['openai|gpt-4o-mini', 'anthropic|claude-haiku-4-5'])->call('start')->call('step')->call('step')->call('use', 1);
+            $this->must(str_contains($t->html(), 'Comparison finished') && str_contains($t->html(), '&lt;p&gt;AI translated text') && ! str_contains($t->html(), '<p>AI translated text'), 'comparison did not finish or leaked unescaped markup');
+            $t->assertDispatched('compare-use', text: self::AI_TEXT);
+        });
+
+        $this->must(AuditEvent::where('action', 'ai.compare')->count() === $audits + 1, 'comparison was not audited');
+        $this->must($qt->fresh()->content === $before, 'comparing models saved a translation');
     }
 
     private function translationRefusals(): void
