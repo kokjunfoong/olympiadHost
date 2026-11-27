@@ -29,14 +29,14 @@
 
         <!-- End Time field -->
         <div class="mb-4">
-            <label for="state" class="block text-gray-900 text-lg font-bold mb-2 tracking-wider">End Time (minutes)</label>
+            <label for="state" class="block text-gray-900 text-lg font-bold mb-2 tracking-wider">End Time (minutes)</label> <x-help key="voting.end_time" />
             <input type="number" wire:model="end_time" id="end_time"
                 class="form-input rounded-md shadow-sm mt-1 w-full" required />
         </div>
 
         <!-- State field -->
         <div class="mb-4">
-            <label for="state" class="block text-gray-900 text-lg font-bold mb-2 tracking-wider">State</label>
+            <label for="state" class="block text-gray-900 text-lg font-bold mb-2 tracking-wider">State</label> <x-help key="voting.state" />
             <select wire:model="state" id="state" class="form-select rounded-md shadow-sm mt-1 w-full" required>
                 <option>Select State</option>
                 <option value="live">Live</option>
@@ -46,7 +46,7 @@
         </div>
 
         <!-- Options -->
-        <label for="state" class="block text-gray-900 text-lg font-bold mb-2 tracking-wider">Voting Options</label>
+        <label for="state" class="block text-gray-900 text-lg font-bold mb-2 tracking-wider">Voting Options</label> <x-help key="voting.options" />
 
         <div id="options-container">
             @foreach ($options as $index => $option)

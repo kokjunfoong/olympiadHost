@@ -1,0 +1,156 @@
+<?php
+
+/*
+ * Help texts shown by <x-help key="page.item" />. Each entry is one or two
+ * plain sentences and names the permission the action needs (see
+ * App\Support\Permissions). Kept accurate to the controllers so it can also
+ * serve as the knowledge source for a help chat.
+ */
+
+return [
+    'dashboard' => [
+        'view_section' => 'Opens the section and lists its questions. Any signed-in user with the view permission can open it.',
+        'delete_section' => 'Deletes the section together with all its questions, their comments and their translations; this cannot be undone. The button is shown with the manage-exam permission, but the action itself requires set-questions (host and admin have both).',
+        'create_section' => 'Opens the form to add a new section (an exam paper group). The button is shown with the manage-exam permission, but the page itself requires set-questions.',
+        'edit_header' => 'Edits the text and image printed at the top of the downloadable section PDFs. The button is shown with the manage-exam permission, but the page itself requires set-questions.',
+        'edit_footer' => 'Edits the text and image printed at the bottom of the downloadable section PDFs. The button is shown with the manage-exam permission, but the page itself requires set-questions.',
+        'all_students' => 'Lists every student with their delegation and serial number. The button is shown with the manage-exam permission.',
+        'all_delegations' => 'Lists the delegations (countries or teams) and lets you add or remove them. Needs the manage-exam permission.',
+        'manage_users' => 'Opens the user list where accounts are created, deleted and given grants. Needs the manage-users permission.',
+        'ai_settings' => 'Opens the AI provider and model settings for the translation, critique and comment grouping features. Needs the manage-users permission.',
+    ],
+
+    'questions' => [
+        'create_question' => 'Adds a new question to this section; you then write its content in the editor. Needs the set-questions permission, otherwise the page answers 403.',
+        'edit_question' => 'Opens the question editor where you can change the title and content and generate the PDF. Saving needs the set-questions permission.',
+        'view_question' => 'Opens the question read-only. You see this instead of the edit button when you do not have the set-questions permission.',
+        'delete_question' => 'Deletes the question with its comments and all its translations, and records the deletion in its history. Needs the set-questions permission.',
+        'new_title' => 'A short name for the question, up to 255 characters. It is shown in every list and in the generated PDF.',
+        'new_description' => 'A one-line summary shown in the question lists. The full text is written later in the editor.',
+        'update_title' => 'Saves the new title only; the content is saved separately. Needs the set-questions permission.',
+        'save_content' => 'Saves the question text and adds an entry with the old and new text to the question history. Needs the set-questions permission.',
+        'generate_pdf' => 'Builds the question PDF from the saved content and shows it in the preview on this page. Save the content first, because the PDF uses what is stored.',
+        'history' => 'Shows every creation, update and deletion of this question with who did it and what changed.',
+        'log_operation' => 'What happened: creation, update or deletion.',
+        'log_original' => 'The question text before this change. Empty for a new question.',
+        'log_updated' => 'The question text after this change. Empty for a creation or deletion.',
+    ],
+
+    'translation' => [
+        'delegation' => 'The delegation that owns this translation. You only see translations of delegations you are a member of, unless you have a global translate grant.',
+        'view_sections' => 'Lists the exam sections so you can open a section and see its questions with their translation status.',
+        'create_translation' => 'Opens the form to add a new language for a delegation. Needs the manage-exam permission.',
+        'new_language' => 'The name of the language, for example French. One delegation can have several languages.',
+        'new_delegation' => 'The delegation that will own and edit this translation.',
+        'status' => 'Translated means a translation record exists for this question and language, even if its text is still empty. Untranslated means none was started yet.',
+        'start_translation' => 'Starts an empty translation of this question in this language. Needs the translate permission on the delegation.',
+        'update_translation' => 'Opens the translation editor for this question. Needs the translate permission on the delegation.',
+        'delete_translation' => 'Deletes this translation of the question, including its text. Needs the translate permission on the delegation.',
+        'save' => 'Saves your translation text. Nothing is stored until you press this. Needs the translate permission on the delegation.',
+        'ai_generate' => 'Asks the AI for a fresh draft translation of the original question and shows it next to your current text with a critique, so you can accept or reject it. Only shown when the translation AI feature is switched on; needs the translate permission on the delegation.',
+        'generate_pdf' => 'Builds a PDF of your saved translation and shows it below the editor. Save first, because the PDF uses the stored text.',
+        'accept_changes' => 'Replaces your current translation with the AI draft and saves it. Needs the translate permission on the delegation.',
+        'reject_changes' => 'Throws the AI draft away and returns to the editor with your translation unchanged.',
+        'critique' => 'An AI review comparing the AI draft with your current translation. It is advice only and can be wrong, so check it yourself.',
+    ],
+
+    'voting' => [
+        'created_by' => 'The user who created the poll.',
+        'closes_by' => 'When the poll stops accepting votes. A live poll past this time is closed automatically when someone opens the voting page.',
+        'manage_poll' => 'Edits the poll title, description, end time, state and options. Saving replaces all options, which also removes the votes on them. Needs the manage-polls permission.',
+        'delete_poll' => 'Deletes the poll and its options. Needs the manage-polls permission.',
+        'view_poll' => 'Opens the poll to read it and, if the poll is live, to vote. Voting needs the vote permission.',
+        'create_poll' => 'Opens the form to create a poll. Needs the manage-polls permission.',
+        'end_time' => 'How many minutes from now the poll closes. It is counted from the moment you save, not from an earlier value.',
+        'state' => 'Live polls accept votes until the end time, draft polls are listed but cannot be voted on, closed polls show results only.',
+        'options' => 'The choices people can vote for. Each user may vote for one option per poll. Add or delete rows to change them.',
+        'votes' => 'How many users have voted for this option.',
+        'vote' => 'Casts your single vote in this poll. Needs the vote permission and a live poll that has not passed its end time.',
+        'unvote' => 'Withdraws your vote so that you can vote for a different option. Needs the vote permission and an open poll.',
+        'read_only' => 'Your account has no vote permission, so you can see the results but not vote.',
+    ],
+
+    'comments' => [
+        'view_questions' => 'Lists the questions of this section so you can read and add comments on each.',
+        'view_comments' => 'Opens the question text next to all comments on it, newest first.',
+        'add_comment' => 'Opens the form to write a comment on this question. Everyone who can open the comments page sees it. Needs the comment permission.',
+        'comment_text' => 'Your comment or question about this question text. It is saved with your name and shown to everyone who can read comments.',
+        'categorize' => 'Asks the AI to group all comments on this question into categories with a short summary. Only shown when the comment grouping AI feature is on; needs the manage-polls permission.',
+    ],
+
+    'moderation' => [
+        'delegation_list' => 'Only delegations you can view are listed. Pick one to see its sections and enter marks.',
+        'sections' => 'Opens the marking table of this delegation for this section.',
+        'serial' => 'The serial number of the student, made of the delegation tag and a running number.',
+        'question_marks' => 'Points for this student on this question. Half points are allowed (step 0.5); an empty box leaves the stored mark unchanged.',
+        'total' => 'The sum of the marks shown for this student in this section, calculated from the stored values.',
+        'select' => 'Only ticked students are saved. It ticks itself when you change one of their marks, so untick it to skip a row.',
+        'save_marks' => 'Saves the marks of every ticked student. Needs the grade permission on this delegation; without it the button is hidden.',
+    ],
+
+    'downloads' => [
+        'select_language' => 'Pick the original paper or a translation. You only see translations of delegations you belong to, unless you have a global translate grant.',
+        'untranslated' => 'Opens the original, untranslated exam sections for download.',
+        'translated' => 'Opens the sections of this delegation and language for download.',
+        'download_pdf' => 'Builds one PDF of the whole section, with the saved header and footer, and downloads it. Questions are split over pages by length.',
+    ],
+
+    'users' => [
+        'team' => 'The delegation code written on the account, such as USA. The permissions that really apply come from the grants, not from this field alone.',
+        'role' => 'The legacy role of the account (Admin, Leader or Examiner). It creates matching grants automatically; extra access is given on the Grants page.',
+        'grants' => 'Opens the page where you give or remove permission bundles for this user, per delegation or for all. Needs the manage-users permission.',
+        'delete_user' => 'Deletes the user account after a confirmation. Needs the manage-users permission.',
+        'create_user' => 'Opens the form to create a new user account. Needs the manage-users permission.',
+        'password' => 'At least 8 characters.',
+        'delegation_field' => 'The delegation code for this user, such as USA. It is saved in upper case and is required whenever you choose a role.',
+        'role_field' => 'Admin, Leader or Examiner create their usual grants automatically. Choose None to start with no access and add grants afterwards.',
+        'grants_role' => 'A bundle of permissions: read-only (view), translator, grader, voter, participant, examiner, leader, delegation-full, admin or host. The brackets list the permissions it contains.',
+        'grants_delegation' => 'The delegation the bundle applies to. All delegations makes it a global grant that covers every delegation, including future ones.',
+        'add_grant' => 'Gives the user this bundle on this delegation.',
+        'remove_grant' => 'Removes this bundle from the user on that delegation. Other grants stay. A user with no grants can sign in but cannot do anything.',
+        'permission_grant' => 'A single permission given directly rather than through a bundle; it cannot be removed here.',
+    ],
+
+    'delegations' => [
+        'code' => 'The unique code, the tag in capitals plus an optional number, for example USA or USA-10. Users and students link to it.',
+        'delete' => 'Deletes the delegation after a confirmation, together with its students and their data. Needs the manage-exam permission.',
+        'create' => 'Opens the form to add a delegation. Needs the manage-exam permission.',
+        'tag' => 'Up to three letters, usually the country code. The code shows it in capitals, and it prefixes the student serial numbers.',
+        'number' => 'Optional. Adds a number to the code (USA-10) so one country can have several delegations.',
+    ],
+
+    'students' => [
+        'serial' => 'Generated automatically from the delegation tag and the next free number, for example USA003.',
+        'add_student' => 'Opens the form to add a student to a delegation. Needs the manage-exam permission.',
+        'delete_student' => 'Deletes the student after a confirmation. Needs the manage-exam permission.',
+    ],
+
+    'submissions' => [
+        'upload' => 'Opens the form to upload a student answer sheet as a PDF. Needs the manage-exam permission.',
+        'pdf_file' => 'A PDF of at most 2 MB. It is stored for the chosen student and section.',
+        'download' => 'Downloads the answer sheet as a PDF named after the student serial number and the section.',
+        'delete' => 'Deletes the uploaded answer sheet. Needs the manage-exam permission.',
+    ],
+
+    'ai' => [
+        'providers' => 'Whether the server has an API key for each provider. Keys are only set in the server .env file, never on this page.',
+        'usage_link' => 'Shows the number of AI calls, failures, tokens and estimated cost per feature, and the most recent calls.',
+        'overridden' => 'Saved override means the values here replace the defaults from the server configuration. Defaults from config means nothing was saved yet.',
+        'provider' => 'Which company answers for this feature. None disables the feature, and its buttons disappear for users.',
+        'model' => 'The model name at that provider, for example gpt-4o-mini. A wrong name makes calls fail.',
+        'temperature' => 'From 0 to 2. Low values give steadier, more literal output; high values give more varied output.',
+        'max_tokens' => 'The longest answer the AI may produce, from 1 to 32000 tokens. Longer questions need a higher value or the answer is cut off.',
+        'fallback_provider' => 'A second provider that is tried when the first one fails. None means no second try.',
+        'fallback_model' => 'The model name used at the fallback provider.',
+        'save' => 'Saves these values as an override for this feature only. Needs the manage-users permission.',
+        'reset' => 'Deletes the saved override so the feature goes back to the defaults from the server configuration.',
+        'usage_failed' => 'Calls that returned an error or timed out.',
+        'usage_tokens' => 'Tokens sent to the model (input) and received from it (output); providers bill by these.',
+        'usage_cost' => 'An estimate in US dollars from the price table in the configuration. Models missing there count as zero, so check your provider invoice.',
+        'usage_ms' => 'How long the call took, in milliseconds.',
+    ],
+
+    'login' => [
+        'request_test_account' => 'To get a temporary test account, email the address shown with your country code and the bundles or permissions you want from the lists. The account belongs to a new test delegation and expires after the number of days stated. Bundles and permissions that include set-questions, manage-exam or manage-users are not offered by default.',
+    ],
+];

@@ -28,7 +28,7 @@
                     </div>
 
                     <div class="mb-4">
-                        <label for="tag" class="block text-gray-700 text-sm font-bold mb-2">Tag</label>
+                        <label for="tag" class="block text-gray-700 text-sm font-bold mb-2">Tag</label> <x-help key="delegations.tag" />
                         <input type="text" name="tag" id="tag"
                             class="form-control rounded-md shadow-sm mt-1 w-full" value="{{ old('tag') }}"
                             maxlength="3" required />
@@ -36,7 +36,7 @@
                     </div>
 
                     <div class="mb-4">
-                        <label for="number" class="block text-gray-700 text-sm font-bold mb-2">Number (optional)</label>
+                        <label for="number" class="block text-gray-700 text-sm font-bold mb-2">Number (optional)</label> <x-help key="delegations.number" />
                         <input type="number" name="number" id="number" min="1"
                             class="form-control rounded-md shadow-sm mt-1 w-full" value="{{ old('number') }}" />
                         <p class="text-xs text-gray-500">Makes the code TAG-number, e.g. USA-10, so one country can have several delegations.</p>

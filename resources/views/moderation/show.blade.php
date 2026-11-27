@@ -16,12 +16,12 @@
                     <table class="table-auto w-full">
                         <thead>
                             <tr>
-                                <th class="border px-4 py-2">Serial Number</th>
+                                <th class="border px-4 py-2">Serial Number <x-help key="moderation.serial" /></th>
                                 @foreach ($questions as $question)
-                                    <th class="border px-4 py-2">{{ $question->title }}</th>
+                                    <th class="border px-4 py-2">{{ $question->title }} <x-help key="moderation.question_marks" /></th>
                                 @endforeach
-                                <th class="border px-4 py-2">Total Marks</th>
-                                <th class="border px-4 py-2">Select</th>
+                                <th class="border px-4 py-2">Total Marks <x-help key="moderation.total" /></th>
+                                <th class="border px-4 py-2">Select <x-help key="moderation.select" /></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -64,7 +64,7 @@
                         <button type="submit"
                             class="bg-blue-500 hover:bg-blue-700 text-black font-bold py-2 px-4 rounded">
                             Save Marks
-                        </button>
+                        </button> <x-help key="moderation.save_marks" />
                     </div>
                     @endcan
                 </form>

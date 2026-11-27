@@ -8,7 +8,7 @@
     <div class="py-12">
         <h2 class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">
             Select Language
-        </h2>
+         <x-help key="downloads.select_language" /></h2>
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <!-- Display Translations Table -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
@@ -39,7 +39,7 @@
                                         <!-- Buttons for actions -->
                                         <a href="{{ route('downloads.sectionsUntranslated') }}"
                                             class="bg-blue-500 hover:bg-blue-600 text-black font-semibold py-2 px-4 rounded-lg">View
-                                            Sections</a>
+                                            Sections</a> <x-help key="downloads.untranslated" />
                                     </td>
                                 </tr>
                                 @foreach ($translations as $translation)
@@ -51,7 +51,7 @@
                                             <!-- Buttons for actions -->
                                             <a href="{{ route('downloads.sectionsTranslated', ['translationId' => $translation->id]) }}"
                                                 class="bg-blue-500 hover:bg-blue-600 text-black font-semibold py-2 px-4 rounded-lg">View
-                                                Sections</a>
+                                                Sections</a> <x-help key="downloads.translated" />
                                         </td>
                                     </tr>
                                 @endforeach

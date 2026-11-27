@@ -30,14 +30,14 @@
 
         <!-- End Time field -->
         <div class="mb-4">
-            <label for="end_time" class="block text-gray-700 text-sm font-bold mb-2">End Time (minutes)</label>
+            <label for="end_time" class="block text-gray-700 text-sm font-bold mb-2">End Time (minutes)</label> <x-help key="voting.end_time" />
             <input type="number" wire:model="end_time" id="end_time"
                 class="form-input rounded-md shadow-sm mt-1 w-full" required />
         </div>
 
         <!-- State field -->
         <div class="mb-4">
-            <label for="state" class="block text-gray-700 text-sm font-bold mb-2">State</label>
+            <label for="state" class="block text-gray-700 text-sm font-bold mb-2">State</label> <x-help key="voting.state" />
             <select wire:model="state" id="state" class="form-select rounded-md shadow-sm mt-1 w-full" required>
                 <option>Select State</option>
                 <option value="live">Live</option>
@@ -58,7 +58,7 @@
             @endfor
         </div>
         <!-- Add Option button -->
-        <button type="button" class="btn-add-option mb-4" wire:click="addOption">Add Option</button> <br>
+        <button type="button" class="btn-add-option mb-4" wire:click="addOption">Add Option</button> <x-help key="voting.options" /> <br>
 
         <!-- Submit button -->
         <button type="submit" class="text-black font-semibold py-2 px-4 rounded-lg">Create Poll</button>

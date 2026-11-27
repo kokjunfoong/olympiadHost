@@ -20,8 +20,8 @@
                 <table class="min-w-full divide-y divide-gray-200 text-sm">
                     <thead><tr class="text-left text-xs uppercase text-gray-500">
                         <th class="px-3 py-2">Feature</th><th class="px-3 py-2">Provider</th><th class="px-3 py-2">Model</th>
-                        <th class="px-3 py-2">Calls</th><th class="px-3 py-2">Failed</th>
-                        <th class="px-3 py-2">Input tokens</th><th class="px-3 py-2">Output tokens</th><th class="px-3 py-2">Est. cost (USD)</th>
+                        <th class="px-3 py-2">Calls</th><th class="px-3 py-2">Failed <x-help key="ai.usage_failed" /></th>
+                        <th class="px-3 py-2">Input tokens <x-help key="ai.usage_tokens" /></th><th class="px-3 py-2">Output tokens</th><th class="px-3 py-2">Est. cost (USD) <x-help key="ai.usage_cost" /></th>
                     </tr></thead>
                     <tbody>
                         @foreach ($totals as $t)
@@ -47,7 +47,7 @@
                 <table class="min-w-full divide-y divide-gray-200 text-sm">
                     <thead><tr class="text-left text-xs uppercase text-gray-500">
                         <th class="px-3 py-2">When</th><th class="px-3 py-2">Feature</th><th class="px-3 py-2">Provider / model</th>
-                        <th class="px-3 py-2">Tokens in/out</th><th class="px-3 py-2">ms</th><th class="px-3 py-2">Result</th><th class="px-3 py-2">User</th>
+                        <th class="px-3 py-2">Tokens in/out</th><th class="px-3 py-2">ms <x-help key="ai.usage_ms" /></th><th class="px-3 py-2">Result</th><th class="px-3 py-2">User</th>
                     </tr></thead>
                     <tbody>
                         @foreach ($logs as $l)

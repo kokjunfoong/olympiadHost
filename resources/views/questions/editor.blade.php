@@ -13,7 +13,7 @@
         <!-- Sidebar -->
         <div class="w-1/4 bg-black h-screen p-4">
             <a href="{{ route('questions.editor', ['question' => $question->id]) }}" class="block text-gray-800 dark:text-gray-200">Editor</a>
-            <a href="{{ route('questions.logs', ['question' => $question->id]) }}" class="block text-gray-800 dark:text-gray-200">History</a>
+            <a href="{{ route('questions.logs', ['question' => $question->id]) }}" class="block text-gray-800 dark:text-gray-200">History</a> <x-help key="questions.history" />
         </div>
 
         <!-- Split layout -->
@@ -37,7 +37,7 @@
                     <button type="submit"
                         class="btn btn-primary font-bold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">
                         Update Title
-                    </button>
+                    </button> <x-help key="questions.update_title" />
                 @endcan
 <br>
                 </div>
@@ -50,14 +50,14 @@
                 @can('set-questions')
                     <button type="submit"
                     class= "btn btn-primary font-bold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">Save
-                    Content</button>
+                    Content</button> <x-help key="questions.save_content" />
                 @endcan
 
             </form><br>
             <a href="{{ route('questions.generate-pdf', ['id' => $question->id]) }}" class="btn btn-secondary text-white"
                 onclick="return confirm('Are you sure you want to generate the PDF?')">
                 Generate PDF
-            </a>
+            </a> <x-help key="questions.generate_pdf" />
             <script>
                 ClassicEditor
                     .create(document.querySelector('#editor'), {

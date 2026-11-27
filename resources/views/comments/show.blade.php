@@ -40,7 +40,7 @@
             @if (auth()->user()->can('manage-polls') && app(\App\Ai\Contracts\AiClient::class)->available('comment_grouping'))
             <form method="GET" action="{{ route('comments.categorize', ['question_id' => $question->id]) }}" class="flex flex-wrap items-center gap-3">
                 <x-ai-model-picker feature="comment_grouping" name="choice" />
-                <button type="submit" class="btn btn-primary text-white">Categorize Comments</button>
+                <button type="submit" class="btn btn-primary text-white">Categorize Comments</button> <x-help key="comments.categorize" />
             </form>
             @endif
 
@@ -79,7 +79,7 @@
             <button onclick="window.location='{{ route('comments.create', ['question_id' => $question->id]) }}'"
                 class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
                 Add New Comment
-            </button>
+            </button> <x-help key="comments.add_comment" />
             @endcan
 
         </div>

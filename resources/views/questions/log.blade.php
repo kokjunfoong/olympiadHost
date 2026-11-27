@@ -23,9 +23,9 @@
                         <thead>
                             <tr>
                                 <th style="border: 1px solid #555; padding: 8px;">User</th>
-                                <th style="border: 1px solid #555; padding: 8px;">Operation</th>
-                                <th style="border: 1px solid #555; padding: 8px;">Original Content</th>
-                                <th style="border: 1px solid #555; padding: 8px;">Updated Content</th>
+                                <th style="border: 1px solid #555; padding: 8px;">Operation <x-help key="questions.log_operation" /></th>
+                                <th style="border: 1px solid #555; padding: 8px;">Original Content <x-help key="questions.log_original" /></th>
+                                <th style="border: 1px solid #555; padding: 8px;">Updated Content <x-help key="questions.log_updated" /></th>
                                 <th style="border: 1px solid #555; padding: 8px;">Timestamp</th>
                             </tr>
                         </thead>
