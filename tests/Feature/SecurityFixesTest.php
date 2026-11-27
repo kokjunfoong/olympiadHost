@@ -293,3 +293,32 @@ test('question and translation pdf generation refuse GET and need the write perm
     $this->actingAs($u)->post('/translationPDF/'.$this->qtA->id)->assertForbidden();
     $this->actingAs($u)->post('/questions/generate-pdf/'.$this->qA->id)->assertForbidden();
 });
+
+// L2: self sign-up is off unless the owner opens it, and the provisioner never takes over an existing address.
+test('registration is closed by default: the page and the livewire action 404 and the link is hidden', function () {
+    expect(config('olym.registration_open'))->toBeFalse();
+    $this->get('/register')->assertNotFound();
+    \Livewire\Volt\Volt::test('pages.auth.register')->assertStatus(404);
+    $this->get('/')->assertDontSee('/register');
+
+    config(['olym.registration_open' => true]);
+    $this->get('/register')->assertOk();
+    // A form loaded while sign-up was open cannot be submitted after it closes.
+    $page = \Livewire\Volt\Volt::test('pages.auth.register')
+        ->set('name', 'X')->set('email', 'x@example.com')->set('password', 'password')->set('password_confirmation', 'password');
+    config(['olym.registration_open' => false]);
+    $page->call('register')->assertStatus(404);
+    expect(User::where('email', 'x@example.com')->exists())->toBeFalse();
+});
+
+test('provisioning skips a test address that already belongs to a user instead of reusing it', function () {
+    $squatter = User::factory()->withoutRole()->create(['email' => 'USA-10@'.config('olym.provision.account_domain'), 'password' => 'squatter-pass']);
+    $hash = $squatter->password;
+
+    $out = app(\App\Support\TestAccountProvisioner::class)->provision('USA', 'leader', null);
+
+    expect($out['accounts'][0]['email'])->toBe('usa-11@'.config('olym.provision.account_domain'))
+        ->and($out['delegation'])->toBe('USA-11');
+    $squatter->refresh();
+    expect($squatter->password)->toBe($hash)->and($squatter->expires_at)->toBeNull()->and(\Illuminate\Support\Facades\DB::table(config('permission.table_names.model_has_roles'))->where('model_id', $squatter->id)->count())->toBe(0);
+});

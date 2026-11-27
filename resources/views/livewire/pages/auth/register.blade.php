@@ -16,11 +16,20 @@ new #[Layout('layouts.guest')] class extends Component
     public string $password = '';
     public string $password_confirmation = '';
 
+    // Accounts are handed out by the host; self sign-up exists only while olym.registration_open is on.
+    // Checked on the page and on the action, since a Livewire call does not pass the route again.
+    public function mount(): void
+    {
+        abort_unless(config('olym.registration_open'), 404);
+    }
+
     /**
      * Handle an incoming registration request.
      */
     public function register(): void
     {
+        abort_unless(config('olym.registration_open'), 404);
+
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],

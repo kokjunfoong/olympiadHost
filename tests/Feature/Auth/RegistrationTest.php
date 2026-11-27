@@ -5,6 +5,8 @@ namespace Tests\Feature\Auth;
 use App\Providers\RouteServiceProvider;
 use Livewire\Volt\Volt;
 
+beforeEach(fn () => config(['olym.registration_open' => true]));
+
 test('registration screen can be rendered', function () {
     $response = $this->get('/register');
 

@@ -4,6 +4,9 @@ return [
     // Bump it to show the first-login tour again to everyone, e.g. after new features.
     'tour_version' => (int) env('OLYM_TOUR_VERSION', 1),
 
+    // Self sign-up at /register. Off by default: accounts come from the host or olym:provision.
+    'registration_open' => (bool) env('OLYM_REGISTRATION_OPEN', false),
+
     // Shown on the login page; the note is hidden while this is empty.
     'request_email' => env('OLYM_REQUEST_EMAIL'),
     'demo_readonly_email' => env('OLYM_DEMO_READONLY_EMAIL'),

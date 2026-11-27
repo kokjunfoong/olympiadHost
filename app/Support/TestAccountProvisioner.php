@@ -57,6 +57,14 @@ final class TestAccountProvisioner
         $this->enforceLimits($requester);
 
         $number = max((int) config('olym.provision.first_number'), 1 + (int) Delegation::where('country_code', $country)->max('number'));
+        // Never reuse an address someone already holds (e.g. a self-registered usa-10@...): skip to a number whose
+        // test address is free rather than failing or touching that account.
+        for ($skips = 0; $this->emailTaken($this->accountEmail("$country-$number")); $skips++) {
+            if ($skips >= 50) {
+                throw new ProvisionException('No free test account address for this country.', self::EXIT_ERROR);
+            }
+            $number++;
+        }
         $expires = now()->addDays((int) config('olym.provision.ttl_days'));
 
         $delegation = Delegation::create([
@@ -73,7 +81,7 @@ final class TestAccountProvisioner
 
         $roles = array_merge($parsed['bundles'], $parsed['permissions']);
         $password = Str::password(20, symbols: false);
-        $email = strtolower($delegation->code).'@'.config('olym.provision.account_domain');
+        $email = $this->accountEmail($delegation->code);
         $user = User::create(['name' => "{$delegation->code} test account", 'email' => $email, 'password' => $password]);
         $user->forceFill(['expires_at' => $expires])->save();
 
@@ -106,6 +114,16 @@ final class TestAccountProvisioner
             'expires_at' => $expires->toIso8601String(),
             'login_url' => route('login'),
         ];
+    }
+
+    private function accountEmail(string $code): string
+    {
+        return strtolower($code).'@'.strtolower((string) config('olym.provision.account_domain'));
+    }
+
+    private function emailTaken(string $email): bool
+    {
+        return User::withoutGlobalScopes()->whereRaw('lower(email) = ?', [$email])->exists();
     }
 
     private function enforceLimits(?string $requester): void
