@@ -23,54 +23,55 @@ use Illuminate\Support\Facades\Route;
 use Livewire\Livewire;
 
 /**
- * Every non-GET route: the abilities that let a request through, and whether
- * the check is on the delegation that owns the resource. The coverage test
+ * Every non-GET route: the abilities that let a request through, and the kind
+ * of check: true = on the delegation that owns the resource, false = on any
+ * delegation, 'global' = only a grant on every delegation (tournament-wide actions). The coverage test
  * below fails when a write route is added without an entry here.
  */
 const WRITE_ROUTES = [
-    'footer.save-footer' => [['set-questions'], false],
-    'header.save-header' => [['set-questions'], false],
-    'footer.upload-image' => [['set-questions'], false],
-    'header.upload-image' => [['set-questions'], false],
+    'footer.save-footer' => [['set-questions'], 'global'],
+    'header.save-header' => [['set-questions'], 'global'],
+    'footer.upload-image' => [['set-questions'], 'global'],
+    'header.upload-image' => [['set-questions'], 'global'],
     'ckeditor.upload' => [['set-questions', 'translate', 'manage-exam'], false],
     'upload-image' => [['set-questions', 'translate', 'manage-exam'], false],
     'comments.store' => [['comment'], false],
-    'delegations.store' => [['manage-exam'], false],
-    'delegations.destroy' => [['manage-exam'], false],
+    'delegations.store' => [['manage-exam'], 'global'],
+    'delegations.destroy' => [['manage-exam'], 'global'],
     'moderation.saveMarks' => [['grade'], true],
     'moderation.readSheet' => [['grade'], true],
     'moderation.submit' => [['grade'], true],
     'moderation.moderate' => [['manage-exam'], true],
     'moderation.unlock' => [['manage-exam'], true],
-    'results.publish' => [['manage-exam'], false],
-    'results.unpublish' => [['manage-exam'], false],
-    'results.medals' => [['manage-exam'], false],
+    'results.publish' => [['manage-exam'], 'global'],
+    'results.unpublish' => [['manage-exam'], 'global'],
+    'results.medals' => [['manage-exam'], 'global'],
     'translations.finalise' => [['translate'], true],
     'translations.finaliseSection' => [['translate'], true],
     'translations.reopen' => [[], true],
     'translations.reopenSection' => [[], true],
-    'questions.store' => [['set-questions'], false],
-    'questions.save-content' => [['set-questions'], false],
-    'questions.destroy' => [['set-questions'], false],
-    'questions.updateTitle' => [['set-questions'], false],
-    'sections.store' => [['set-questions'], false],
-    'sections.delete' => [['set-questions'], false],
-    'student.store' => [['manage-exam'], false],
-    'students.destroy' => [['manage-exam'], false],
+    'questions.store' => [['set-questions'], 'global'],
+    'questions.save-content' => [['set-questions'], 'global'],
+    'questions.destroy' => [['set-questions'], 'global'],
+    'questions.updateTitle' => [['set-questions'], 'global'],
+    'sections.store' => [['set-questions'], 'global'],
+    'sections.delete' => [['set-questions'], 'global'],
+    'student.store' => [['manage-exam'], 'global'],
+    'students.destroy' => [['manage-exam'], 'global'],
     'submissions.store' => [['grade', 'manage-exam'], false],
-    'submissions.destroy' => [['manage-exam'], false],
+    'submissions.destroy' => [['manage-exam'], 'global'],
     'translations.update' => [['translate'], true],
     'unvote' => [['vote'], false],
     'vote' => [['vote'], false],
-    'users.store' => [['manage-users'], false],
-    'users.destroy' => [['manage-users'], false],
-    'users.grants.store' => [['manage-users'], false],
-    'users.grants.destroy' => [['manage-users'], false],
-    'ai.settings.update' => [['manage-users'], false],
-    'ai.settings.reset' => [['manage-users'], false],
-    'ai.adapters.feature.update' => [['manage-users'], false],
-    'ai.adapters.models.store' => [['manage-users'], false],
-    'ai.adapters.models.destroy' => [['manage-users'], false],
+    'users.store' => [['manage-users'], 'global'],
+    'users.destroy' => [['manage-users'], 'global'],
+    'users.grants.store' => [['manage-users'], 'global'],
+    'users.grants.destroy' => [['manage-users'], 'global'],
+    'ai.settings.update' => [['manage-users'], 'global'],
+    'ai.settings.reset' => [['manage-users'], 'global'],
+    'ai.adapters.feature.update' => [['manage-users'], 'global'],
+    'ai.adapters.models.store' => [['manage-users'], 'global'],
+    'ai.adapters.models.destroy' => [['manage-users'], 'global'],
     'voting.store' => [['manage-polls'], false],
     'voting.destroy' => [['manage-polls'], false],
 ];
@@ -140,8 +141,10 @@ test('every write route is in the matrix and declares a permission check', funct
         }
         $names[] = $name;
         $checks = array_filter($route->gatherMiddleware(), fn ($m) => is_string($m)
-            && (str_starts_with($m, 'can:') || str_starts_with($m, 'check.translation.delegation:')));
+            && (str_starts_with($m, 'can:') || str_starts_with($m, 'can.global:') || str_starts_with($m, 'check.translation.delegation:')));
         expect($checks)->not->toBeEmpty("$name has no permission middleware");
+        $isGlobal = (bool) array_filter($checks, fn ($m) => str_starts_with($m, 'can.global:'));
+        expect($isGlobal)->toBe((WRITE_ROUTES[$name][1] ?? null) === 'global', "$name: matrix kind and middleware disagree");
     }
 
     expect($names)->toEqualCanonicalizing(array_keys(WRITE_ROUTES));
@@ -168,7 +171,7 @@ test('a user holding only one permission on USA-10 passes only the matching rout
 
             [$method, $url] = writeRequest($name, $fx, 10);
             $status = $this->actingAs($user)->call($method, $url)->status();
-            if ($allowed) {
+            if ($allowed && $scoped !== 'global') {
                 expect($status)->not->toBe(403, "$permission on $name for USA-10 was refused")->toBeLessThan(500, "$permission on $name gave $status");
             } else {
                 expect($status)->toBe(403, "$permission on $name for USA-10 gave $status");
@@ -178,6 +181,45 @@ test('a user holding only one permission on USA-10 passes only the matching rout
         }
     }
 })->with(Permissions::ALL);
+
+test('a tournament-wide action needs the permission on every delegation, a single delegation is not enough', function (string $permission) {
+    $fx = permFixtures();
+    $single = User::factory()->withoutRole()->create();
+    $single->grantPermission($permission, $fx[10]['delegation']);
+    $everywhere = User::factory()->withoutRole()->create();
+    $everywhere->grantPermission($permission);
+
+    foreach (WRITE_ROUTES as $name => [$abilities, $kind]) {
+        if ($kind !== 'global' || ! in_array($permission, $abilities, true)) {
+            continue;
+        }
+        DB::beginTransaction();
+        try {
+            [$method, $url] = writeRequest($name, $fx, 10);
+            expect($this->actingAs($single)->call($method, $url)->status())->toBe(403, "$permission on one delegation passed $name");
+            expect($this->actingAs($everywhere)->call($method, $url)->status())->not->toBe(403, "$permission on every delegation was refused on $name")->toBeLessThan(500);
+        } finally {
+            DB::rollBack();
+        }
+    }
+})->with(['set-questions', 'manage-exam', 'manage-users']);
+
+test('the read pages of tournament-wide admin follow the same global rule', function () {
+    $fx = permFixtures();
+    $single = User::factory()->withoutRole()->create();
+    $single->grantRole('admin', $fx[10]['delegation']);
+    $global = User::factory()->withoutRole()->create();
+    $global->grantRole('admin');
+
+    foreach (['delegations.index', 'delegations.create', 'student.create', 'translation.create', 'header.generate-pdf'] as $name) {
+        $this->actingAs($single)->get(route($name))->assertForbidden();
+    }
+    foreach (['delegations.index', 'delegations.create', 'student.create'] as $name) {
+        $this->actingAs($global)->get(route($name))->assertOk();
+    }
+    $this->actingAs($single)->get(route('users.index'))->assertForbidden();
+    $this->actingAs($single)->get(route('ai.settings'))->assertForbidden();
+});
 
 test('a global grant reaches every delegation', function () {
     $fx = permFixtures();

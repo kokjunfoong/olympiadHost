@@ -20,7 +20,7 @@ class CreateTranslationForm extends Component
 
     public function submitForm()
     {
-        $this->authorize('manage-exam');
+        abort_unless(auth()->user()?->isGloballyGranted('manage-exam'), 403);
 
         // Validate form inputs
         $validatedData = $this->validate([

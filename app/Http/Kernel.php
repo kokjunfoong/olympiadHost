@@ -65,6 +65,7 @@ class Kernel extends HttpKernel
         'signed' => \App\Http\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
+        'can.global' => \App\Http\Middleware\EnsureGlobalPermission::class,
         'can.read' => \App\Http\Middleware\EnsureCanRead::class,
         'check.translation.delegation' => \App\Http\Middleware\CheckTranslationDelegation::class,
     ];

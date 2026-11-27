@@ -95,6 +95,8 @@ final class HelpChatPrompt
             if (str_starts_with($m, 'can:')) {
                 [$ability, $arg] = array_pad(explode(',', substr($m, 4), 2), 2, null);
                 $needs[] = $ability.($arg !== null ? ' on the delegation' : '');
+            } elseif (str_starts_with($m, 'can.global:')) {
+                $needs[] = substr($m, 11).' on every delegation';
             } elseif ($m === 'can.read') {
                 $needs[] = 'view';
             } elseif (str_starts_with($m, 'check.translation.delegation')) {
