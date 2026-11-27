@@ -132,6 +132,9 @@
                         Settings</a>
                 </div>
             @endcan
+            <div class="mt-6">
+                <a href="{{ route('ai.models') }}" class="text-blue-600 hover:text-blue-900">AI models</a>
+            </div>
         </div>
     </div>
 </x-app-layout>

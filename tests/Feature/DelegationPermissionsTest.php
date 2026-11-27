@@ -57,6 +57,9 @@ const WRITE_ROUTES = [
     'users.grants.destroy' => [['manage-users'], false],
     'ai.settings.update' => [['manage-users'], false],
     'ai.settings.reset' => [['manage-users'], false],
+    'ai.adapters.feature.update' => [['manage-users'], false],
+    'ai.adapters.models.store' => [['manage-users'], false],
+    'ai.adapters.models.destroy' => [['manage-users'], false],
     'voting.store' => [['manage-polls'], false],
     'voting.destroy' => [['manage-polls'], false],
 ];

@@ -17,6 +17,7 @@
                     @endforeach
                 </ul>
                 <a href="{{ route('ai.usage') }}" class="text-blue-600 hover:text-blue-900 mt-2 inline-block">Usage and cost</a>
+                <a href="{{ route('ai.adapters') }}" class="text-blue-600 hover:text-blue-900 mt-2 ml-4 inline-block">Adapters and approved models</a>
             </div>
 
             @foreach ($features as $feature => $s)

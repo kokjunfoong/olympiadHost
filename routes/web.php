@@ -6,6 +6,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\VotingController;
 use App\Http\Controllers\AdditionController;
 use App\Http\Controllers\AiAdminController;
+use App\Http\Controllers\AiAdapterController;
 use App\Http\Controllers\SectionController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\CommentsController;
@@ -32,6 +33,8 @@ Route::view('profile', 'profile')
 // Everything below needs a signed-in user; its read pages need `view` on some
 // delegation (EnsureCanRead), and per-route permissions narrow it further.
 Route::middleware(['auth', 'can.read'])->group(function () {
+
+Route::get('/ai/models', [AiAdapterController::class, 'catalog'])->name('ai.models');
 
 Route::get('/sections', [SectionController::class, 'index'])->name('sections.index');
 Route::get('/sections/{section}', [SectionController::class, 'show'])->name('sections.show');
@@ -144,6 +147,10 @@ Route::middleware(['can:manage-users'])->group(function () {
     Route::put('/admin/ai/{feature}', [AiAdminController::class, 'update'])->name('ai.settings.update');
     Route::delete('/admin/ai/{feature}', [AiAdminController::class, 'reset'])->name('ai.settings.reset');
     Route::get('/admin/ai/usage', [AiAdminController::class, 'usage'])->name('ai.usage');
+    Route::get('/admin/ai/adapters', [AiAdapterController::class, 'index'])->name('ai.adapters');
+    Route::put('/admin/ai/adapters/features/{feature}', [AiAdapterController::class, 'updateFeature'])->name('ai.adapters.feature.update');
+    Route::post('/admin/ai/adapters/models', [AiAdapterController::class, 'storeModel'])->name('ai.adapters.models.store');
+    Route::delete('/admin/ai/adapters/models/{id}', [AiAdapterController::class, 'destroyModel'])->name('ai.adapters.models.destroy');
 });
 
 

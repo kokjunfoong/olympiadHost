@@ -1,0 +1,46 @@
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">AI models</h2>
+    </x-slot>
+
+    <div class="py-12">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            <div class="bg-white shadow-sm sm:rounded-lg p-6 text-sm text-gray-600">
+                The host approves which models each AI feature offers. Prices are USD per million tokens.
+            </div>
+
+            @foreach ($adapters as $adapter)
+                <div class="bg-white shadow-sm sm:rounded-lg p-6">
+                    <h3 class="font-semibold mb-2">{{ $adapter['label'] }}
+                        <span class="text-xs {{ $adapter['key_set'] ? 'text-green-700' : 'text-red-700' }}">{{ $adapter['key_set'] ? 'available' : 'not set up' }}</span>
+                    </h3>
+                    @if ($adapter['models'] === [])
+                        <p class="text-sm text-gray-500">No models listed.</p>
+                    @else
+                        <table class="min-w-full divide-y divide-gray-200 text-sm">
+                            <thead><tr class="text-left text-xs uppercase text-gray-500">
+                                <th class="px-3 py-2">Model</th><th class="px-3 py-2">Notes</th>
+                                <th class="px-3 py-2">Input</th><th class="px-3 py-2">Output</th>
+                                @foreach ($features as $f)<th class="px-3 py-2">{{ $f['label'] }}</th>@endforeach
+                            </tr></thead>
+                            <tbody>
+                                @foreach ($adapter['models'] as $m)
+                                    <tr>
+                                        <td class="px-3 py-2">{{ $m['name'] }}<div class="text-xs text-gray-500">{{ $m['id'] }}</div></td>
+                                        <td class="px-3 py-2">{{ $m['note'] }}</td>
+                                        <td class="px-3 py-2">{{ $m['input'] !== null ? '$'.number_format($m['input'], 2) : 'n/a' }}</td>
+                                        <td class="px-3 py-2">{{ $m['output'] !== null ? '$'.number_format($m['output'], 2) : 'n/a' }}</td>
+                                        @foreach ($features as $f)
+                                            @php($key = $adapter['id'].'|'.$m['id'])
+                                            <td class="px-3 py-2">{{ $f['approved']->has($key) ? ($f['approved'][$key] ? 'default' : 'yes') : '-' }}</td>
+                                        @endforeach
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    @endif
+                </div>
+            @endforeach
+        </div>
+    </div>
+</x-app-layout>

@@ -60,9 +60,12 @@ class AiAdminController extends Controller
         return redirect()->route('ai.settings')->with('success', 'Reset to the configured defaults.');
     }
 
-    public function usage()
+    public function usage(Request $request)
     {
-        $totals = AiUsageLog::selectRaw('feature, provider, model, count(*) as calls, sum(case when success then 0 else 1 end) as failures, sum(input_tokens) as input_tokens, sum(output_tokens) as output_tokens, sum(cost) as cost')
+        $chosenOnly = $request->boolean('chosen');
+        $scope = fn ($q) => $chosenOnly ? $q->where('chosen_by_user', true) : $q;
+
+        $totals = $scope(AiUsageLog::query())->selectRaw('feature, provider, model, count(*) as calls, sum(case when success then 0 else 1 end) as failures, sum(input_tokens) as input_tokens, sum(output_tokens) as output_tokens, sum(cost) as cost')
             ->groupBy('feature', 'provider', 'model')->orderBy('feature')->get();
 
         return view('admin.ai.usage', [
@@ -74,7 +77,8 @@ class AiAdminController extends Controller
                 'output_tokens' => $totals->sum('output_tokens'),
                 'cost' => $totals->sum('cost'),
             ],
-            'logs' => AiUsageLog::latest('id')->paginate(50),
+            'logs' => $scope(AiUsageLog::query())->latest('id')->paginate(50)->withQueryString(),
+            'chosenOnly' => $chosenOnly,
         ]);
     }
 

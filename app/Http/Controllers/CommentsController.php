@@ -9,6 +9,7 @@ use App\Models\Question;
 use Illuminate\Http\Request;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiException;
+use App\Ai\ModelAllowlist;
 use App\Ai\Prompts;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
@@ -16,12 +17,14 @@ use Illuminate\Support\Facades\Auth;
 class CommentsController extends Controller
 {
 
-    public function __construct(protected AiClient $ai)
+    public function __construct(protected AiClient $ai, protected ModelAllowlist $allowlist)
     {
     }
 
-    public function categorize($questionId)
+    public function categorize(Request $request, $questionId)
     {
+            $choice = $this->allowlist->resolve('comment_grouping', $request->query('choice'));
+
             // Fetch all comments related to the specific question
             $comments = Comment::where('question_id', $questionId)->get();
 
@@ -41,7 +44,7 @@ class CommentsController extends Controller
 
             try {
                 [$system, $prompt] = Prompts::commentGrouping($commentTexts);
-                $summary = $this->ai->text('comment_grouping', $system, $prompt)->text;
+                $summary = $this->ai->text('comment_grouping', $system, $prompt, $choice)->text;
             } catch (AiException) {
                 return redirect()->route('comment.show', ['question' => $questionId])
                     ->with('error', 'The AI service is unavailable. Please try again later.');

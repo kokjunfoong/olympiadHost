@@ -8,6 +8,13 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            <div class="text-sm">
+                @if ($chosenOnly)
+                    Showing only calls with a model picked by a user. <a class="text-blue-600" href="{{ route('ai.usage') }}">Show all</a>
+                @else
+                    <a class="text-blue-600" href="{{ route('ai.usage', ['chosen' => 1]) }}">Only calls with a user-picked model</a>
+                @endif
+            </div>
             <div class="bg-white shadow-sm sm:rounded-lg p-6">
                 <h3 class="font-semibold mb-2">Totals</h3>
                 <table class="min-w-full divide-y divide-gray-200 text-sm">
@@ -46,7 +53,7 @@
                         @foreach ($logs as $l)
                             <tr>
                                 <td class="px-3 py-2">{{ $l->created_at }}</td><td class="px-3 py-2">{{ $l->feature }}</td>
-                                <td class="px-3 py-2">{{ $l->provider }} / {{ $l->model }}{{ $l->is_fallback ? ' (fallback)' : '' }}</td>
+                                <td class="px-3 py-2">{{ $l->provider }} / {{ $l->model }}{{ $l->is_fallback ? ' (fallback)' : '' }}{{ $l->chosen_by_user ? ' (user pick)' : '' }}</td>
                                 <td class="px-3 py-2">{{ $l->input_tokens }} / {{ $l->output_tokens }}</td><td class="px-3 py-2">{{ $l->duration_ms }}</td>
                                 <td class="px-3 py-2">{{ $l->success ? 'ok' : 'failed: '.$l->error }}</td><td class="px-3 py-2">{{ $l->user_id }}</td>
                             </tr>

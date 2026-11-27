@@ -8,13 +8,14 @@ use App\Models\Section;
 use App\Models\Translation;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiException;
+use App\Ai\ModelAllowlist;
 use App\Ai\Prompts;
 use Illuminate\Http\Request;
 
 class TranslationController extends Controller
 {
 
-    public function __construct(protected AiClient $ai)
+    public function __construct(protected AiClient $ai, protected ModelAllowlist $allowlist)
     {
     }
 
@@ -32,13 +33,16 @@ class TranslationController extends Controller
         // Fetch the target language from the translation model
         $language = $translation->language; // Ensure this attribute is available and correct
 
+        $translationChoice = $this->allowlist->resolve('translation', $request->query('translation_choice'));
+        $critiqueChoice = $this->allowlist->resolve('critique', $request->query('critique_choice'));
+
         if (! $this->ai->available('translation')) {
             return $this->aiBack($questionTranslation, 'AI translation is not enabled.');
         }
 
         try {
             [$system, $prompt] = Prompts::translate($originalContent, $language);
-            $newTranslation = $this->ai->text('translation', $system, $prompt)->text;
+            $newTranslation = $this->ai->text('translation', $system, $prompt, $translationChoice)->text;
         } catch (AiException) {
             return $this->aiBack($questionTranslation, 'The AI translation service is unavailable. Please try again later.');
         }
@@ -47,7 +51,7 @@ class TranslationController extends Controller
         if ($this->ai->available('critique')) {
             try {
                 [$system, $prompt] = Prompts::critique($originalContent, $originalTranslation, $newTranslation);
-                $comparisons = $this->ai->text('critique', $system, $prompt)->text;
+                $comparisons = $this->ai->text('critique', $system, $prompt, $critiqueChoice)->text;
             } catch (AiException) {
                 $comparisons = 'Critique failed; the translation above is still usable.';
             }
