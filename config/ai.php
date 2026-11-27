@@ -54,6 +54,30 @@ return [
             'fallback_provider' => env('AI_HELP_CHAT_FALLBACK_PROVIDER', 'none'),
             'fallback_model' => env('AI_HELP_CHAT_FALLBACK_MODEL', ''),
         ],
+        'answer_reading' => [
+            'label' => 'Answer sheet reading',
+            'vision' => true,
+            'provider' => env('AI_ANSWER_READING_PROVIDER', 'none'),
+            'model' => env('AI_ANSWER_READING_MODEL', 'gpt-4o'),
+            'temperature' => (float) env('AI_ANSWER_READING_TEMPERATURE', 0.0),
+            'max_tokens' => (int) env('AI_ANSWER_READING_MAX_TOKENS', 4000),
+            'fallback_provider' => env('AI_ANSWER_READING_FALLBACK_PROVIDER', 'none'),
+            'fallback_model' => env('AI_ANSWER_READING_FALLBACK_MODEL', ''),
+        ],
+    ],
+
+    // Limits of reading scanned answer sheets. PDFs are rendered to PNG with poppler's pdftoppm/pdfinfo.
+    'answer_reading' => [
+        'max_bytes' => (int) env('AI_ANSWER_READING_MAX_BYTES', 10 * 1024 * 1024),
+        'max_pages' => (int) env('AI_ANSWER_READING_MAX_PAGES', 8),
+        'dpi' => (int) env('AI_ANSWER_READING_DPI', 120),
+        'per_minute' => (int) env('AI_ANSWER_READING_PER_MINUTE', 5),
+        'daily_per_user' => (int) env('AI_ANSWER_READING_DAILY_PER_USER', 200),
+        // USD all readings may cost per day; 0 turns the cap off.
+        'daily_cost_cap' => (float) env('AI_ANSWER_READING_DAILY_COST_CAP', 10.00),
+        'max_reply_chars' => (int) env('AI_ANSWER_READING_MAX_REPLY_CHARS', 100000),
+        'pdftoppm' => env('AI_PDFTOPPM', 'pdftoppm'),
+        'pdfinfo' => env('AI_PDFINFO', 'pdfinfo'),
     ],
 
     // Limits of the "how do I use this site" chat. Every limit is checked before any provider call.
@@ -72,16 +96,16 @@ return [
     // Prices below are matched by id; the host can add models that are not listed here.
     'models' => [
         'openai' => [
-            'gpt-4o-mini' => ['name' => 'GPT-4o mini', 'note' => 'Fast and cheap; 128k context'],
-            'gpt-4o' => ['name' => 'GPT-4o', 'note' => 'Stronger general model; 128k context'],
+            'gpt-4o-mini' => ['name' => 'GPT-4o mini', 'note' => 'Fast and cheap; 128k context', 'vision' => true],
+            'gpt-4o' => ['name' => 'GPT-4o', 'note' => 'Stronger general model; 128k context', 'vision' => true],
         ],
         'anthropic' => [
-            'claude-haiku-4-5' => ['name' => 'Claude Haiku 4.5', 'note' => 'Fast and cheap; 200k context'],
-            'claude-sonnet-4-5' => ['name' => 'Claude Sonnet 4.5', 'note' => 'Balanced quality and cost; 200k context'],
+            'claude-haiku-4-5' => ['name' => 'Claude Haiku 4.5', 'note' => 'Fast and cheap; 200k context', 'vision' => true],
+            'claude-sonnet-4-5' => ['name' => 'Claude Sonnet 4.5', 'note' => 'Balanced quality and cost; 200k context', 'vision' => true],
         ],
         'gemini' => [
-            'gemini-2.5-flash' => ['name' => 'Gemini 2.5 Flash', 'note' => 'Fast; 1M context'],
-            'gemini-2.5-pro' => ['name' => 'Gemini 2.5 Pro', 'note' => 'Strongest Gemini; 1M context'],
+            'gemini-2.5-flash' => ['name' => 'Gemini 2.5 Flash', 'note' => 'Fast; 1M context', 'vision' => true],
+            'gemini-2.5-pro' => ['name' => 'Gemini 2.5 Pro', 'note' => 'Strongest Gemini; 1M context', 'vision' => true],
         ],
         'ollama' => [],
     ],

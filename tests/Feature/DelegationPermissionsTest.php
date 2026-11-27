@@ -38,6 +38,7 @@ const WRITE_ROUTES = [
     'delegations.store' => [['manage-exam'], false],
     'delegations.destroy' => [['manage-exam'], false],
     'moderation.saveMarks' => [['grade'], true],
+    'moderation.readSheet' => [['grade'], true],
     'questions.store' => [['set-questions'], false],
     'questions.save-content' => [['set-questions'], false],
     'questions.destroy' => [['set-questions'], false],
@@ -106,7 +107,7 @@ function writeRequest(string $name, array $fx, int $n): array
         'question' => $fx['question']->id, 'questionId' => $fx['question']->id,
         'section' => $fx['section']->id, 'section_id' => $fx['section']->id,
         'delegation' => $fx[$n]['delegation']->id, 'delegation_id' => $fx[$n]['delegation']->id,
-        'student' => $fx[$n]['student']->id, 'id' => 999999,
+        'student' => $fx[$n]['student']->id, 'id' => 999999, 'submission' => 999999,
         'questionTranslationId' => $fx[$n]['qt']->id,
         'feature' => 'translation', 'option' => $fx['option']->id, 'poll' => $fx['poll']->id, 'user' => $fx['victim']->id,
     ];

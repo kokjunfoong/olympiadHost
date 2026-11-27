@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Question extends Model
 {
-    protected $fillable = ['title', 'text', 'section_id', 'description', 'content'];
+    protected $fillable = ['title', 'text', 'section_id', 'description', 'content', 'max_marks'];
+
+    protected $casts = ['max_marks' => 'float'];
 
     public function section()
     {

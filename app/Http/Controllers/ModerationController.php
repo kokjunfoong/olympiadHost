@@ -46,8 +46,10 @@ class ModerationController extends Controller
             ->get();
         // Fetch all students in the delegation
         $students = Student::where('delegation_id', $delegationId)->get();
+        $sheets = \App\Models\Submission::where('section_id', $sectionId)->whereIn('student_id', $students->pluck('id'))
+            ->latest('id')->get()->unique('student_id')->keyBy('student_id');
 
-        return view('moderation.show', compact('delegation', 'section', 'students', 'questions'));
+        return view('moderation.show', compact('delegation', 'section', 'students', 'questions', 'sheets'));
     }
 
     public function saveMarks(Request $request, $delegationId, $sectionId)

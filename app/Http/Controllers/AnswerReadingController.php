@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Ai\AnswerReading\ReadingLimits;
+use App\Ai\AnswerReading\ReadingParser;
+use App\Ai\AnswerReading\ReadingPrompt;
+use App\Ai\AnswerReading\SheetPages;
+use App\Ai\AnswerReading\SheetRejected;
+use App\Ai\Contracts\AiClient;
+use App\Ai\Exceptions\AiException;
+use App\Ai\Exceptions\ModelNotApproved;
+use App\Ai\ModelAllowlist;
+use App\Models\AnswerReading;
+use App\Models\Delegation;
+use App\Models\Question;
+use App\Models\Section;
+use App\Models\Submission;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+
+/** AI reading of a scanned answer sheet. It only suggests marks; the examiner submits them through saveMarks. */
+class AnswerReadingController extends Controller
+{
+    public function __construct(private AiClient $ai, private ModelAllowlist $allowlist, private ReadingLimits $limits, private SheetPages $pages) {}
+
+    public function read(Request $request, int $delegationId, int $sectionId, int $submissionId)
+    {
+        $submission = $this->submissionOf($delegationId, $sectionId, $submissionId);
+        $back = redirect()->route('moderation.show', [$delegationId, $sectionId]);
+
+        try {
+            $choice = $this->allowlist->resolve(ReadingLimits::FEATURE, $request->input('choice'));
+        } catch (ModelNotApproved $e) {
+            return $back->with('error', $e->getMessage());
+        }
+        if (! $this->ai->available(ReadingLimits::FEATURE)) {
+            return $back->with('error', 'Answer sheet reading is not set up. Please enter marks by hand.');
+        }
+        if ($refusal = $this->limits->refusal($request->user())) {
+            return $back->with('error', $refusal);
+        }
+
+        $disk = Storage::disk('public');
+        if (! $submission->file || ! $disk->exists($submission->file)) {
+            return $back->with('error', 'The answer sheet file is missing.');
+        }
+
+        try {
+            $images = $this->pages->images($disk->get($submission->file));
+        } catch (SheetRejected $e) {
+            return $back->with('error', $e->getMessage());
+        }
+
+        $questions = Question::where('section_id', $sectionId)->orderBy('created_at')->orderBy('id')->get();
+        $audit = ['submission_id' => $submission->id, 'user_id' => $request->user()->id];
+
+        try {
+            $result = $this->ai->vision(ReadingLimits::FEATURE, ReadingPrompt::SYSTEM, ReadingPrompt::user($questions), $images, $choice);
+        } catch (AiException $e) {
+            AnswerReading::create($audit + ['status' => AnswerReading::FAILED, 'error' => mb_substr($e->getMessage(), 0, 250)]);
+
+            return $back->with('error', 'The AI could not read the sheet right now. No marks were changed; please try again later.');
+        }
+
+        $audit += ['provider' => $result->provider, 'model' => $result->model, 'raw' => $result->text];
+        try {
+            $parsed = ReadingParser::parse($result->text, $questions);
+        } catch (SheetRejected $e) {
+            AnswerReading::create($audit + ['status' => AnswerReading::MALFORMED, 'error' => $e->getMessage()]);
+            Log::warning('answer_reading: unusable AI reply', ['submission' => $submission->id, 'model' => $result->model, 'chars' => mb_strlen($result->text)]);
+
+            return $back->with('error', $e->getMessage());
+        }
+
+        $reading = AnswerReading::create($audit + ['status' => AnswerReading::OK, 'parsed' => array_values($parsed)]);
+
+        return redirect()->route('moderation.reading', [$delegationId, $sectionId, $reading->id]);
+    }
+
+    public function review(int $delegationId, int $sectionId, int $readingId)
+    {
+        $reading = AnswerReading::where('status', AnswerReading::OK)->findOrFail($readingId);
+        $submission = $this->submissionOf($delegationId, $sectionId, $reading->submission_id);
+        $questions = Question::where('section_id', $sectionId)->orderBy('created_at')->orderBy('id')->get();
+        $suggestions = collect($reading->parsed)->keyBy('question_id');
+
+        return view('moderation.reading', [
+            'delegation' => Delegation::findOrFail($delegationId),
+            'section' => Section::findOrFail($sectionId),
+            'student' => $submission->student,
+            'questions' => $questions,
+            'suggestions' => $suggestions,
+            'reading' => $reading,
+        ]);
+    }
+
+    /** The submission must be of this section and of a student of this delegation (grade was checked on it). */
+    private function submissionOf(int $delegationId, int $sectionId, int $submissionId): Submission
+    {
+        $submission = Submission::with('student')->findOrFail($submissionId);
+        abort_unless((int) $submission->section_id === $sectionId && (int) $submission->student?->delegation_id === $delegationId, 403);
+
+        return $submission;
+    }
+}

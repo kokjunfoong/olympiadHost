@@ -85,11 +85,12 @@ class QuestionsController extends Controller
         // Validate the request data
         $validatedData = $request->validate([
             'title' => 'required|string|max:255',
+            'max_marks' => 'nullable|numeric|min:0|max:9999',
         ]);
 
-        // Update the question's title
         $question->update([
             'title' => $validatedData['title'],
+            'max_marks' => $validatedData['max_marks'] ?? null,
         ]);
 
         // Redirect back to the editor page with a success message

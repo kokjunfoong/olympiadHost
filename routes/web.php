@@ -15,6 +15,7 @@ use App\Http\Controllers\QuestionsController;
 use App\Http\Controllers\ModerationController;
 use App\Http\Controllers\ImageUploadController;
 use App\Http\Controllers\SubmissionsController;
+use App\Http\Controllers\AnswerReadingController;
 use App\Http\Controllers\TranslationController;
 
 Route::get('/', function () {
@@ -180,6 +181,8 @@ Route::get('moderation', [ModerationController::class, 'index'])->name('moderati
 Route::get('moderation/{delegation}/sections', [ModerationController::class, 'showSections'])->name('moderation.sections')->middleware('can:view,delegation');
 Route::get('moderation/{delegation_id}/{section_id}', [ModerationController::class, 'show'])->name('moderation.show')->middleware('can:view,delegation_id');
 Route::post('moderation/{delegation_id}/{section_id}/save', [ModerationController::class, 'saveMarks'])->name('moderation.saveMarks')->middleware('can:grade,delegation_id');
+Route::post('moderation/{delegation_id}/{section_id}/read/{submission}', [AnswerReadingController::class, 'read'])->name('moderation.readSheet')->middleware('can:grade,delegation_id')->whereNumber(['delegation_id', 'section_id', 'submission']);
+Route::get('moderation/{delegation_id}/{section_id}/readings/{reading}', [AnswerReadingController::class, 'review'])->name('moderation.reading')->middleware('can:grade,delegation_id')->whereNumber(['delegation_id', 'section_id', 'reading']);
 
 
 Route::get('/submissionsf', [SubmissionsController::class, 'index'])->name('moderations.index');
