@@ -46,6 +46,7 @@
                     <label class="text-sm">New model id <input name="model" required maxlength="100" class="block rounded border-gray-300" value="{{ old('model') }}"></label>
                     <label class="text-sm">Input price <x-help key="ai.model_price" /> <input name="input_price" type="number" step="0.0001" min="0" class="block rounded border-gray-300 w-28"></label>
                     <label class="text-sm">Output price <x-help key="ai.model_output_price" /> <input name="output_price" type="number" step="0.0001" min="0" class="block rounded border-gray-300 w-28"></label>
+                    <label class="text-sm inline-flex items-center gap-1"><input type="checkbox" name="vision" value="1"> Reads images <x-help key="ai.model_vision" /></label>
                     <button class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Add model</button> <x-help key="ai.add_model" />
                 </form>
             </div>
@@ -61,6 +62,7 @@
                                 @foreach ($adapters as $adapter)
                                     @foreach ($adapter['models'] as $m)
                                         @php($key = $adapter['id'].'|'.$m['id'])
+                                        @continue($f['vision'] && ! $m['vision'])
                                         <tr>
                                             <td class="px-3"><input type="checkbox" name="allowed[]" value="{{ $key }}" @checked($f['approved']->has($key))></td>
                                             <td class="px-3"><input type="radio" name="default" value="{{ $key }}" @checked($f['approved'][$key] ?? false)></td>

@@ -43,6 +43,9 @@ class AiAdapterController extends Controller
             if (! $this->catalog->has($provider, $model)) {
                 throw ValidationException::withMessages(['allowed' => "Unknown model [$key]."]);
             }
+            if ($this->settings->needsVision($feature) && ! $this->catalog->isVision($provider, $model)) {
+                throw ValidationException::withMessages(['allowed' => "[$key] does not read images, so it cannot be used for this feature."]);
+            }
             $pairs[$key] = [$provider, $model];
         }
         if ($default !== null && $default !== '' && ! isset($pairs[$default])) {
@@ -75,7 +78,7 @@ class AiAdapterController extends Controller
             return back()->withErrors(['input_price' => 'Give both prices or neither.'])->withInput();
         }
 
-        AiCustomModel::create($data);
+        AiCustomModel::create($data + ['vision' => $request->boolean('vision')]);
 
         return redirect()->route('ai.adapters')->with('success', 'Model added.');
     }
@@ -97,6 +100,7 @@ class AiAdapterController extends Controller
             'adapters' => $this->catalog->adapters(),
             'features' => collect($this->settings->features())->mapWithKeys(fn ($f) => [$f => [
                 'label' => config("ai.features.$f.label"),
+                'vision' => $this->settings->needsVision($f),
                 'approved' => ($approved[$f] ?? collect())->mapWithKeys(fn ($r) => [$r->provider.'|'.$r->model => $r->is_default]),
             ]]),
         ];

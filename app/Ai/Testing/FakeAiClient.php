@@ -27,11 +27,21 @@ final class FakeAiClient implements AiClient
 
     public function text(string $feature, string $system, string $prompt, ?ModelChoice $choice = null): AiResult
     {
+        return $this->reply($feature, compact('feature', 'system', 'prompt', 'choice') + ['images' => []]);
+    }
+
+    public function vision(string $feature, string $system, string $prompt, array $images, ?ModelChoice $choice = null): AiResult
+    {
+        return $this->reply($feature, compact('feature', 'system', 'prompt', 'choice', 'images'));
+    }
+
+    private function reply(string $feature, array $call): AiResult
+    {
         if (! $this->available($feature)) {
             throw new AiUnavailable("No usable AI provider for [$feature].");
         }
 
-        $this->calls[] = compact('feature', 'system', 'prompt', 'choice');
+        $this->calls[] = $call;
         $reply = $this->replies[$feature];
 
         if ($reply instanceof \Throwable) {

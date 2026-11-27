@@ -17,7 +17,18 @@ final class FakeTransport implements AiTransport
 
     public function generate(string $provider, string $model, string $system, string $prompt, float $temperature, int $maxTokens): AiResult
     {
-        $this->calls[] = compact('provider', 'model', 'system', 'prompt', 'temperature', 'maxTokens');
+        return $this->next(compact('provider', 'model', 'system', 'prompt', 'temperature', 'maxTokens') + ['images' => []]);
+    }
+
+    public function generateWithImages(string $provider, string $model, string $system, string $prompt, array $images, float $temperature, int $maxTokens): AiResult
+    {
+        return $this->next(compact('provider', 'model', 'system', 'prompt', 'images', 'temperature', 'maxTokens'));
+    }
+
+    private function next(array $call): AiResult
+    {
+        ['provider' => $provider, 'model' => $model] = $call;
+        $this->calls[] = $call;
         $next = array_shift($this->script) ?? new AiResult('fake', $provider, $model, 10, 5);
 
         if ($next instanceof \Throwable) {

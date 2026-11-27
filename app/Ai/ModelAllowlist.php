@@ -9,13 +9,21 @@ use Illuminate\Support\Collection;
 /** The models the host approved per feature, and the check that a user's pick is one of them. */
 final class ModelAllowlist
 {
+    private ?ModelCatalog $catalog = null;
+
     /** @return Collection<int,AiFeatureModel> default first, then provider and model order */
     public function for(string $feature): Collection
     {
         return AiFeatureModel::where('feature', $feature)
             ->orderByDesc('is_default')->orderBy('provider')->orderBy('model')->get()
             ->filter(fn ($row) => ProviderKeys::isSet($row->provider))
+            ->filter(fn ($row) => ! config("ai.features.$feature.vision") || $this->catalog()->isVision($row->provider, $row->model))
             ->values();
+    }
+
+    private function catalog(): ModelCatalog
+    {
+        return $this->catalog ??= new ModelCatalog;
     }
 
     /** The preselected choice: the marked default, else the first approved model. */
@@ -44,7 +52,7 @@ final class ModelAllowlist
             ? $allowed->first(fn ($row) => $row->provider.'|'.$row->model === $raw)
             : null;
         if ($match === null) {
-            throw new ModelNotApproved();
+            throw new ModelNotApproved;
         }
 
         return new ModelChoice($match->provider, $match->model, true);

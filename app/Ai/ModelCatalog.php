@@ -20,13 +20,13 @@ final class ModelCatalog
         foreach (config('ai.providers') as $id => $label) {
             $models = [];
             foreach (config("ai.models.$id", []) as $model => $meta) {
-                $models[$model] = $this->row($id, $model, $meta['name'] ?? $model, $meta['note'] ?? '', false);
+                $models[$model] = $this->row($id, $model, $meta['name'] ?? $model, $meta['note'] ?? '', false, null, (bool) ($meta['vision'] ?? false));
             }
             foreach (array_keys(config("ai.prices.$id", [])) as $model) {
                 $models[$model] ??= $this->row($id, $model, $model, '', false);
             }
             foreach ($custom[$id] ?? [] as $c) {
-                $models[$c->model] ??= $this->row($id, $c->model, $c->model, 'Added by the host', true, [$c->input_price, $c->output_price]);
+                $models[$c->model] ??= $this->row($id, $c->model, $c->model, 'Added by the host', true, [$c->input_price, $c->output_price], (bool) $c->vision);
             }
 
             $out[$id] = ['id' => $id, 'label' => $label, 'key_set' => ProviderKeys::isSet($id), 'models' => array_values($models)];
@@ -46,10 +46,22 @@ final class ModelCatalog
         return false;
     }
 
-    private function row(string $provider, string $model, string $name, string $note, bool $custom, ?array $price = null): array
+    /** Whether the model accepts images; unknown models count as text-only. */
+    public function isVision(string $provider, string $model): bool
+    {
+        foreach ($this->adapters()[$provider]['models'] ?? [] as $m) {
+            if ($m['id'] === $model) {
+                return $m['vision'];
+            }
+        }
+
+        return false;
+    }
+
+    private function row(string $provider, string $model, string $name, string $note, bool $custom, ?array $price = null, bool $vision = false): array
     {
         $price ??= config("ai.prices.$provider.$model") ?? [null, null];
 
-        return ['id' => $model, 'name' => $name, 'note' => $note, 'input' => $price[0], 'output' => $price[1], 'custom' => $custom];
+        return ['id' => $model, 'name' => $name, 'note' => $note, 'input' => $price[0], 'output' => $price[1], 'custom' => $custom, 'vision' => $vision];
     }
 }

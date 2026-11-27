@@ -36,6 +36,12 @@ final class AiSettings
         );
     }
 
+    /** Features that send images may only use models the catalog marks as vision-capable. */
+    public function needsVision(string $feature): bool
+    {
+        return (bool) config("ai.features.$feature.vision", false);
+    }
+
     /** The attempts whose provider is known and has its key (or URL) set. */
     public function usableAttempts(string $feature): array
     {
