@@ -18,7 +18,8 @@
             top: 0,
             left: 0,
             place() {
-                this.$nextTick(() => {
+                this.$nextTick(() => requestAnimationFrame(() => {
+                    if (! this.open) return;
                     const b = this.$refs.btn.getBoundingClientRect();
                     const t = this.$refs.tip.getBoundingClientRect();
                     const margin = 8;
@@ -30,7 +31,7 @@
                     }
                     this.left = left;
                     this.top = top;
-                });
+                }));
             },
             show() { this.open = true; this.place(); },
         }"
@@ -48,7 +49,7 @@
             aria-describedby="{{ $tipId }}"
             aria-label="{{ __('Help') }}"
             :aria-expanded="open.toString()"
-            @click.prevent.stop="open ? (open = false) : show()"
+            @click.prevent.stop="$event.pointerType === 'mouse' || ! open ? show() : (open = false)"
             @focus="if ($el.matches(':focus-visible')) show()"
             @blur="open = false"
             class="inline-flex h-4 w-4 items-center justify-center rounded-full text-gray-400 hover:text-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-gray-500 dark:hover:text-indigo-300"
@@ -65,7 +66,7 @@
             x-cloak
             style="display: none; position: fixed;"
             :style="'position: fixed; top: ' + top + 'px; left: ' + left + 'px;'"
-            class="z-50 w-64 max-w-[calc(100vw-1rem)] rounded-md bg-gray-900 px-3 py-2 text-left text-xs font-normal normal-case leading-snug tracking-normal text-white shadow-lg ring-1 ring-black/10 dark:bg-gray-100 dark:text-gray-900"
+            class="z-50 w-64 max-w-[calc(100vw-1rem)] whitespace-normal break-words rounded-md bg-gray-900 px-3 py-2 text-left text-xs font-normal normal-case leading-snug tracking-normal text-white shadow-lg ring-1 ring-black/10 dark:bg-gray-100 dark:text-gray-900"
         >{{ $text }}</span>
     </span>
 @endif
