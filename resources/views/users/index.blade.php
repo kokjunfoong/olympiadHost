@@ -55,7 +55,7 @@
                                     </td>
                                     <!-- Delete Button -->
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <form action="{{ route('users.destroy', $user->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this user?');">
+                                        <form action="{{ route('users.destroy', $user->id) }}" method="POST" data-confirm="Are you sure you want to delete this user?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">

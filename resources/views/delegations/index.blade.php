@@ -46,7 +46,7 @@
 
                                     <!-- Delete Button -->
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <form action="{{ route('delegations.destroy', $delegation->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this delegation?');">
+                                        <form action="{{ route('delegations.destroy', $delegation->id) }}" method="POST" data-confirm="Are you sure you want to delete this delegation?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">

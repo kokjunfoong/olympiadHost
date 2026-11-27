@@ -27,7 +27,7 @@
                 <label for="content" class="block text-gray-700 text-sm font-bold mb-2">Content</label>
                 <textarea name="content" id="editor" contenteditable="false">{{ $question->content }}</textarea>
             </div>
-            <script>
+            <script nonce="{{ Vite::cspNonce() }}">
                 ClassicEditor
                     .create(document.querySelector('#editor'))
                     .then(editor => {

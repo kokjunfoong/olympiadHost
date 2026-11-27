@@ -11,6 +11,13 @@ return [
     'request_email' => env('OLYM_REQUEST_EMAIL'),
     'demo_readonly_email' => env('OLYM_DEMO_READONLY_EMAIL'),
 
+    // Content-Security-Policy and the other security headers of web pages (App\Http\Middleware\SecurityHeaders).
+    // report_only sends the policy as Content-Security-Policy-Report-Only, to try a change without breaking pages.
+    'csp' => [
+        'enabled' => (bool) env('OLYM_CSP_ENABLED', true),
+        'report_only' => (bool) env('OLYM_CSP_REPORT_ONLY', false),
+    ],
+
     'live' => [
         // Reverb/Pusher/Ably/Redis push live updates; null and log do not, so pages poll instead.
         'enabled' => ! in_array(env('BROADCAST_CONNECTION', env('BROADCAST_DRIVER', 'null')), ['null', 'log'], true),

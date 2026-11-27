@@ -28,7 +28,7 @@
                             <td class="px-6 py-4 whitespace-nowrap">{{ $student->name }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 @can('manage-exam')
-                                <form action="{{ route('students.destroy', $student->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this student?');">
+                                <form action="{{ route('students.destroy', $student->id) }}" method="POST" data-confirm="Are you sure you want to delete this student?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="bg-red-500 hover:bg-red-700 font-bold py-2 px-4 rounded text-black focus:outline-none focus:shadow-outline">

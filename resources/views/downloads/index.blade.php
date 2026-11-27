@@ -6,12 +6,6 @@
     </x-slot>
 
     <!-- Add this script block in your Blade view -->
-    <script>
-        function redirectToSection(sectionId) {
-            // Redirect to the section page
-            window.location.href = '/sections/' + sectionId;
-        }
-    </script>
 
 
     <div class="py-12">
@@ -44,7 +38,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <!-- Buttons for actions -->
                                         <button class="text-indigo-600 hover:text-indigo-900"
-                                            onclick="redirectToSection({{ $section->id }})">
+                                            data-href="/sections/{{ $section->id }}">
                                             View
                                         </button>
                                         @can('manage-exam')

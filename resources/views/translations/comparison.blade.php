@@ -49,7 +49,7 @@
 
     <!-- CKEditor Scripts -->
 <script src="https://cdn.ckeditor.com/ckeditor5/41.2.0/classic/ckeditor.js"></script>
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
     document.addEventListener('DOMContentLoaded', function() {
         // Initialize CKEditor for the original translation (read-only mode)
         ClassicEditor

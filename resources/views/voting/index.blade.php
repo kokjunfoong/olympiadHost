@@ -4,11 +4,6 @@
     </x-slot>
 
     <!-- Add script block for redirection -->
-    <script>
-        function redirectToSection(sectionId) {
-            window.location.href = '/sections/' + sectionId;
-        }
-    </script>
 
 
     <div class="py-12">
@@ -46,14 +41,12 @@
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         @if (auth()->user()->isGloballyGranted('manage-polls'))
                                         <a href="{{ route('voting.edit', $poll) }}" style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
-                                        onmouseover="this.style.backgroundColor='#4f46e5'"
-                                        onmouseout="this.style.backgroundColor='#6366f1'">Manage Poll</a> <x-help key="voting.manage_poll" /><br><br>
+                                        data-hover-bg="#4f46e5">Manage Poll</a> <x-help key="voting.manage_poll" /><br><br>
 
 
                                         <a href="{{ route('voting.destroy', $poll) }}"
-                                            onclick="event.preventDefault(); document.getElementById('delete-poll-{{ $poll->id }}').submit();" style="background-color: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
-                                            onmouseover="this.style.backgroundColor='#d32f2f'"
-                                            onmouseout="this.style.backgroundColor='#f44336'">
+                                            data-submit-form="delete-poll-{{ $poll->id }}" style="background-color: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                                            data-hover-bg="#d32f2f">
                                             Delete Poll
                                         </a> <x-help key="voting.delete_poll" /><br><br>
 
@@ -64,8 +57,7 @@
                                     @endif
 
                                     <a href="{{ route('voting.show', $poll) }}" style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
-                                    onmouseover="this.style.backgroundColor='#4f46e5'"
-                                    onmouseout="this.style.backgroundColor='#6366f1'">View Poll</a> <x-help key="voting.view_poll" />
+                                    data-hover-bg="#4f46e5">View Poll</a> <x-help key="voting.view_poll" />
 
 
 
@@ -118,22 +110,19 @@
                                         @if (auth()->user()->isGloballyGranted('manage-polls'))
 
                                         <a href="{{ route('voting.edit', $poll) }}" style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
-                                        onmouseover="this.style.backgroundColor='#4f46e5'"
-                                        onmouseout="this.style.backgroundColor='#6366f1'">Manage Poll</a> <x-help key="voting.manage_poll" /><br><br>
+                                        data-hover-bg="#4f46e5">Manage Poll</a> <x-help key="voting.manage_poll" /><br><br>
 
 
                                         <a href="{{ route('voting.destroy', $poll) }}"
-                                            onclick="event.preventDefault(); document.getElementById('delete-poll-{{ $poll->id }}').submit();"
+                                            data-submit-form="delete-poll-{{ $poll->id }}"
                                             style="background-color: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
-                                            onmouseover="this.style.backgroundColor='#d32f2f'"
-                                            onmouseout="this.style.backgroundColor='#f44336'">
+                                            data-hover-bg="#d32f2f">
                                             Delete Poll
                                         </a> <x-help key="voting.delete_poll" /><br><br>
                                         @endif
                                         <a href="{{ route('voting.show', $poll) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
-                                        onmouseover="this.style.backgroundColor='#4f46e5'"
-                                        onmouseout="this.style.backgroundColor='#6366f1'">View Poll</a> <x-help key="voting.view_poll" /><br>
+                                        data-hover-bg="#4f46e5">View Poll</a> <x-help key="voting.view_poll" /><br>
 
                                         <form id="delete-poll-{{ $poll->id }}"
                                             action="{{ route('voting.destroy', $poll) }}" method="POST"
@@ -183,13 +172,11 @@
                                         @if (auth()->user()->isGloballyGranted('manage-polls'))
                                         <a href="{{ route('voting.edit', $poll) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
-                                        onmouseover="this.style.backgroundColor='#4f46e5'"
-                                        onmouseout="this.style.backgroundColor='#6366f1'">Manage Poll</a> <x-help key="voting.manage_poll" /><br><br>
+                                        data-hover-bg="#4f46e5">Manage Poll</a> <x-help key="voting.manage_poll" /><br><br>
 
                                         <a href="{{ route('voting.destroy', $poll) }}"
-                                            onclick="event.preventDefault(); document.getElementById('delete-poll-{{ $poll->id }}').submit();" style="background-color: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
-                                            onmouseover="this.style.backgroundColor='#d32f2f'"
-                                            onmouseout="this.style.backgroundColor='#f44336'">
+                                            data-submit-form="delete-poll-{{ $poll->id }}" style="background-color: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                                            data-hover-bg="#d32f2f">
                                             Delete Poll
                                         </a> <x-help key="voting.delete_poll" /><br><br>
 
@@ -203,8 +190,7 @@
 
                                         <a href="{{ route('voting.show', $poll) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
-                                        onmouseover="this.style.backgroundColor='#4f46e5'"
-                                        onmouseout="this.style.backgroundColor='#6366f1'">View Poll</a> <x-help key="voting.view_poll" />
+                                        data-hover-bg="#4f46e5">View Poll</a> <x-help key="voting.view_poll" />
                                     </td>
                                 </tr>
                             @endforeach

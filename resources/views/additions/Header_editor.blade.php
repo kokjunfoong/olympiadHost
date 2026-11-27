@@ -44,13 +44,13 @@
 
 
             <form method="POST" action="{{ route('header.generate-pdf') }}" class="inline"
-                onsubmit="return confirm('Are you sure you want to generate the PDF preview of header?')">
+                data-confirm="Are you sure you want to generate the PDF preview of header?">
                 @csrf
                 <button type="submit" class="btn btn-secondary text-white">Generate PDF</button>
             </form>
 
 
-            <script>
+            <script nonce="{{ Vite::cspNonce() }}">
                 ClassicEditor
                     .create(document.querySelector('#editor'), {
                         toolbar: ['bold', 'italic', 'link', 'bulletedList', 'numberedList', 'imageUpload'],

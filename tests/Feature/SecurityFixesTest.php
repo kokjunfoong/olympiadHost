@@ -449,3 +449,60 @@ test('a held lock refuses a compare step and an answer sheet read before any AI 
 
     expect($fake->calls)->toBe([])->and(\App\Models\AnswerReading::count())->toBe(0);
 });
+
+// L2: pages send the security headers and a CSP whose nonce is the one on the page's inline scripts.
+test('web pages send security headers and a nonce CSP that matches the inline scripts', function () {
+    $res = $this->actingAs($this->host)->get(route('questions.editor', $this->qA->id))->assertOk();
+    $csp = $res->headers->get('Content-Security-Policy');
+    expect($res->headers->get('X-Content-Type-Options'))->toBe('nosniff')
+        ->and($res->headers->get('Referrer-Policy'))->toBe('strict-origin-when-cross-origin')
+        ->and($res->headers->get('X-Frame-Options'))->toBe('DENY')
+        ->and($csp)->toContain("default-src 'self'")->toContain("object-src 'none'")->toContain("frame-ancestors 'none'")
+        ->toContain("base-uri 'self'")->toContain("form-action 'self'")->toContain('https://cdn.ckeditor.com');
+    preg_match("/'nonce-([^']+)'/", $csp, $m);
+    expect($m[1] ?? '')->not->toBe('');
+    $html = $res->getContent();
+    expect($html)->toContain('<script nonce="'.$m[1].'">');
+    preg_match_all('/<script(?![^>]*\bsrc=)[^>]*>/', $html, $inline);
+    foreach ($inline[0] as $tag) {
+        expect($tag)->toContain('nonce="'.$m[1].'"');
+    }
+    expect($html)->not->toMatch('/\son(click|submit|mouseover|mouseout)="/i');
+
+    // A second request gets a fresh nonce.
+    $again = $this->actingAs($this->host)->get(route('questions.editor', $this->qA->id))->headers->get('Content-Security-Policy');
+    expect($again)->not->toContain($m[1]);
+});
+
+test('the csp is report-only or off by config, files get no csp and may be framed by the site', function () {
+    config(['olym.csp.report_only' => true]);
+    $res = $this->actingAs($this->host)->get('/dashboard');
+    expect($res->headers->has('Content-Security-Policy'))->toBeFalse()
+        ->and($res->headers->get('Content-Security-Policy-Report-Only'))->toContain("default-src 'self'");
+
+    config(['olym.csp.enabled' => false, 'olym.csp.report_only' => false]);
+    $res = $this->actingAs($this->host)->get('/dashboard');
+    expect($res->headers->has('Content-Security-Policy'))->toBeFalse()
+        ->and($res->headers->get('X-Content-Type-Options'))->toBe('nosniff');
+
+    config(['olym.csp.enabled' => true]);
+    @mkdir(public_path('pdfs/additions'), 0775, true);
+    file_put_contents(public_path('pdfs/additions/csp-test.pdf'), '%PDF-1.4 test');
+    try {
+        $res = $this->actingAs($this->host)->get('/pdfs/additions/csp-test.pdf')->assertOk();
+        expect($res->headers->has('Content-Security-Policy'))->toBeFalse()
+            ->and($res->headers->get('X-Frame-Options'))->toBe('SAMEORIGIN')
+            ->and($res->headers->get('X-Content-Type-Options'))->toBe('nosniff');
+    } finally {
+        @unlink(public_path('pdfs/additions/csp-test.pdf'));
+    }
+});
+
+test('the reverb websocket is allowed in connect-src only when live updates are on', function () {
+    config(['olym.live' => ['enabled' => true, 'key' => 'k', 'host' => 'live.example.org', 'port' => 8080, 'scheme' => 'https']]);
+    expect($this->actingAs($this->host)->get('/dashboard')->headers->get('Content-Security-Policy'))
+        ->toContain("connect-src 'self' wss://live.example.org:8080;");
+    config(['olym.live' => ['enabled' => false, 'key' => null, 'host' => null, 'port' => null, 'scheme' => null]]);
+    expect($this->actingAs($this->host)->get('/dashboard')->headers->get('Content-Security-Policy'))
+        ->toContain("connect-src 'self';");
+});

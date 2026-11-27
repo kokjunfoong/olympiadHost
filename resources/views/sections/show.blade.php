@@ -34,24 +34,21 @@
                                     @can('set-questions')
                                         <a href="{{ route('questions.editor', ['question' => $question->id]) }}"
                                             style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
-                                            onmouseover="this.style.backgroundColor='#4f46e5'"
-                                            onmouseout="this.style.backgroundColor='#6366f1'">Edit Question</a> <x-help key="questions.edit_question" /><br><br>
+                                            data-hover-bg="#4f46e5">Edit Question</a> <x-help key="questions.edit_question" /><br><br>
                                         <form method="POST"
                                             action="{{ route('questions.destroy', ['question' => $question->id]) }}">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit"
                                             style="background-color: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
-                                            onmouseover="this.style.backgroundColor='#d32f2f'"
-                                            onmouseout="this.style.backgroundColor='#f44336'">Delete</button> <x-help key="questions.delete_question" />
+                                            data-hover-bg="#d32f2f">Delete</button> <x-help key="questions.delete_question" />
                                         </form>
                                     @endcan
 
                                     @cannot('set-questions')
                                     <a href="{{ route('questions.editor', ['question' => $question->id]) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
-                                            onmouseover="this.style.backgroundColor='#4f46e5'"
-                                            onmouseout="this.style.backgroundColor='#6366f1'">View Question</a> <x-help key="questions.view_question" /><br>
+                                            data-hover-bg="#4f46e5">View Question</a> <x-help key="questions.view_question" /><br>
                                     @endcannot
                                     </td>
                                 </tr>

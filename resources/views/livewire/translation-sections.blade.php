@@ -46,7 +46,7 @@
                 </table>
                 <div class="mt-4 flex gap-4">
                     @can('translate', $translation->delegation)
-                        <form method="POST" action="{{ route('translations.finalise', $translation->id) }}" onsubmit="return confirm('Mark every section final?')">
+                        <form method="POST" action="{{ route('translations.finalise', $translation->id) }}" data-confirm="Mark every section final?">
                             @csrf
                             <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">Mark all sections final</button> <x-help key="translation.finalise" />
                         </form>

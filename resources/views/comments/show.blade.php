@@ -19,7 +19,7 @@
                 <label for="content" class="block text-white text-sm font-bold mb-2">Content</label>
                 <textarea name="content" id="editor" contenteditable="false">{{ $question->content }}</textarea>
             </div>
-            <script>
+            <script nonce="{{ Vite::cspNonce() }}">
                 ClassicEditor
                     .create(document.querySelector('#editor'))
                     .then(editor => {
@@ -77,7 +77,7 @@
         <!-- New comment button -->
         <div class="flex justify-end">
             @can('comment')
-            <button onclick="window.location='{{ route('comments.create', ['question_id' => $question->id]) }}'"
+            <button data-href="{{ route('comments.create', ['question_id' => $question->id]) }}"
                 class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
                 Add New Comment
             </button> <x-help key="comments.add_comment" />

@@ -26,7 +26,7 @@
                                         <a href="{{ route('sections.show', $section) }}" class="text-indigo-600 hover:text-indigo-900">View Questions</a>
                                         @can('set-questions')
                                             <form action="{{ route('sections.delete', $section) }}" method="POST" class="inline"
-                                                onsubmit="return confirm('Delete this section?')">
+                                                data-confirm="Delete this section?">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="text-red-600 hover:text-red-900 ml-4">Delete</button>

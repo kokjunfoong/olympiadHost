@@ -6,12 +6,6 @@
     </x-slot>
 
 <!-- Add this script block in your Blade view -->
-<script>
-    function redirectToSection(sectionId) {
-        // Redirect to the section page
-        window.location.href = '/comments/' + sectionId;
-    }
-</script>
 
     
     <div class="py-12">
@@ -38,7 +32,7 @@
             <td class="px-6 py-4 whitespace-nowrap">{{ $section->description }}</td>
             <td class="px-6 py-4 whitespace-nowrap">
                 <!-- Buttons for actions -->
-                <button class="text-indigo-600 hover:text-indigo-900" onclick="redirectToSection({{ $section->id }})">
+                <button class="text-indigo-600 hover:text-indigo-900" data-href="/comments/{{ $section->id }}">
     View Questions
 </button> <x-help key="comments.view_questions" />
             </td>

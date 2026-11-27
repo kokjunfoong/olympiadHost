@@ -6,12 +6,6 @@
     </x-slot>
 
     <!-- Add this script block in your Blade view -->
-    <script>
-        function redirectToSection(sectionId) {
-            // Redirect to the section page
-            window.location.href = '/sections/' + sectionId;
-        }
-    </script>
 
 
     <div class="py-12">
@@ -43,10 +37,9 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $section->description }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <!-- Buttons for actions -->
-                                        <button onclick="redirectToSection({{ $section->id }})"
+                                        <button data-href="/sections/{{ $section->id }}"
                                             style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
-                                            onmouseover="this.style.backgroundColor='#4f46e5'"
-                                            onmouseout="this.style.backgroundColor='#6366f1'">
+                                            data-hover-bg="#4f46e5">
                                             View
                                         </button> <x-help key="dashboard.view_section" />
                                         <br></br>
@@ -57,8 +50,7 @@
                                                 @method('DELETE')
                                                 <button type="submit"
                                                     style="background-color: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
-                                                    onmouseover="this.style.backgroundColor='#d32f2f'"
-                                                    onmouseout="this.style.backgroundColor='#f44336'">
+                                                    data-hover-bg="#d32f2f">
                                                     Delete
                                                 </button> <x-help key="dashboard.delete_section" />
                                             </form>

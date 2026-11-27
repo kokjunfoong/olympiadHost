@@ -16,7 +16,7 @@
     @auth
         @if (config('olym.live.enabled'))
             @php($liveConfig = array_filter(\Illuminate\Support\Arr::only(config('olym.live'), ['key', 'host', 'port', 'scheme'])))
-            <script>window.OLYM_LIVE = {{ \Illuminate\Support\Js::from($liveConfig) }};</script>
+            <script nonce="{{ Vite::cspNonce() }}">window.OLYM_LIVE = {{ \Illuminate\Support\Js::from($liveConfig) }};</script>
         @endif
     @endauth
     @vite(['resources/css/app.css', 'resources/js/app.js'])

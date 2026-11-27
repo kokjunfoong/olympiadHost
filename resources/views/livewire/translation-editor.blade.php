@@ -86,7 +86,7 @@
 </div>
 
 <script src="https://cdn.ckeditor.com/ckeditor5/41.2.0/classic/ckeditor.js"></script>
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
     let editor2Instance;
 
     // Initialize CKEditor for the first textarea (read-only mode)
