@@ -38,9 +38,10 @@
                     });
             </script>
             @if (auth()->user()->can('manage-polls') && app(\App\Ai\Contracts\AiClient::class)->available('comment_grouping'))
-            <a href="{{ route('comments.categorize', ['question_id' => $question->id]) }}" class="btn btn-primary text-white">
-                Categorize Comments
-            </a>
+            <form method="GET" action="{{ route('comments.categorize', ['question_id' => $question->id]) }}" class="flex flex-wrap items-center gap-3">
+                <x-ai-model-picker feature="comment_grouping" name="choice" />
+                <button type="submit" class="btn btn-primary text-white">Categorize Comments</button>
+            </form>
             @endif
 
             @if ($errors->any())

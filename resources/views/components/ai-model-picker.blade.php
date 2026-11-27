@@ -1,0 +1,18 @@
+@props(['feature', 'name'])
+@php
+    $allowed = app(\App\Ai\ModelAllowlist::class)->for($feature);
+    $adapters = app(\App\Ai\ModelCatalog::class)->adapters();
+    $label = fn ($row) => ($adapters[$row->provider]['label'] ?? $row->provider).' / '.$row->model;
+@endphp
+@if ($allowed->count() === 1)
+    <input type="hidden" name="{{ $name }}" value="{{ $allowed->first()->provider.'|'.$allowed->first()->model }}">
+@elseif ($allowed->count() > 1)
+    <label class="text-sm inline-flex items-center gap-2">
+        <span>{{ config("ai.features.$feature.label") }} model</span>
+        <select name="{{ $name }}" class="rounded border-gray-300 text-sm">
+            @foreach ($allowed as $row)
+                <option value="{{ $row->provider.'|'.$row->model }}" @selected($loop->first)>{{ $label($row) }}</option>
+            @endforeach
+        </select>
+    </label>
+@endif

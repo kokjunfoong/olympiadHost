@@ -50,9 +50,13 @@
                 </form>
 
                 @if (app(\App\Ai\Contracts\AiClient::class)->available('translation'))
-                <a href="{{ route('AItranslation', ['questionTranslationId' => $questionTranslation->id]) }}" class="bg-blue-500 hover:bg-blue-600 text-black font-bold py-2 px-4 rounded-full focus:outline-none">
-                    Generate AI Translation
-                </a><br>
+                <form method="GET" action="{{ route('AItranslation', ['questionTranslationId' => $questionTranslation->id]) }}" class="flex flex-wrap items-center gap-3 mb-2">
+                    <x-ai-model-picker feature="translation" name="translation_choice" />
+                    <x-ai-model-picker feature="critique" name="critique_choice" />
+                    <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-black font-bold py-2 px-4 rounded-full focus:outline-none">
+                        Generate AI Translation
+                    </button>
+                </form>
                 @endif
                 <a href="{{ route('translationPDF', ['questionTranslationId' => $questionTranslation->id]) }}" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-full focus:outline-none">
                     Generate PDF
