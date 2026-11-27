@@ -72,7 +72,7 @@ final class ManagedAiClient implements AiClient
             'cost' => $result ? $this->cost($attempt['provider'], $attempt['model'], $in, $out) : null,
             'success' => $result !== null,
             'is_fallback' => $fallback,
-            'error' => $error ? mb_substr(class_basename($error).': '.$error->getMessage(), 0, 500) : null,
+            'error' => $error ? ErrorSummary::of($error) : null,
             'chosen_by_user' => $chosenByUser,
             'user_id' => auth()->id(),
         ]);

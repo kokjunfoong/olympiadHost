@@ -4,6 +4,7 @@ use App\Ai\AiResult;
 use App\Ai\AiSettings;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Contracts\AiTransport;
+use App\Ai\ErrorSummary;
 use App\Ai\Exceptions\AiFailed;
 use App\Ai\Exceptions\AiUnavailable;
 use App\Ai\Testing\FakeAiClient;
@@ -106,7 +107,7 @@ test('a primary failure falls back once and both attempts are logged', function 
     $logs = AiUsageLog::orderBy('id')->get();
     expect($logs->pluck('success')->all())->toBe([false, true]);
     expect($logs->pluck('is_fallback')->all())->toBe([false, true]);
-    expect($logs[0]->error)->toContain('boom from openai');
+    expect($logs[0]->error)->toBe('error - RuntimeException')->not->toContain('boom');
     expect($logs[0]->cost)->toBeNull();
 });
 
@@ -203,4 +204,36 @@ test('the comment page hides the categorize button and the route errors cleanly 
 
     $this->app->instance(AiClient::class, new FakeAiClient(['comment_grouping' => 'x']));
     $this->actingAs($admin)->get(route('comment.show', $question->id))->assertSee('Categorize Comments');
+});
+
+test('the usage log keeps a short error category, never the provider message or a key', function () {
+    aiConfigured();
+    $transport = new FakeTransport([
+        new RuntimeException('Incorrect API key provided: sk-proj-abcd****wxyz. You can find your key at https://platform.openai.com'),
+    ]);
+
+    expect(fn () => aiClientWith($transport)->text('translation', 's', 'p'))->toThrow(AiFailed::class);
+
+    $error = AiUsageLog::firstOrFail()->error;
+    expect($error)->toBe('error - RuntimeException');
+    expect($error)->not->toContain('sk-')->not->toContain('API key')->not->toContain('****');
+});
+
+test('the error summary names the category and HTTP status without the message', function () {
+    $secret = 'sk-live-1234567890abcdefghijkl';
+    $make = fn (int $status) => new Exception("HTTP $status with $secret", $status);
+
+    expect(ErrorSummary::of($make(401)))->toBe('auth (HTTP 401) - Exception');
+    expect(ErrorSummary::of($make(429)))->toBe('rate_limited (HTTP 429) - Exception');
+    expect(ErrorSummary::of($make(503)))->toBe('provider_error (HTTP 503) - Exception');
+    expect(ErrorSummary::of(new Exception("cURL error 28: Operation timed out $secret")))->toBe('timeout - Exception');
+    foreach ([401, 429, 503] as $code) {
+        expect(ErrorSummary::of($make($code)))->not->toContain($secret);
+    }
+});
+
+test('the error summary reads a bracketed status from a provider message without keeping the message', function () {
+    $e = new Exception('OpenAI Error [401]: Incorrect API key provided: sk-abc123****xyz');
+
+    expect(ErrorSummary::of($e))->toBe('auth (HTTP 401) - Exception');
 });
