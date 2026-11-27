@@ -73,6 +73,8 @@ const WRITE_ROUTES = [
     'ai.adapters.models.store' => [['manage-users'], 'global'],
     'ai.adapters.models.destroy' => [['manage-users'], 'global'],
     'AItranslation' => [['translate'], true],
+    'translationPDF' => [['translate'], true],
+    'questions.generate-pdf' => [['set-questions'], 'global'],
     'comments.categorize' => [['manage-polls'], 'global'],
     'voting.store' => [['manage-polls'], 'global'],
     'voting.destroy' => [['manage-polls'], 'global'],
@@ -479,7 +481,7 @@ test('draft downloads follow the workspace rule: own delegation lists, other ids
     // Guessing the other delegation's ids.
     $this->get(route('downloads.sectionsTranslated', $t11->id))->assertForbidden();
     $this->get(route('downloads.downloadTranslatedPdf', [$t11->id, $fx['section']->id]))->assertForbidden();
-    $this->get(route('translationPDF', $fx[11]['qt']->id))->assertForbidden();
+    $this->post(route('translationPDF', $fx[11]['qt']->id))->assertForbidden();
     $this->get('/downloads/translations/999999/sectionsTranslated')->assertNotFound();
 });
 
@@ -488,7 +490,7 @@ test('global read-only sees no drafts anywhere; a global translator sees them al
     $ro = User::factory()->readOnly()->create();
     $this->actingAs($ro)->get('/downloads/translations')->assertOk()->assertDontSee($fx[10]['qt']->translation->language);
     foreach ([10, 11] as $n) {
-        $this->actingAs($ro)->get(route('translationPDF', $fx[$n]['qt']->id))->assertForbidden();
+        $this->actingAs($ro)->post(route('translationPDF', $fx[$n]['qt']->id))->assertForbidden();
         $this->actingAs($ro)->get(route('downloads.downloadTranslatedPdf', [$fx[$n]['qt']->translation_id, $fx['section']->id]))->assertForbidden();
     }
 

@@ -153,7 +153,7 @@ final class TournamentScenario
         }
 
         $first = $this->questions[1][1];
-        $c->send('host generates question pdf', $this->host, 'GET', "/questions/generate-pdf/{$first->id}", expect: 302);
+        $c->send('host generates question pdf', $this->host, 'POST', "/questions/generate-pdf/{$first->id}", expect: 302);
         $c->send('host reads the question log', $this->host, 'GET', "/questions/{$first->id}/logs");
     }
 
@@ -325,7 +325,7 @@ final class TournamentScenario
         foreach ($this->delegations as $d) {
             $tid = $d['translation']->id;
             foreach (QuestionTranslation::where('translation_id', $tid)->get() as $qt) {
-                $c->send("{$d['code']} generates translation pdf {$qt->id}", $d['leader'], 'GET', "/translationPDF/{$qt->id}", expect: 302);
+                $c->send("{$d['code']} generates translation pdf {$qt->id}", $d['leader'], 'POST', "/translationPDF/{$qt->id}", expect: 302);
                 $path = \Illuminate\Support\Facades\Storage::disk(\App\Support\TranslationPdf::DISK)->path($qt->fresh()->file_path);
                 $this->must(is_file($path) && str_starts_with(file_get_contents($path), '%PDF'), "pdf of translation {$qt->id} missing");
             }
@@ -376,7 +376,7 @@ final class TournamentScenario
             $c->send("{$d['code']} cannot ask AI on {$other['code']} translation", $d['leader'], 'POST', "/translation/ai/{$qt->id}", expect: 403);
             $c->send("{$d['code']} cannot open {$other['code']} sections", $d['leader'], 'GET', "/translations/$tid/section", expect: 403);
             $c->send("{$d['code']} cannot download {$other['code']} pdf", $d['leader'], 'GET', "/downloads/translations/$tid/sections/{$this->sections[1]->id}", expect: 403);
-            $c->send("{$d['code']} cannot generate {$other['code']} translation pdf", $d['leader'], 'GET', "/translationPDF/{$qt->id}", expect: 403);
+            $c->send("{$d['code']} cannot generate {$other['code']} translation pdf", $d['leader'], 'POST', "/translationPDF/{$qt->id}", expect: 403);
             $this->c->livewire("{$d['code']} cannot create a row in {$other['code']} translation", $d['leader'], TranslationQuestionList::class, ['translation' => $other['translation'], 'section' => $this->sections[1]], fn ($t) => $t->call('deleteTranslation', $q1->id), expect: 403);
             $this->must($qt->fresh()->content === $before && QuestionTranslation::count() === $count, "{$d['code']} changed {$other['code']} translation despite refusals");
         }

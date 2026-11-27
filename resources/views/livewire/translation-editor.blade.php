@@ -66,9 +66,10 @@
                 @if (! $isFinal && app(\App\Ai\Contracts\AiClient::class)->available('translation') && auth()->user()->can('translate', $questionTranslation->translation->delegation))
                     <livewire:translation-compare :question-translation-id="$questionTranslation->id" />
                 @endif
-                <a href="{{ route('translationPDF', ['questionTranslationId' => $questionTranslation->id]) }}" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-full focus:outline-none">
-                    Generate PDF
-                </a> <x-help key="translation.generate_pdf" /><br>
+                <form method="POST" action="{{ route('translationPDF', ['questionTranslationId' => $questionTranslation->id]) }}" class="inline">
+                    @csrf
+                    <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-full focus:outline-none">Generate PDF</button>
+                </form> <x-help key="translation.generate_pdf" /><br>
             </section>
 
             <!-- Translation Section -->

@@ -281,3 +281,15 @@ test('leftover answer-reading scratch entries older than an hour are pruned by t
     config(['ai.timeout' => 30, 'ai.retries' => 1, 'ai.answer_reading.poppler_timeout' => 20]);
     expect(\App\Ai\AnswerReading\TempFiles::readTimeLimit())->toBe(2 * 20 + 30 * 2 * 2 + 30);
 });
+
+// L1: PDF generation writes a file and the row's file_path, so a GET (a link, an <img>, a prefetch) must not trigger it.
+test('question and translation pdf generation refuse GET and need the write permission', function () {
+    $this->actingAs($this->host)->get('/questions/generate-pdf/'.$this->qA->id)->assertStatus(405);
+    $this->actingAs($this->host)->get('/translationPDF/'.$this->qtA->id)->assertStatus(405);
+    expect($this->qA->fresh()->file_path)->toBeNull()->and($this->qtA->fresh()->file_path)->toBeNull();
+
+    $u = User::factory()->withoutRole()->create();
+    $u->grantPermission('comment', $this->dA);
+    $this->actingAs($u)->post('/translationPDF/'.$this->qtA->id)->assertForbidden();
+    $this->actingAs($u)->post('/questions/generate-pdf/'.$this->qA->id)->assertForbidden();
+});

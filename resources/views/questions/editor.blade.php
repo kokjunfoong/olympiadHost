@@ -63,10 +63,11 @@
                 @endcan
 
             </form><br>
-            <a href="{{ route('questions.generate-pdf', ['id' => $question->id]) }}" class="btn btn-secondary text-white"
-                onclick="return confirm('Are you sure you want to generate the PDF?')">
-                Generate PDF
-            </a> <x-help key="questions.generate_pdf" />
+            <form method="POST" action="{{ route('questions.generate-pdf', ['id' => $question->id]) }}" class="inline"
+                onsubmit="return confirm('Are you sure you want to generate the PDF?')">
+                @csrf
+                <button type="submit" class="btn btn-secondary text-white">Generate PDF</button>
+            </form> <x-help key="questions.generate_pdf" />
             <script>
                 ClassicEditor
                     .create(document.querySelector('#editor'), {

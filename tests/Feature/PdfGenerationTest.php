@@ -24,6 +24,9 @@ beforeEach(function () {
     ]);
     // Translated PDFs are drafts: only the owning delegation (or global translators) may fetch them.
     $this->user = User::factory()->create(['role_id' => 4, 'team' => $this->translation->delegation->name]);
+    // Rendering a master question PDF is a set-questions action.
+    $this->host = User::factory()->withoutRole()->create();
+    $this->host->grantRole('host');
 });
 
 afterEach(function () {
@@ -108,7 +111,7 @@ test('translated section pdf 404s for an unknown section', function () {
 });
 
 test('question pdf is generated, stored and linked to the question', function () {
-    $this->actingAs($this->user)->get(route('questions.generate-pdf', $this->question->id))
+    $this->actingAs($this->host)->post(route('questions.generate-pdf', $this->question->id))
         ->assertRedirect(route('questions.editor', ['question' => $this->question]))
         ->assertSessionHas('success');
 
@@ -119,11 +122,11 @@ test('question pdf is generated, stored and linked to the question', function ()
 });
 
 test('question pdf 404s for an unknown question', function () {
-    $this->actingAs($this->user)->get('/questions/generate-pdf/9999')->assertNotFound();
+    $this->actingAs($this->host)->post('/questions/generate-pdf/9999')->assertNotFound();
 });
 
 test('translation pdf is generated, stored and linked to the translation', function () {
-    $this->actingAs($this->user)->get(route('translationPDF', $this->qt->id))
+    $this->actingAs($this->user)->post(route('translationPDF', $this->qt->id))
         ->assertRedirect(route('question-translation.editor', ['questionTranslation' => $this->qt]))
         ->assertSessionHas('success');
 
@@ -133,7 +136,7 @@ test('translation pdf is generated, stored and linked to the translation', funct
 });
 
 test('translation pdf 404s for an unknown translation', function () {
-    $this->actingAs($this->user)->get('/translationPDF/9999')->assertNotFound();
+    $this->actingAs($this->user)->post('/translationPDF/9999')->assertNotFound();
 });
 
 test('guests cannot generate pdfs', function () {

@@ -54,6 +54,8 @@ Route::middleware(['auth', 'verified', 'can.global:set-questions'])->group(funct
     Route::delete('/questions/{question}', [QuestionsController::class, 'destroy'])->name('questions.destroy');
     Route::put('/questions/{question}/update-title', [QuestionsController::class, 'updateTitle'])->name('questions.updateTitle');
     Route::post('/questions/{questionId}/save-content', [QuestionsController::class, 'saveContent'])->name('questions.save-content');
+    // Rendering the PDF writes a file and the question's file_path, so it is a POST.
+    Route::post('/questions/generate-pdf/{id}', [PDFController::class, 'generatePDF'])->name('questions.generate-pdf');
 });
 
 Route::get('/questions/{question}/editor', [QuestionsController::class, 'editor'])->name('questions.editor');
@@ -81,7 +83,6 @@ Route::get('/downloads/translations', [DownloadController::class, 'translations'
 Route::middleware(['check.translation.delegation'])->group(function () {
     Route::get('/downloads/translations/{translationId}/sectionsTranslated', [DownloadController::class, 'sectionsTranslated'])->name('downloads.sectionsTranslated');
     Route::get('/downloads/translations/{translationId}/sections/{sectionId}', [PDFController::class, 'downloadTranslatedSectionPDF'])->name('downloads.downloadTranslatedPdf');
-    Route::get('/translationPDF/{questionTranslationId}', [PDFController::class, 'translationPDF'])->name('translationPDF');
     Route::get('/translationPDF/{questionTranslationId}/file', [PDFController::class, 'translationFile'])->name('translationPDF.file');
 });
 
@@ -142,6 +143,8 @@ Route::middleware(['check.translation.delegation:translate'])->group(function ()
     Route::post('/translations/{translationId}/sections/{sectionId}/finalise', [TranslationController::class, 'finalise'])->name('translations.finaliseSection')->whereNumber(['translationId', 'sectionId']);
     Route::get('/question-translation/{questionTranslation}/editor', [TranslationController::class, 'editor'])->name('question-translation.editor');
     Route::get('/translations/{translationId}/{sectionId}', [TranslationController::class, 'createTranslation'])->name('translations.createTranslation');
+    // Rendering the PDF writes a file and the row's file_path, so it is a POST.
+    Route::post('/translationPDF/{questionTranslationId}', [PDFController::class, 'translationPDF'])->name('translationPDF');
     Route::post('/translation/ai/{questionTranslationId}',[TranslationController::class, 'aiTranslation'])->name('AItranslation');
     Route::put('/translation/{questionTranslationId}', [TranslationController::class, 'updateTranslation'])->name('translations.update');
 });
@@ -221,7 +224,6 @@ Route::middleware(['can.global:manage-exam'])->group(function () {
 Route::post('/comments/categorize/{question_id}', [CommentsController::class, 'categorize'])->name('comments.categorize')->middleware('can.global:manage-polls');
 
 //PDF GENERATION
-Route::get('/questions/generate-pdf/{id}', [PDFController::class, 'generatePDF'])->name('questions.generate-pdf'); //pdf generation for specific questions
 Route::get('/pdfs/{filename}', function ($filename) {
     // Only master question and header/footer PDFs are shared; translation drafts live on a private disk.
     // Resolve the path and refuse anything outside those folders (blocks ../ traversal).
