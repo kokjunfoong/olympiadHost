@@ -129,7 +129,7 @@ class CommentsController extends Controller
 
         // Create the comment
         $comment = new Comment();
-        $comment->content = $validatedData['content'];
+        $comment->content = \App\Support\RichText::clean($validatedData['content']);
         $comment->question_id = $question->id;
         $comment->user_id = Auth::id(); // Get the authenticated user's ID
 

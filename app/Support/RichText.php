@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Support;
+
+use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
+
+/**
+ * Allowlist sanitiser for the HTML that CKEditor produces (comments, translations,
+ * questions, header/footer). Keeps formatting, lists, tables, links and images;
+ * drops scripts, event handlers, styles and javascript: URLs.
+ */
+final class RichText
+{
+    private static ?HtmlSanitizer $sanitizer = null;
+
+    public static function clean(?string $html): string
+    {
+        if ($html === null || $html === '') {
+            return '';
+        }
+
+        return self::sanitizer()->sanitize($html);
+    }
+
+    private static function sanitizer(): HtmlSanitizer
+    {
+        return self::$sanitizer ??= new HtmlSanitizer(
+            (new HtmlSanitizerConfig)
+                ->allowSafeElements()
+                ->allowRelativeLinks()
+                ->allowRelativeMedias()
+                ->allowLinkSchemes(['http', 'https', 'mailto'])
+                ->allowMediaSchemes(['http', 'https', 'data'])
+                ->allowAttribute('class', '*')
+                ->forceAttribute('a', 'rel', 'noopener noreferrer')
+                // CKEditor content of a long question can exceed the 20 000 default.
+                ->withMaxInputLength(2_000_000)
+        );
+    }
+}

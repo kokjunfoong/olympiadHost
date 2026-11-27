@@ -65,7 +65,7 @@
                         <div class="w-12 h-12 bg-gray-400 rounded-full mr-4"></div>
                         <div>
                             <p class="text-white font-semibold">{{ $comment->user->name }}</p>
-                            <p class="text-gray-400">{!! $comment->content !!}</p>
+                            <div class="text-gray-400">{!! \App\Support\RichText::clean($comment->content) !!}</div>
                         </div>
                     </div>
                 @endforeach
