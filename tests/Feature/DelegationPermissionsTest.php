@@ -55,6 +55,8 @@ const WRITE_ROUTES = [
     'users.destroy' => [['manage-users'], false],
     'users.grants.store' => [['manage-users'], false],
     'users.grants.destroy' => [['manage-users'], false],
+    'ai.settings.update' => [['manage-users'], false],
+    'ai.settings.reset' => [['manage-users'], false],
     'voting.store' => [['manage-polls'], false],
     'voting.destroy' => [['manage-polls'], false],
 ];
@@ -103,7 +105,7 @@ function writeRequest(string $name, array $fx, int $n): array
         'delegation' => $fx[$n]['delegation']->id, 'delegation_id' => $fx[$n]['delegation']->id,
         'student' => $fx[$n]['student']->id, 'id' => 999999,
         'questionTranslationId' => $fx[$n]['qt']->id,
-        'option' => $fx['option']->id, 'poll' => $fx['poll']->id, 'user' => $fx['victim']->id,
+        'feature' => 'translation', 'option' => $fx['option']->id, 'poll' => $fx['poll']->id, 'user' => $fx['victim']->id,
     ];
     $url = route($name, array_intersect_key($params, array_flip($route->parameterNames())));
     $method = collect($route->methods())->reject(fn ($m) => $m === 'HEAD')->first();

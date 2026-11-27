@@ -127,6 +127,9 @@
                     <a href="{{ route('users.index') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Manage
                         Users</a>
+                    <a href="{{ route('ai.settings') }}"
+                        class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">AI
+                        Settings</a>
                 </div>
             @endcan
         </div>

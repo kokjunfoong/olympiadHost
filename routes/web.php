@@ -5,6 +5,7 @@ use App\Http\Controllers\PDFController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VotingController;
 use App\Http\Controllers\AdditionController;
+use App\Http\Controllers\AiAdminController;
 use App\Http\Controllers\SectionController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\CommentsController;
@@ -139,6 +140,10 @@ Route::middleware(['can:manage-users'])->group(function () {
     Route::get('/users/{user}/grants', [UserController::class, 'grants'])->name('users.grants');
     Route::post('/users/{user}/grants', [UserController::class, 'storeGrant'])->name('users.grants.store');
     Route::delete('/users/{user}/grants', [UserController::class, 'destroyGrant'])->name('users.grants.destroy');
+    Route::get('/admin/ai', [AiAdminController::class, 'index'])->name('ai.settings');
+    Route::put('/admin/ai/{feature}', [AiAdminController::class, 'update'])->name('ai.settings.update');
+    Route::delete('/admin/ai/{feature}', [AiAdminController::class, 'reset'])->name('ai.settings.reset');
+    Route::get('/admin/ai/usage', [AiAdminController::class, 'usage'])->name('ai.usage');
 });
 
 
