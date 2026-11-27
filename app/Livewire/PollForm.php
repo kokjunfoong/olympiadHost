@@ -37,6 +37,7 @@ class PollForm extends Component
 
     public function submitForm()
     {
+        $this->authorize('manage-polls');
         $validatedData = $this->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string',

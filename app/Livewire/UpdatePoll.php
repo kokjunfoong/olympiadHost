@@ -39,6 +39,7 @@ class UpdatePoll extends Component
 
     public function submitForm()
     {
+        $this->authorize('manage-polls');
         // Validation rules
         $rules = [
             'title'       => 'required|string|max:255',

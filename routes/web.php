@@ -34,7 +34,7 @@ Route::get('/sections/{section}', [SectionController::class, 'show'])->name('sec
 //Questions
 
 // Group routes requiring authentication and verification
-Route::middleware(['auth', 'verified','admin.guard'])->group(function () {
+Route::middleware(['auth', 'verified', 'can:set-questions'])->group(function () {
     // Questions routes
     Route::get('/questions/create/{section}', [QuestionsController::class, 'create'])->name('questions.create');
     Route::post('/questions', [QuestionsController::class, 'store'])->name('questions.store');
@@ -55,7 +55,7 @@ Route::get('dashboard', [SectionController::class, 'dashboard'])
     ->name('dashboard');
 
 //Sections Route
-Route::middleware(['admin.guard'])->group(function () {
+Route::middleware(['can:set-questions'])->group(function () {
     Route::get('/create', [SectionController::class, 'create'])->name('create');
     Route::post('/sections', [SectionController::class, 'store'])->name('sections.store');
     Route::delete('/sections/{section}', [SectionController::class, 'delete'])->name('sections.delete');
@@ -81,49 +81,59 @@ Route::get('comments', [CommentsController::class, 'index'])
 
 Route::get('/comments/{section}', [CommentsController::class, 'showQuestion'])->name('comments.questions');
 Route::get('/comment/{question}', [CommentsController::class, 'show'])->name('comment.show');
-Route::get('/comments/create/{question_id}', [CommentsController::class, 'create'])->name('comments.create');
-Route::post('/comments/{question}', [CommentsController::class, 'store'])->name('comments.store');
+Route::get('/comments/create/{question_id}', [CommentsController::class, 'create'])->name('comments.create')->middleware('can:comment');
+Route::post('/comments/{question}', [CommentsController::class, 'store'])->name('comments.store')->middleware('can:comment');
 
 //Voting Route
 Route::get('/voting', [VotingController::class, 'index'])->name('voting.index');
 Route::get('/voting/{poll}', [VotingController::class, 'show'])->name('voting.show');
-Route::post('/voting', [VotingController::class, 'store'])->name('voting.store');
+Route::post('/voting', [VotingController::class, 'store'])->name('voting.store')->middleware('can:manage-polls');
 
-Route::middleware(['admin.guard'])->group(function () {
+Route::middleware(['can:manage-polls'])->group(function () {
     Route::delete('/voting/{poll}', [VotingController::class, 'delete'])->name('voting.destroy');
     Route::get('/voting/{poll}/manage', [VotingController::class, 'manage'])->name('voting.edit');
     Route::get('createPoll', [VotingController::class, 'create'])->name('createPoll');
 });
 
 
-Route::post('/unvote/{option}', [VotingController::class, 'unvote'])->name('unvote');
+Route::post('/unvote/{option}', [VotingController::class, 'unvote'])->name('unvote')->middleware('can:vote');
 
 
 //Users Routes
-Route::get('/users', [UserController::class, 'index'])->name('users.index')->middleware(['auth', 'hostGuard']);
-Route::get('/users/create', [UserController::class, 'create'])->name('users.create')->middleware(['auth', 'hostGuard']);
-Route::post('/users', [UserController::class, 'store'])->name('users.store')->middleware(['auth', 'hostGuard']);
-Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy')->middleware(['auth', 'hostGuard']);
+Route::get('/users', [UserController::class, 'index'])->name('users.index')->middleware('can:manage-users');
+Route::get('/users/create', [UserController::class, 'create'])->name('users.create')->middleware('can:manage-users');
+Route::post('/users', [UserController::class, 'store'])->name('users.store')->middleware('can:manage-users');
+Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy')->middleware('can:manage-users');
 
 //Translation Routes
 Route::get('/translation', [TranslationController::class, 'index'])->name('translation.index');
 
-Route::middleware(['admin.guard'])->group(function () {
+Route::middleware(['can:manage-exam'])->group(function () {
     Route::get('/translation/create', [TranslationController::class, 'create'])->name('translation.create');
     Route::post('/translation', [TranslationController::class, 'store'])->name('translation.store');
 });
 
-Route::middleware(['auth', 'check.translation.delegation'])->group(function () {
+Route::middleware(['check.translation.delegation'])->group(function () {
     Route::get('/translations/{translationId}/section', [TranslationController::class, 'section'])->name('translation.sections');
     Route::get('/translations/{translationId}/sections/{sectionId}/questions', [TranslationController::class, 'showQuestions'])->name('translations.questions');
+});
+
+Route::middleware(['check.translation.delegation:translate'])->group(function () {
     Route::get('/question-translation/{questionTranslation}/editor', [TranslationController::class, 'editor'])->name('question-translation.editor');
     Route::get('/translations/{translationId}/{sectionId}', [TranslationController::class, 'createTranslation'])->name('translations.createTranslation');
     Route::get('/translation/ai/{questionTranslationId}', [TranslationController::class, 'aiTranslation'])->name('AItranslation');
     Route::put('/translation/{questionTranslationId}', [TranslationController::class, 'updateTranslation'])->name('translations.update');
 });
 
+//Grants: role bundles per delegation
+Route::middleware(['can:manage-users'])->group(function () {
+    Route::get('/users/{user}/grants', [UserController::class, 'grants'])->name('users.grants');
+    Route::post('/users/{user}/grants', [UserController::class, 'storeGrant'])->name('users.grants.store');
+    Route::delete('/users/{user}/grants', [UserController::class, 'destroyGrant'])->name('users.grants.destroy');
+});
 
-    Route::post('/vote/{option}', [VotingController::class, 'vote'])->name('vote');
+
+Route::post('/vote/{option}', [VotingController::class, 'vote'])->name('vote')->middleware('can:vote');
 
 
 // Define the profile route
@@ -138,7 +148,7 @@ Route::view('profile', 'profile')
 Route::get('/submissions', [SubmissionsController::class, 'index'])->name('submissions.index');
 
 
-Route::middleware(['admin.guard'])->group(function () {
+Route::middleware(['can:manage-exam'])->group(function () {
     Route::get('/submissions/upload', [SubmissionsController::class, 'upload'])->name('submissions.upload');
     Route::post('/submissions/store', [SubmissionsController::class, 'store'])->name('submissions.store');
     Route::delete('submissions/{id}', [SubmissionsController::class, 'destroy'])->name('submissions.destroy');
@@ -150,23 +160,23 @@ Route::get('submissions/{id}/download', [SubmissionsController::class, 'download
 
 //moderation
 Route::get('moderation', [ModerationController::class, 'index'])->name('moderation.index');
-Route::get('moderation/{delegation}/sections', [ModerationController::class, 'showSections'])->name('moderation.sections');
-Route::get('moderation/{delegation_id}/{section_id}', [ModerationController::class, 'show'])->name('moderation.show');
-Route::post('moderation/{delegation_id}/{section_id}/save', [ModerationController::class, 'saveMarks'])->name('moderation.saveMarks');
+Route::get('moderation/{delegation}/sections', [ModerationController::class, 'showSections'])->name('moderation.sections')->middleware('can:view,delegation');
+Route::get('moderation/{delegation_id}/{section_id}', [ModerationController::class, 'show'])->name('moderation.show')->middleware('can:view,delegation_id');
+Route::post('moderation/{delegation_id}/{section_id}/save', [ModerationController::class, 'saveMarks'])->name('moderation.saveMarks')->middleware('can:grade,delegation_id');
 
 
 Route::get('/submissionsf', [SubmissionsController::class, 'index'])->name('moderations.index');
 
 //Students
 Route::get('/students', [StudentController::class, 'index'])->name('students.index');
-Route::middleware(['admin.guard'])->group(function () {
+Route::middleware(['can:manage-exam'])->group(function () {
     Route::get('/students/create', [StudentController::class, 'create'])->name('student.create');
     Route::post('/students', [StudentController::class, 'store'])->name('student.store');
     Route::delete('/students/{student}', [StudentController::class, 'destroy'])->name('students.destroy');
 });
 
 //AI comment categorisation
-Route::get('/comments/categorize/{question_id}', [CommentsController::class, 'categorize'])->name('comments.categorize');
+Route::get('/comments/categorize/{question_id}', [CommentsController::class, 'categorize'])->name('comments.categorize')->middleware('can:manage-polls');
 
 //PDF GENERATION
 Route::get('/questions/generate-pdf/{id}', [PDFController::class, 'generatePDF'])->name('questions.generate-pdf'); //pdf generation for specific questions
@@ -184,7 +194,7 @@ Route::get('/pdfs/{filename}', function ($filename) {
 })->where('filename', '.*');
 
 //Additions(Header)
-Route::middleware(['admin.guard'])->group(function () {
+Route::middleware(['can:set-questions'])->group(function () {
     Route::get('/additions/header-editor', [AdditionController::class, 'editHeader'])->name('additions.headerEditor');
     Route::post('/additions/save-header', [AdditionController::class, 'saveHeader'])->name('header.save-header');
     Route::post('/additions/upload-header-image', [AdditionController::class, 'uploadHeaderImage'])->name('header.upload-image');
@@ -192,7 +202,7 @@ Route::middleware(['admin.guard'])->group(function () {
 });
 
 //Additions(Footer)
-Route::middleware(['admin.guard'])->group(function () {
+Route::middleware(['can:set-questions'])->group(function () {
     Route::get('/additions/footer-editor', [AdditionController::class, 'editfooter'])->name('additions.footerEditor');
     Route::post('/additions/save-footer', [AdditionController::class, 'savefooter'])->name('footer.save-footer');
     Route::post('/additions/upload-footer-image', [AdditionController::class, 'uploadfooterImage'])->name('footer.upload-image');
@@ -202,11 +212,11 @@ Route::middleware(['admin.guard'])->group(function () {
 
 
 //Image Upload
-Route::post('/upload-image', [ImageUploadController::class, 'store'])->name('upload-image');
-Route::post('/ckeditor/upload', [ImageUploadController::class, 'store'])->name('ckeditor.upload');
+Route::post('/upload-image', [ImageUploadController::class, 'store'])->name('upload-image')->middleware('can:upload-images');
+Route::post('/ckeditor/upload', [ImageUploadController::class, 'store'])->name('ckeditor.upload')->middleware('can:upload-images');
 
 //Delegations
-Route::middleware(['admin.guard'])->group(function () {
+Route::middleware(['can:manage-exam'])->group(function () {
     Route::get('/delegations/view', [UserController::class, 'delegationIndex'])->name('delegations.index');
     Route::get('/delegations/create', [UserController::class, 'createDelegation'])->name('delegations.create');
     Route::post('/delegations', [UserController::class, 'storeDelegation'])->name('delegations.store');

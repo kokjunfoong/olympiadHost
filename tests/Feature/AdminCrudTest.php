@@ -56,19 +56,19 @@ test('an admin can delete a section', function () {
     expect(Section::find($section->id))->toBeNull();
 });
 
-test('an examiner is redirected to unauthorized on every admin write', function () {
+test('an examiner gets 403 on every admin write', function () {
     $examiner = User::factory()->create(['role_id' => 4]);
     $section = Section::factory()->create();
     $question = QuestionFactory::new()->create(['section_id' => $section->id]);
 
     $this->actingAs($examiner)->post(route('sections.store'), ['title' => 'X', 'description' => 'Y'])
-        ->assertRedirect(route('unauthorized'));
+        ->assertForbidden();
     $this->actingAs($examiner)->post(route('questions.store'), ['title' => 'X', 'description' => 'Y', 'section_id' => $section->id])
-        ->assertRedirect(route('unauthorized'));
+        ->assertForbidden();
     $this->actingAs($examiner)->delete(route('sections.delete', $section))
-        ->assertRedirect(route('unauthorized'));
+        ->assertForbidden();
     $this->actingAs($examiner)->delete(route('questions.destroy', $question))
-        ->assertRedirect(route('unauthorized'));
+        ->assertForbidden();
 
     expect(Section::count())->toBe(1);
     expect(Question::count())->toBe(1);
@@ -76,5 +76,5 @@ test('an examiner is redirected to unauthorized on every admin write', function 
 
 test('a leader is also kept out of admin pages', function () {
     $this->actingAs(User::factory()->create(['role_id' => 3]))
-        ->get(route('create'))->assertRedirect(route('unauthorized'));
+        ->get(route('create'))->assertForbidden();
 });

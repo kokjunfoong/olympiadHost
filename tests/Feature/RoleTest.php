@@ -57,5 +57,5 @@ test('the dashboard renders for a role id with no row', function () {
 test('guards let through only the matching roles', function (Role $role, bool $admin, bool $host) {
     $user = userWithRole($role);
 
-    $this->actingAs($user)->get('/users/create')->{$host ? 'assertOk' : 'assertRedirect'}();
+    $this->actingAs($user)->get('/users/create')->{$host ? 'assertOk' : 'assertForbidden'}();
 })->with('roles');

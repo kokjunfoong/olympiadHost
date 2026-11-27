@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Delegation;
 use App\Models\User;
+use App\Support\Permissions;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 
@@ -18,11 +20,21 @@ class AuthServiceProvider extends ServiceProvider
     ];
 
     /**
-     * Register any authentication / authorization services.
+     * Each permission is a gate taking an optional delegation (model or id):
+     * `can:grade,delegation_id`, `@can('translate', $delegation)`.
+     * The host holds every permission on every delegation through its bundle,
+     * so no Gate::before bypass is needed.
      */
     public function boot(): void
     {
-        Gate::define('manage-exam', fn (User $user) => $user->isAdmin());
-        Gate::define('manage-users', fn (User $user) => $user->isHost());
+        foreach (Permissions::ALL as $permission) {
+            Gate::define($permission, fn (User $user, $delegation = null) => $user->hasPermissionIn($permission, $delegation));
+        }
+
+        // A delegation's translation drafts: its own members and global translators only.
+        Gate::define('view-drafts', fn (User $user, $delegation) => $user->isMemberOf($delegation) || $user->isGloballyGranted('translate'));
+
+        Gate::define('upload-images', fn (User $user) => $user->hasPermissionIn('set-questions')
+            || $user->hasPermissionIn('translate') || $user->hasPermissionIn('manage-exam'));
     }
 }

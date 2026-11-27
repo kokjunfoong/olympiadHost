@@ -88,8 +88,8 @@ test('generating the pdf without a row redirects with an error', function (strin
 test('an examiner is blocked from the addition routes', function (string $kind) {
     $examiner = User::factory()->create(['role_id' => 4]);
 
-    $this->actingAs($examiner)->get(route("additions.{$kind}Editor"))->assertRedirect(route('unauthorized'));
-    $this->actingAs($examiner)->post(route("{$kind}.save-{$kind}"), [$kind => 'x'])->assertRedirect(route('unauthorized'));
-    $this->actingAs($examiner)->get(route("{$kind}.generate-pdf"))->assertRedirect(route('unauthorized'));
+    $this->actingAs($examiner)->get(route("additions.{$kind}Editor"))->assertForbidden();
+    $this->actingAs($examiner)->post(route("{$kind}.save-{$kind}"), [$kind => 'x'])->assertForbidden();
+    $this->actingAs($examiner)->get(route("{$kind}.generate-pdf"))->assertForbidden();
     expect(Addition::where('type', $kind)->first()->content)->toContain('Default');
 })->with('kinds');

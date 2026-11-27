@@ -98,6 +98,9 @@ test('index closes live polls whose end time has passed', function () {
 });
 
 test('a poll can be created with options and a valid state', function () {
+    // Creating polls needs manage-polls now; examiners only vote.
+    $this->user = User::factory()->create(['role_id' => 2]);
+
     $this->actingAs($this->user)->post(route('voting.store'), [
         'title' => 'Lunch',
         'description' => 'Pick one',

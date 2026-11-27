@@ -20,6 +20,7 @@ class CreateTranslationForm extends Component
 
     public function submitForm()
     {
+        $this->authorize('manage-exam');
 
         // Validate form inputs
         $validatedData = $this->validate([

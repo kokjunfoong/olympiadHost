@@ -3,52 +3,40 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use App\Models\QuestionTranslation;
 use App\Models\Translation;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Resolves the translation a route works on and checks the user's grant on
+ * the delegation that owns it: `check.translation.delegation:translate`.
+ * The default ability, view-drafts, lets members of the delegation read.
+ */
 class CheckTranslationDelegation
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, string $ability = 'view-drafts'): Response
     {
-        $user = $request->user();
-
-        if ($user?->isAdmin()) {
-            return $next($request);  // Allow the request to proceed
-        }
-
-        // Get the translationId from route parameters
         $translationId = $request->route('translationId');
-        $translation = null;
 
-        if (!$translationId) {
-            // If there's no translationId, try with questionTranslationId if needed
+        if ($translationId) {
+            $translation = Translation::find($translationId);
+        } else {
             $questionTranslationId = $request->route('questionTranslationId') ?? $request->route('questionTranslation');
-            if ($questionTranslationId instanceof \App\Models\QuestionTranslation) {
+            if ($questionTranslationId instanceof QuestionTranslation) {
                 $questionTranslationId = $questionTranslationId->id;
             }
-            if ($questionTranslationId) {
-                $translation = \App\Models\QuestionTranslation::find($questionTranslationId)?->translation;
-            }
-        } else {
-            // Query the translation
-            $translation = Translation::find($translationId);
+            $translation = $questionTranslationId ? QuestionTranslation::find($questionTranslationId)?->translation : null;
         }
 
-        // If the translation is not found, abort
-        if (!$translation) {
+        if (! $translation) {
             abort(404, 'Translation not found');
         }
 
-        // Query the delegation name associated with this translation
-        $delegation = $translation->delegation;
-
-        // Compare the delegation name with the user's team
-        if (strtoupper($user->team) !== strtoupper($delegation->name)) {
+        if (! $translation->delegation || $request->user()?->cannot($ability, $translation->delegation)) {
             abort(403, 'Unauthorized access to this translation');
         }
 
         return $next($request);
     }
 }
-

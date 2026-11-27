@@ -119,7 +119,7 @@ test('users index is for the host only', function () {
     $other = User::factory()->create(['role_id' => 4, 'name' => 'Zed Examiner']);
 
     $this->actingAs($host)->get(route('users.index'))->assertOk()->assertSee('Zed Examiner');
-    $this->actingAs(pageUserWithRole(2))->get(route('users.index'))->assertRedirect();
+    $this->actingAs(pageUserWithRole(2))->get(route('users.index'))->assertForbidden();
 });
 
 test('downloads index links follow the gates', function () {

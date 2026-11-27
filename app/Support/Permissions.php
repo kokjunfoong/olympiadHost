@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\Role;
+
+/**
+ * The permission catalogue. A grant is a spatie role (a bundle of these
+ * permissions) given to a user on one delegation (spatie team id = delegation
+ * id), or on GLOBAL_TEAM, which means every delegation.
+ */
+final class Permissions
+{
+    public const GLOBAL_TEAM = 0;
+
+    public const ALL = [
+        'view',
+        'translate',
+        'comment',
+        'vote',
+        'grade',
+        'set-questions',
+        'manage-polls',
+        'manage-exam',
+        'manage-users',
+    ];
+
+    public const BUNDLES = [
+        'read-only' => ['view'],
+        'translator' => ['view', 'translate'],
+        'grader' => ['view', 'grade'],
+        'voter' => ['view', 'vote'],
+        'participant' => ['comment', 'vote'],
+        'examiner' => ['view', 'translate', 'comment', 'vote', 'grade'],
+        'leader' => ['view', 'translate', 'comment', 'vote', 'grade'],
+        'delegation-full' => ['view', 'translate', 'comment', 'vote', 'grade', 'manage-polls'],
+        'admin' => ['view', 'translate', 'comment', 'vote', 'grade', 'set-questions', 'manage-polls', 'manage-exam'],
+        'host' => self::ALL,
+    ];
+
+    /** Bundles the legacy role_id sync owns; it replaces only these. */
+    public const LEGACY_BUNDLES = ['host', 'admin', 'leader', 'examiner', 'participant'];
+
+    /**
+     * The grant a legacy role_id maps to: [bundle, onOwnDelegation].
+     * Host and admin act on every delegation; leaders and examiners on their
+     * team's delegation, or only comment and vote when they have none.
+     */
+    public static function legacyGrant(?int $roleId, bool $hasDelegation): ?array
+    {
+        return match (Role::tryFrom((int) $roleId)) {
+            Role::Host => ['host', false],
+            Role::Admin => ['admin', false],
+            Role::Leader => $hasDelegation ? ['leader', true] : ['participant', false],
+            Role::Examiner => $hasDelegation ? ['examiner', true] : ['participant', false],
+            default => null,
+        };
+    }
+
+    /** Write the catalogue into the spatie tables; safe to run repeatedly. */
+    public static function install(): void
+    {
+        $now = now();
+        $db = fn (string $table) => \Illuminate\Support\Facades\DB::table($table);
+
+        foreach (self::ALL as $name) {
+            $db('permissions')->updateOrInsert(['name' => $name, 'guard_name' => 'web'], ['updated_at' => $now, 'created_at' => $now]);
+        }
+        $permIds = $db('permissions')->pluck('id', 'name');
+
+        foreach (self::BUNDLES as $role => $perms) {
+            $db(config('permission.table_names.roles'))->updateOrInsert(['name' => $role, 'guard_name' => 'web', 'team_id' => null], ['updated_at' => $now, 'created_at' => $now]);
+            $roleId = $db(config('permission.table_names.roles'))->where(['name' => $role, 'guard_name' => 'web'])->whereNull('team_id')->value('id');
+            $db('role_has_permissions')->where('role_id', $roleId)->delete();
+            $db('role_has_permissions')->insert(array_map(fn ($p) => ['role_id' => $roleId, 'permission_id' => $permIds[$p]], $perms));
+        }
+
+        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+    }
+}

@@ -16,7 +16,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($delegations->filter(fn ($d) => Auth::user()->isAdmin() || strcasecmp($d->name, (string) Auth::user()->team) === 0) as $delegation)
+                        @forelse ($delegations->filter(fn ($d) => Auth::user()->can('view', $d)) as $delegation)
                                 <tr>
                                     <td class="border px-4 py-2">{{ $delegation->name }}</td>
                                     <td class="border px-4 py-2">

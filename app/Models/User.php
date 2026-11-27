@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Role;
+use App\Models\Concerns\HasDelegationGrants;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,7 +11,17 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasDelegationGrants, HasFactory, Notifiable;
+
+    protected static function booted(): void
+    {
+        // Keeps legacy role_id/team writes (old forms, seeders, tests) mapped to grants.
+        static::saved(function (User $user) {
+            if ($user->wasRecentlyCreated || $user->wasChanged(['role_id', 'team'])) {
+                $user->syncLegacyGrants();
+            }
+        });
+    }
 
     /**
      * The attributes that are mass assignable.
@@ -55,22 +66,7 @@ class User extends Authenticatable
         return $this->belongsTo(\App\Models\Role::class);
     }
 
-    public function delegation()
-    {
-        return $this->belongsTo(Delegation::class);
-    }
-
-    /**
-     * Assign a role to the user.
-     *
-     * @param  mixed  $role
-     * @return \Illuminate\Database\Eloquent\Model
-     */
-    public function assignRole($role)
-    {
-        return $this->update(['role_id' => $role->id]);
-    }
-
+    /** Legacy role_id check; authorisation uses grants, see HasDelegationGrants. */
     public function hasRole(Role ...$roles): bool
     {
         return in_array(Role::tryFrom((int) $this->role_id), $roles, true);
@@ -78,11 +74,11 @@ class User extends Authenticatable
 
     public function isHost(): bool
     {
-        return $this->hasRole(Role::Host);
+        return $this->isGloballyGranted('manage-users');
     }
 
     public function isAdmin(): bool
     {
-        return $this->hasRole(Role::Host, Role::Admin);
+        return $this->isHost() || $this->isGloballyGranted('manage-exam');
     }
 }

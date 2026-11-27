@@ -19,8 +19,7 @@ class Translation extends Model
 
     public function isVisibleTo(User $user): bool
     {
-        return $user->isAdmin()
-            || strcasecmp((string) $this->delegation?->name, (string) $user->team) === 0;
+        return $this->delegation !== null && $user->can('view-drafts', $this->delegation);
     }
 
     public function delegation()

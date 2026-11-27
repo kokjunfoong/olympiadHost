@@ -42,13 +42,13 @@ test('the pdf route serves a file inside public/pdfs', function () {
     }
 });
 
-test('a delegate cannot reach admin or host pages', function (string $uri) {
+test('a delegate gets 403 on admin or host pages', function (string $uri) {
     $this->actingAs(User::factory()->create(['role_id' => 4]))
-        ->get($uri)->assertRedirect(route('unauthorized'));
+        ->get($uri)->assertForbidden();
 })->with(['/create', '/createPoll', '/students/create', '/users', '/delegations/view']);
 
 test('an admin can reach admin pages but not host pages', function () {
     $admin = User::factory()->create(['role_id' => 2]);
-    $this->actingAs($admin)->get('/users')->assertRedirect(route('unauthorized'));
+    $this->actingAs($admin)->get('/users')->assertForbidden();
     $this->actingAs($admin)->get('/students/create')->assertOk();
 });

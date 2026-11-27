@@ -98,7 +98,7 @@ test('an examiner cannot upload a submission', function () {
             'student_id' => $this->student->id,
             'section_id' => $this->section->id,
             'file' => UploadedFile::fake()->create('answer.pdf', 100, 'application/pdf'),
-        ])->assertRedirect();
+        ])->assertForbidden();
 
     expect(Submission::count())->toBe(0);
 });

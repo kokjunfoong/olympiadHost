@@ -14,7 +14,40 @@ class Delegation extends Model
     protected $fillable = [
         'name',
         'tag',
+        'country_code',
+        'number',
+        'code',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Delegation $d) {
+            $d->country_code = strtoupper($d->country_code ?: substr((string) ($d->tag ?: $d->name), 0, 3));
+            if (! $d->code) {
+                $base = $d->number ? $d->country_code . '-' . $d->number : strtoupper((string) ($d->tag ?: $d->name));
+                $code = $base;
+                for ($n = 2; static::where('code', $code)->exists(); $n++) {
+                    $code = $base . '-' . $n;
+                }
+                $d->code = $code;
+            }
+            $d->code = strtoupper($d->code);
+        });
+    }
+
+    /** The delegation a legacy `users.team` string names: by name or code, ignoring case. */
+    public static function findByTeam(?string $team): ?self
+    {
+        $team = trim((string) $team);
+        if ($team === '') {
+            return null;
+        }
+
+        return static::whereRaw('lower(name) = ?', [strtolower($team)])
+            ->orWhereRaw('lower(code) = ?', [strtolower($team)])
+            ->orderBy('id')
+            ->first();
+    }
 
     public function translation()
     {

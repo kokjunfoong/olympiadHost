@@ -42,6 +42,7 @@ class TranslationQuestionList extends Component
 
     public function createTranslation($questionId)
     {
+        $this->authorize('translate', $this->translation->delegation);
         // Logic to create a new translation for the given question
         $translation = new QuestionTranslation();
         $translation->question_id = $questionId;
@@ -59,6 +60,7 @@ class TranslationQuestionList extends Component
 
     public function deleteTranslation($questionId)
     {
+        $this->authorize('translate', $this->translation->delegation);
         // Find the question translation to delete
         $translation = QuestionTranslation::where('question_id', $questionId)
             ->where('translation_id', $this->translation->id)
@@ -78,6 +80,7 @@ class TranslationQuestionList extends Component
 
     public function updateTranslation($questionId)
     {
+        $this->authorize('translate', $this->translation->delegation);
         // Find the question translation for the given question ID and current translation ID
         $questionTranslation = QuestionTranslation::where('question_id', $questionId)
             ->where('translation_id', $this->translation->id)

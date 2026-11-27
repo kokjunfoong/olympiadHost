@@ -29,6 +29,7 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'role_id' => 4, // legacy default (Examiner); withoutRole() clears it
         ];
     }
 
@@ -40,5 +41,17 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);
+    }
+
+    /** No legacy role: the user has only the grants a test gives it. */
+    public function withoutRole(): static
+    {
+        return $this->state(fn () => ['role_id' => null, 'team' => null]);
+    }
+
+    /** A read-only login: `view` on every delegation, nothing else. */
+    public function readOnly(): static
+    {
+        return $this->withoutRole()->afterCreating(fn (\App\Models\User $u) => $u->grantRole('read-only'));
     }
 }
