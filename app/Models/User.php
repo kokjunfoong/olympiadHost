@@ -60,7 +60,13 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'tour_completed_at' => 'datetime',
     ];
+
+    public function needsTour(): bool
+    {
+        return $this->tour_version === null || $this->tour_version < (int) config('olym.tour_version', 1);
+    }
 
     /**
      * Define the relationship between User and Role.

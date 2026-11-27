@@ -51,9 +51,11 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Actions allowed to read-only users on one component only, so a same-named
      * write action elsewhere stays refused. The help chat only answers questions:
-     * it writes nothing but its session history and an ai_usage_logs row.
+     * it writes nothing but its session history and an ai_usage_logs row. The tour
+     * writes only the user's own tour_version/tour_completed_at, so a read-only user can finish it.
      */
     public const READ_ONLY_COMPONENT_ACTIONS = [
         \App\Livewire\HelpChat::class => ['ask', 'clear'],
+        \App\Livewire\Tour::class => ['complete', 'restart'],
     ];
 }

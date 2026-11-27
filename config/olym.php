@@ -1,6 +1,9 @@
 <?php
 
 return [
+    // Bump it to show the first-login tour again to everyone, e.g. after new features.
+    'tour_version' => (int) env('OLYM_TOUR_VERSION', 1),
+
     // Shown on the login page; the note is hidden while this is empty.
     'request_email' => env('OLYM_REQUEST_EMAIL'),
     'demo_readonly_email' => env('OLYM_DEMO_READONLY_EMAIL'),

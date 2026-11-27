@@ -26,6 +26,7 @@
     <div class="min-h-screen bg-gray-100 dark:bg-gray-900">
         @auth
             <livewire:layout.navigation />
+            <livewire:tour />
         @endauth
 
         <!-- Page Heading -->

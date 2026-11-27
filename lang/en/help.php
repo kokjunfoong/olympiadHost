@@ -215,4 +215,71 @@ return [
     'login' => [
         'request_test_account' => 'To get a temporary test account, email the address shown with your country code and the bundles or permissions you want from the lists. The account belongs to a new test delegation and expires after the number of days stated. Bundles and permissions that include set-questions, manage-exam or manage-users are not offered by default.',
     ],
+
+    /*
+     * First-login tour steps (App\Support\Tour\TourSteps). Not shown by <x-help>; the
+     * tour shows only the steps the user's grants allow.
+     */
+    'tour' => [
+        'welcome' => [
+            'title' => 'Welcome',
+            'body' => 'This short tour shows the few things your account can do here. You can skip it at any time and restart it from your name menu.',
+        ],
+        'content' => [
+            'title' => 'Sections and questions',
+            'body' => 'The dashboard lists the exam sections. Create sections and questions there, edit their text and see each question\'s history.',
+        ],
+        'delegations' => [
+            'title' => 'Delegations',
+            'body' => 'On the dashboard, open All delegations to add or remove the countries and teams that take part.',
+        ],
+        'users' => [
+            'title' => 'Users and grants',
+            'body' => 'On the dashboard, Manage Users creates accounts and gives each person grants, such as translator or leader, on one delegation or on all of them.',
+        ],
+        'results_publish' => [
+            'title' => 'Results',
+            'body' => 'Results shows the ranking. As host you decide when to publish it to everyone and when to award the medals.',
+        ],
+        'ai' => [
+            'title' => 'AI settings',
+            'body' => 'On the dashboard, AI Settings controls which AI providers and models are on and shows what the AI features cost.',
+        ],
+        'translate' => [
+            'title' => 'Translations',
+            'body' => 'Translate the questions into your delegation\'s language, save drafts, compare AI suggestions and mark a section final when it is done.',
+        ],
+        'vote' => [
+            'title' => 'Voting',
+            'body' => 'Open polls appear here. Cast your delegation\'s vote and watch the live tally.',
+        ],
+        'polls' => [
+            'title' => 'Polls',
+            'body' => 'Create polls here, open and close them, and watch the live tally while delegations vote.',
+        ],
+        'moderation' => [
+            'title' => 'Marking',
+            'body' => 'Enter and submit your delegation\'s marks, and review the coordinators\' moderation of them.',
+        ],
+        'results' => [
+            'title' => 'Results',
+            'body' => 'Published results appear here as soon as the host releases them.',
+        ],
+        'browse' => [
+            'title' => 'Browsing the exam',
+            'body' => 'Open the dashboard to read the exam sections and their questions. Your account can look but not change anything.',
+        ],
+        'comment' => [
+            'title' => 'Comments',
+            'body' => 'Send comments on the questions here, so the exam team can improve the wording.',
+        ],
+        'help' => [
+            'title' => 'Help chat',
+            'body' => 'Ask the help assistant how to do something on this site. It only explains and never changes anything.',
+        ],
+        'profile' => [
+            'title' => 'Your menu',
+            'body' => 'Your name menu holds your profile and the Restart tour button, in case you want to see this again.',
+        ],
+    ],
 ];

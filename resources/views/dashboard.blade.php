@@ -142,7 +142,7 @@
             <!-- Button to View all delegations -->
             @can('manage-exam')
                 <div class="mt-6">
-                    <a href="{{ route('delegations.index') }}"
+                    <a data-tour="dashboard-delegations" href="{{ route('delegations.index') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">View all
                         delegations</a> <x-help key="dashboard.all_delegations" />
                 </div>
@@ -150,10 +150,10 @@
 
             @can('manage-users')
                 <div class="mt-6">
-                    <a href="{{ route('users.index') }}"
+                    <a data-tour="dashboard-users" href="{{ route('users.index') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Manage
                         Users</a> <x-help key="dashboard.manage_users" />
-                    <a href="{{ route('ai.settings') }}"
+                    <a data-tour="dashboard-ai" href="{{ route('ai.settings') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">AI
                         Settings</a> <x-help key="dashboard.ai_settings" />
                     <a href="{{ route('audit.index') }}"

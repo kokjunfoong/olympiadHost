@@ -36,8 +36,19 @@ test('every help key used in a view has a text', function () {
 test('no help text is unused', function () {
     $texts = array_keys(Arr::dot(trans('help', [], 'en')));
     $unused = array_diff($texts, array_keys(helpKeysUsedInViews()));
+    $unused = array_filter($unused, fn ($key) => ! str_starts_with($key, 'tour.'));
 
     expect(array_values($unused))->toBe([]);
+});
+
+test('the tour texts are exactly the steps the tour can show', function () {
+    $keys = array_keys(Arr::dot(trans('help.tour', [], 'en')));
+    $expected = [];
+    foreach (\App\Support\Tour\TourSteps::IDS as $id) {
+        array_push($expected, "$id.title", "$id.body");
+    }
+
+    expect($keys)->toEqualCanonicalizing($expected);
 });
 
 test('every help text is a non-empty plain string of at most two sentences', function () {

@@ -26,28 +26,28 @@ new class extends Component {
                 </div>
 
                 <div class="hidden lg:-my-px lg:ms-8 lg:flex lg:gap-x-6 xl:gap-x-8">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
+                    <x-nav-link data-tour="nav-dashboard" :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
                         {{ __('Dashboard') }}
                     </x-nav-link>
-                    <x-nav-link :href="route('comments')" :active="request()->routeIs('comments')" wire:navigate>
+                    <x-nav-link data-tour="nav-comments" :href="route('comments')" :active="request()->routeIs('comments')" wire:navigate>
                         {{ __('Comments') }}
                     </x-nav-link>
-                    <x-nav-link :href="route('voting.index')" :active="request()->routeIs('voting*')" wire:navigate>
+                    <x-nav-link data-tour="nav-voting" :href="route('voting.index')" :active="request()->routeIs('voting*')" wire:navigate>
                         {{ __('Voting') }}
                     </x-nav-link>
-                    <x-nav-link :href="route('translation.index')" :active="request()->routeIs('translation*')" wire:navigate>
+                    <x-nav-link data-tour="nav-translations" :href="route('translation.index')" :active="request()->routeIs('translation*')" wire:navigate>
                         {{ __('Translations') }}
                     </x-nav-link>
-                    <x-nav-link :href="route('submissions.index')" :active="request()->routeIs('submissions*')" wire:navigate>
+                    <x-nav-link data-tour="nav-submissions" :href="route('submissions.index')" :active="request()->routeIs('submissions*')" wire:navigate>
                         {{ __('Submissions') }}
                     </x-nav-link>
-                    <x-nav-link :href="route('moderation.index')" :active="request()->routeIs('moderation*')" wire:navigate>
+                    <x-nav-link data-tour="nav-moderation" :href="route('moderation.index')" :active="request()->routeIs('moderation*')" wire:navigate>
                         {{ __('Moderation') }}
                     </x-nav-link>
-                    <x-nav-link :href="route('results.index')" :active="request()->routeIs('results*')" wire:navigate>
+                    <x-nav-link data-tour="nav-results" :href="route('results.index')" :active="request()->routeIs('results*')" wire:navigate>
                         {{ __('Results') }}
                     </x-nav-link>
-                    <x-nav-link :href="route('downloads.translations')" :active="request()->routeIs('downloads*')" wire:navigate>
+                    <x-nav-link data-tour="nav-downloads" :href="route('downloads.translations')" :active="request()->routeIs('downloads*')" wire:navigate>
                         {{ __('Downloads') }}
                     </x-nav-link>
                 </div>
@@ -55,7 +55,7 @@ new class extends Component {
 
             <div class="flex items-center gap-1 sm:gap-2">
                 @if (\App\Livewire\HelpChat::visibleTo(auth()->user()))
-                    <div class="flex items-center">
+                    <div class="flex items-center" data-tour="help">
                         <livewire:help-chat :page="request()->route()?->getName()" />
                     </div>
                 @endif
@@ -63,7 +63,7 @@ new class extends Component {
                 <div class="hidden lg:flex lg:items-center">
                     <x-dropdown align="right" width="48">
                         <x-slot name="trigger">
-                            <button
+                            <button data-tour="profile"
                                 class="inline-flex items-center whitespace-nowrap px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 hover:text-gray-700 dark:hover:text-gray-300 focus:outline-none transition ease-in-out duration-150">
                                 <div x-data="{{ json_encode(['name' => auth()->user()->name]) }}" x-text="name"
                                     x-on:profile-updated.window="name = $event.detail.name"></div>
@@ -84,6 +84,12 @@ new class extends Component {
                                 {{ __('Profile') }}
                             </x-dropdown-link>
 
+                            <button type="button" @click="$dispatch('tour-restart')" class="w-full text-start">
+                                <x-dropdown-link>
+                                    {{ __('Restart tour') }}
+                                </x-dropdown-link>
+                            </button>
+
                             <button wire:click="logout" class="w-full text-start">
                                 <x-dropdown-link>
                                     {{ __('Log Out') }}
@@ -94,7 +100,7 @@ new class extends Component {
                 </div>
 
                 <div class="-me-2 flex items-center lg:hidden">
-                    <button @click="open = ! open" aria-label="{{ __('Menu') }}" :aria-expanded="open.toString()"
+                    <button data-tour="menu" @click="open = ! open" aria-label="{{ __('Menu') }}" :aria-expanded="open.toString()"
                         class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 dark:text-gray-500 hover:text-gray-500 dark:hover:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900 focus:outline-none focus:bg-gray-100 dark:focus:bg-gray-900 focus:text-gray-500 dark:focus:text-gray-400 transition duration-150 ease-in-out">
                         <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                             <path :class="{ 'hidden': open, 'inline-flex': !open }" class="inline-flex"
@@ -112,28 +118,28 @@ new class extends Component {
 
     <div :class="{ 'block': open, 'hidden': !open }" class="hidden lg:hidden">
         <div class="pt-2 pb-3 space-y-1">
-                <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
+                <x-responsive-nav-link data-tour="nav-dashboard" :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
                     {{ __('Dashboard') }}
                 </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('comments')" :active="request()->routeIs('comments')" wire:navigate>
+                <x-responsive-nav-link data-tour="nav-comments" :href="route('comments')" :active="request()->routeIs('comments')" wire:navigate>
                     {{ __('Comments') }}
                 </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('voting.index')" :active="request()->routeIs('voting*')" wire:navigate>
+                <x-responsive-nav-link data-tour="nav-voting" :href="route('voting.index')" :active="request()->routeIs('voting*')" wire:navigate>
                     {{ __('Voting') }}
                 </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('translation.index')" :active="request()->routeIs('translation*')" wire:navigate>
+                <x-responsive-nav-link data-tour="nav-translations" :href="route('translation.index')" :active="request()->routeIs('translation*')" wire:navigate>
                     {{ __('Translations') }}
                 </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('submissions.index')" :active="request()->routeIs('submissions*')" wire:navigate>
+                <x-responsive-nav-link data-tour="nav-submissions" :href="route('submissions.index')" :active="request()->routeIs('submissions*')" wire:navigate>
                     {{ __('Submissions') }}
                 </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('moderation.index')" :active="request()->routeIs('moderation*')" wire:navigate>
+                <x-responsive-nav-link data-tour="nav-moderation" :href="route('moderation.index')" :active="request()->routeIs('moderation*')" wire:navigate>
                     {{ __('Moderation') }}
                 </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('results.index')" :active="request()->routeIs('results*')" wire:navigate>
+                <x-responsive-nav-link data-tour="nav-results" :href="route('results.index')" :active="request()->routeIs('results*')" wire:navigate>
                     {{ __('Results') }}
                 </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('downloads.translations')" :active="request()->routeIs('downloads*')" wire:navigate>
+                <x-responsive-nav-link data-tour="nav-downloads" :href="route('downloads.translations')" :active="request()->routeIs('downloads*')" wire:navigate>
                     {{ __('Downloads') }}
                 </x-responsive-nav-link>
         </div>
@@ -149,6 +155,12 @@ new class extends Component {
                 <x-responsive-nav-link :href="route('profile')" wire:navigate>
                     {{ __('Profile') }}
                 </x-responsive-nav-link>
+
+                <button type="button" @click="$dispatch('tour-restart')" class="w-full text-start">
+                    <x-responsive-nav-link>
+                        {{ __('Restart tour') }}
+                    </x-responsive-nav-link>
+                </button>
 
                 <button wire:click="logout" class="w-full text-start">
                     <x-responsive-nav-link>
