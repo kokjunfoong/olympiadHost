@@ -53,8 +53,8 @@
         <div style="font-weight: bold; border: 2px solid #000; display: inline-block; padding: 2px 8px; margin-bottom: 8px;">FINAL</div>
     @endif
     <div class="question-title">{{ $title }}</div>
-    {!! $question->image !!}
-    {!! $question->content !!}
+    {!! \App\Support\RichText::clean($question->image ?? null) !!}
+    {!! \App\Support\RichText::clean($question->content) !!}
 </body>
 
 </html>

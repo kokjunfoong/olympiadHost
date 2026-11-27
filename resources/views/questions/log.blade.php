@@ -34,8 +34,8 @@
                                 <tr>
                                     <td style="border: 1px solid #555; padding: 8px;">{{ $log->user->name }}</td>
                                     <td style="border: 1px solid #555; padding: 8px;">{{ $log->operation }}</td>
-                                    <td style="border: 1px solid #555; padding: 8px;">{!! $log->original_content !!}</td>
-                                    <td style="border: 1px solid #555; padding: 8px;">{!! $log->updated_content !!}</td>
+                                    <td style="border: 1px solid #555; padding: 8px;">{!! \App\Support\RichText::clean($log->original_content) !!}</td>
+                                    <td style="border: 1px solid #555; padding: 8px;">{!! \App\Support\RichText::clean($log->updated_content) !!}</td>
                                     <td style="border: 1px solid #555; padding: 8px;">{{ $log->created_at }}</td>
                                 </tr>
                             @endforeach

@@ -17,7 +17,7 @@
             <!-- Text editor -->
             <form action="{{ route('footer.save-footer') }}" method="POST">
                 @csrf
-                <textarea name="footer" id="editor">{!! $footer->content ?? '' !!}</textarea>
+                <textarea name="footer" id="editor">{{ \App\Support\RichText::clean($footer->content ?? '') }}</textarea>
                 <button type="submit"
                     class= "btn btn-primary font-bold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">Save
                     footer</button>

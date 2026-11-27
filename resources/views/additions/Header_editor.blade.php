@@ -17,7 +17,7 @@
             <!-- Text editor -->
             <form action="{{ route('header.save-header') }}" method="POST">
                 @csrf
-                <textarea name="header" id="editor">{!! $header->content ?? '' !!}</textarea>
+                <textarea name="header" id="editor">{{ \App\Support\RichText::clean($header->content ?? '') }}</textarea>
                 <button type="submit"
                     class= "btn btn-primary font-bold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">Save
                     Header</button>

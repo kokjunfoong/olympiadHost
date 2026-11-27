@@ -105,7 +105,7 @@
                 @endif
             </td>
             <td class="header-content">
-                {!! $header->content !!}
+                {!! \App\Support\RichText::clean($header->content) !!}
             </td>
         </tr>
     </table>
@@ -114,7 +114,7 @@
 
 <footer>
     <div class="header-line"></div>
-    {!! $footer !!}
+    {!! \App\Support\RichText::clean($footer) !!}
 </footer>
 
 <div class="content">

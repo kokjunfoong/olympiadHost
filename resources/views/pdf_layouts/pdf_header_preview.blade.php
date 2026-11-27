@@ -34,7 +34,7 @@
                 @endif
             </td>
             <td class="header-content">
-                {!! $header->content !!}
+                {!! \App\Support\RichText::clean($header->content) !!}
             </td>
         </tr>
     </table>

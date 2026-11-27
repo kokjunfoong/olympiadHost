@@ -34,7 +34,7 @@
                 @endif
             </td>
             <td class="footer-content">
-                {!! $footer->content !!}
+                {!! \App\Support\RichText::clean($footer->content) !!}
             </td>
         </tr>
     </table>
