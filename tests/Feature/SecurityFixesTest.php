@@ -262,3 +262,22 @@ test('page sizes are parsed from per-page, single-page and odd pdfinfo output', 
         ->and($sizes("Title: Page    1 size:  1 x 1 pts\n"))->toBe([])
         ->and($sizes(''))->toBe([]);
 });
+
+// L9: scratch folders a killed request left behind are pruned after an hour; the read's time limit covers its timeouts.
+test('leftover answer-reading scratch entries older than an hour are pruned by the scheduled command', function () {
+    $root = \App\Ai\AnswerReading\TempFiles::root();
+    \Illuminate\Support\Facades\File::ensureDirectoryExists("$root/zz-old");
+    file_put_contents("$root/zz-old/sheet.pdf", 'x');
+    touch("$root/zz-old", time() - 7200);
+    \Illuminate\Support\Facades\File::ensureDirectoryExists("$root/zz-new");
+
+    $this->artisan('answer-reading:prune')->assertSuccessful();
+    expect(is_dir("$root/zz-old"))->toBeFalse()->and(is_dir("$root/zz-new"))->toBeTrue();
+    \Illuminate\Support\Facades\File::deleteDirectory("$root/zz-new");
+
+    $events = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events());
+    expect($events->contains(fn ($e) => str_contains((string) $e->command, 'answer-reading:prune') && $e->expression === '0 * * * *'))->toBeTrue();
+
+    config(['ai.timeout' => 30, 'ai.retries' => 1, 'ai.answer_reading.poppler_timeout' => 20]);
+    expect(\App\Ai\AnswerReading\TempFiles::readTimeLimit())->toBe(2 * 20 + 30 * 2 * 2 + 30);
+});

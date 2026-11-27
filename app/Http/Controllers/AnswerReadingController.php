@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Ai\AnswerReading\ReadingLimits;
+use App\Ai\AnswerReading\TempFiles;
 use App\Ai\AnswerReading\ReadingParser;
 use App\Ai\AnswerReading\ReadingPrompt;
 use App\Ai\AnswerReading\SheetPages;
@@ -28,6 +29,10 @@ class AnswerReadingController extends Controller
 
     public function read(Request $request, int $delegationId, int $sectionId, int $submissionId)
     {
+        // Poppler plus a retried AI call can outlast PHP's default 30 s; the limit is the sum of their timeouts.
+        if (! app()->runningInConsole()) {
+            set_time_limit(TempFiles::readTimeLimit());
+        }
         $submission = $this->submissionOf($delegationId, $sectionId, $submissionId);
         $back = redirect()->route('moderation.show', [$delegationId, $sectionId]);
         if ($locked = $this->lockedFor($request->user(), $delegationId, $sectionId)) {
