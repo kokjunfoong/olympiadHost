@@ -1,0 +1,53 @@
+<?php
+
+use App\Models\User;
+use App\Support\Simulation\SimClient;
+use App\Support\Simulation\TournamentScenario;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
+
+const SIM_STUDENTS = 5;
+
+afterEach(function () {
+    foreach (File::directories(public_path('pdfs')) as $dir) {
+        File::deleteDirectory($dir);
+    }
+});
+
+ini_set('memory_limit', '1G');
+
+it('runs a whole tournament through the real routes', function () {
+    Storage::fake('public');
+    $client = SimClient::make($this->app);
+    $scenario = new TournamentScenario($client, countries: 4, studentsPer: SIM_STUDENTS);
+
+    $started = microtime(true);
+    $scenario->run();
+    $rows = $scenario->results();
+
+    $statuses = array_column($client->steps, 'status');
+    expect(max($statuses))->toBeLessThan(500)
+        ->and(count($client->steps))->toBeGreaterThan(400)
+        ->and($rows)->toHaveCount(4)
+        ->and(array_sum(array_column($rows, 'students')))->toBe(4 * SIM_STUDENTS);
+
+    fwrite(STDERR, sprintf("\nsimulation: %d steps in %.1fs\n", count($client->steps), microtime(true) - $started));
+})->group('simulation');
+
+it('refuses to simulate in production without --force', function () {
+    $this->app['env'] = 'production';
+
+    $this->artisan('olym:simulate')->expectsOutputToContain('Refusing to run in production')->assertFailed();
+
+    expect(User::count())->toBe(0);
+})->group('simulation');
+
+it('logs every step and the refusals', function () {
+    Storage::fake('public');
+    $client = SimClient::make($this->app);
+    (new TournamentScenario($client, countries: 2, studentsPer: 2, sectionCount: 2, questionsPer: 2))->run();
+
+    $refused = array_filter($client->steps, fn ($s) => $s['status'] === 403);
+    expect($refused)->not->toBeEmpty()
+        ->and($client->steps[0])->toHaveKeys(['n', 'step', 'actor', 'route', 'status', 'ms']);
+})->group('simulation');
