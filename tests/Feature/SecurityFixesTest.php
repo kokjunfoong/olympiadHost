@@ -322,3 +322,21 @@ test('provisioning skips a test address that already belongs to a user instead o
     $squatter->refresh();
     expect($squatter->password)->toBe($hash)->and($squatter->expires_at)->toBeNull()->and(\Illuminate\Support\Facades\DB::table(config('permission.table_names.model_has_roles'))->where('model_id', $squatter->id)->count())->toBe(0);
 });
+
+// L3: a section title or serial with quotes, slashes or line breaks must not reach Content-Disposition as is.
+test('submission downloads use a safe filename built from the serial and section title', function () {
+    \Illuminate\Support\Facades\Storage::fake('public');
+    \Illuminate\Support\Facades\Storage::disk('public')->put('submissions/a.pdf', '%PDF-1.4 test');
+    $student = \App\Models\Student::factory()->create(['serialNo' => 'MIN"01', 'delegation_id' => $this->dA->id]);
+    $sec = Section::factory()->create(['title' => "Alg/eb\\ra\"; x=\r\nÉté"]);
+    $s = \App\Models\Submission::create(['student_id' => $student->id, 'section_id' => $sec->id, 'file' => 'submissions/a.pdf']);
+
+    $r = $this->actingAs($this->host)->get(route('submissions.download', $s->id))->assertOk();
+    expect($r->headers->get('Content-Disposition'))->toBe('attachment; filename=MIN-01_Alg-eb-ra-x-Ete.pdf');
+
+    $sec->update(['title' => '???']);
+    $student->update(['serialNo' => '']);
+    expect($this->actingAs($this->host)->get(route('submissions.download', $s->id))->headers->get('Content-Disposition'))
+        ->toBe('attachment; filename=submission-'.$s->id.'.pdf');
+    expect(\App\Support\DownloadName::make([str_repeat('a', 300)], '.csv'))->toHaveLength(124);
+});

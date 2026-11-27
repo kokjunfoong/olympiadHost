@@ -102,7 +102,7 @@ class SubmissionsController extends Controller
         }
         $section = Section::findOrFail($submission->section_id);
 
-        $filename = sprintf('%s_%s.pdf', $student->serialNo, $section->title);
+        $filename = \App\Support\DownloadName::make([$student->serialNo, $section->title], 'pdf', 'submission-'.$submission->id);
 
         return response()->download($disk->path($submission->file), $filename, [
             'Content-Type' => 'application/pdf',
