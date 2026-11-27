@@ -156,8 +156,16 @@
                     <a href="{{ route('ai.settings') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">AI
                         Settings</a> <x-help key="dashboard.ai_settings" />
+                    <a href="{{ route('audit.index') }}"
+                        class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Audit
+                        trail</a> <x-help key="audit.index" />
                 </div>
             @endcan
+            @if (auth()->user()->leaderDelegationIds())
+                <div class="mt-6">
+                    <a href="{{ route('audit.mine') }}" class="text-blue-600 hover:text-blue-900">Audit trail of your delegation</a> <x-help key="audit.mine" />
+                </div>
+            @endif
             <div class="mt-6">
                 <a href="{{ route('ai.models') }}" class="text-blue-600 hover:text-blue-900">AI models</a>
             </div>

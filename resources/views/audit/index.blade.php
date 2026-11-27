@@ -1,0 +1,61 @@
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+            @if ($mine) Audit trail of your delegation <x-help key="audit.mine" /> @else Audit trail <x-help key="audit.index" /> @endif
+        </h2>
+    </x-slot>
+
+    <div class="py-12">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            <form method="GET" action="{{ route($mine ? 'audit.mine' : 'audit.index') }}" class="bg-white shadow-sm sm:rounded-lg p-4 flex flex-wrap items-end gap-4 text-sm">
+                @unless ($mine)
+                    <label>Actor id <x-help key="audit.filter_actor" /><input type="number" min="1" name="actor" value="{{ $filters['actor'] ?? '' }}" class="form-input w-24 block"></label>
+                @endunless
+                <label>Action <x-help key="audit.filter_action" />
+                    <input type="text" name="action" value="{{ $filters['action'] ?? '' }}" list="audit-actions" maxlength="60" class="form-input block">
+                    <datalist id="audit-actions">@foreach ($actions as $a)<option value="{{ $a }}">@endforeach</datalist>
+                </label>
+                <label>Delegation
+                    <select name="delegation" class="form-select block">
+                        <option value="">{{ $mine ? 'All of mine' : 'All' }}</option>
+                        @foreach ($delegations as $d)
+                            <option value="{{ $d->id }}" @selected((string) ($filters['delegation'] ?? '') === (string) $d->id)>{{ $d->code }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label>From<input type="date" name="from" value="{{ $filters['from'] ?? '' }}" class="form-input block"></label>
+                <label>To<input type="date" name="to" value="{{ $filters['to'] ?? '' }}" class="form-input block"></label>
+                <button type="submit" class="btn btn-primary">Filter</button>
+            </form>
+
+            <div class="bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200 text-sm">
+                    <thead><tr class="text-left text-xs uppercase text-gray-500">
+                        <th class="px-3 py-2">When</th><th class="px-3 py-2">Who</th><th class="px-3 py-2">Action</th>
+                        <th class="px-3 py-2">Subject</th><th class="px-3 py-2">Delegation</th>
+                        <th class="px-3 py-2">Before</th><th class="px-3 py-2">After</th><th class="px-3 py-2">Reason</th>
+                        @unless ($mine)<th class="px-3 py-2">IP</th>@endunless
+                    </tr></thead>
+                    <tbody>
+                        @forelse ($events as $e)
+                            <tr class="align-top">
+                                <td class="px-3 py-2 whitespace-nowrap">{{ $e->created_at }}</td>
+                                <td class="px-3 py-2">{{ $e->actor_name ?? 'system' }}@if ($e->actor_id && ! $mine) <span class="text-xs text-gray-500">#{{ $e->actor_id }}</span>@endif</td>
+                                <td class="px-3 py-2">{{ $e->action }}</td>
+                                <td class="px-3 py-2">{{ $e->subject_type }}{{ $e->subject_id !== null ? ' '.$e->subject_id : '' }}</td>
+                                <td class="px-3 py-2">{{ $e->delegation?->code ?? '-' }}</td>
+                                <td class="px-3 py-2"><code class="text-xs break-all">{{ $e->before ? json_encode($e->before) : '-' }}</code></td>
+                                <td class="px-3 py-2"><code class="text-xs break-all">{{ $e->after ? json_encode($e->after) : '-' }}</code></td>
+                                <td class="px-3 py-2">{{ $e->reason }}</td>
+                                @unless ($mine)<td class="px-3 py-2">{{ $e->ip }}</td>@endunless
+                            </tr>
+                        @empty
+                            <tr><td class="px-3 py-4 text-gray-500" colspan="9">No events match.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+                <div class="mt-4">{{ $events->links() }}</div>
+            </div>
+        </div>
+    </div>
+</x-app-layout>

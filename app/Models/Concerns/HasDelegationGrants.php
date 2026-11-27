@@ -197,6 +197,17 @@ trait HasDelegationGrants
         return $ids ? min($ids) : null;
     }
 
+    /** Ids of the delegations this user leads (the leader bundle on that delegation itself, not a global grant). */
+    public function leaderDelegationIds(): array
+    {
+        $t = config('permission.table_names');
+
+        return DB::table($t['model_has_roles'].' as m')->join($t['roles'].' as r', 'r.id', '=', 'm.role_id')
+            ->where('m.model_type', static::class)->where('m.model_id', $this->getKey())
+            ->where('r.name', 'leader')->where('m.team_id', '!=', Permissions::GLOBAL_TEAM)
+            ->pluck('m.team_id')->map(fn ($id) => (int) $id)->unique()->values()->all();
+    }
+
     /** Holds any grant on exactly this delegation (not a global one). */
     public function isMemberOf(Delegation|int|string $delegation): bool
     {

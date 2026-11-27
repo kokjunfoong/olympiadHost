@@ -6,6 +6,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\VotingController;
 use App\Http\Controllers\AdditionController;
 use App\Http\Controllers\AiAdminController;
+use App\Http\Controllers\AuditController;
 use App\Http\Controllers\AiAdapterController;
 use App\Http\Controllers\SectionController;
 use App\Http\Controllers\StudentController;
@@ -253,6 +254,10 @@ Route::middleware(['can.global:set-questions'])->group(function () {
 //Image Upload
 Route::post('/upload-image', [ImageUploadController::class, 'store'])->name('upload-image')->middleware('can:upload-images');
 Route::post('/ckeditor/upload', [ImageUploadController::class, 'store'])->name('ckeditor.upload')->middleware('can:upload-images');
+
+//Audit trail
+Route::get('/admin/audit', [AuditController::class, 'index'])->name('audit.index')->middleware('can.global:manage-users');
+Route::get('/audit/mine', [AuditController::class, 'mine'])->name('audit.mine');
 
 //Delegations
 Route::middleware(['can.global:manage-exam'])->group(function () {

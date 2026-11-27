@@ -115,13 +115,20 @@ return [
         'provisional' => 'Provisional means the results are not published or a section of this delegation is not moderated yet, so a mark may still change.',
         'filter' => 'Narrow the table to one delegation, or score by a single section. You can only choose delegations you are allowed to see.',
         'summary' => 'Per delegation: students listed, how many have marks, the average total of those and the best total.',
-        'medals' => 'Optional cut-offs: each share is a part of the ranked students (default gold 8%, silver 17%, bronze 25%), counted cumulatively from the top. A tie on a boundary gets the better medal; an honourable mention is full marks on a question with a known maximum. Needs the manage-exam permission.',
+        'medals' => 'Optional cut-offs: each share is a part of the ranked students (default gold 8%, silver 17%, bronze 25%), counted cumulatively from the top. A tie on a boundary gets the better medal; an honourable mention is full marks on a question with a known maximum. Needs the manage-exam permission on every delegation.',
         'medal_column' => 'Medal worked out from the rank and the cut-offs below. Shown only to the host or after publishing.',
-        'publish' => 'Makes the full ranking visible to everyone with the view permission. Every delegation and section must be moderated, or you confirm an override with a reason; the action is recorded. Needs the manage-exam permission.',
-        'unpublish' => 'Hides the full ranking again so delegations see only their own moderated sections. A reason is required and recorded. Needs the manage-exam permission.',
+        'publish' => 'Makes the full ranking visible to everyone with the view permission. Every delegation and section must be moderated, or you confirm an override with a reason; the action is recorded. Needs the manage-exam permission on every delegation.',
+        'unpublish' => 'Hides the full ranking again so delegations see only their own moderated sections. A reason is required and recorded. Needs the manage-exam permission on every delegation.',
         'export_csv' => 'Downloads the table as it is shown to you, with the same visibility and filters. Text cells that could run as a spreadsheet formula get a leading apostrophe.',
         'export_pdf' => 'Downloads a printable results sheet with the same visibility and filters as the table.',
         'history' => 'Who published or hid the results and when, with the reason given.',
+    ],
+
+    'audit' => [
+        'index' => 'Every recorded change: grants, users, marks, moderation, translations, results and AI settings, newest first. Events cannot be edited or deleted. Needs the manage-users permission on every delegation.',
+        'mine' => 'The changes recorded for your delegation: marks, moderation, translations and grants. Shown to the leader of a delegation; you never see another delegation\'s events.',
+        'filter_actor' => 'The numeric id of the user who made the change.',
+        'filter_action' => 'The start of an action name, for example marks, moderation, grant or results.publish.',
     ],
 
     'downloads' => [
