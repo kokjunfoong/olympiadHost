@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiException;
+use App\Ai\Exceptions\ModelNotApproved;
 use App\Ai\HelpChat\HelpChatLimits;
 use App\Ai\HelpChat\HelpChatPrompt;
 use App\Ai\ModelAllowlist;
@@ -47,7 +48,13 @@ class HelpChat extends Component
 
         $this->notice = null;
         $text = HelpChatPrompt::clean($this->message);
-        $choice = $allowlist->resolve(self::FEATURE, $this->model);
+        try {
+            $choice = $allowlist->resolve(self::FEATURE, $this->model);
+        } catch (ModelNotApproved $e) {
+            $this->notice = $e->getMessage();
+
+            return;
+        }
 
         if ($refusal = $limits->refusal($user, $text)) {
             $this->notice = $refusal;

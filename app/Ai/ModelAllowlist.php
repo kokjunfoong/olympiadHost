@@ -2,6 +2,7 @@
 
 namespace App\Ai;
 
+use App\Ai\Exceptions\ModelNotApproved;
 use App\Models\AiFeatureModel;
 use Illuminate\Support\Collection;
 
@@ -42,7 +43,9 @@ final class ModelAllowlist
         $match = is_string($raw)
             ? $allowed->first(fn ($row) => $row->provider.'|'.$row->model === $raw)
             : null;
-        abort_if($match === null, 422, 'That model is not approved for this feature.');
+        if ($match === null) {
+            throw new ModelNotApproved();
+        }
 
         return new ModelChoice($match->provider, $match->model, true);
     }

@@ -9,6 +9,7 @@ use App\Models\Question;
 use Illuminate\Http\Request;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiException;
+use App\Ai\Exceptions\ModelNotApproved;
 use App\Ai\ModelAllowlist;
 use App\Ai\Prompts;
 use Illuminate\Support\Facades\Log;
@@ -23,7 +24,11 @@ class CommentsController extends Controller
 
     public function categorize(Request $request, $questionId)
     {
-            $choice = $this->allowlist->resolve('comment_grouping', $request->query('choice'));
+            try {
+                $choice = $this->allowlist->resolve('comment_grouping', $request->query('choice'));
+            } catch (ModelNotApproved $e) {
+                return redirect()->route('comment.show', ['question' => $questionId])->with('error', $e->getMessage());
+            }
 
             // Fetch all comments related to the specific question
             $comments = Comment::where('question_id', $questionId)->get();

@@ -57,22 +57,24 @@ test('a pick on the allowlist reaches the transport first and is logged as user 
     expect(AiUsageLog::where('feature', 'translation')->first()->chosen_by_user)->toBeTrue();
 });
 
-test('a tampered provider or model is a 422 and never reaches the transport', function (string $choice) {
+test('a tampered provider or model is bounced back with a notice and never reaches the transport', function (string $choice) {
     allow('translation', 'openai', 'gpt-4o-mini');
     [$qt, $user] = translatorFixture();
     $transport = new FakeTransport;
     app()->instance(AiTransport::class, $transport);
 
-    $this->actingAs($user)->get(route('AItranslation', ['questionTranslationId' => $qt->id, 'translation_choice' => $choice]))->assertStatus(422);
+    $this->actingAs($user)->get(route('AItranslation', ['questionTranslationId' => $qt->id, 'translation_choice' => $choice]))
+        ->assertRedirect(route('question-translation.editor', ['questionTranslation' => $qt->id]))
+        ->assertSessionHas('error', 'That model is not approved for this feature. Please pick one from the list.');
 
     expect($transport->calls)->toBe([]);
 })->with(['openai|gpt-4o', 'anthropic|claude-haiku-4-5', 'nonsense', '|', 'openai|gpt-4o-mini|x']);
 
-test('an array-valued pick is refused', function () {
+test('an array-valued pick is bounced back with a notice', function () {
     allow('translation', 'openai', 'gpt-4o-mini');
     [$qt, $user] = translatorFixture();
 
-    $this->actingAs($user)->get(route('AItranslation', ['questionTranslationId' => $qt->id]).'?translation_choice[]=openai|gpt-4o-mini')->assertStatus(422);
+    $this->actingAs($user)->get(route('AItranslation', ['questionTranslationId' => $qt->id]).'?translation_choice[]=openai|gpt-4o-mini')->assertRedirect()->assertSessionHas('error');
 });
 
 test('without a pick the marked default is used and not flagged as user chosen', function () {
@@ -148,7 +150,8 @@ test('the pick is handed to the client for the comment grouping too', function (
     $this->actingAs($host)->get(route('comments.categorize', ['question_id' => $question->id, 'choice' => 'openai|gpt-4o-mini']))->assertOk();
     expect($fake->calls[0]['choice']->key())->toBe('openai|gpt-4o-mini');
 
-    $this->actingAs($host)->get(route('comments.categorize', ['question_id' => $question->id, 'choice' => 'openai|gpt-4o']))->assertStatus(422);
+    $this->actingAs($host)->get(route('comments.categorize', ['question_id' => $question->id, 'choice' => 'openai|gpt-4o']))
+        ->assertRedirect(route('comment.show', ['question' => $question->id]))->assertSessionHas('error');
     expect($fake->calls)->toHaveCount(1);
 });
 

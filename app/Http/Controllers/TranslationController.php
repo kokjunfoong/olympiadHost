@@ -8,6 +8,7 @@ use App\Models\Section;
 use App\Models\Translation;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiException;
+use App\Ai\Exceptions\ModelNotApproved;
 use App\Ai\ModelAllowlist;
 use App\Ai\Prompts;
 use Illuminate\Http\Request;
@@ -33,8 +34,12 @@ class TranslationController extends Controller
         // Fetch the target language from the translation model
         $language = $translation->language; // Ensure this attribute is available and correct
 
-        $translationChoice = $this->allowlist->resolve('translation', $request->query('translation_choice'));
-        $critiqueChoice = $this->allowlist->resolve('critique', $request->query('critique_choice'));
+        try {
+            $translationChoice = $this->allowlist->resolve('translation', $request->query('translation_choice'));
+            $critiqueChoice = $this->allowlist->resolve('critique', $request->query('critique_choice'));
+        } catch (ModelNotApproved $e) {
+            return $this->aiBack($questionTranslation, $e->getMessage());
+        }
 
         if (! $this->ai->available('translation')) {
             return $this->aiBack($questionTranslation, 'AI translation is not enabled.');
