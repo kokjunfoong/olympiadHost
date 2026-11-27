@@ -164,7 +164,7 @@ test('the translation page hides the AI button and its route returns a clean err
     $this->actingAs($leader)->get(route('question-translation.editor', $qt->id))
         ->assertOk()->assertDontSee('Generate AI Translation');
 
-    $this->actingAs($leader)->get(route('AItranslation', $qt->id))
+    $this->actingAs($leader)->post(route('AItranslation', $qt->id))
         ->assertRedirect(route('question-translation.editor', $qt->id))
         ->assertSessionHas('error');
 
@@ -180,7 +180,7 @@ test('a failing provider gives a clean redirect, not a 500', function () {
     $this->app->instance(AiClient::class, new FakeAiClient(['translation' => new RuntimeException('down')]));
 
     $this->actingAs(User::factory()->create(['role_id' => 3, 'team' => 'gaul']))
-        ->get(route('AItranslation', $qt->id))->assertRedirect()->assertSessionHas('error');
+        ->post(route('AItranslation', $qt->id))->assertRedirect()->assertSessionHas('error');
 });
 
 test('a failed critique still shows the translation', function () {
@@ -190,7 +190,7 @@ test('a failed critique still shows the translation', function () {
     $this->app->instance(AiClient::class, new FakeAiClient(['translation' => 'Nouveau texte', 'critique' => new RuntimeException('down')]));
 
     $this->actingAs(User::factory()->create(['role_id' => 3, 'team' => 'gaul']))
-        ->get(route('AItranslation', $qt->id))->assertOk()->assertSee('Nouveau texte')->assertSee('Critique failed');
+        ->post(route('AItranslation', $qt->id))->assertOk()->assertSee('Nouveau texte')->assertSee('Critique failed');
 });
 
 test('the comment page hides the categorize button and the route errors cleanly when disabled', function () {
@@ -199,7 +199,7 @@ test('the comment page hides the categorize button and the route errors cleanly 
     Comment::create(['content' => 'remark', 'user_id' => $admin->id, 'question_id' => $question->id]);
 
     $this->actingAs($admin)->get(route('comment.show', $question->id))->assertOk()->assertDontSee('Categorize Comments');
-    $this->actingAs($admin)->get(route('comments.categorize', $question->id))
+    $this->actingAs($admin)->post(route('comments.categorize', $question->id))
         ->assertRedirect(route('comment.show', $question->id))->assertSessionHas('error');
 
     $this->app->instance(AiClient::class, new FakeAiClient(['comment_grouping' => 'x']));

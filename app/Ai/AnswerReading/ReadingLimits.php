@@ -2,7 +2,7 @@
 
 namespace App\Ai\AnswerReading;
 
-use App\Models\AiUsageLog;
+use App\Ai\Limits\FeatureLimits;
 use App\Models\AnswerReading;
 use App\Models\User;
 use Illuminate\Support\Facades\RateLimiter;
@@ -28,7 +28,7 @@ final class ReadingLimits
         }
 
         $cap = (float) config('ai.answer_reading.daily_cost_cap', 10.0);
-        $spent = (float) AiUsageLog::where('feature', self::FEATURE)->where('created_at', '>=', now()->startOfDay())->sum('cost');
+        $spent = FeatureLimits::spentToday(self::FEATURE);
         if ($cap > 0 && $spent >= $cap) {
             return 'Answer sheet reading has reached its daily cost limit. Please enter marks by hand or try again tomorrow.';
         }

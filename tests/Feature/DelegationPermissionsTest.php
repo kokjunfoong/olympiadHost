@@ -72,6 +72,8 @@ const WRITE_ROUTES = [
     'ai.adapters.feature.update' => [['manage-users'], 'global'],
     'ai.adapters.models.store' => [['manage-users'], 'global'],
     'ai.adapters.models.destroy' => [['manage-users'], 'global'],
+    'AItranslation' => [['translate'], true],
+    'comments.categorize' => [['manage-polls'], 'global'],
     'voting.store' => [['manage-polls'], 'global'],
     'voting.destroy' => [['manage-polls'], 'global'],
 ];
@@ -115,7 +117,7 @@ function writeRequest(string $name, array $fx, int $n): array
 {
     $route = Route::getRoutes()->getByName($name);
     $params = [
-        'question' => $fx['question']->id, 'questionId' => $fx['question']->id,
+        'question' => $fx['question']->id, 'questionId' => $fx['question']->id, 'question_id' => $fx['question']->id,
         'section' => $fx['section']->id, 'section_id' => $fx['section']->id,
         'delegation' => $fx[$n]['delegation']->id, 'delegation_id' => $fx[$n]['delegation']->id,
         'student' => $fx[$n]['student']->id, 'id' => 999999, 'submission' => 999999,
@@ -306,8 +308,8 @@ test('a read-only user sees the shared pages but no other delegation drafts', fu
     $this->get(route('voting.show', $fx['poll']))->assertDontSee(route('vote', $fx['option']->id), false);
     $this->get(route('comment.show', $fx['question']))->assertDontSee(route('comments.create', ['question_id' => $fx['question']->id]), false);
     $this->get(route('translation.sections', $fx[10]['qt']->translation_id))->assertForbidden();
-    $this->get(route('AItranslation', $fx[10]['qt']->id))->assertForbidden();
-    $this->get(route('comments.categorize', $fx['question']->id))->assertForbidden();
+    $this->post(route('AItranslation', $fx[10]['qt']->id))->assertForbidden();
+    $this->post(route('comments.categorize', $fx['question']->id))->assertForbidden();
 });
 
 test('read-only on one delegation reads its drafts but cannot edit them', function () {

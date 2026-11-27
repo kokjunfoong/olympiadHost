@@ -46,7 +46,7 @@ test('categorize passes the comment texts to the AI client and shows the summary
     $fake = new FakeAiClient(['comment_grouping' => 'Category 1: Wording summary']);
     $this->app->instance(AiClient::class, $fake);
 
-    $this->actingAs($user)->get(route('comments.categorize', $this->question->id))
+    $this->actingAs($user)->post(route('comments.categorize', $this->question->id))
         ->assertOk()->assertSee('Wording summary');
 
     expect($fake->calls)->toHaveCount(1);
@@ -58,7 +58,7 @@ test('categorize with no comments redirects with an error and never calls the se
     $this->app->instance(AiClient::class, $fake);
 
     $this->actingAs(User::factory()->create(['role_id' => 2]))
-        ->get('/comments/categorize/' . $this->question->id)
+        ->post('/comments/categorize/' . $this->question->id)
         ->assertRedirect();
 
     expect($fake->calls)->toBe([]);

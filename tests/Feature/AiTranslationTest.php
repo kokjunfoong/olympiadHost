@@ -22,7 +22,7 @@ test('the AI endpoint translates, compares and renders without touching the netw
     ]);
     $leader = User::factory()->create(['role_id' => 3, 'team' => 'gaul']);
 
-    $this->actingAs($leader)->get(route('AItranslation', $qt->id))
+    $this->actingAs($leader)->post(route('AItranslation', $qt->id))
         ->assertOk()
         ->assertSee('Texte nouveau', false)
         ->assertSee('Looks fine overall');
@@ -39,7 +39,7 @@ test('the AI endpoint is closed to another delegation and never calls the servic
     $qt = QuestionTranslation::factory()->create();
     $outsider = User::factory()->create(['role_id' => 3, 'team' => 'Elsewhere']);
 
-    $this->actingAs($outsider)->get(route('AItranslation', $qt->id))->assertForbidden();
+    $this->actingAs($outsider)->post(route('AItranslation', $qt->id))->assertForbidden();
     expect($fake->calls)->toBe([]);
 });
 
@@ -47,5 +47,5 @@ test('the AI endpoint returns 404 for an unknown question translation', function
     $this->app->instance(AiClient::class, new FakeAiClient(['translation' => 'x']));
 
     $this->actingAs(User::factory()->create(['role_id' => 2]))
-        ->get(route('AItranslation', 99999))->assertNotFound();
+        ->post(route('AItranslation', 99999))->assertNotFound();
 });

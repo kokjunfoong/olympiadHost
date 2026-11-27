@@ -11,6 +11,7 @@ use App\Support\TranslationPdf;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiException;
 use App\Ai\Exceptions\ModelNotApproved;
+use App\Ai\Limits\FeatureLimits;
 use App\Ai\ModelAllowlist;
 use App\Ai\Prompts;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ use Illuminate\Http\Request;
 class TranslationController extends Controller
 {
 
-    public function __construct(protected AiClient $ai, protected ModelAllowlist $allowlist)
+    public function __construct(protected AiClient $ai, protected ModelAllowlist $allowlist, protected FeatureLimits $limits)
     {
     }
 
@@ -40,14 +41,17 @@ class TranslationController extends Controller
         $language = $translation->language; // Ensure this attribute is available and correct
 
         try {
-            $translationChoice = $this->allowlist->resolve('translation', $request->query('translation_choice'));
-            $critiqueChoice = $this->allowlist->resolve('critique', $request->query('critique_choice'));
+            $translationChoice = $this->allowlist->resolve('translation', $request->input('translation_choice'));
+            $critiqueChoice = $this->allowlist->resolve('critique', $request->input('critique_choice'));
         } catch (ModelNotApproved $e) {
             return $this->aiBack($questionTranslation, $e->getMessage());
         }
 
         if (! $this->ai->available('translation')) {
             return $this->aiBack($questionTranslation, 'AI translation is not enabled.');
+        }
+        if ($refusal = $this->limits->refusal($request->user(), 'translation')) {
+            return $this->aiBack($questionTranslation, $refusal);
         }
 
         try {
@@ -59,11 +63,15 @@ class TranslationController extends Controller
 
         $comparisons = 'Critique is not available.';
         if ($this->ai->available('critique')) {
-            try {
-                [$system, $prompt] = Prompts::critique($originalContent, $originalTranslation, $newTranslation);
-                $comparisons = $this->ai->text('critique', $system, $prompt, $critiqueChoice)->text;
-            } catch (AiException) {
-                $comparisons = 'Critique failed; the translation above is still usable.';
+            if ($refusal = $this->limits->refusal($request->user(), 'critique')) {
+                $comparisons = $refusal.' The translation above is still usable.';
+            } else {
+                try {
+                    [$system, $prompt] = Prompts::critique($originalContent, $originalTranslation, $newTranslation);
+                    $comparisons = $this->ai->text('critique', $system, $prompt, $critiqueChoice)->text;
+                } catch (AiException) {
+                    $comparisons = 'Critique failed; the translation above is still usable.';
+                }
             }
         }
 

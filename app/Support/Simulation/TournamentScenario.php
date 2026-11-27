@@ -218,11 +218,11 @@ final class TournamentScenario
                 if ($question->comments()->count() !== $expected) {
                     throw new SimulationFailure("Question $k.$q has {$question->comments()->count()} comments, expected $expected.");
                 }
-                $r = $c->send("host categorises comments of $k.$q", $this->host, 'GET', "/comments/categorize/{$question->id}");
+                $r = $c->send("host categorises comments of $k.$q", $this->host, 'POST', "/comments/categorize/{$question->id}");
                 $this->must(str_contains($r->getContent(), 'Clarity'), "categorised page of $k.$q lacks the AI reply");
             }
         }
-        $c->send('leader cannot categorise', $this->delegations[0]['leader'], 'GET', "/comments/categorize/{$this->questions[1][1]->id}", expect: 403);
+        $c->send('leader cannot categorise', $this->delegations[0]['leader'], 'POST', "/comments/categorize/{$this->questions[1][1]->id}", expect: 403);
     }
 
     public function polls(): void
@@ -307,7 +307,7 @@ final class TournamentScenario
                     $qt = QuestionTranslation::where('translation_id', $tid)->where('question_id', $question->id)->firstOrFail();
                     $c->send("{$d['code']} opens editor $k.$q", $leader, 'GET', "/question-translation/{$qt->id}/editor");
                     if (($di + $q) % 2 === 1) {
-                        $r = $c->send("{$d['code']} asks AI for $k.$q", $leader, 'GET', "/translation/ai/{$qt->id}");
+                        $r = $c->send("{$d['code']} asks AI for $k.$q", $leader, 'POST', "/translation/ai/{$qt->id}");
                         $this->must(str_contains($r->getContent(), 'AI translated text'), 'AI comparison page lacks the fake translation');
                         $content = self::AI_TEXT;
                     } else {
@@ -373,7 +373,7 @@ final class TournamentScenario
 
             $c->send("{$d['code']} cannot edit {$other['code']} translation", $d['leader'], 'PUT', "/translation/{$qt->id}", ['content' => 'defaced'], expect: 403);
             $c->send("{$d['code']} cannot open {$other['code']} editor", $d['examiner'], 'GET', "/question-translation/{$qt->id}/editor", expect: 403);
-            $c->send("{$d['code']} cannot ask AI on {$other['code']} translation", $d['leader'], 'GET', "/translation/ai/{$qt->id}", expect: 403);
+            $c->send("{$d['code']} cannot ask AI on {$other['code']} translation", $d['leader'], 'POST', "/translation/ai/{$qt->id}", expect: 403);
             $c->send("{$d['code']} cannot open {$other['code']} sections", $d['leader'], 'GET', "/translations/$tid/section", expect: 403);
             $c->send("{$d['code']} cannot download {$other['code']} pdf", $d['leader'], 'GET', "/downloads/translations/$tid/sections/{$this->sections[1]->id}", expect: 403);
             $c->send("{$d['code']} cannot generate {$other['code']} translation pdf", $d['leader'], 'GET', "/translationPDF/{$qt->id}", expect: 403);
@@ -418,7 +418,7 @@ final class TournamentScenario
             }
             $this->c->livewire("{$d['code']} cannot add a row to a final section", $d['leader'], TranslationQuestionList::class, ['translation' => $d['translation'], 'section' => $s1], fn ($t) => $t->call('createTranslation', $q1->id), expect: 403);
             $this->c->livewire("{$d['code']} cannot delete a row of a final section", $d['leader'], TranslationQuestionList::class, ['translation' => $d['translation'], 'section' => $s1], fn ($t) => $t->call('deleteTranslation', $q1->id), expect: 403);
-            $c->send("{$d['code']} cannot ask AI on a final translation", $d['leader'], 'GET', "/translation/ai/{$qt->id}", expect: 302);
+            $c->send("{$d['code']} cannot ask AI on a final translation", $d['leader'], 'POST', "/translation/ai/{$qt->id}", expect: 302);
             $this->must(session('error') !== null && str_contains(session('error'), 'final'), 'AI on a final translation was not refused');
             $c->send("{$d['code']} examiner cannot reopen", $d['examiner'], 'POST', "/translations/$tid/sections/{$s1->id}/reopen", expect: 403);
             $c->send("{$other['code']} leader cannot reopen {$d['code']}", $other['leader'], 'POST', "/translations/$tid/sections/{$s1->id}/reopen", expect: 403);
@@ -1013,6 +1013,10 @@ final class TournamentScenario
     private function ai(array $replies): void
     {
         $this->c->app->instance(AiClient::class, new FakeAiClient($replies));
+        // The scenario clicks through a day's AI requests within seconds; the per-minute caps have their own tests.
+        foreach (array_keys((array) config('ai.limits')) as $feature) {
+            config(["ai.limits.$feature.per_minute" => 1000]);
+        }
     }
 
     private function must(bool $condition, string $message): void

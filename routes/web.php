@@ -142,7 +142,7 @@ Route::middleware(['check.translation.delegation:translate'])->group(function ()
     Route::post('/translations/{translationId}/sections/{sectionId}/finalise', [TranslationController::class, 'finalise'])->name('translations.finaliseSection')->whereNumber(['translationId', 'sectionId']);
     Route::get('/question-translation/{questionTranslation}/editor', [TranslationController::class, 'editor'])->name('question-translation.editor');
     Route::get('/translations/{translationId}/{sectionId}', [TranslationController::class, 'createTranslation'])->name('translations.createTranslation');
-    Route::get('/translation/ai/{questionTranslationId}', [TranslationController::class, 'aiTranslation'])->name('AItranslation');
+    Route::post('/translation/ai/{questionTranslationId}',[TranslationController::class, 'aiTranslation'])->name('AItranslation');
     Route::put('/translation/{questionTranslationId}', [TranslationController::class, 'updateTranslation'])->name('translations.update');
 });
 
@@ -218,7 +218,7 @@ Route::middleware(['can.global:manage-exam'])->group(function () {
 });
 
 //AI comment categorisation
-Route::get('/comments/categorize/{question_id}', [CommentsController::class, 'categorize'])->name('comments.categorize')->middleware('can:manage-polls');
+Route::post('/comments/categorize/{question_id}', [CommentsController::class, 'categorize'])->name('comments.categorize')->middleware('can.global:manage-polls');
 
 //PDF GENERATION
 Route::get('/questions/generate-pdf/{id}', [PDFController::class, 'generatePDF'])->name('questions.generate-pdf'); //pdf generation for specific questions

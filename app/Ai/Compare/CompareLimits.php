@@ -2,7 +2,7 @@
 
 namespace App\Ai\Compare;
 
-use App\Models\AiUsageLog;
+use App\Ai\Limits\FeatureLimits;
 use App\Models\User;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -42,18 +42,8 @@ final class CompareLimits
     /** Checked before every model call, so a cap reached mid-comparison stops the remaining models. */
     public function costRefusal(User $user): ?string
     {
-        $today = AiUsageLog::where('feature', self::FEATURE)->where('created_at', '>=', now()->startOfDay());
-
-        $perUser = (float) config('ai.compare.daily_cost_per_user', 0.50);
-        if ($perUser > 0 && (float) (clone $today)->where('user_id', $user->getKey())->sum('cost') >= $perUser) {
-            return 'You have reached your daily AI translation spending limit. It resets tomorrow.';
-        }
-
-        $cap = (float) config('ai.compare.daily_cost_cap', 5.00);
-        if ($cap > 0 && (float) $today->sum('cost') >= $cap) {
-            return 'AI translation has reached its daily limit for everyone. Please try again tomorrow.';
-        }
-
-        return null;
+        return (new FeatureLimits)->costRefusal(
+            $user, self::FEATURE, (float) config('ai.compare.daily_cost_per_user', 0.50), (float) config('ai.compare.daily_cost_cap', 5.00),
+        );
     }
 }

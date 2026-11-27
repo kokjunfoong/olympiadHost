@@ -51,7 +51,7 @@ test('a pick on the allowlist reaches the transport first and is logged as user 
     $transport = new FakeTransport;
     app()->instance(AiTransport::class, $transport);
 
-    $this->actingAs($user)->get(route('AItranslation', ['questionTranslationId' => $qt->id, 'translation_choice' => 'anthropic|claude-haiku-4-5']))->assertOk();
+    $this->actingAs($user)->post(route('AItranslation', ['questionTranslationId' => $qt->id, 'translation_choice' => 'anthropic|claude-haiku-4-5']))->assertOk();
 
     expect($transport->calls[0]['provider'])->toBe('anthropic')->and($transport->calls[0]['model'])->toBe('claude-haiku-4-5');
     expect(AiUsageLog::where('feature', 'translation')->first()->chosen_by_user)->toBeTrue();
@@ -63,7 +63,7 @@ test('a tampered provider or model is bounced back with a notice and never reach
     $transport = new FakeTransport;
     app()->instance(AiTransport::class, $transport);
 
-    $this->actingAs($user)->get(route('AItranslation', ['questionTranslationId' => $qt->id, 'translation_choice' => $choice]))
+    $this->actingAs($user)->post(route('AItranslation', ['questionTranslationId' => $qt->id, 'translation_choice' => $choice]))
         ->assertRedirect(route('question-translation.editor', ['questionTranslation' => $qt->id]))
         ->assertSessionHas('error', 'That model is not approved for this feature. Please pick one from the list.');
 
@@ -74,7 +74,7 @@ test('an array-valued pick is bounced back with a notice', function () {
     allow('translation', 'openai', 'gpt-4o-mini');
     [$qt, $user] = translatorFixture();
 
-    $this->actingAs($user)->get(route('AItranslation', ['questionTranslationId' => $qt->id]).'?translation_choice[]=openai|gpt-4o-mini')->assertRedirect()->assertSessionHas('error');
+    $this->actingAs($user)->post(route('AItranslation', ['questionTranslationId' => $qt->id]).'?translation_choice[]=openai|gpt-4o-mini')->assertRedirect()->assertSessionHas('error');
 });
 
 test('without a pick the marked default is used and not flagged as user chosen', function () {
@@ -84,7 +84,7 @@ test('without a pick the marked default is used and not flagged as user chosen',
     $transport = new FakeTransport;
     app()->instance(AiTransport::class, $transport);
 
-    $this->actingAs($user)->get(route('AItranslation', $qt->id))->assertOk();
+    $this->actingAs($user)->post(route('AItranslation', $qt->id))->assertOk();
 
     expect($transport->calls[0]['model'])->toBe('claude-haiku-4-5');
     expect(AiUsageLog::where('feature', 'translation')->first()->chosen_by_user)->toBeFalse();
@@ -95,7 +95,7 @@ test('an empty allowlist keeps the feature settings and ignores a submitted pick
     $transport = new FakeTransport;
     app()->instance(AiTransport::class, $transport);
 
-    $this->actingAs($user)->get(route('AItranslation', ['questionTranslationId' => $qt->id, 'translation_choice' => 'anthropic|claude-haiku-4-5']))->assertOk();
+    $this->actingAs($user)->post(route('AItranslation', ['questionTranslationId' => $qt->id, 'translation_choice' => 'anthropic|claude-haiku-4-5']))->assertOk();
 
     expect($transport->calls[0]['model'])->toBe('gpt-4o-mini');
     expect(AiUsageLog::first()->chosen_by_user)->toBeFalse();
@@ -147,10 +147,10 @@ test('the pick is handed to the client for the comment grouping too', function (
     $host = User::factory()->create(['role_id' => 1]);
     Comment::create(['content' => 'remark', 'user_id' => $host->id, 'question_id' => $question->id]);
 
-    $this->actingAs($host)->get(route('comments.categorize', ['question_id' => $question->id, 'choice' => 'openai|gpt-4o-mini']))->assertOk();
+    $this->actingAs($host)->post(route('comments.categorize', ['question_id' => $question->id, 'choice' => 'openai|gpt-4o-mini']))->assertOk();
     expect($fake->calls[0]['choice']->key())->toBe('openai|gpt-4o-mini');
 
-    $this->actingAs($host)->get(route('comments.categorize', ['question_id' => $question->id, 'choice' => 'openai|gpt-4o']))
+    $this->actingAs($host)->post(route('comments.categorize', ['question_id' => $question->id, 'choice' => 'openai|gpt-4o']))
         ->assertRedirect(route('comment.show', ['question' => $question->id]))->assertSessionHas('error');
     expect($fake->calls)->toHaveCount(1);
 });
@@ -161,8 +161,8 @@ test('a read-only user cannot trigger either AI action', function () {
     [$qt] = translatorFixture();
     $readOnly = User::factory()->readOnly()->create();
 
-    $this->actingAs($readOnly)->get(route('AItranslation', $qt->id))->assertForbidden();
-    $this->actingAs($readOnly)->get(route('comments.categorize', ['question_id' => 1]))->assertForbidden();
+    $this->actingAs($readOnly)->post(route('AItranslation', $qt->id))->assertForbidden();
+    $this->actingAs($readOnly)->post(route('comments.categorize', ['question_id' => 1]))->assertForbidden();
     expect($fake->calls)->toBe([]);
 });
 

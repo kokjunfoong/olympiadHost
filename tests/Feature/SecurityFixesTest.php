@@ -113,3 +113,74 @@ test('a read-only user cannot post to a path that merely ends in livewire/update
     \Illuminate\Support\Facades\Route::middleware('web')->post('/evil/livewire/update', fn () => 'wrote')->name('evil');
     $this->actingAs($ro)->post('/evil/livewire/update')->assertForbidden();
 });
+
+// M1: the paid AI endpoints are POST only, capped per user per minute and per day, and comment grouping needs the global grant.
+test('AI translation is POST only and a burst of requests is capped per minute', function () {
+    $fake = new \App\Ai\Testing\FakeAiClient(['translation' => 'neu', 'critique' => 'ok']);
+    $this->app->instance(\App\Ai\Contracts\AiClient::class, $fake);
+    config(['ai.limits.translation.per_minute' => 3]);
+    $u = User::factory()->withoutRole()->create();
+    $u->grantRole('translator', $this->dA);
+
+    $this->actingAs($u)->get('/translation/ai/'.$this->qtA->id)->assertStatus(405);
+    for ($i = 0; $i < 10; $i++) {
+        $this->actingAs($u)->post(route('AItranslation', $this->qtA->id));
+    }
+    expect(collect($fake->calls)->where('feature', 'translation'))->toHaveCount(3);
+    $this->actingAs($u)->post(route('AItranslation', $this->qtA->id))->assertSessionHas('error', fn ($m) => str_contains($m, 'too quickly'));
+});
+
+test('AI translation and critique stop at the per-user and global daily cost caps', function () {
+    $fake = new \App\Ai\Testing\FakeAiClient(['translation' => 'neu', 'critique' => 'ok']);
+    $this->app->instance(\App\Ai\Contracts\AiClient::class, $fake);
+    config(['ai.limits.translation.daily_cost_per_user' => 0.10, 'ai.limits.translation.daily_cost_cap' => 1.00, 'ai.limits.critique.daily_cost_per_user' => 0.05]);
+    $u = User::factory()->withoutRole()->create();
+    $u->grantRole('translator', $this->dA);
+    $log = fn (string $feature, ?float $cost, ?int $user, int $in = 0, int $out = 0) => \App\Models\AiUsageLog::create([
+        'feature' => $feature, 'provider' => 'openai', 'model' => 'm', 'input_tokens' => $in, 'output_tokens' => $out,
+        'duration_ms' => 1, 'cost' => $cost, 'success' => true, 'user_id' => $user,
+    ]);
+
+    // Critique cap reached: the translation still comes back, the critique is not called.
+    $log('critique', 0.05, $u->id);
+    $this->actingAs($u)->post(route('AItranslation', $this->qtA->id))->assertOk()->assertSee('spending limit');
+    expect(array_column($fake->calls, 'feature'))->toBe(['translation']);
+
+    $log('translation', 0.10, $u->id);
+    $this->actingAs($u)->post(route('AItranslation', $this->qtA->id))->assertSessionHas('error', fn ($m) => str_contains($m, 'spending limit'));
+
+    \App\Models\AiUsageLog::query()->delete();
+    $log('translation', 1.00, null);
+    $this->actingAs($u)->post(route('AItranslation', $this->qtA->id))->assertSessionHas('error', fn ($m) => str_contains($m, 'for everyone'));
+    expect($fake->calls)->toHaveCount(1);
+});
+
+test('calls of an unpriced model count toward the caps at the fallback price', function () {
+    config(['ai.fallback_price.input' => 2.0, 'ai.fallback_price.output' => 10.0]);
+    $u = User::factory()->create();
+    \App\Models\AiUsageLog::create(['feature' => 'translation', 'provider' => 'ollama', 'model' => 'local', 'input_tokens' => 100_000,
+        'output_tokens' => 10_000, 'duration_ms' => 1, 'cost' => null, 'success' => true, 'user_id' => $u->id]);
+    \App\Models\AiUsageLog::create(['feature' => 'translation', 'provider' => 'openai', 'model' => 'gpt-4o-mini', 'input_tokens' => 1,
+        'output_tokens' => 1, 'duration_ms' => 1, 'cost' => 0.05, 'success' => true, 'user_id' => $u->id]);
+
+    expect(\App\Ai\Limits\FeatureLimits::spentToday('translation', $u))->toEqualWithDelta(0.2 + 0.1 + 0.05, 1e-9);
+    config(['ai.limits.translation.daily_cost_per_user' => 0.30]);
+    expect((new \App\Ai\Limits\FeatureLimits)->refusal($u, 'translation'))->toContain('spending limit');
+});
+
+test('comment grouping is POST only, capped, and needs manage-polls on every delegation', function () {
+    $fake = new \App\Ai\Testing\FakeAiClient(['comment_grouping' => 'Category 1: x']);
+    $this->app->instance(\App\Ai\Contracts\AiClient::class, $fake);
+    Comment::create(['content' => 'a remark', 'question_id' => $this->qA->id, 'user_id' => $this->host->id]);
+    $local = User::factory()->withoutRole()->create();
+    $local->grantPermission('manage-polls', $this->dB);
+
+    $this->actingAs($local)->post(route('comments.categorize', $this->qA->id))->assertForbidden();
+    $this->actingAs($this->host)->get('/comments/categorize/'.$this->qA->id)->assertStatus(405);
+
+    config(['ai.limits.comment_grouping.per_minute' => 2]);
+    for ($i = 0; $i < 6; $i++) {
+        $this->actingAs($this->host)->post(route('comments.categorize', $this->qA->id));
+    }
+    expect($fake->calls)->toHaveCount(2);
+});

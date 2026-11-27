@@ -95,6 +95,33 @@ return [
         'daily_cost_cap' => (float) env('AI_HELP_CHAT_DAILY_COST_CAP', 2.00),
     ],
 
+    // Caps of the single-call features (App\Ai\Limits\FeatureLimits), checked before every provider call:
+    // calls per user per minute, USD per user per day, USD for everyone per day; a cost cap of 0 is off.
+    'limits' => [
+        'translation' => [
+            'per_minute' => (int) env('AI_TRANSLATION_PER_MINUTE', 5),
+            'daily_cost_per_user' => (float) env('AI_TRANSLATION_DAILY_COST_PER_USER', 0.50),
+            'daily_cost_cap' => (float) env('AI_TRANSLATION_DAILY_COST_CAP', 5.00),
+        ],
+        'critique' => [
+            'per_minute' => (int) env('AI_CRITIQUE_PER_MINUTE', 5),
+            'daily_cost_per_user' => (float) env('AI_CRITIQUE_DAILY_COST_PER_USER', 0.25),
+            'daily_cost_cap' => (float) env('AI_CRITIQUE_DAILY_COST_CAP', 2.50),
+        ],
+        'comment_grouping' => [
+            'per_minute' => (int) env('AI_COMMENT_GROUPING_PER_MINUTE', 3),
+            'daily_cost_per_user' => (float) env('AI_COMMENT_GROUPING_DAILY_COST_PER_USER', 0.50),
+            'daily_cost_cap' => (float) env('AI_COMMENT_GROUPING_DAILY_COST_CAP', 2.00),
+        ],
+    ],
+
+    // USD per million tokens the cost caps count for a model with no price (below or host-entered),
+    // so a local or unlisted model still uses up the caps. The usage log keeps its cost empty.
+    'fallback_price' => [
+        'input' => (float) env('AI_FALLBACK_PRICE_INPUT', 3.00),
+        'output' => (float) env('AI_FALLBACK_PRICE_OUTPUT', 15.00),
+    ],
+
     // Comparing models on one draft costs one call per model, so it has its own caps on top of the translation feature.
     'compare' => [
         'max_models' => (int) env('AI_COMPARE_MAX_MODELS', 3),

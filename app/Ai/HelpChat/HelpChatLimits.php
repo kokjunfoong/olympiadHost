@@ -2,6 +2,7 @@
 
 namespace App\Ai\HelpChat;
 
+use App\Ai\Limits\FeatureLimits;
 use App\Models\AiUsageLog;
 use App\Models\User;
 use Illuminate\Support\Facades\RateLimiter;
@@ -37,7 +38,7 @@ final class HelpChatLimits
         }
 
         $cap = (float) config('ai.help_chat.daily_cost_cap', 2.0);
-        if ($cap > 0 && (float) (clone $today)->sum('cost') >= $cap) {
+        if ($cap > 0 && FeatureLimits::spentToday(self::FEATURE) >= $cap) {
             return 'The help chat has reached its daily limit for everyone. Please try again tomorrow; the help icons on each page still work.';
         }
 

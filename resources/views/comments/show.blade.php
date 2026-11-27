@@ -37,8 +37,9 @@
                         console.error(error);
                     });
             </script>
-            @if (auth()->user()->can('manage-polls') && app(\App\Ai\Contracts\AiClient::class)->available('comment_grouping'))
-            <form method="GET" action="{{ route('comments.categorize', ['question_id' => $question->id]) }}" class="flex flex-wrap items-center gap-3">
+            @if (auth()->user()->isGloballyGranted('manage-polls') && app(\App\Ai\Contracts\AiClient::class)->available('comment_grouping'))
+            <form method="POST" action="{{ route('comments.categorize', ['question_id' => $question->id]) }}" class="flex flex-wrap items-center gap-3">
+                @csrf
                 <x-ai-model-picker feature="comment_grouping" name="choice" />
                 <button type="submit" class="btn btn-primary text-white">Categorize Comments</button> <x-help key="comments.categorize" />
             </form>

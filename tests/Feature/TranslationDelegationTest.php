@@ -50,5 +50,5 @@ test('the check also works through a question translation id', function () {
     $url = route('AItranslation', $qt->id);
 
     $this->actingAs(User::factory()->create(['role_id' => 3, 'team' => 'Atlantis']))
-        ->get($url)->assertForbidden();
+        ->post($url)->assertForbidden();
 });

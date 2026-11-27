@@ -53,7 +53,8 @@
                 </form>
 
                 @if (! $isFinal && app(\App\Ai\Contracts\AiClient::class)->available('translation'))
-                <form method="GET" action="{{ route('AItranslation', ['questionTranslationId' => $questionTranslation->id]) }}" class="flex flex-wrap items-center gap-3 mb-2">
+                <form method="POST" action="{{ route('AItranslation', ['questionTranslationId' => $questionTranslation->id]) }}" class="flex flex-wrap items-center gap-3 mb-2">
+                    @csrf
                     <x-ai-model-picker feature="translation" name="translation_choice" label-class="text-gray-100" />
                     <x-ai-model-picker feature="critique" name="critique_choice" label-class="text-gray-100" />
                     <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-black font-bold py-2 px-4 rounded-full focus:outline-none">

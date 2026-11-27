@@ -86,7 +86,7 @@ test('a final translation is read-only through Livewire too', function () {
 test('the AI translation is refused on a final translation and the editor says read-only', function () {
     $this->actingAs($this->leader)->post($this->finalise);
 
-    $this->get(route('AItranslation', $this->qt->id))->assertRedirect(route('question-translation.editor', $this->qt->id))
+    $this->post(route('AItranslation', $this->qt->id))->assertRedirect(route('question-translation.editor', $this->qt->id))
         ->assertSessionHas('error');
     $this->get(route('question-translation.editor', $this->qt->id))->assertOk()->assertSee('final, read-only');
 });

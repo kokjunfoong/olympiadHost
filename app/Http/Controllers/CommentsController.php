@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiException;
 use App\Ai\Exceptions\ModelNotApproved;
+use App\Ai\Limits\FeatureLimits;
 use App\Ai\ModelAllowlist;
 use App\Ai\Prompts;
 use Illuminate\Support\Facades\Log;
@@ -18,14 +19,14 @@ use Illuminate\Support\Facades\Auth;
 class CommentsController extends Controller
 {
 
-    public function __construct(protected AiClient $ai, protected ModelAllowlist $allowlist)
+    public function __construct(protected AiClient $ai, protected ModelAllowlist $allowlist, protected FeatureLimits $limits)
     {
     }
 
     public function categorize(Request $request, $questionId)
     {
             try {
-                $choice = $this->allowlist->resolve('comment_grouping', $request->query('choice'));
+                $choice = $this->allowlist->resolve('comment_grouping', $request->input('choice'));
             } catch (ModelNotApproved $e) {
                 return redirect()->route('comment.show', ['question' => $questionId])->with('error', $e->getMessage());
             }
@@ -45,6 +46,9 @@ class CommentsController extends Controller
             if (! $this->ai->available('comment_grouping')) {
                 return redirect()->route('comment.show', ['question' => $questionId])
                     ->with('error', 'AI comment grouping is not enabled.');
+            }
+            if ($refusal = $this->limits->refusal($request->user(), 'comment_grouping')) {
+                return redirect()->route('comment.show', ['question' => $questionId])->with('error', $refusal);
             }
 
             try {
