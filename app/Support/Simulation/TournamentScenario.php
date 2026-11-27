@@ -17,6 +17,8 @@ use App\Livewire\TranslationQuestionList;
 use App\Models\AnswerReading;
 use App\Models\Delegation;
 use App\Models\Mark;
+use App\Models\MarkModeration;
+use App\Models\MarkModerationEvent;
 use App\Models\Option;
 use App\Models\Poll;
 use App\Models\Question;
@@ -26,6 +28,7 @@ use App\Models\Student;
 use App\Models\Submission;
 use App\Models\Translation;
 use App\Models\User;
+use App\Models\Vote;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 
@@ -67,8 +70,11 @@ final class TournamentScenario
     /** @var array<int,array<int,float>> student id => question id => expected mark */
     public array $expectedMarks = [];
 
-    /** @var array<int,array<int,int>> option id => expected voter count */
+    /** @var array<int,int> option id => expected number of delegations voting for it */
     public array $expectedVotes = [];
+
+    /** @var array<int,array<int,int>> poll id => delegation id => option id the delegation voted for */
+    private array $ballots = [];
 
     /** @var list<string> things a real tournament needs that the app does not do */
     public array $observations = [];
@@ -101,7 +107,7 @@ final class TournamentScenario
 
     public function run(): self
     {
-        foreach (['setup', 'content', 'delegationsAndPeople', 'comments', 'polls', 'translations', 'submissions', 'grading', 'answerReading', 'results'] as $phase) {
+        foreach (['setup', 'content', 'delegationsAndPeople', 'comments', 'polls', 'translations', 'finalTranslations', 'submissions', 'grading', 'answerReading', 'markLocking', 'results'] as $phase) {
             if ($phase !== 'answerReading' || $this->ocr) {
                 $this->$phase();
             }
@@ -240,26 +246,31 @@ final class TournamentScenario
         $c->send('leader reads poll results', $lead0, 'GET', '/voting/'.Poll::where('title', 'Exam venue')->value('id'));
 
         $before = $this->expectedVotes;
-        $this->vote('leader votes twice for another venue', $lead0, $venue[1], expectError: 'already voted');
-        $this->vote('leader votes twice for the same venue', $lead0, $venue[0], expectError: 'already voted');
+        $this->vote('leader moves the delegation vote to another venue', $lead0, $venue[1]);
+        $this->vote('leader votes twice for the same venue', $lead0, $venue[1], expectError: 'already voted');
+        $this->vote('leader moves the delegation vote back', $lead0, $venue[0]);
+        $this->must($before === $this->expectedVotes, 'moving a vote and back changed the tally');
         foreach (['Old', 'Next'] as $title) {
             $this->vote("vote on $title poll is refused", $lead0, $this->optionsOf($title)[0], expectError: 'not open');
         }
         $c->send('observer cannot vote', $this->observer, 'POST', "/vote/{$venue[0]->id}", expect: 403);
         $c->send('observer cannot unvote', $this->observer, 'POST', "/unvote/{$venue[0]->id}", expect: 403);
+        $this->vote('host has no vote', $this->host, $venue[0], expectError: 'no vote');
+        $this->vote('admin has no vote', $this->admin, $venue[0], expectError: 'no vote');
         $this->must($before === $this->expectedVotes, 'refused votes changed the tally');
 
         $last = $this->delegations[$this->countries - 1];
         $c->send('leader withdraws a vote', $last['leader'], 'POST', "/unvote/{$language[($this->countries - 1) % 2]->id}", expect: 302);
-        $this->expectedVotes[$language[($this->countries - 1) % 2]->id]--;
+        unset($this->ballots[$language[0]->poll_id][$last['model']->id]);
+        $this->tally();
         $this->vote('leader re-votes the other way', $last['leader'], $language[$this->countries % 2 === 0 ? 0 : 1]);
 
         $examiner = $this->delegations[0]['examiner'];
-        $c->send('examiner of a voted delegation votes too', $examiner, 'POST', "/vote/{$language[1]->id}", expect: 302);
-        if (session('success')) {
-            $this->expectedVotes[$language[1]->id]++;
-            $this->observations[] = 'Voting is per user, not per delegation: a second member of an already-voted delegation can also vote.';
-        }
+        $this->vote('examiner of a voted delegation changes the delegation vote', $examiner, $language[1]);
+        $this->must(Vote::where('poll_id', $language[0]->poll_id)->where('delegation_id', $this->delegations[0]['model']->id)->count() === 1, 'a second member added a second vote for the delegation');
+        $this->must(Vote::where('poll_id', $language[0]->poll_id)->count() === $this->countries, 'language poll has more votes than delegations');
+        $this->vote('examiner repeating the delegation vote is refused', $examiner, $language[1], expectError: 'already voted');
+        $this->vote('leader changes it back', $lead0, $language[0]);
 
         foreach ([$venue, $language] as $opts) {
             foreach ($opts as $o) {
@@ -348,6 +359,76 @@ final class TournamentScenario
         $c->send('observer cannot edit a translation', $this->observer, 'PUT', "/translation/{$qt->id}", ['content' => 'x'], expect: 403);
         $this->c->livewire('observer cannot delete a translation row', $this->observer, TranslationQuestionList::class, ['translation' => $t, 'section' => $this->sections[1]], fn ($x) => $x->call('deleteTranslation', $this->questions[1][1]->id), expect: 403);
         $c->send('host reads any draft', $this->host, 'GET', "/translations/{$t->id}/section");
+    }
+
+    /**
+     * A delegation marks a section final: read-only for everyone but the host or its leader, who can reopen it.
+     * Refused attempts (edits through HTTP and Livewire, other delegations, examiners reopening) must change nothing.
+     */
+    public function finalTranslations(): void
+    {
+        $c = $this->c;
+        $s1 = $this->sections[1];
+        $q1 = $this->questions[1][1];
+
+        foreach ($this->delegations as $di => $d) {
+            $tid = $d['translation']->id;
+            $other = $this->delegations[($di + 1) % $this->countries];
+            $qt = QuestionTranslation::where('translation_id', $tid)->where('question_id', $q1->id)->firstOrFail();
+            $before = $qt->content;
+
+            $c->send("{$other['code']} cannot finalise {$d['code']} translation", $other['leader'], 'POST', "/translations/$tid/sections/{$s1->id}/finalise", expect: 403);
+            $c->send('observer cannot finalise a translation', $this->observer, 'POST', "/translations/$tid/sections/{$s1->id}/finalise", expect: 403);
+            $this->must(! $d['translation']->isFinal($s1->id), 'a refused finalise made the translation final');
+
+            $who = $di % 2 === 0 ? $d['leader'] : $d['examiner'];
+            $c->send("{$d['code']} marks section 1 final", $who, 'POST', "/translations/$tid/sections/{$s1->id}/finalise", expect: 302);
+            $this->must($d['translation']->isFinal($s1->id), "{$d['code']} section 1 is not final");
+
+            foreach ([$d['leader'], $d['examiner'], $this->host] as $user) {
+                $c->send("{$user->name} cannot edit a final translation", $user, 'PUT', "/translation/{$qt->id}", ['content' => 'late edit'], expect: 403);
+            }
+            $this->c->livewire("{$d['code']} cannot add a row to a final section", $d['leader'], TranslationQuestionList::class, ['translation' => $d['translation'], 'section' => $s1], fn ($t) => $t->call('createTranslation', $q1->id), expect: 403);
+            $this->c->livewire("{$d['code']} cannot delete a row of a final section", $d['leader'], TranslationQuestionList::class, ['translation' => $d['translation'], 'section' => $s1], fn ($t) => $t->call('deleteTranslation', $q1->id), expect: 403);
+            $c->send("{$d['code']} cannot ask AI on a final translation", $d['leader'], 'GET', "/translation/ai/{$qt->id}", expect: 302);
+            $this->must(session('error') !== null && str_contains(session('error'), 'final'), 'AI on a final translation was not refused');
+            $c->send("{$d['code']} examiner cannot reopen", $d['examiner'], 'POST', "/translations/$tid/sections/{$s1->id}/reopen", expect: 403);
+            $c->send("{$other['code']} leader cannot reopen {$d['code']}", $other['leader'], 'POST', "/translations/$tid/sections/{$s1->id}/reopen", expect: 403);
+            $this->must($qt->fresh()->content === $before && $d['translation']->isFinal($s1->id), "{$d['code']} final translation changed despite refusals");
+
+            if ($this->sectionCount > 1) {
+                $s2 = $this->sections[2];
+                $qt2 = QuestionTranslation::where('translation_id', $tid)->where('question_id', $this->questions[2][1]->id)->firstOrFail();
+                $c->send("{$d['code']} still edits a draft section", $d['leader'], 'PUT', "/translation/{$qt2->id}", ['content' => $qt2->content], expect: 302);
+            }
+
+            $r = $c->send("{$d['code']} downloads the final section pdf", $d['examiner'], 'GET', "/downloads/translations/$tid/sections/{$s1->id}");
+            $this->must(str_contains((string) $r->headers->get('content-disposition'), '-final.pdf'), 'the final section pdf is not marked final');
+            if ($this->sectionCount > 1) {
+                $r = $c->send("{$d['code']} downloads a draft section pdf", $d['examiner'], 'GET', "/downloads/translations/$tid/sections/{$this->sections[2]->id}");
+                $this->must(! str_contains((string) $r->headers->get('content-disposition'), '-final'), 'a draft section pdf is marked final');
+            }
+            $this->must(QuestionTranslation::where('translation_id', $tid)->whereHas('question', fn ($q) => $q->where('section_id', $s1->id))->whereNull('file_path')->doesntExist(), "{$d['code']} final section has a question without its final pdf");
+        }
+
+        $html = $this->c->send('host sees which delegations finalised', $this->host, 'GET', '/dashboard')->getContent();
+        $this->must(substr_count($html, 'data-final="1"') === $this->countries, 'the dashboard does not show every delegation with one final section');
+        $c->send('leader does not see the finalisation table', $this->delegations[0]['leader'], 'GET', '/dashboard');
+
+        $first = $this->delegations[0];
+        $tid = $first['translation']->id;
+        $c->send('leader reopens section 1', $first['leader'], 'POST', "/translations/$tid/sections/{$s1->id}/reopen", expect: 302);
+        $qt = QuestionTranslation::where('translation_id', $tid)->where('question_id', $q1->id)->firstOrFail();
+        $this->must(! $first['translation']->isFinal($s1->id) && $qt->fresh()->file_path === null, 'reopening left the translation final or its final pdf');
+        $c->send('examiner edits after the leader reopened', $first['examiner'], 'PUT', "/translation/{$qt->id}", ['content' => $qt->content], expect: 302);
+        $c->send('host reopens another delegation', $this->host, 'POST', '/translations/'.$this->delegations[1]['translation']->id."/sections/{$s1->id}/reopen", expect: 302);
+
+        foreach ($this->delegations as $di => $d) {
+            $c->send("{$d['code']} marks every section final", $d['leader'], 'POST', "/translations/{$d['translation']->id}/finalise", expect: 302);
+            $this->must($d['translation']->fresh()->isFinalOlympiad(), "{$d['code']} is not final in every section");
+        }
+        $html = $this->c->send('host sees every delegation fully final', $this->host, 'GET', '/dashboard')->getContent();
+        $this->must(substr_count($html, '(final)') === $this->countries, 'the dashboard does not mark every delegation final');
     }
 
     public function submissions(): void
@@ -494,6 +575,81 @@ final class TournamentScenario
         $this->must(AnswerReading::count() === 1, 'answer reading audit rows: '.AnswerReading::count());
     }
 
+    /**
+     * Marks go open -> submitted -> moderated. Examiners are locked out from submission on, the host from moderation on,
+     * until the host unlocks with a reason; tampered values and every refusal must leave the marks untouched.
+     */
+    public function markLocking(): void
+    {
+        $c = $this->c;
+        $section = $this->sections[1];
+        $capped = $this->questions[1][2] ?? $this->questions[1][1];
+        $snapshot = fn () => Mark::orderBy('id')->get(['student_id', 'question_id', 'marks'])->toArray();
+
+        $c->send('host caps a question at 10 marks', $this->host, 'PUT', "/questions/{$capped->id}/update-title", ['title' => $capped->title, 'max_marks' => 10], expect: 302);
+
+        foreach ($this->delegations as $di => $d) {
+            $did = $d['model']->id;
+            $other = $this->delegations[($di + 1) % $this->countries];
+            $student = $d['students'][0];
+            $spare = $d['students'][count($d['students']) - 1];
+            $save = fn (string $step, User $user, array $marks, int $expect = 302, ?int $studentId = null) => $c->send($step, $user, 'POST', "/moderation/$did/{$section->id}/save", ['students' => [$studentId ?? $student->id], 'marks' => [$studentId ?? $student->id => $marks]], expect: $expect, allowErrors: true);
+
+            $before = $snapshot();
+            foreach ([['above the maximum', 11], ['negative', -1], ['not a half point', 2.25], ['absurdly large', 100000]] as [$label, $value]) {
+                $save("{$d['code']} examiner tampers: $label", $d['examiner'], [$capped->id => $value]);
+                $this->must(session('errors') !== null && session('errors')->any(), "{$d['code']} tampered mark ($label) was not rejected");
+            }
+            $this->must($snapshot() === $before, "{$d['code']} tampered marks changed the database");
+            $save("{$d['code']} examiner enters the maximum", $d['examiner'], [$capped->id => 10]);
+            $this->expectedMarks[$student->id][$capped->id] = 10.0;
+            $this->must(abs((float) Mark::where(['student_id' => $student->id, 'question_id' => $capped->id])->value('marks') - 10.0) < 0.001, 'the maximum mark was not stored');
+
+            $c->send("{$other['code']} examiner cannot submit {$d['code']} marks", $other['examiner'], 'POST', "/moderation/$did/{$section->id}/submit", expect: 403);
+            $c->send("{$d['code']} observer cannot submit marks", $this->observer, 'POST', "/moderation/$did/{$section->id}/submit", expect: 403);
+            $c->send("{$d['code']} examiner cannot finalise before submitting", $d['examiner'], 'POST', "/moderation/$did/{$section->id}/moderate", expect: 403);
+            $c->send("host cannot finalise {$d['code']} before submission", $this->host, 'POST', "/moderation/$did/{$section->id}/moderate", expect: 302);
+            $this->must(session('error') !== null && MarkModeration::stateOf($did, $section->id) === 'open', 'finalising open marks was not refused');
+
+            $c->send("{$d['code']} examiner submits section 1 for moderation", $d['examiner'], 'POST', "/moderation/$did/{$section->id}/submit", expect: 302);
+            $this->must(MarkModeration::stateOf($did, $section->id) === 'submitted', 'marks are not submitted');
+
+            $before = $snapshot();
+            $save("{$d['code']} examiner cannot change submitted marks", $d['examiner'], [$capped->id => 1], 403);
+            $save("{$d['code']} leader cannot change submitted marks", $d['leader'], [$capped->id => 1], 403);
+            $c->send("{$d['code']} examiner cannot read a sheet of locked marks", $d['examiner'], 'POST', "/moderation/$did/{$section->id}/read/".Submission::where(['student_id' => $student->id, 'section_id' => $section->id])->value('id'), expect: 302);
+            $this->must(str_contains((string) session('error'), 'closed'), 'sheet reading of locked marks was not refused');
+            $c->send("{$d['code']} examiner cannot unlock", $d['examiner'], 'POST', "/moderation/$did/{$section->id}/unlock", ['reason' => 'let me edit'], expect: 403);
+            $this->must($snapshot() === $before, "{$d['code']} locked marks changed");
+
+            $save("host adjusts a submitted mark of {$spare->serialNo}", $this->host, [$this->questions[1][1]->id => 0.5], 302, $spare->id);
+            $this->expectedMarks[$spare->id][$this->questions[1][1]->id] = 0.5;
+
+            $c->send("{$d['code']} leader cannot finalise", $d['leader'], 'POST', "/moderation/$did/{$section->id}/moderate", expect: 403);
+            $c->send("host finalises {$d['code']} section 1", $this->host, 'POST', "/moderation/$did/{$section->id}/moderate", expect: 302);
+            $this->must(MarkModeration::stateOf($did, $section->id) === 'moderated', 'marks are not moderated');
+
+            $before = $snapshot();
+            $save("{$d['code']} examiner cannot change moderated marks", $d['examiner'], [$capped->id => 1], 403);
+            $save("host cannot change moderated marks either", $this->host, [$capped->id => 1], 403);
+            $c->send("{$d['code']} examiner cannot resubmit", $d['examiner'], 'POST', "/moderation/$did/{$section->id}/submit", expect: 302);
+            $this->must(session('error') !== null && $snapshot() === $before, 'resubmitting moderated marks was not refused');
+            $page = $c->send("{$d['code']} examiner sees the lock", $d['examiner'], 'GET', "/moderation/$did/{$section->id}")->getContent();
+            $this->must(str_contains($page, 'Status: Moderated') && ! str_contains($page, 'Save Marks'), 'the locked page still offers saving');
+
+            $c->send("host unlocks {$d['code']} without a reason", $this->host, 'POST', "/moderation/$did/{$section->id}/unlock", [], expect: 302, allowErrors: true);
+            $this->must(MarkModeration::stateOf($did, $section->id) === 'moderated', 'unlocking without a reason worked');
+            $c->send("host unlocks {$d['code']} with a reason", $this->host, 'POST', "/moderation/$did/{$section->id}/unlock", ['reason' => 'a mark was misread'], expect: 302);
+            $save("{$d['code']} examiner corrects after the unlock", $d['examiner'], [$capped->id => 9.5]);
+            $this->expectedMarks[$student->id][$capped->id] = 9.5;
+            $c->send("{$d['code']} examiner submits again", $d['examiner'], 'POST', "/moderation/$did/{$section->id}/submit", expect: 302);
+            $c->send("host finalises {$d['code']} again", $this->host, 'POST', "/moderation/$did/{$section->id}/moderate", expect: 302);
+
+            $events = MarkModerationEvent::where('delegation_id', $did)->orderBy('id')->get();
+            $this->must($events->pluck('to_state')->all() === ['submitted', 'moderated', 'open', 'submitted', 'moderated'] && $events[2]->reason === 'a mark was misread', "{$d['code']} moderation audit is wrong");
+        }
+    }
+
     /** Totals read back from the moderation pages must equal the independent expectation. */
     public function results(): array
     {
@@ -526,11 +682,10 @@ final class TournamentScenario
         $this->observations = array_values(array_unique(array_merge($this->observations, [
             'No results or ranking page: totals exist only per section on the moderation screen.',
             'No export of marks (CSV/PDF); only translations and questions have PDFs.',
-            'Translations have no finalise/lock state; a delegation can keep editing after its PDF is generated.',
-            'Questions have an optional max_marks, but saveMarks does not enforce it: a hand-entered mark of any size is accepted.',
-            'Marks are not locked after host moderation; an examiner can overwrite them.',
             'Examiners cannot upload submissions; only host/admin (manage-exam) can.',
             'No comment categorisation is stored; it is only shown once.',
+            'Translation finalise/reopen is not audited (only who finalised is stored); mark locking keeps a full history.',
+            'An account in several delegations votes for the lowest delegation id only; there is no way to choose.',
         ])));
 
         return $rows;
@@ -574,9 +729,30 @@ final class TournamentScenario
         $error = session('error');
         if ($expectError === null) {
             $this->must($error === null, "$step failed: $error");
-            $this->expectedVotes[$option->id] = ($this->expectedVotes[$option->id] ?? 0) + 1;
+            $this->ballots[$option->poll_id][$this->delegationOf($user)] = $option->id;
+            $this->tally();
         } else {
             $this->must($error !== null && str_contains(strtolower($error), $expectError), "$step: expected a refusal containing '$expectError', got ".var_export($error, true));
+        }
+    }
+
+    private function delegationOf(User $user): int
+    {
+        foreach ($this->delegations as $d) {
+            if (in_array($user->id, [$d['leader']?->id, $d['examiner']?->id], true)) {
+                return $d['model']->id;
+            }
+        }
+        throw new SimulationFailure("{$user->name} belongs to no delegation");
+    }
+
+    private function tally(): void
+    {
+        $this->expectedVotes = [];
+        foreach ($this->ballots as $byDelegation) {
+            foreach ($byDelegation as $optionId) {
+                $this->expectedVotes[$optionId] = ($this->expectedVotes[$optionId] ?? 0) + 1;
+            }
         }
     }
 
