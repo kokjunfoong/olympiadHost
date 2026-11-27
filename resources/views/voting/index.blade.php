@@ -26,10 +26,10 @@
                                     Title</th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Created By</th>
+                                    Created By <x-help key="voting.created_by" /></th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Closes By</th>
+                                    Closes By <x-help key="voting.closes_by" /></th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                     Actions</th>
@@ -47,7 +47,7 @@
                                         @can('manage-polls')
                                         <a href="{{ route('voting.edit', $poll) }}" style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                         onmouseover="this.style.backgroundColor='#4f46e5'"
-                                        onmouseout="this.style.backgroundColor='#6366f1'">Manage Poll</a><br><br>
+                                        onmouseout="this.style.backgroundColor='#6366f1'">Manage Poll</a> <x-help key="voting.manage_poll" /><br><br>
 
 
                                         <a href="{{ route('voting.destroy', $poll) }}"
@@ -55,7 +55,7 @@
                                             onmouseover="this.style.backgroundColor='#d32f2f'"
                                             onmouseout="this.style.backgroundColor='#f44336'">
                                             Delete Poll
-                                        </a><br><br>
+                                        </a> <x-help key="voting.delete_poll" /><br><br>
 
                                         <form id="delete-poll-{{ $poll->id }}" action="{{ route('voting.destroy', $poll) }}" method="POST" style="display: none;">
                                             @csrf
@@ -65,7 +65,7 @@
 
                                     <a href="{{ route('voting.show', $poll) }}" style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                     onmouseover="this.style.backgroundColor='#4f46e5'"
-                                    onmouseout="this.style.backgroundColor='#6366f1'">View Poll</a>
+                                    onmouseout="this.style.backgroundColor='#6366f1'">View Poll</a> <x-help key="voting.view_poll" />
 
 
 
@@ -97,10 +97,10 @@
                                     Title</th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Created By</th>
+                                    Created By <x-help key="voting.created_by" /></th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Closes By</th>
+                                    Closes By <x-help key="voting.closes_by" /></th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                     Actions</th>
@@ -119,7 +119,7 @@
 
                                         <a href="{{ route('voting.edit', $poll) }}" style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                         onmouseover="this.style.backgroundColor='#4f46e5'"
-                                        onmouseout="this.style.backgroundColor='#6366f1'">Manage Poll</a><br><br>
+                                        onmouseout="this.style.backgroundColor='#6366f1'">Manage Poll</a> <x-help key="voting.manage_poll" /><br><br>
 
 
                                         <a href="{{ route('voting.destroy', $poll) }}"
@@ -128,12 +128,12 @@
                                             onmouseover="this.style.backgroundColor='#d32f2f'"
                                             onmouseout="this.style.backgroundColor='#f44336'">
                                             Delete Poll
-                                        </a><br><br>
+                                        </a> <x-help key="voting.delete_poll" /><br><br>
                                         @endcan
                                         <a href="{{ route('voting.show', $poll) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                         onmouseover="this.style.backgroundColor='#4f46e5'"
-                                        onmouseout="this.style.backgroundColor='#6366f1'">View Poll</a><br>
+                                        onmouseout="this.style.backgroundColor='#6366f1'">View Poll</a> <x-help key="voting.view_poll" /><br>
 
                                         <form id="delete-poll-{{ $poll->id }}"
                                             action="{{ route('voting.destroy', $poll) }}" method="POST"
@@ -162,10 +162,10 @@
                                     Title</th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Created By</th>
+                                    Created By <x-help key="voting.created_by" /></th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Closes By</th>
+                                    Closes By <x-help key="voting.closes_by" /></th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                     Actions</th>
@@ -184,14 +184,14 @@
                                         <a href="{{ route('voting.edit', $poll) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                         onmouseover="this.style.backgroundColor='#4f46e5'"
-                                        onmouseout="this.style.backgroundColor='#6366f1'">Manage Poll</a><br><br>
+                                        onmouseout="this.style.backgroundColor='#6366f1'">Manage Poll</a> <x-help key="voting.manage_poll" /><br><br>
 
                                         <a href="{{ route('voting.destroy', $poll) }}"
                                             onclick="event.preventDefault(); document.getElementById('delete-poll-{{ $poll->id }}').submit();" style="background-color: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                             onmouseover="this.style.backgroundColor='#d32f2f'"
                                             onmouseout="this.style.backgroundColor='#f44336'">
                                             Delete Poll
-                                        </a><br><br>
+                                        </a> <x-help key="voting.delete_poll" /><br><br>
 
                                         <form id="delete-poll-{{ $poll->id }}"
                                             action="{{ route('voting.destroy', $poll) }}" method="POST"
@@ -204,7 +204,7 @@
                                         <a href="{{ route('voting.show', $poll) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                         onmouseover="this.style.backgroundColor='#4f46e5'"
-                                        onmouseout="this.style.backgroundColor='#6366f1'">View Poll</a>
+                                        onmouseout="this.style.backgroundColor='#6366f1'">View Poll</a> <x-help key="voting.view_poll" />
                                     </td>
                                 </tr>
                             @endforeach
@@ -218,7 +218,7 @@
                 <div class="mt-4">
                     <a href="{{ route('createPoll') }}"
                         class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg">Create New
-                        Poll</a>
+                        Poll</a> <x-help key="voting.create_poll" />
                 </div>
             @endcan
         </div>

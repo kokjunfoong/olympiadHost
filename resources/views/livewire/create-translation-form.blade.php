@@ -13,14 +13,14 @@
 
         <!-- Language field -->
         <div class="mb-4">
-            <label for="language" class="block text-gray-300 text-sm font-bold mb-2">Language</label>
+            <label for="language" class="block text-gray-300 text-sm font-bold mb-2">Language</label> <x-help key="translation.new_language" />
             <input type="text" wire:model.defer="language" id="language"
                 class="form-input bg-white text-black rounded-md shadow-sm mt-1 w-full" required />
         </div>
 
         <!-- Delegation field -->
         <div class="mb-4">
-            <label for="delegation" class="block text-gray-300 text-sm font-bold mb-2">Delegation</label>
+            <label for="delegation" class="block text-gray-300 text-sm font-bold mb-2">Delegation</label> <x-help key="translation.new_delegation" />
             <select wire:model.defer="delegationId" id="delegation"
                 class="form-select bg-gray-700 text-gray-300 rounded-md shadow-sm mt-1 w-full" required>
                 <option value="">Select Delegation</option>

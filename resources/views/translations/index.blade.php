@@ -20,7 +20,7 @@
                             <tr>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Delegation Name</th>
+                                    Delegation Name <x-help key="translation.delegation" /></th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                     Language</th>
@@ -40,7 +40,7 @@
                                         <!-- Buttons for actions -->
                                         <a href="{{ route('translation.sections', ['translationId' => $translation->id]) }}"
                                             class="bg-blue-500 hover:bg-blue-600 text-black font-semibold py-2 px-4 rounded-lg">View
-                                            Sections</a>
+                                            Sections</a> <x-help key="translation.view_sections" />
                                         @if (Auth::user()->can('manage-exam') && \Illuminate\Support\Facades\Route::has('translations.destroy'))
                                             <form action="{{ route('translations.destroy', ['translation' => $translation->id]) }}"
                                                 method="POST">
@@ -68,7 +68,7 @@
                 <div class="mt-6">
                     <a href="{{ route('translation.create') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Create New
-                        Translation</a>
+                        Translation</a> <x-help key="translation.create_translation" />
                 </div>
             @endcan
 

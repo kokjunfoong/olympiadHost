@@ -72,7 +72,7 @@ new #[Layout('layouts.guest')] class extends Component
 
     @if (filled(config('olym.request_email')))
         <div id="request-test-account" class="mt-6 p-4 text-sm text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-900 rounded-md">
-            <h2 class="font-semibold">{{ __('Request Test Account') }}</h2>
+            <h2 class="font-semibold">{{ __('Request Test Account') }} <x-help key="login.request_test_account" /></h2>
             <p class="mt-1">
                 {{ __('Email :email with the country (for example USA) and the permissions you want from the list below. You get a temporary account for a new test delegation, valid for :days days.', ['email' => config('olym.request_email'), 'days' => config('olym.provision.ttl_days')]) }}
             </p>

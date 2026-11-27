@@ -40,7 +40,7 @@
                 <!-- Buttons for actions -->
                 <button class="text-indigo-600 hover:text-indigo-900" onclick="redirectToSection({{ $section->id }})">
     View Questions
-</button>
+</button> <x-help key="comments.view_questions" />
             </td>
         </tr>
     @empty

@@ -24,12 +24,12 @@
                     <td style="padding: 8px;">{{ $submission->student->serialNo }}</td>
                     <td style="padding: 8px;">{{ $submission->updated_at->format('Y-m-d') }}</td>
                     <td style="padding: 8px;">
-                        <a href="{{ route('submissions.download', $submission->id) }}" class="btn btn-primary">Download PDF</a>
+                        <a href="{{ route('submissions.download', $submission->id) }}" class="btn btn-primary">Download PDF</a> <x-help key="submissions.download" />
                         @can('manage-exam')
                         <form action="{{ route('submissions.destroy', $submission->id) }}" method="POST" style="display:inline;">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="btn btn-danger">Delete</button>
+                            <button type="submit" class="btn btn-danger">Delete</button> <x-help key="submissions.delete" />
                         </form>
                         @endcan
                     </td>
@@ -41,6 +41,6 @@
 
     <!-- Upload PDF button -->
     <div class="mt-4 text-gray-800 dark:text-gray-200">
-        <a href="{{ route('submissions.upload') }}" class="btn btn-success">Upload Exam Paper</a>
+        <a href="{{ route('submissions.upload') }}" class="btn btn-success">Upload Exam Paper</a> <x-help key="submissions.upload" />
     </div>
 </x-app-layout>

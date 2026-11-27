@@ -12,12 +12,12 @@
                 <input type="hidden" name="content" value="{{$newTranslation}}">
                 <button type="submit" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded">
                     Accept Changes
-                </button>
+                </button> <x-help key="translation.accept_changes" />
             </form>
             <a href="{{ route('question-translation.editor', ['questionTranslation' => $questionTranslation->id]) }}"
                 class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded">
                 Reject Changes
-            </a>
+            </a> <x-help key="translation.reject_changes" />
         </div>
     </x-slot>
 
@@ -36,7 +36,7 @@
 
             <!-- Comparisons and Suggestions -->
             <div class="bg-gray-800 p-4 rounded-lg shadow-md mt-6">
-                <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-2">Comparisons & Suggestions</h3>
+                <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-2">Comparisons & Suggestions <x-help key="translation.critique" /></h3>
                 <div class="bg-black text-white p-2 rounded" style="white-space: pre-wrap;">
                     {!! nl2br(e($comparisons)) !!}
                 </div>

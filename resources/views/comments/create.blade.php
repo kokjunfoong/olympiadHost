@@ -12,7 +12,7 @@
             @csrf
 
             <div class="mb-4">
-                <label for="content" class="block text-gray-700 text-sm font-bold mb-2">Content</label>
+                <label for="content" class="block text-gray-700 text-sm font-bold mb-2">Content</label> <x-help key="comments.comment_text" />
                 <textarea name="content" id="content" class="form-textarea w-full @error('content') border-red-500 @enderror"
                     rows="5" required>{{ old('content') }}</textarea>
                 @error('content')

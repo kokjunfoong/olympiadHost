@@ -25,7 +25,7 @@
                 <tbody>
                     @forelse ($grants as $grant)
                         <tr>
-                            <td class="px-4 py-2">{{ $grant->name }}@if ($grant->kind === 'permission') (permission)@endif</td>
+                            <td class="px-4 py-2">{{ $grant->name }}@if ($grant->kind === 'permission') (permission) <x-help key="users.permission_grant" />@endif</td>
                             <td class="px-4 py-2">{{ $grant->team_id == \App\Support\Permissions::GLOBAL_TEAM ? 'All delegations' : ($delegations[$grant->team_id]->code ?? '#' . $grant->team_id) }}</td>
                             <td class="px-4 py-2">
                                 @if ($grant->kind === 'role')
@@ -34,7 +34,7 @@
                                         @method('DELETE')
                                         <input type="hidden" name="role" value="{{ $grant->name }}">
                                         <input type="hidden" name="team_id" value="{{ $grant->team_id }}">
-                                        <button type="submit" class="text-red-600 hover:text-red-900">Remove</button>
+                                        <button type="submit" class="text-red-600 hover:text-red-900">Remove</button> <x-help key="users.remove_grant" />
                                     </form>
                                 @endif
                             </td>
@@ -48,7 +48,7 @@
             <form action="{{ route('users.grants.store', $user) }}" method="POST" class="flex gap-4 items-end">
                 @csrf
                 <div>
-                    <label for="role" class="block text-gray-700 text-sm font-bold mb-2">Role</label>
+                    <label for="role" class="block text-gray-700 text-sm font-bold mb-2">Role</label> <x-help key="users.grants_role" />
                     <select name="role" id="role" class="form-select rounded-md shadow-sm">
                         @foreach ($bundles as $name => $perms)
                             <option value="{{ $name }}">{{ $name }} ({{ implode(', ', $perms) }})</option>
@@ -56,7 +56,7 @@
                     </select>
                 </div>
                 <div>
-                    <label for="delegation_id" class="block text-gray-700 text-sm font-bold mb-2">Delegation</label>
+                    <label for="delegation_id" class="block text-gray-700 text-sm font-bold mb-2">Delegation</label> <x-help key="users.grants_delegation" />
                     <select name="delegation_id" id="delegation_id" class="form-select rounded-md shadow-sm">
                         <option value="">All delegations</option>
                         @foreach ($delegations as $delegation)
@@ -64,7 +64,7 @@
                         @endforeach
                     </select>
                 </div>
-                <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Add grant</button>
+                <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Add grant</button> <x-help key="users.add_grant" />
             </form>
         </div>
     </div>

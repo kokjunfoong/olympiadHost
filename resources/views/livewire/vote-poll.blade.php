@@ -24,7 +24,7 @@
                         <thead>
                             <tr class="text-center bg-gray-100">
                                 <th class="border">Option</th>
-                                <th class="border">Votes</th>
+                                <th class="border">Votes <x-help key="voting.votes" /></th>
                                 <th class="border">Action</th>
                             </tr>
                         </thead>
@@ -42,14 +42,14 @@
                                         @if (!$pollOpen)
                                             <span class="text-gray-500">{{ $option->hasVoted($userId) ? 'Your vote' : 'Voting closed' }}</span>
                                         @elseif (Auth::user()->cannot('vote'))
-                                            <span class="text-gray-500">Read only</span>
+                                            <span class="text-gray-500">Read only</span> <x-help key="voting.read_only" />
                                         @elseif ($option->hasVoted($userId))
                                             <form action="{{ route('unvote', $option->id) }}" method="POST">
                                                 @csrf
                                                 <button type="submit"
                                                     class="bg-red-500 hover:bg-red-600 text-black font-bold py-2 px-4 rounded">
                                                     Unvote
-                                                </button>
+                                                </button> <x-help key="voting.unvote" />
                                             </form>
                                         @elseif (!$hasVotedInPoll)
                                             <form action="{{ route('vote', $option->id) }}" method="POST">
@@ -57,7 +57,7 @@
                                                 <button type="submit"
                                                     class="bg-blue-500 hover:bg-blue-600 text-black font-bold py-2 px-4 rounded">
                                                     Vote
-                                                </button>
+                                                </button> <x-help key="voting.vote" />
                                             </form>
                                         @endif
                                     </td>

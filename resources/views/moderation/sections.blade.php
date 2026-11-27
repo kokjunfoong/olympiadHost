@@ -20,7 +20,7 @@
                             <tr>
                                 <td class="border px-4 py-2">{{ $section->title }}</td>
                                 <td class="border px-4 py-2">
-                                    <a href="{{ route('moderation.show', ['delegation_id' => $delegation->id, 'section_id' => $section->id]) }}" class="btn btn-primary">View</a>
+                                    <a href="{{ route('moderation.show', ['delegation_id' => $delegation->id, 'section_id' => $section->id]) }}" class="btn btn-primary">View</a> <x-help key="moderation.sections" />
                                 </td>
                             </tr>
                         @endforeach

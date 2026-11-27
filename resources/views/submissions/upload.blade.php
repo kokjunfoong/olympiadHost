@@ -37,7 +37,7 @@
                 </div>
 
                 <div class="mb-4">
-                    <label for="file" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">PDF File</label>
+                    <label for="file" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">PDF File</label> <x-help key="submissions.pdf_file" />
                     <input id="file" type="file" name="file" class="form-input w-full @error('file') border-red-500 @enderror" accept=".pdf" required>
                     @error('file')
                         <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>

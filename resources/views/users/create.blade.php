@@ -34,20 +34,20 @@
                             required />
                     </div>
                     <div class="mb-4">
-                        <label for="password" class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                        <label for="password" class="block text-gray-700 text-sm font-bold mb-2">Password</label> <x-help key="users.password" />
                         <input type="password" name="password" id="password"
                             class="form-control rounded-md shadow-sm mt-1 w-full" required />
                     </div>
 
                     <div class="mb-4">
-                        <label for="team" class="block text-gray-700 text-sm font-bold mb-2">Delegation</label>
+                        <label for="team" class="block text-gray-700 text-sm font-bold mb-2">Delegation</label> <x-help key="users.delegation_field" />
                         <input type="text" name="team" id="team"
                             class="form-control rounded-md shadow-sm mt-1 w-full" value="{{ old('team') }}"
                             required />
                     </div>
 
                     <div class="mb-4">
-                        <label for="role_id" class="block text-gray-700 text-sm font-bold mb-2">Role</label>
+                        <label for="role_id" class="block text-gray-700 text-sm font-bold mb-2">Role</label> <x-help key="users.role_field" />
                         <select name="role_id" id="role_id" class="form-select rounded-md shadow-sm mt-1 w-full">
                             <option value="2">Admin</option>
                             <option value="3">Leader</option>

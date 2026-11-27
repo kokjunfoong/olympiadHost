@@ -40,7 +40,7 @@
             @if (auth()->user()->can('manage-polls') && app(\App\Ai\Contracts\AiClient::class)->available('comment_grouping'))
             <a href="{{ route('comments.categorize', ['question_id' => $question->id]) }}" class="btn btn-primary text-white">
                 Categorize Comments
-            </a>
+            </a> <x-help key="comments.categorize" />
             @endif
 
             @if ($errors->any())
@@ -78,7 +78,7 @@
             <button onclick="window.location='{{ route('comments.create', ['question_id' => $question->id]) }}'"
                 class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
                 Add New Comment
-            </button>
+            </button> <x-help key="comments.add_comment" />
             @endcan
 
         </div>

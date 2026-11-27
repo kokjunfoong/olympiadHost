@@ -27,10 +27,10 @@
                                     Name</th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Delegation</th>
+                                    Delegation <x-help key="users.team" /></th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Role</th>
+                                    Role <x-help key="users.role" /></th>
                                 <!-- New Column Headers -->
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -51,7 +51,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $user->team }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $user->role?->name ?? '-' }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <a href="{{ route('users.grants', $user) }}" class="text-blue-600 hover:text-blue-900">Grants</a>
+                                        <a href="{{ route('users.grants', $user) }}" class="text-blue-600 hover:text-blue-900">Grants</a> <x-help key="users.grants" />
                                     </td>
                                     <!-- Delete Button -->
                                     <td class="px-6 py-4 whitespace-nowrap">
@@ -60,7 +60,7 @@
                                             @method('DELETE')
                                             <button type="submit" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
                                                 Delete
-                                            </button>
+                                            </button> <x-help key="users.delete_user" />
                                         </form>
                                     </td>
                                 </tr>
@@ -70,7 +70,7 @@
                     <div class="mt-6">
                         <a href="{{ route('users.create') }}"
                             class="bg-green-500 hover:bg-green-600 text-black font-semibold py-2 px-4 rounded-lg">Create
-                            New User</a>
+                            New User</a> <x-help key="users.create_user" />
                     </div>
                 </div>
             </div>

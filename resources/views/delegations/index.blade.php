@@ -27,7 +27,7 @@
                                     Delegation</th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Code</th>
+                                    Code <x-help key="delegations.code" /></th>
                                 <!-- New Column Headers -->
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -51,7 +51,7 @@
                                             @method('DELETE')
                                             <button type="submit" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
                                                 Delete
-                                            </button>
+                                            </button> <x-help key="delegations.delete" />
                                         </form>
                                     </td>
                                 </tr>
@@ -61,7 +61,7 @@
                     <div class="mt-6">
                         <a href="{{ route('delegations.create') }}"
                             class="bg-green-500 hover:bg-green-600 text-black font-semibold py-2 px-4 rounded-lg">Create
-                            New Delegation</a>
+                            New Delegation</a> <x-help key="delegations.create" />
                     </div>
                 </div>
             </div>

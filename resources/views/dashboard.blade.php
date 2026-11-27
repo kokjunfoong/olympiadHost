@@ -48,7 +48,7 @@
                                             onmouseover="this.style.backgroundColor='#4f46e5'"
                                             onmouseout="this.style.backgroundColor='#6366f1'">
                                             View
-                                        </button>
+                                        </button> <x-help key="dashboard.view_section" />
                                         <br></br>
                                         @can('manage-exam')
                                             <form action="{{ route('sections.delete', ['section' => $section->id]) }}"
@@ -60,7 +60,7 @@
                                                     onmouseover="this.style.backgroundColor='#d32f2f'"
                                                     onmouseout="this.style.backgroundColor='#f44336'">
                                                     Delete
-                                                </button>
+                                                </button> <x-help key="dashboard.delete_section" />
                                             </form>
                                         @endcan
                                     </td>
@@ -81,7 +81,7 @@
                 <div class="mt-6">
                     <a href="{{ route('create') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Create New
-                        Section</a>
+                        Section</a> <x-help key="dashboard.create_section" />
                 </div>
             @endcan
 
@@ -90,7 +90,7 @@
                 <div class="mt-6">
                     <a href="{{ route('additions.headerEditor') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Edit
-                        Header</a>
+                        Header</a> <x-help key="dashboard.edit_header" />
                 </div>
             @endcan
 
@@ -99,7 +99,7 @@
             <div class="mt-6">
                 <a href="{{ route('additions.footerEditor') }}"
                     class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Edit
-                    Footer</a>
+                    Footer</a> <x-help key="dashboard.edit_footer" />
             </div>
             @endcan
             <br><br>
@@ -109,7 +109,7 @@
                 <div class="mt-6">
                     <a href="{{ route('students.index') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">View all
-                        students</a>
+                        students</a> <x-help key="dashboard.all_students" />
                 </div>
             @endcan
 
@@ -118,7 +118,7 @@
                 <div class="mt-6">
                     <a href="{{ route('delegations.index') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">View all
-                        delegations</a>
+                        delegations</a> <x-help key="dashboard.all_delegations" />
                 </div>
             @endcan
 
@@ -126,10 +126,10 @@
                 <div class="mt-6">
                     <a href="{{ route('users.index') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Manage
-                        Users</a>
+                        Users</a> <x-help key="dashboard.manage_users" />
                     <a href="{{ route('ai.settings') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">AI
-                        Settings</a>
+                        Settings</a> <x-help key="dashboard.ai_settings" />
                 </div>
             @endcan
         </div>

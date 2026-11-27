@@ -46,17 +46,17 @@
                     <!-- Save Translation Button -->
                     <button type="submit" class="bg-green-500 hover:bg-green-600 text-black font-bold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">
                         Save Translation
-                    </button><br>
+                    </button> <x-help key="translation.save" /><br>
                 </form>
 
                 @if (app(\App\Ai\Contracts\AiClient::class)->available('translation'))
                 <a href="{{ route('AItranslation', ['questionTranslationId' => $questionTranslation->id]) }}" class="bg-blue-500 hover:bg-blue-600 text-black font-bold py-2 px-4 rounded-full focus:outline-none">
                     Generate AI Translation
-                </a><br>
+                </a> <x-help key="translation.ai_generate" /><br>
                 @endif
                 <a href="{{ route('translationPDF', ['questionTranslationId' => $questionTranslation->id]) }}" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-full focus:outline-none">
                     Generate PDF
-                </a><br>
+                </a> <x-help key="translation.generate_pdf" /><br>
             </section>
 
             <!-- Translation Section -->

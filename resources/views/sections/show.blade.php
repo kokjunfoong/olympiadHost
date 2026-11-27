@@ -35,7 +35,7 @@
                                         <a href="{{ route('questions.editor', ['question' => $question->id]) }}"
                                             style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                             onmouseover="this.style.backgroundColor='#4f46e5'"
-                                            onmouseout="this.style.backgroundColor='#6366f1'">Edit Question</a><br><br>
+                                            onmouseout="this.style.backgroundColor='#6366f1'">Edit Question</a> <x-help key="questions.edit_question" /><br><br>
                                         <form method="POST"
                                             action="{{ route('questions.destroy', ['question' => $question->id]) }}">
                                             @csrf
@@ -43,7 +43,7 @@
                                             <button type="submit"
                                             style="background-color: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                             onmouseover="this.style.backgroundColor='#d32f2f'"
-                                            onmouseout="this.style.backgroundColor='#f44336'">Delete</button>
+                                            onmouseout="this.style.backgroundColor='#f44336'">Delete</button> <x-help key="questions.delete_question" />
                                         </form>
                                     @endcan
 
@@ -51,7 +51,7 @@
                                     <a href="{{ route('questions.editor', ['question' => $question->id]) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                             onmouseover="this.style.backgroundColor='#4f46e5'"
-                                            onmouseout="this.style.backgroundColor='#6366f1'">View Question</a><br>
+                                            onmouseout="this.style.backgroundColor='#6366f1'">View Question</a> <x-help key="questions.view_question" /><br>
                                     @endcannot
                                     </td>
                                 </tr>
@@ -69,7 +69,7 @@
             <div class="mt-6">
                 <a href="{{ route('questions.create', ['section' => $section->id]) }}"
                     class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg">Create New
-                    Question</a>
+                    Question</a> <x-help key="questions.create_question" />
             </div>
         </div>
     </div>

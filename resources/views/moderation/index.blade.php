@@ -11,7 +11,7 @@
                 <table class="table-auto w-full">
                     <thead>
                         <tr>
-                            <th class="px-4 py-2">Delegation</th>
+                            <th class="px-4 py-2">Delegation <x-help key="moderation.delegation_list" /></th>
                             <th class="px-4 py-2">Actions</th>
                         </tr>
                     </thead>

@@ -37,7 +37,7 @@
                                         <a href="{{ route('downloads.downloadUntranslatedPdf', ['sectionId' => $section->id]) }}"
                                             class="text-black hover:text-indigo-900">
                                             Download PDF
-                                        </a>
+                                        </a> <x-help key="downloads.download_pdf" />
                                     </td>
                                 </tr>
                             @empty
