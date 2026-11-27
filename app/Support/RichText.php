@@ -33,6 +33,8 @@ final class RichText
                 ->allowLinkSchemes(['http', 'https', 'mailto'])
                 ->allowMediaSchemes(['http', 'https', 'data'])
                 ->allowAttribute('class', '*')
+                // No ids from user HTML, so a comment cannot clobber an element the page scripts look up.
+                ->dropAttribute('id', '*')
                 ->forceAttribute('a', 'rel', 'noopener noreferrer')
                 // CKEditor content of a long question can exceed the 20 000 default.
                 ->withMaxInputLength(2_000_000)

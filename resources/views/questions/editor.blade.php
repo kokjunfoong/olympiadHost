@@ -63,11 +63,13 @@
                 @endcan
 
             </form><br>
+            @if (auth()->user()->isGloballyGranted('set-questions'))
             <form method="POST" action="{{ route('questions.generate-pdf', ['id' => $question->id]) }}" class="inline"
                 data-confirm="Are you sure you want to generate the PDF?">
                 @csrf
                 <button type="submit" class="btn btn-secondary text-white">Generate PDF</button>
             </form> <x-help key="questions.generate_pdf" />
+            @endif
             <script nonce="{{ Vite::cspNonce() }}">
                 ClassicEditor
                     .create(document.querySelector('#editor'), {
