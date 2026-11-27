@@ -185,7 +185,7 @@ class TranslationCompare extends Component
             return;
         }
 
-        $this->dispatch('compare-use', text: $column['text']);
+        $this->dispatch('compare-use', text: \App\Support\RichText::clean($column['text']));
         $this->notice = 'Loaded into the editor. It is not saved until you press Save Translation.';
     }
 

@@ -31,10 +31,10 @@
                 </div>
 
                 <h3 class="text-lg font-semibold text-white">Original Question</h3>
-                <textarea id="editor1" class="w-full h-40 p-2 border rounded" readonly>{!! $question->content !!}</textarea>
+                <textarea id="editor1" class="w-full h-40 p-2 border rounded" readonly>{{ \App\Support\RichText::clean($question->content) }}</textarea>
 
                 <h3 class="text-lg font-semibold text-white">Translated Question</h3>
-                <textarea name="content" id="editor2" class="w-full h-40 p-2 border rounded">{!! $questionTranslation->content !!}</textarea>
+                <textarea name="content" id="editor2" class="w-full h-40 p-2 border rounded">{{ \App\Support\RichText::clean($questionTranslation->content) }}</textarea>
 
                 @if ($isFinal)
                     <p class="text-sm text-gray-300">This translation is final. The host or your delegation leader can reopen it. <x-help key="translation.final_readonly" /></p>

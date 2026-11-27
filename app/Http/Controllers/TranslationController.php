@@ -170,7 +170,7 @@ class TranslationController extends Controller
 
         // Update the content for the selected question
         $questionTranslation->update([
-            'content' => $content,
+            'content' => \App\Support\RichText::clean($content),
         ]);
 
         return redirect()->route('question-translation.editor', [

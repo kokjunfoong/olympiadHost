@@ -40,3 +40,15 @@ test('comment html is sanitised on save and on output', function () {
         ->not->toContain('javascript:alert(3)')
         ->not->toContain('onload=alert(4)');
 });
+
+// H2: stored translation HTML must not break out of the editor's <textarea>.
+test('translation html cannot break out of the editor textarea and is sanitised on save', function () {
+    $this->qtA->update(['content' => '</textarea><script>alert(1)</script>']);
+    $html = $this->actingAs($this->host)->get(route('question-translation.editor', $this->qtA->id))->getContent();
+    expect($html)->not->toContain('</textarea><script>alert(1)</script>');
+
+    $leader = User::factory()->withoutRole()->create();
+    $leader->grantRole('translator', $this->dA);
+    $this->actingAs($leader)->put(route('translations.update', $this->qtA->id), ['content' => '<p><em>keep</em></p><img src=x onerror=alert(1)>']);
+    expect($this->qtA->fresh()->content)->toContain('<em>keep</em>')->not->toContain('onerror');
+});
