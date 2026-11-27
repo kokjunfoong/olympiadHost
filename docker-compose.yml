@@ -16,6 +16,16 @@ x-app-env: &app-env
   SESSION_DRIVER: file
   CACHE_DRIVER: file
   QUEUE_CONNECTION: sync
+  BROADCAST_CONNECTION: reverb
+  REVERB_APP_ID: ${REVERB_APP_ID:-olym}
+  REVERB_APP_KEY: ${REVERB_APP_KEY:-olym-local-key}
+  REVERB_APP_SECRET: ${REVERB_APP_SECRET:-olym-local-secret}
+  REVERB_HOST: reverb
+  REVERB_PORT: 8080
+  REVERB_SCHEME: http
+  OLYM_LIVE_HOST: ${OLYM_LIVE_HOST:-}
+  OLYM_LIVE_PORT: ${OLYM_LIVE_PORT:-${WEB_PORT:-8088}}
+  OLYM_LIVE_SCHEME: ${OLYM_LIVE_SCHEME:-http}
   OPENAI_API_KEY: ${OPENAI_API_KEY:-}
   ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
   GEMINI_API_KEY: ${GEMINI_API_KEY:-}
@@ -64,6 +74,22 @@ services:
       timeout: 3s
       retries: 120
 
+  reverb:
+    build:
+      context: .
+      target: app
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      <<: *app-env
+      REVERB_SERVER_HOST: 0.0.0.0
+      REVERB_SERVER_PORT: 8080
+    volumes:
+      - storage:/var/www/html/storage
+    command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+
   web:
     build:
       context: .
@@ -72,6 +98,8 @@ services:
     depends_on:
       app:
         condition: service_healthy
+      reverb:
+        condition: service_started
     ports:
       - "${WEB_PORT:-8088}:80"
     volumes:
