@@ -181,6 +181,9 @@ Route::get('moderation', [ModerationController::class, 'index'])->name('moderati
 Route::get('moderation/{delegation}/sections', [ModerationController::class, 'showSections'])->name('moderation.sections')->middleware('can:view,delegation');
 Route::get('moderation/{delegation_id}/{section_id}', [ModerationController::class, 'show'])->name('moderation.show')->middleware('can:view,delegation_id');
 Route::post('moderation/{delegation_id}/{section_id}/save', [ModerationController::class, 'saveMarks'])->name('moderation.saveMarks')->middleware('can:grade,delegation_id');
+Route::post('moderation/{delegation_id}/{section_id}/submit', [ModerationController::class, 'submit'])->name('moderation.submit')->middleware('can:grade,delegation_id')->whereNumber(['delegation_id', 'section_id']);
+Route::post('moderation/{delegation_id}/{section_id}/moderate', [ModerationController::class, 'moderate'])->name('moderation.moderate')->middleware('can:grade,delegation_id')->whereNumber(['delegation_id', 'section_id']);
+Route::post('moderation/{delegation_id}/{section_id}/unlock', [ModerationController::class, 'unlock'])->name('moderation.unlock')->middleware('can:grade,delegation_id')->whereNumber(['delegation_id', 'section_id']);
 Route::post('moderation/{delegation_id}/{section_id}/read/{submission}', [AnswerReadingController::class, 'read'])->name('moderation.readSheet')->middleware('can:grade,delegation_id')->whereNumber(['delegation_id', 'section_id', 'submission']);
 Route::get('moderation/{delegation_id}/{section_id}/readings/{reading}', [AnswerReadingController::class, 'review'])->name('moderation.reading')->middleware('can:grade,delegation_id')->whereNumber(['delegation_id', 'section_id', 'reading']);
 

@@ -17,6 +17,7 @@ use App\Models\AiUsageLog;
 use App\Models\AnswerReading;
 use App\Models\Delegation;
 use App\Models\Mark;
+use App\Models\MarkModeration;
 use App\Models\Section;
 use App\Models\Student;
 use App\Models\Submission;
@@ -318,3 +319,28 @@ test('max marks are editable with set-questions only', function () {
 
     $this->actingAs($fx['a']['examiner'])->put(route('questions.updateTitle', $fx['q2']), ['title' => 'Q2', 'max_marks' => 1])->assertForbidden();
 });
+
+test('locked marks close sheet reading, its review page and the save behind it', function (string $state) {
+    $fx = arFixture();
+    $fake = arTransport([arReply($fx), arReply($fx)]);
+    arRead($fx);
+    $reading = AnswerReading::sole();
+    $d = $fx['a']['delegation'];
+    $sid = $fx['a']['student']->id;
+    $host = User::factory()->create(['role_id' => 1]);
+
+    MarkModeration::create(['delegation_id' => $d->id, 'section_id' => $fx['section']->id, 'state' => $state]);
+
+    arRead($fx)->assertSessionHas('error');
+    expect($fake->calls)->toHaveCount(1);
+
+    $this->actingAs($fx['a']['examiner'])->get(route('moderation.reading', [$d->id, $fx['section']->id, $reading->id]))
+        ->assertRedirect(route('moderation.show', [$d->id, $fx['section']->id]))->assertSessionHas('error');
+    $this->post(route('moderation.saveMarks', [$d->id, $fx['section']->id]), ['students' => [$sid], 'marks' => [$sid => [$fx['q1']->id => 4]]])->assertForbidden();
+    expect(Mark::count())->toBe(0);
+
+    if ($state === 'moderated') {
+        arRead($fx, 'a', $host)->assertSessionHas('error');
+        expect($fake->calls)->toHaveCount(1);
+    }
+})->with(['submitted', 'moderated']);

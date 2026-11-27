@@ -9,8 +9,38 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-6">
                 @php
-                    $canRead = auth()->user()->can('grade', $delegation) && app(\App\Ai\Contracts\AiClient::class)->available('answer_reading');
+                    $canRead = $canEdit && app(\App\Ai\Contracts\AiClient::class)->available('answer_reading');
                 @endphp
+                <div class="mb-4 flex flex-wrap items-center gap-4">
+                    <span class="font-semibold">Status: {{ ucfirst($state) }}</span> <x-help key="moderation.state" />
+                    @if (! $canEdit && $state !== 'open')
+                        <span class="text-sm text-gray-600">Marks are locked.</span>
+                    @endif
+                    @can('grade', $delegation)
+                        @if ($state === 'open')
+                            <form method="POST" action="{{ route('moderation.submit', [$delegation->id, $section->id]) }}" onsubmit="return confirm('Submit these marks for moderation? You will not be able to change them afterwards.')">
+                                @csrf
+                                <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">Submit for moderation</button> <x-help key="moderation.submit" />
+                            </form>
+                        @endif
+                        @if (auth()->user()->isGloballyGranted('manage-exam'))
+                            @if ($state === 'submitted')
+                                <form method="POST" action="{{ route('moderation.moderate', [$delegation->id, $section->id]) }}">
+                                    @csrf
+                                    <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">Finalise and lock</button> <x-help key="moderation.finalise" />
+                                </form>
+                            @endif
+                            @if ($state !== 'open')
+                                <form method="POST" action="{{ route('moderation.unlock', [$delegation->id, $section->id]) }}" class="flex items-center gap-2">
+                                    @csrf
+                                    <input type="text" name="reason" required minlength="3" maxlength="250" placeholder="Reason for unlocking" class="form-input">
+                                    <button type="submit" class="bg-red-500 hover:bg-red-700 text-black font-bold py-2 px-4 rounded">Unlock</button> <x-help key="moderation.unlock" />
+                                </form>
+                            @endif
+                        @endif
+                    @endcan
+                </div>
+                @error('reason')<p class="mb-2 text-sm text-red-600">{{ $message }}</p>@enderror
                 @if ($canRead)
                     {{-- One form for every row's "Read answer sheet" button; each button sets its own action. --}}
                     <form id="read-sheet" method="POST" action="#" class="mb-4 flex items-center gap-4">
@@ -52,7 +82,10 @@
                                             <!-- Display the current marks for this student-question combination -->
                                             <input type="number" name="marks[{{ $student->id }}][{{ $question->id }}]"
                                                 value="{{ $student->getMarksForQuestion($student->id, $question->id) ?? 0 }}"
-                                                step="0.5" class="form-input w-full">
+                                                step="0.5" min="0"
+                                                @if ($question->max_marks !== null) max="{{ $question->max_marks + 0 }}" @endif
+                                                @disabled(! $canEdit)
+                                                class="form-input w-full">
                                         </td>
 
                                         @php
@@ -78,22 +111,31 @@
                                     @endif
 
                                     <td class="border px-4 py-2">
-                                        <input type="checkbox" name="students[]" value="{{ $student->id }}">
+                                        <input type="checkbox" name="students[]" value="{{ $student->id }}" @disabled(! $canEdit)>
                                     </td>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
 
-                    @can('grade', $delegation)
+                    @if ($canEdit)
                     <div class="mt-4">
                         <button type="submit"
                             class="bg-blue-500 hover:bg-blue-700 text-black font-bold py-2 px-4 rounded">
                             Save Marks
                         </button> <x-help key="moderation.save_marks" />
                     </div>
-                    @endcan
+                    @endif
                 </form>
+
+                @if ($events->isNotEmpty())
+                    <h3 class="mt-6 font-semibold">Moderation history <x-help key="moderation.history" /></h3>
+                    <ul class="text-sm text-gray-700">
+                        @foreach ($events as $event)
+                            <li>{{ $event->created_at }}: {{ $event->user?->name ?? 'a removed user' }} moved the marks from {{ $event->from_state }} to {{ $event->to_state }}@if ($event->reason) ({{ $event->reason }})@endif</li>
+                        @endforeach
+                    </ul>
+                @endif
             </div>
         </div>
     </div>

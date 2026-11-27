@@ -13,6 +13,7 @@ use App\Ai\Exceptions\ModelNotApproved;
 use App\Ai\ModelAllowlist;
 use App\Models\AnswerReading;
 use App\Models\Delegation;
+use App\Models\MarkModeration;
 use App\Models\Question;
 use App\Models\Section;
 use App\Models\Submission;
@@ -29,6 +30,9 @@ class AnswerReadingController extends Controller
     {
         $submission = $this->submissionOf($delegationId, $sectionId, $submissionId);
         $back = redirect()->route('moderation.show', [$delegationId, $sectionId]);
+        if ($locked = $this->lockedFor($request->user(), $delegationId, $sectionId)) {
+            return $back->with('error', $locked);
+        }
 
         try {
             $choice = $this->allowlist->resolve(ReadingLimits::FEATURE, $request->input('choice'));
@@ -79,8 +83,12 @@ class AnswerReadingController extends Controller
         return redirect()->route('moderation.reading', [$delegationId, $sectionId, $reading->id]);
     }
 
-    public function review(int $delegationId, int $sectionId, int $readingId)
+    public function review(Request $request, int $delegationId, int $sectionId, int $readingId)
     {
+        if ($locked = $this->lockedFor($request->user(), $delegationId, $sectionId)) {
+            return redirect()->route('moderation.show', [$delegationId, $sectionId])->with('error', $locked);
+        }
+
         $reading = AnswerReading::where('status', AnswerReading::OK)->findOrFail($readingId);
         $submission = $this->submissionOf($delegationId, $sectionId, $reading->submission_id);
         $questions = Question::where('section_id', $sectionId)->orderBy('created_at')->orderBy('id')->get();
@@ -94,6 +102,14 @@ class AnswerReadingController extends Controller
             'suggestions' => $suggestions,
             'reading' => $reading,
         ]);
+    }
+
+    /** Reading only leads to saving marks, so it stops where saving would be refused. */
+    private function lockedFor($user, int $delegationId, int $sectionId): ?string
+    {
+        $state = MarkModeration::stateOf($delegationId, $sectionId);
+
+        return MarkModeration::allowsEdit($state, $user) ? null : "The marks of this section are $state; sheet reading is closed.";
     }
 
     /** The submission must be of this section and of a student of this delegation (grade was checked on it). */

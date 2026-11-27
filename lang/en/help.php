@@ -82,6 +82,11 @@ return [
     ],
 
     'moderation' => [
+        'state' => 'Marks of a delegation in one section are open (examiners edit), submitted (waiting for the host, examiners locked out) or moderated (final, locked for everyone).',
+        'submit' => 'Hands the marks of this delegation and section to the host for moderation. After this the examiners cannot change them. Needs the grade permission on the delegation.',
+        'finalise' => 'Finalises the submitted marks and locks them for everyone until the host unlocks them. Needs the manage-exam permission.',
+        'unlock' => 'Reopens submitted or moderated marks for the examiners. A reason is required and is kept in the history. Needs the manage-exam permission.',
+        'history' => 'Who submitted, finalised or unlocked these marks and when, with the reason given for an unlock.',
         'delegation_list' => 'Only delegations you can view are listed. Pick one to see its sections and enter marks.',
         'sections' => 'Opens the marking table of this delegation for this section.',
         'serial' => 'The serial number of the student, made of the delegation tag and a running number.',

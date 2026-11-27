@@ -2,6 +2,8 @@
 
 use App\Models\Delegation;
 use App\Models\Mark;
+use App\Models\MarkModeration;
+use App\Models\MarkModerationEvent;
 use App\Models\Question;
 use App\Models\Section;
 use App\Models\Student;
@@ -110,4 +112,116 @@ test('a mark for a question outside the section is rejected and nothing is store
     }
 
     expect(Mark::count())->toBe(0);
+});
+
+function modUsers(Delegation $d): array
+{
+    return [
+        'examiner' => User::factory()->create(['role_id' => 4, 'team' => $d->name]),
+        'host' => User::factory()->create(['role_id' => 1]),
+    ];
+}
+
+function modPost($test, User $user, string $route, $d, $s, array $data = [])
+{
+    return $test->actingAs($user)->post(route($route, [$d->id, $s->id]), $data);
+}
+
+test('marks above the question maximum, below zero or off the half-point step are refused whole', function (string $mark) {
+    $this->question->update(['max_marks' => 5]);
+    $second = QuestionFactory::new()->create(['section_id' => $this->section->id, 'max_marks' => null]);
+
+    $this->actingAs($this->admin)->post($this->url, [
+        'students' => [$this->student->id],
+        'marks' => [$this->student->id => [$this->question->id => $mark, $second->id => '3']],
+    ])->assertSessionHasErrors('marks.'.$this->student->id.'.'.$this->question->id);
+
+    expect(Mark::count())->toBe(0);
+})->with(['above max' => '5.5', 'far above' => '99', 'negative' => '-1', 'quarter point' => '2.25', 'tiny fraction' => '0.1']);
+
+test('the maximum itself, zero and half points are accepted; a question with no maximum is capped by the column', function () {
+    $this->question->update(['max_marks' => 5]);
+    $open = QuestionFactory::new()->create(['section_id' => $this->section->id, 'max_marks' => null]);
+    $post = fn ($marks) => $this->actingAs($this->admin)->post($this->url, ['students' => [$this->student->id], 'marks' => [$this->student->id => $marks]]);
+
+    $post([$this->question->id => '5', $open->id => '0'])->assertSessionHasNoErrors();
+    $post([$this->question->id => '4.5', $open->id => '999.5'])->assertSessionHasNoErrors();
+    $post([$open->id => '1000'])->assertSessionHasErrors();
+
+    expect((float) Mark::where('question_id', $this->question->id)->value('marks'))->toBe(4.5)
+        ->and(Mark::count())->toBe(2);
+});
+
+test('submitted marks lock the examiner out but not the host', function () {
+    ['examiner' => $examiner, 'host' => $host] = modUsers($this->delegation);
+    $data = fn ($v) => ['students' => [$this->student->id], 'marks' => [$this->student->id => [$this->question->id => $v]]];
+
+    modPost($this, $examiner, 'moderation.saveMarks', $this->delegation, $this->section, $data('1'))->assertSessionHas('success');
+    modPost($this, $examiner, 'moderation.submit', $this->delegation, $this->section)->assertSessionHas('success');
+    expect(MarkModeration::stateOf($this->delegation->id, $this->section->id))->toBe('submitted');
+
+    modPost($this, $examiner, 'moderation.saveMarks', $this->delegation, $this->section, $data('9'))->assertForbidden();
+    expect((float) Mark::first()->marks)->toBe(1.0);
+
+    modPost($this, $host, 'moderation.saveMarks', $this->delegation, $this->section, $data('2'))->assertSessionHas('success');
+    expect((float) Mark::first()->marks)->toBe(2.0);
+});
+
+test('moderated marks are locked for everyone until the host unlocks them with a reason', function () {
+    ['examiner' => $examiner, 'host' => $host] = modUsers($this->delegation);
+    $data = fn ($v) => ['students' => [$this->student->id], 'marks' => [$this->student->id => [$this->question->id => $v]]];
+    Mark::create(['student_id' => $this->student->id, 'question_id' => $this->question->id, 'marks' => 4]);
+
+    modPost($this, $host, 'moderation.moderate', $this->delegation, $this->section)->assertSessionHas('error');
+    modPost($this, $examiner, 'moderation.submit', $this->delegation, $this->section);
+    modPost($this, $examiner, 'moderation.moderate', $this->delegation, $this->section)->assertForbidden();
+    modPost($this, $host, 'moderation.moderate', $this->delegation, $this->section)->assertSessionHas('success');
+
+    foreach ([$examiner, $host] as $user) {
+        modPost($this, $user, 'moderation.saveMarks', $this->delegation, $this->section, $data('8'))->assertForbidden();
+    }
+    modPost($this, $examiner, 'moderation.submit', $this->delegation, $this->section)->assertSessionHas('error');
+    expect((float) Mark::first()->marks)->toBe(4.0);
+
+    modPost($this, $examiner, 'moderation.unlock', $this->delegation, $this->section, ['reason' => 'please'])->assertForbidden();
+    modPost($this, $host, 'moderation.unlock', $this->delegation, $this->section, [])->assertSessionHasErrors('reason');
+    expect(MarkModeration::stateOf($this->delegation->id, $this->section->id))->toBe('moderated');
+
+    modPost($this, $host, 'moderation.unlock', $this->delegation, $this->section, ['reason' => 'typo in Q1'])->assertSessionHas('success');
+    modPost($this, $examiner, 'moderation.saveMarks', $this->delegation, $this->section, $data('6'))->assertSessionHas('success');
+    expect((float) Mark::first()->marks)->toBe(6.0);
+
+    $events = MarkModerationEvent::orderBy('id')->get();
+    expect($events->pluck('to_state')->all())->toBe(['submitted', 'moderated', 'open'])
+        ->and($events->last()->reason)->toBe('typo in Q1')->and($events->last()->user_id)->toBe($host->id);
+});
+
+test('a lock is per delegation and section', function () {
+    ['examiner' => $examiner] = modUsers($this->delegation);
+    $other = Section::factory()->create();
+    $q = QuestionFactory::new()->create(['section_id' => $other->id]);
+    modPost($this, $examiner, 'moderation.submit', $this->delegation, $this->section);
+
+    modPost($this, $examiner, 'moderation.saveMarks', $this->delegation, $other, ['students' => [$this->student->id], 'marks' => [$this->student->id => [$q->id => '1']]])
+        ->assertSessionHas('success');
+});
+
+test('an examiner cannot submit or read the lock state of another delegation', function () {
+    $rival = Delegation::factory()->create(['name' => 'Rival']);
+    $rivalExaminer = User::factory()->create(['role_id' => 4, 'team' => 'Rival']);
+
+    modPost($this, $rivalExaminer, 'moderation.submit', $this->delegation, $this->section)->assertForbidden();
+    expect(MarkModeration::count())->toBe(0);
+});
+
+test('the moderation page shows the state and hides the form once locked', function () {
+    ['examiner' => $examiner, 'host' => $host] = modUsers($this->delegation);
+    $show = route('moderation.show', [$this->delegation->id, $this->section->id]);
+
+    $this->actingAs($examiner)->get($show)->assertSee('Status: Open')->assertSee('Submit for moderation')->assertSee('Save Marks');
+    modPost($this, $examiner, 'moderation.submit', $this->delegation, $this->section);
+    $this->actingAs($examiner)->get($show)->assertSee('Status: Submitted')->assertDontSee('Save Marks')->assertDontSee('Submit for moderation');
+    $this->actingAs($host)->get($show)->assertSee('Finalise and lock')->assertSee('Unlock')->assertSee('Save Marks');
+    modPost($this, $host, 'moderation.moderate', $this->delegation, $this->section);
+    $this->actingAs($host)->get($show)->assertSee('Status: Moderated')->assertDontSee('Save Marks')->assertSee('Moderation history');
 });
