@@ -13,6 +13,9 @@ return [
         'ollama' => 'Ollama (local)',
     ],
 
+    // Local development only: answer every call with canned text instead of calling a provider (ignored outside APP_ENV=local).
+    'fake_transport' => (bool) env('AI_FAKE_TRANSPORT', false),
+
     'timeout' => (int) env('AI_TIMEOUT', 30),
     'retries' => (int) env('AI_RETRIES', 1),
     'retry_sleep_ms' => (int) env('AI_RETRY_SLEEP_MS', 200),

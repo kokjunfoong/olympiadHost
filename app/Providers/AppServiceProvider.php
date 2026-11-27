@@ -18,6 +18,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(AiTransport::class, PrismTransport::class);
+        if (config('ai.fake_transport') && $this->app->environment('local')) {
+            $this->app->singleton(AiTransport::class, fn () => new \App\Ai\Testing\FakeTransport);
+        }
         $this->app->bind(AiClient::class, ManagedAiClient::class);
         $this->app->singleton(\App\Ai\ModelAllowlist::class);
 
