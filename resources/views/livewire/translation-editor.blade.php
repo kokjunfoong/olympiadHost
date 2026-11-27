@@ -62,6 +62,9 @@
                     <x-help key="translation.ai_generate" />
                 </form>
                 @endif
+                @if (! $isFinal && app(\App\Ai\Contracts\AiClient::class)->available('translation') && auth()->user()->can('translate', $questionTranslation->translation->delegation))
+                    <livewire:translation-compare :question-translation-id="$questionTranslation->id" />
+                @endif
                 <a href="{{ route('translationPDF', ['questionTranslationId' => $questionTranslation->id]) }}" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-full focus:outline-none">
                     Generate PDF
                 </a> <x-help key="translation.generate_pdf" /><br>
@@ -106,6 +109,12 @@
         .catch(error => {
             console.error(error);
         });
+
+    window.addEventListener('compare-use', function(event) {
+        if (editor2Instance) {
+            editor2Instance.setData(event.detail.text);
+        }
+    });
 
     // Update hidden input with the content of the editor before form submission
     document.getElementById('translationForm').addEventListener('submit', function() {

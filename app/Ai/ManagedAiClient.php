@@ -6,7 +6,6 @@ use App\Ai\Contracts\AiClient;
 use App\Ai\Contracts\AiTransport;
 use App\Ai\Exceptions\AiFailed;
 use App\Ai\Exceptions\AiUnavailable;
-use App\Models\AiCustomModel;
 use App\Models\AiUsageLog;
 use Closure;
 use Throwable;
@@ -111,11 +110,6 @@ final class ManagedAiClient implements AiClient
 
     private function cost(string $provider, string $model, int $in, int $out): ?float
     {
-        $price = config("ai.prices.$provider.$model");
-        if (! $price && ($c = AiCustomModel::where(['provider' => $provider, 'model' => $model])->first()) && $c->input_price !== null && $c->output_price !== null) {
-            $price = [$c->input_price, $c->output_price];
-        }
-
-        return $price ? ($in * $price[0] + $out * $price[1]) / 1_000_000 : null;
+        return Pricing::cost($provider, $model, $in, $out);
     }
 }

@@ -1,0 +1,199 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Ai\Compare\CompareLimits;
+use App\Ai\Contracts\AiClient;
+use App\Ai\Exceptions\AiException;
+use App\Ai\Exceptions\ModelNotApproved;
+use App\Ai\ModelAllowlist;
+use App\Ai\Pricing;
+use App\Ai\Prompts;
+use App\Models\QuestionTranslation;
+use App\Support\Audit;
+use Livewire\Attributes\Locked;
+use Livewire\Component;
+
+/**
+ * Runs the same draft translation on 2-3 approved models, one model per request
+ * so the page can show which is running, and hands a chosen output to the editor
+ * without saving it. Every action re-checks the grant, the final lock and the allowlist.
+ */
+class TranslationCompare extends Component
+{
+    #[Locked]
+    public int $questionTranslationId;
+
+    /** @var list<string> "provider|model" keys ticked by the user */
+    public array $selected = [];
+
+    /** @var list<string> */
+    #[Locked]
+    public array $queue = [];
+
+    /** @var list<array<string,mixed>> */
+    #[Locked]
+    public array $columns = [];
+
+    public ?string $notice = null;
+
+    public function mount(int $questionTranslationId): void
+    {
+        $this->questionTranslationId = $questionTranslationId;
+        $this->qt();
+    }
+
+    private function qt(): QuestionTranslation
+    {
+        $qt = QuestionTranslation::with('translation.delegation', 'question')->findOrFail($this->questionTranslationId);
+        abort_unless($qt->translation?->delegation && auth()->user()?->can('translate', $qt->translation->delegation), 403);
+
+        return $qt;
+    }
+
+    public function start(ModelAllowlist $allowlist, AiClient $ai, CompareLimits $limits): void
+    {
+        $qt = $this->qt();
+        $this->notice = null;
+        $this->queue = [];
+        $this->columns = [];
+
+        if ($qt->isFinal()) {
+            $this->notice = 'This translation is final; reopen it to change it.';
+
+            return;
+        }
+        if (! $ai->available('translation')) {
+            $this->notice = 'AI translation is not enabled.';
+
+            return;
+        }
+
+        $keys = array_values(array_unique(array_filter($this->selected, 'is_string')));
+        if (count($keys) !== count($this->selected) || count($keys) < CompareLimits::minModels() || count($keys) > CompareLimits::maxModels()) {
+            $this->notice = 'Pick between '.CompareLimits::minModels().' and '.CompareLimits::maxModels().' different models to compare.';
+
+            return;
+        }
+
+        $labels = [];
+        try {
+            foreach ($keys as $key) {
+                $choice = $allowlist->resolve('translation', $key);
+                if ($choice === null) {
+                    throw new ModelNotApproved;
+                }
+                $labels[$key] = $choice;
+            }
+        } catch (ModelNotApproved $e) {
+            $this->notice = $e->getMessage();
+
+            return;
+        }
+
+        if ($refusal = $limits->startRefusal(auth()->user())) {
+            $this->notice = $refusal;
+
+            return;
+        }
+
+        $this->queue = $keys;
+        $this->columns = array_map(fn ($key) => [
+            'key' => $key, 'label' => str_replace('|', ' / ', $key), 'status' => 'waiting',
+            'text' => null, 'ms' => null, 'in' => null, 'out' => null, 'cost' => null, 'note' => null,
+        ], $keys);
+    }
+
+    public function step(ModelAllowlist $allowlist, AiClient $ai, CompareLimits $limits): void
+    {
+        $qt = $this->qt();
+        if ($this->queue === []) {
+            return;
+        }
+
+        $key = array_shift($this->queue);
+        $i = array_search($key, array_column($this->columns, 'key'), true);
+
+        $skip = null;
+        if ($qt->isFinal()) {
+            $skip = 'This translation is final; reopen it to change it.';
+        } elseif ($refusal = $limits->costRefusal(auth()->user())) {
+            $skip = $refusal;
+        } else {
+            try {
+                $choice = $allowlist->resolve('translation', $key);
+            } catch (ModelNotApproved $e) {
+                $skip = $e->getMessage();
+            }
+            if (! $skip && $choice === null) {
+                $skip = ModelNotApproved::MESSAGE;
+            }
+        }
+
+        if ($skip) {
+            $this->columns[$i]['status'] = 'failed';
+            $this->columns[$i]['note'] = $skip;
+            $this->finishIfDone($qt);
+
+            return;
+        }
+
+        [$system, $prompt] = Prompts::translate((string) $qt->question->content, $qt->translation->language);
+        $started = hrtime(true);
+        try {
+            $result = $ai->text('translation', $system, $prompt, $choice);
+            $this->columns[$i] = array_merge($this->columns[$i], [
+                'status' => 'done',
+                'text' => mb_substr($result->text, 0, (int) config('ai.compare.max_reply_chars', 20000)),
+                'ms' => (int) ((hrtime(true) - $started) / 1_000_000),
+                'in' => $result->inputTokens,
+                'out' => $result->outputTokens,
+                'cost' => Pricing::cost($result->provider, $result->model, $result->inputTokens, $result->outputTokens),
+                'note' => $result->provider.'|'.$result->model === $key ? null : "Answered by {$result->provider} / {$result->model} because this model did not respond.",
+            ]);
+        } catch (AiException) {
+            $this->columns[$i]['status'] = 'failed';
+            $this->columns[$i]['note'] = 'The AI translation service is unavailable for this model.';
+            $this->columns[$i]['ms'] = (int) ((hrtime(true) - $started) / 1_000_000);
+        }
+
+        $this->finishIfDone($qt);
+    }
+
+    private function finishIfDone(QuestionTranslation $qt): void
+    {
+        if ($this->queue !== []) {
+            return;
+        }
+
+        $costs = [];
+        foreach ($this->columns as $c) {
+            $costs[$c['key']] = $c['status'] === 'done' ? $c['cost'] : null;
+        }
+        Audit::record('ai.compare', 'translation', $qt->id, $qt->translation->delegation,
+            after: ['models' => array_column($this->columns, 'key'), 'costs' => $costs, 'total_cost' => array_sum(array_filter($costs))]);
+    }
+
+    public function use(int $index): void
+    {
+        $qt = $this->qt();
+        $column = $this->columns[$index] ?? null;
+        if ($qt->isFinal() || $column === null || $column['status'] !== 'done') {
+            $this->notice = $qt->isFinal() ? 'This translation is final; reopen it to change it.' : 'That model gave no output to use.';
+
+            return;
+        }
+
+        $this->dispatch('compare-use', text: $column['text']);
+        $this->notice = 'Loaded into the editor. It is not saved until you press Save Translation.';
+    }
+
+    public function render()
+    {
+        return view('livewire.translation-compare', [
+            'allowed' => app(ModelAllowlist::class)->for('translation'),
+            'adapters' => config('ai.providers'),
+            'max' => CompareLimits::maxModels(),
+        ]);
+    }
+}

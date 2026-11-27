@@ -54,6 +54,8 @@ return [
         'delete_translation' => 'Deletes this translation of the question, including its text. Needs the translate permission on the delegation.',
         'save' => 'Saves your translation text. Nothing is stored until you press this. Needs the translate permission on the delegation.',
         'ai_generate' => 'Asks the AI for a fresh draft translation of the original question and shows it next to your current text with a critique, so you can accept or reject it. Only shown when the translation AI feature is switched on; needs the translate permission on the delegation.',
+        'compare' => 'Runs the same draft translation on two or three approved AI models and shows the results side by side with time, tokens and cost. Each model costs one call, so there is a daily limit; needs the translate permission on the delegation.',
+        'compare_models' => 'Only models the host approved for translation are listed. Use this one loads that output into the editor; nothing is saved until you press Save Translation.',
         'generate_pdf' => 'Builds a PDF of your saved translation and shows it below the editor. Save first, because the PDF uses the stored text.',
         'accept_changes' => 'Replaces your current translation with the AI draft and saves it. Needs the translate permission on the delegation.',
         'reject_changes' => 'Throws the AI draft away and returns to the editor with your translation unchanged.',

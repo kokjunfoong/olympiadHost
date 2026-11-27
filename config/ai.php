@@ -92,6 +92,17 @@ return [
         'daily_cost_cap' => (float) env('AI_HELP_CHAT_DAILY_COST_CAP', 2.00),
     ],
 
+    // Comparing models on one draft costs one call per model, so it has its own caps on top of the translation feature.
+    'compare' => [
+        'max_models' => (int) env('AI_COMPARE_MAX_MODELS', 3),
+        'per_minute' => (int) env('AI_COMPARE_PER_MINUTE', 2),
+        'daily_runs_per_user' => (int) env('AI_COMPARE_DAILY_RUNS', 10),
+        // USD of translation-feature calls (compare included) one user may cost per day, and everyone together; 0 turns a cap off.
+        'daily_cost_per_user' => (float) env('AI_COMPARE_DAILY_COST_PER_USER', 0.50),
+        'daily_cost_cap' => (float) env('AI_COMPARE_DAILY_COST_CAP', 5.00),
+        'max_reply_chars' => (int) env('AI_COMPARE_MAX_REPLY_CHARS', 20000),
+    ],
+
     // Models each adapter offers; the host approves a subset per feature on /admin/ai/adapters.
     // Prices below are matched by id; the host can add models that are not listed here.
     'models' => [
