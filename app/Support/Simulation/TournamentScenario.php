@@ -135,7 +135,7 @@ final class TournamentScenario
         $c = $this->c;
         $c->send('host saves the header', $this->host, 'POST', route('header.save-header', [], false), ['header' => '<p>International Olympiad {{run}}</p>']);
         $c->send('host saves the footer', $this->host, 'POST', route('footer.save-footer', [], false), ['footer' => '<p>Page footer</p>']);
-        $c->send('host previews the header pdf', $this->host, 'GET', route('header.generate-pdf', [], false));
+        $c->send('host previews the header pdf', $this->host, 'POST', route('header.generate-pdf', [], false), expect: 302);
 
         for ($k = 1; $k <= $this->sectionCount; $k++) {
             $c->send("host creates section $k", $this->host, 'POST', '/sections', ['title' => "Section $k {$this->run}", 'description' => "Problems of day $k"], expect: 302);

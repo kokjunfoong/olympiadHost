@@ -408,3 +408,12 @@ test('an expired test account with a live session is logged out and sent to the 
     $this->actingAs($u)->postJson(route('comments.store', $this->qA->id), ['content' => 'x'])->assertUnauthorized();
     expect(Comment::count())->toBe(0);
 });
+
+// L1: header and footer PDF generation write a file and the row's pdf_path, so a GET must not trigger it.
+test('header and footer pdf generation refuse GET', function () {
+    foreach (['header', 'footer'] as $kind) {
+        \App\Models\Addition::updateOrCreate(['type' => $kind], ['content' => '<p>x</p>', 'pdf_path' => null]);
+        $this->actingAs($this->host)->get("/additions/generate-{$kind}-pdf")->assertStatus(405);
+        expect(\App\Models\Addition::where('type', $kind)->first()->pdf_path)->toBeNull();
+    }
+});

@@ -73,7 +73,7 @@ test('a non-image upload is rejected', function (string $kind) {
 test('generating the pdf writes a pdf and records its path', function (string $kind) {
     Addition::where('type', $kind)->update(['content' => '<p>Hello</p>']);
 
-    $this->actingAs($this->admin)->get(route("{$kind}.generate-pdf"))->assertSessionHas('success');
+    $this->actingAs($this->admin)->post(route("{$kind}.generate-pdf"))->assertSessionHas('success');
 
     $addition = Addition::where('type', $kind)->first();
     expect($addition->pdf_path)->toBe("pdfs/additions/{$kind}.pdf");
@@ -82,7 +82,7 @@ test('generating the pdf writes a pdf and records its path', function (string $k
 
 test('generating the pdf without a row redirects with an error', function (string $kind) {
     Addition::where('type', $kind)->delete();
-    $this->actingAs($this->admin)->get(route("{$kind}.generate-pdf"))->assertSessionHas('error');
+    $this->actingAs($this->admin)->post(route("{$kind}.generate-pdf"))->assertSessionHas('error');
 })->with('kinds');
 
 test('an examiner is blocked from the addition routes', function (string $kind) {
@@ -90,6 +90,6 @@ test('an examiner is blocked from the addition routes', function (string $kind) 
 
     $this->actingAs($examiner)->get(route("additions.{$kind}Editor"))->assertForbidden();
     $this->actingAs($examiner)->post(route("{$kind}.save-{$kind}"), [$kind => 'x'])->assertForbidden();
-    $this->actingAs($examiner)->get(route("{$kind}.generate-pdf"))->assertForbidden();
+    $this->actingAs($examiner)->post(route("{$kind}.generate-pdf"))->assertForbidden();
     expect(Addition::where('type', $kind)->first()->content)->toContain('Default');
 })->with('kinds');

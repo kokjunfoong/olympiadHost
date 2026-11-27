@@ -244,7 +244,8 @@ Route::middleware(['can.global:set-questions'])->group(function () {
     Route::get('/additions/header-editor', [AdditionController::class, 'editHeader'])->name('additions.headerEditor');
     Route::post('/additions/save-header', [AdditionController::class, 'saveHeader'])->name('header.save-header');
     Route::post('/additions/upload-header-image', [AdditionController::class, 'uploadHeaderImage'])->name('header.upload-image');
-    Route::get('/additions/generate-header-pdf', [AdditionController::class, 'generateHeaderPDF'])->name('header.generate-pdf');
+    // Rendering the PDF writes a file and the row's pdf_path, so it is a POST.
+    Route::post('/additions/generate-header-pdf', [AdditionController::class, 'generateHeaderPDF'])->name('header.generate-pdf');
 });
 
 //Additions(Footer)
@@ -252,7 +253,8 @@ Route::middleware(['can.global:set-questions'])->group(function () {
     Route::get('/additions/footer-editor', [AdditionController::class, 'editfooter'])->name('additions.footerEditor');
     Route::post('/additions/save-footer', [AdditionController::class, 'savefooter'])->name('footer.save-footer');
     Route::post('/additions/upload-footer-image', [AdditionController::class, 'uploadfooterImage'])->name('footer.upload-image');
-    Route::get('/additions/generate-footer-pdf', [AdditionController::class, 'generatefooterPDF'])->name('footer.generate-pdf');
+    // Rendering the PDF writes a file and the row's pdf_path, so it is a POST.
+    Route::post('/additions/generate-footer-pdf', [AdditionController::class, 'generatefooterPDF'])->name('footer.generate-pdf');
 });
 
 

@@ -33,6 +33,8 @@ const WRITE_ROUTES = [
     'header.save-header' => [['set-questions'], 'global'],
     'footer.upload-image' => [['set-questions'], 'global'],
     'header.upload-image' => [['set-questions'], 'global'],
+    'footer.generate-pdf' => [['set-questions'], 'global'],
+    'header.generate-pdf' => [['set-questions'], 'global'],
     'ckeditor.upload' => [['set-questions', 'translate', 'manage-exam'], false],
     'upload-image' => [['set-questions', 'translate', 'manage-exam'], false],
     'comments.store' => [['comment'], false],
@@ -215,9 +217,10 @@ test('the read pages of tournament-wide admin follow the same global rule', func
     $global = User::factory()->withoutRole()->create();
     $global->grantRole('admin');
 
-    foreach (['delegations.index', 'delegations.create', 'student.create', 'translation.create', 'header.generate-pdf'] as $name) {
+    foreach (['delegations.index', 'delegations.create', 'student.create', 'translation.create'] as $name) {
         $this->actingAs($single)->get(route($name))->assertForbidden();
     }
+    $this->actingAs($single)->post(route('header.generate-pdf'))->assertForbidden();
     foreach (['delegations.index', 'delegations.create', 'student.create'] as $name) {
         $this->actingAs($global)->get(route($name))->assertOk();
     }

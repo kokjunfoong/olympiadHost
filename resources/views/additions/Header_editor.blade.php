@@ -43,11 +43,11 @@
             @endif
 
 
-            <a href="{{ route('header.generate-pdf') }}"
-            class="btn btn-secondary text-white"
-            onclick="return confirm('Are you sure you want to generate the PDF preview of header?')">
-            Generate PDF
-         </a>
+            <form method="POST" action="{{ route('header.generate-pdf') }}" class="inline"
+                onsubmit="return confirm('Are you sure you want to generate the PDF preview of header?')">
+                @csrf
+                <button type="submit" class="btn btn-secondary text-white">Generate PDF</button>
+            </form>
 
 
             <script>
