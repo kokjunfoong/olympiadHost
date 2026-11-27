@@ -69,4 +69,28 @@ new #[Layout('layouts.guest')] class extends Component
             </x-primary-button>
         </div>
     </form>
+
+    @if (filled(config('olym.request_email')))
+        <div id="request-test-account" class="mt-6 p-4 text-sm text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-900 rounded-md">
+            <h2 class="font-semibold">{{ __('Request Test Account') }}</h2>
+            <p class="mt-1">
+                {{ __('Email :email with the country (for example USA) and the permissions you want from the list below. You get a temporary account for a new test delegation, valid for :days days.', ['email' => config('olym.request_email'), 'days' => config('olym.provision.ttl_days')]) }}
+            </p>
+            <p class="mt-2 font-medium">{{ __('Bundles') }}</p>
+            <ul class="list-disc ms-5">
+                @foreach (\App\Support\TestAccountPolicy::describedBundles() as $name => $description)
+                    <li><code>{{ $name }}</code> - {{ $description }}</li>
+                @endforeach
+            </ul>
+            <p class="mt-2 font-medium">{{ __('Single permissions') }}</p>
+            <ul class="list-disc ms-5">
+                @foreach (\App\Support\TestAccountPolicy::describedPermissions() as $name => $description)
+                    <li><code>{{ $name }}</code> - {{ $description }}</li>
+                @endforeach
+            </ul>
+            @if (filled(config('olym.demo_readonly_email')))
+                <p class="mt-2">{{ __('Just looking around? A read-only demo account exists: :email', ['email' => config('olym.demo_readonly_email')]) }}</p>
+            @endif
+        </div>
+    @endif
 </div>
