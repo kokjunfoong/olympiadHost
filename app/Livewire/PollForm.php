@@ -8,6 +8,8 @@ namespace App\Livewire;
 
 use App\Models\Option;
 use App\Models\Poll;
+use App\Support\Audit;
+use App\Support\LivePolls;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -37,7 +39,7 @@ class PollForm extends Component
 
     public function submitForm()
     {
-        $this->authorize('manage-polls');
+        abort_unless(Auth::user()?->isGloballyGranted('manage-polls'), 403, 'Polls are tournament-wide: this needs manage-polls on every delegation.');
         $validatedData = $this->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string',
@@ -60,6 +62,9 @@ class PollForm extends Component
                 'poll_id' => $poll->id,
             ]);
         }
+
+        Audit::record('poll.create', 'poll', $poll->id, after: ['title' => $poll->title, 'state' => $poll->state, 'options' => $validatedData['options']]);
+        LivePolls::state($poll);
 
         session()->flash('success', 'Poll(' . $validatedData['title'] . ') created successfully.');
         return redirect()->route('voting.index');

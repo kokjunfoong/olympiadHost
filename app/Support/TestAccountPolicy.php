@@ -25,7 +25,7 @@ final class TestAccountPolicy
         'comment' => 'Post comments and questions.',
         'vote' => 'Vote in polls.',
         'grade' => 'Enter and edit marks.',
-        'manage-polls' => 'Create and edit polls.',
+        'manage-polls' => 'Create and edit polls (tournament-wide, so only effective as a global grant).',
         'set-questions' => 'Write the exam questions.',
         'manage-exam' => 'Control exam settings.',
         'manage-users' => 'Administer user accounts.',

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Audit;
+use App\Support\LivePolls;
 use Carbon\Carbon;
 use App\Models\Poll;
 use App\Models\Delegation;
@@ -25,6 +27,8 @@ class VotingController extends Controller
             if (Carbon::parse($poll->end_time)->isPast()) {
                 // Update the poll's state to 'closed' if the end_time has passed
                 $poll->update(['state' => 'closed']);
+                Audit::record('poll.close', 'poll', $poll->id, before: ['state' => 'live'], after: ['state' => 'closed'], reason: 'end time passed', actor: false);
+                LivePolls::state($poll);
             }
         }
 
@@ -62,6 +66,9 @@ class VotingController extends Controller
             ]);
         }
 
+        Audit::record('poll.create', 'poll', $poll->id, after: ['title' => $poll->title, 'state' => $poll->state, 'options' => $validatedData['options']]);
+        LivePolls::state($poll);
+
         // Redirect to the desired page after successful creation
         return redirect()->route('voting.index')->with('success', 'Poll created successfully.');
     }
@@ -69,6 +76,9 @@ class VotingController extends Controller
     public function delete(Poll $poll)
     {
         // Perform any necessary authorization checks here
+
+        Audit::record('poll.delete', 'poll', $poll->id, before: ['title' => $poll->title, 'state' => $poll->state]);
+        LivePolls::state($poll, deleted: true);
 
         // Delete options associated with the poll
         $poll->options()->delete();
@@ -110,9 +120,10 @@ class VotingController extends Controller
                 return 'Your delegation has already voted for this option!';
             }
             if ($current) {
+                $from = $current->option_id;
                 $current->update(['option_id' => $option->id, 'user_id' => $userId]);
 
-                return null;
+                return ['vote.change', ['option_id' => $from], ['option_id' => $option->id]];
             }
 
             // The unique (poll, delegation) index decides a race between two members.
@@ -121,7 +132,7 @@ class VotingController extends Controller
                 'user_id' => $userId, 'created_at' => now(), 'updated_at' => now(),
             ]);
 
-            return $inserted ? null : 'Your delegation has already voted in this poll!';
+            return $inserted ? ['vote.cast', null, ['option_id' => $option->id]] : 'Your delegation has already voted in this poll!';
         }, 'Your delegation\'s vote has been recorded!');
     }
 
@@ -130,29 +141,44 @@ class VotingController extends Controller
         return $this->changeVote($optionId, function (Option $option, int $delegationId) {
             $deleted = Vote::where('poll_id', $option->poll_id)->where('delegation_id', $delegationId)->where('option_id', $option->id)->delete();
 
-            return $deleted ? null : 'Your delegation has not voted for this option!';
+            return $deleted ? ['vote.withdraw', ['option_id' => $option->id], null] : 'Your delegation has not voted for this option!';
         }, 'Your delegation\'s vote has been removed!');
     }
 
+    /** $change returns an error string, or [audit action, before, after] when it changed the vote. */
     private function changeVote($optionId, callable $change, string $success)
     {
         $user = Auth::user();
         $delegationId = $user->votingDelegationId();
+        $poll = null;
 
-        $error = DB::transaction(function () use ($optionId, $change, $delegationId, $user) {
+        $result = DB::transaction(function () use ($optionId, $change, $delegationId, $user, &$poll) {
             $option = Option::find($optionId);
             if (!$option) {
                 return 'Option not found!';
             }
-            if (!$option->poll->isOpen()) {
+            $poll = $option->poll;
+            if (!$poll->isOpen()) {
                 return 'This poll is not open for voting.';
             }
             if (!$delegationId || !Delegation::whereKey($delegationId)->exists()) {
                 return 'Only a member of a delegation can vote; the host has no vote.';
             }
 
-            return $change($option, $delegationId, $user->id);
+            $outcome = $change($option, $delegationId, $user->id);
+            if (is_array($outcome)) {
+                [$action, $before, $after] = $outcome;
+                Audit::record($action, 'vote', $poll->id, $delegationId, $before, $after);
+            }
+
+            return $outcome;
         });
+
+        if (is_array($result)) {
+            LivePolls::votes($poll);
+        }
+
+        $error = is_string($result) ? $result : null;
 
         return redirect()->back()->with($error ? 'error' : 'success', $error ?? $success);
     }

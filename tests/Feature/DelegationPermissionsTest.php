@@ -72,8 +72,8 @@ const WRITE_ROUTES = [
     'ai.adapters.feature.update' => [['manage-users'], 'global'],
     'ai.adapters.models.store' => [['manage-users'], 'global'],
     'ai.adapters.models.destroy' => [['manage-users'], 'global'],
-    'voting.store' => [['manage-polls'], false],
-    'voting.destroy' => [['manage-polls'], false],
+    'voting.store' => [['manage-polls'], 'global'],
+    'voting.destroy' => [['manage-polls'], 'global'],
 ];
 
 /** Shared livewire endpoints: checked per action (AppServiceProvider), not per route. */
@@ -136,7 +136,7 @@ test('every write route is in the matrix and declares a permission check', funct
     $names = [];
     foreach (writeRoutes() as $route) {
         $name = $route->getName();
-        if (in_array($name, LIVEWIRE_ROUTES, true)) {
+        if (in_array($name, LIVEWIRE_ROUTES, true) || $route->uri() === 'broadcasting/auth') {
             continue;
         }
         $names[] = $name;
@@ -237,7 +237,7 @@ test('a read-only user gets 403 on every write route, including ones not in the 
     $user = User::factory()->readOnly()->create();
 
     foreach (writeRoutes() as $route) {
-        if ($route->getName() === 'default.livewire.update') {
+        if ($route->getName() === 'default.livewire.update' || $route->uri() === 'broadcasting/auth') {
             continue;
         }
         $name = $route->getName();

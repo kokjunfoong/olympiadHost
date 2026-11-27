@@ -2,6 +2,9 @@
 namespace App\Livewire;
 
 use App\Models\Poll;
+use App\Support\Audit;
+use App\Support\LivePolls;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class UpdatePoll extends Component
@@ -39,7 +42,7 @@ class UpdatePoll extends Component
 
     public function submitForm()
     {
-        $this->authorize('manage-polls');
+        abort_unless(Auth::user()?->isGloballyGranted('manage-polls'), 403, 'Polls are tournament-wide: this needs manage-polls on every delegation.');
         // Validation rules
         $rules = [
             'title'       => 'required|string|max:255',
@@ -55,6 +58,10 @@ class UpdatePoll extends Component
 
         $this->validate($rules);
 
+        $oldState = $this->poll->state;
+        $oldTitle = $this->poll->title;
+        $oldOptions = $this->poll->options()->orderBy('id')->pluck('name')->all();
+
         // Update poll data
         $this->poll->update([
             'title'       => $this->title,
@@ -68,6 +75,14 @@ class UpdatePoll extends Component
         foreach ($this->options as $option) {
             $this->poll->options()->create(['name' => $option]);
         }
+
+        $after = ['title' => $this->title, 'state' => $this->state, 'options' => array_values($this->options)];
+        Audit::record('poll.update', 'poll', $this->poll->id, before: ['title' => $oldTitle, 'state' => $oldState, 'options' => $oldOptions], after: $after);
+        if ($oldState !== $this->state && ($this->state === 'live' || $oldState === 'live')) {
+            Audit::record($this->state === 'live' ? 'poll.open' : 'poll.close', 'poll', $this->poll->id, before: ['state' => $oldState], after: ['state' => $this->state]);
+        }
+        LivePolls::state($this->poll->refresh());
+        LivePolls::votes($this->poll);
 
         // Redirect or show message
         session()->flash('success', 'Poll updated successfully.');

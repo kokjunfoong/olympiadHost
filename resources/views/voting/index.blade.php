@@ -44,7 +44,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->user->name }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->end_time }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        @can('manage-polls')
+                                        @if (auth()->user()->isGloballyGranted('manage-polls'))
                                         <a href="{{ route('voting.edit', $poll) }}" style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                         onmouseover="this.style.backgroundColor='#4f46e5'"
                                         onmouseout="this.style.backgroundColor='#6366f1'">Manage Poll</a> <x-help key="voting.manage_poll" /><br><br>
@@ -61,7 +61,7 @@
                                             @csrf
                                             @method('DELETE')
                                         </form>
-                                    @endcan
+                                    @endif
 
                                     <a href="{{ route('voting.show', $poll) }}" style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                     onmouseover="this.style.backgroundColor='#4f46e5'"
@@ -115,7 +115,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->user->name }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->end_time }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        @can('manage-polls')
+                                        @if (auth()->user()->isGloballyGranted('manage-polls'))
 
                                         <a href="{{ route('voting.edit', $poll) }}" style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                         onmouseover="this.style.backgroundColor='#4f46e5'"
@@ -129,7 +129,7 @@
                                             onmouseout="this.style.backgroundColor='#f44336'">
                                             Delete Poll
                                         </a> <x-help key="voting.delete_poll" /><br><br>
-                                        @endcan
+                                        @endif
                                         <a href="{{ route('voting.show', $poll) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                         onmouseover="this.style.backgroundColor='#4f46e5'"
@@ -180,7 +180,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->user->name }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $poll->end_time }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        @can('manage-polls')
+                                        @if (auth()->user()->isGloballyGranted('manage-polls'))
                                         <a href="{{ route('voting.edit', $poll) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                         onmouseover="this.style.backgroundColor='#4f46e5'"
@@ -199,7 +199,7 @@
                                             @csrf
                                             @method('DELETE')
                                         </form>
-                                        @endcan
+                                        @endif
 
                                         <a href="{{ route('voting.show', $poll) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
@@ -214,12 +214,12 @@
             </div>
 
             <!-- Create New Poll Button -->
-            @can('manage-polls')
+            @if (auth()->user()->isGloballyGranted('manage-polls'))
                 <div class="mt-4">
                     <a href="{{ route('createPoll') }}"
                         class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg">Create New
                         Poll</a> <x-help key="voting.create_poll" />
                 </div>
-            @endcan
+            @endif
         </div>
 </x-app-layout>

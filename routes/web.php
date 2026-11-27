@@ -104,9 +104,9 @@ Route::post('/comments/{question}', [CommentsController::class, 'store'])->name(
 //Voting Route
 Route::get('/voting', [VotingController::class, 'index'])->name('voting.index');
 Route::get('/voting/{poll}', [VotingController::class, 'show'])->name('voting.show');
-Route::post('/voting', [VotingController::class, 'store'])->name('voting.store')->middleware('can:manage-polls');
+Route::post('/voting', [VotingController::class, 'store'])->name('voting.store')->middleware('can.global:manage-polls');
 
-Route::middleware(['can:manage-polls'])->group(function () {
+Route::middleware(['can.global:manage-polls'])->group(function () {
     Route::delete('/voting/{poll}', [VotingController::class, 'delete'])->name('voting.destroy');
     Route::get('/voting/{poll}/manage', [VotingController::class, 'manage'])->name('voting.edit');
     Route::get('createPoll', [VotingController::class, 'create'])->name('createPoll');
