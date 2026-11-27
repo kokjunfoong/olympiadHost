@@ -227,14 +227,15 @@ Route::post('/comments/categorize/{question_id}', [CommentsController::class, 'c
 Route::get('/pdfs/{filename}', function ($filename) {
     // Only master question and header/footer PDFs are shared; translation drafts live on a private disk.
     // Resolve the path and refuse anything outside those folders (blocks ../ traversal).
-    $folder = strtok(ltrim(urldecode($filename), '/'), '/');
-    abort_unless(in_array($folder, ['questions', 'additions'], true), 404, 'File not found.');
+    // The folder is taken from the resolved path, so questions/../questions_translated cannot slip past the check.
     $base = realpath(public_path('pdfs'));
     $filePath = realpath($base . DIRECTORY_SEPARATOR . urldecode($filename));
 
     if ($base === false || $filePath === false || !str_starts_with($filePath, $base . DIRECTORY_SEPARATOR) || !is_file($filePath)) {
         abort(404, 'File not found.');
     }
+    $folder = strtok(substr($filePath, strlen($base) + 1), DIRECTORY_SEPARATOR);
+    abort_unless(in_array($folder, ['questions', 'additions'], true), 404, 'File not found.');
 
     return response()->file($filePath);
 })->where('filename', '.*');

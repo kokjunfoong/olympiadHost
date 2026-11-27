@@ -506,3 +506,48 @@ test('the reverb websocket is allowed in connect-src only when live updates are 
     expect($this->actingAs($this->host)->get('/dashboard')->headers->get('Content-Security-Policy'))
         ->toContain("connect-src 'self';");
 });
+
+// Re-verify M1: the /pdfs folder allowlist is checked on the resolved path, so ../ cannot reach other folders.
+test('pdfs outside the shared folders cannot be reached through ../ in any encoding', function () {
+    @mkdir(public_path('pdfs/questions'), 0777, true);
+    @mkdir(public_path('pdfs/questions_translated'), 0777, true);
+    file_put_contents(public_path('pdfs/questions_translated/zz-private.pdf'), '%PDF-1.4 private');
+    file_put_contents(public_path('pdfs/questions/zz-shared.pdf'), '%PDF-1.4 shared');
+    $u = User::factory()->withoutRole()->create();
+    $u->grantRole('participant', $this->dB);
+
+    try {
+        foreach (['questions/..%2Fquestions_translated/zz-private.pdf', 'questions/%2e%2e/questions_translated/zz-private.pdf',
+            'questions/%252e%252e%252fquestions_translated/zz-private.pdf', 'questions_translated/zz-private.pdf'] as $path) {
+            $this->actingAs($u)->get('/pdfs/'.$path)->assertNotFound();
+        }
+        $this->actingAs($u)->get('/pdfs/questions/zz-shared.pdf')->assertOk();
+    } finally {
+        @unlink(public_path('pdfs/questions_translated/zz-private.pdf'));
+        @unlink(public_path('pdfs/questions/zz-shared.pdf'));
+    }
+});
+
+// Re-verify L2: error responses from later web middleware carry the security headers too.
+test('a 403 from the read-only guard still carries the security headers', function () {
+    $u = User::factory()->readOnly()->create();
+    $res = $this->actingAs($u)->post(route('comments.store', $this->qA->id), ['content' => '<p>x</p>']);
+    $res->assertForbidden();
+    expect($res->headers->get('X-Content-Type-Options'))->toBe('nosniff')
+        ->and($res->headers->get('X-Frame-Options'))->not->toBeNull();
+});
+
+// Re-verify L3/L4: ids are stripped from user html; the question PDF button shows only to users who may use it.
+test('user html loses its ids and the generate pdf button is hidden without global set-questions', function () {
+    expect(\App\Support\RichText::clean('<p id="delete-poll-1" class="c">x</p>'))->not->toContain('id=')->toContain('class="c"');
+
+    $leader = User::factory()->withoutRole()->create();
+    $leader->grantRole('leader', $this->dB);
+    $editor = route('questions.editor', $this->qA->id);
+    $pdf = route('questions.generate-pdf', ['id' => $this->qA->id]);
+    $leaderPage = $this->actingAs($leader)->get($editor);
+    if ($leaderPage->status() === 200) {
+        expect($leaderPage->getContent())->not->toContain($pdf);
+    }
+    expect($this->actingAs($this->host)->get($editor)->assertOk()->getContent())->toContain($pdf);
+});
