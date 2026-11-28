@@ -15,10 +15,10 @@ use App\Livewire\TranslationCompare;
 use App\Livewire\TranslationQuestionList;
 use App\Models\AiFeatureModel;
 use App\Models\AnswerReading;
+use App\Models\AuditEvent;
 use App\Models\Delegation;
 use App\Models\Mark;
 use App\Models\MarkModeration;
-use App\Models\AuditEvent;
 use App\Models\Option;
 use App\Models\Poll;
 use App\Models\Question;
@@ -27,11 +27,14 @@ use App\Models\Section;
 use App\Models\Student;
 use App\Models\Submission;
 use App\Models\Translation;
+use App\Models\UiTranslation;
 use App\Models\User;
 use App\Models\Vote;
 use App\Support\Results\ResultsPublication;
+use App\Support\TranslationPdf;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * One whole tournament driven only through routes and Livewire components, as
@@ -119,7 +122,7 @@ final class TournamentScenario
 
     public function run(): self
     {
-        foreach (['setup', 'content', 'delegationsAndPeople', 'comments', 'polls', 'translations', 'finalTranslations', 'submissions', 'grading', 'answerReading', 'review', 'markLocking', 'leaderAuthoring', 'studentProfiles', 'results', 'auditTrail'] as $phase) {
+        foreach (['setup', 'content', 'delegationsAndPeople', 'comments', 'polls', 'translations', 'finalTranslations', 'submissions', 'grading', 'answerReading', 'review', 'markLocking', 'leaderAuthoring', 'studentProfiles', 'results', 'auditTrail', 'localization'] as $phase) {
             if ($phase !== 'answerReading' || $this->ocr) {
                 $this->$phase();
             }
@@ -440,7 +443,7 @@ final class TournamentScenario
             $tid = $d['translation']->id;
             foreach (QuestionTranslation::where('translation_id', $tid)->get() as $qt) {
                 $c->send("{$d['code']} generates translation pdf {$qt->id}", $d['leader'], 'POST', "/translationPDF/{$qt->id}", expect: 302);
-                $path = \Illuminate\Support\Facades\Storage::disk(\App\Support\TranslationPdf::DISK)->path($qt->fresh()->file_path);
+                $path = Storage::disk(TranslationPdf::DISK)->path($qt->fresh()->file_path);
                 $this->must(is_file($path) && str_starts_with(file_get_contents($path), '%PDF'), "pdf of translation {$qt->id} missing");
             }
             foreach ($this->sections as $section) {
@@ -846,10 +849,10 @@ final class TournamentScenario
 
             $before = $snapshot();
             $save("{$d['code']} examiner cannot change moderated marks", $d['examiner'], [$capped->id => 1], 403);
-            $save("host cannot change moderated marks either", $this->host, [$capped->id => 1], 403);
+            $save('host cannot change moderated marks either', $this->host, [$capped->id => 1], 403);
             $upload = ['student_id' => $student->id, 'section_id' => $section->id, 'file' => UploadedFile::fake()->createWithContent('late.pdf', SheetFiles::pdf('late'))];
             $c->send("{$d['code']} examiner cannot upload a sheet to moderated marks", $d['examiner'], 'POST', '/submissions/store', $upload, expect: 403);
-            $c->send("host cannot upload a sheet to moderated marks either", $this->host, 'POST', '/submissions/store', $upload, expect: 403);
+            $c->send('host cannot upload a sheet to moderated marks either', $this->host, 'POST', '/submissions/store', $upload, expect: 403);
             $c->send("{$d['code']} examiner cannot resubmit", $d['examiner'], 'POST', "/moderation/$did/{$section->id}/submit", expect: 302);
             $this->must(session('error') !== null && $snapshot() === $before, 'resubmitting moderated marks was not refused');
             $page = $c->send("{$d['code']} examiner sees the lock", $d['examiner'], 'GET', "/moderation/$did/{$section->id}")->getContent();
@@ -1041,6 +1044,31 @@ final class TournamentScenario
                 }
             }
         }
+    }
+
+    /** A leader switches to French and sees French nav text; the host overrides one string and it shows; then both are put back. */
+    public function localization(): void
+    {
+        $c = $this->c;
+        $lead = $this->delegations[0]['leader'];
+
+        $this->must(! str_contains($c->send('leader opens the dashboard in English', $lead, 'GET', '/dashboard', expect: 200)->getContent(), 'Tableau de bord'), 'French shows before it is chosen');
+        $c->send('leader refuses an unknown language', $lead, 'POST', '/locale', ['locale' => 'xx'], expect: 422);
+        $c->send('leader switches to French', $lead, 'POST', '/locale', ['locale' => 'fr'], expect: 302);
+        $this->must($lead->fresh()->locale === 'fr', 'the chosen language was not saved on the account');
+
+        $page = $c->send('leader opens the dashboard in French', $lead, 'GET', '/dashboard', expect: 200)->getContent();
+        $this->must(str_contains($page, '<html lang="fr"') && str_contains($page, 'Tableau de bord') && str_contains($page, 'Résultats'), 'the page does not render the French nav text');
+        $c->send('leader cannot open the text editor', $lead, 'GET', '/admin/translations', expect: 403);
+
+        $c->send('host overrides one French string', $this->host, 'POST', '/admin/translations', ['locale' => 'fr', 'key' => 'nav.results', 'value' => 'Palmares simule'], expect: 302);
+        $this->must(str_contains($c->send('leader sees the override', $lead, 'GET', '/dashboard', expect: 200)->getContent(), 'Palmares simule'), 'the host override does not show');
+        $c->send('host rejects HTML in a text', $this->host, 'POST', '/admin/translations', ['locale' => 'fr', 'key' => 'nav.results', 'value' => '<b>x</b>'], expect: 302, allowErrors: true);
+        $this->must(UiTranslation::where('key', 'nav.results')->value('value') === 'Palmares simule', 'an HTML value replaced the stored text');
+
+        $c->send('host clears the override', $this->host, 'POST', '/admin/translations', ['locale' => 'fr', 'key' => 'nav.results', 'value' => ''], expect: 302);
+        $c->send('leader goes back to English', $lead, 'POST', '/locale', ['locale' => 'en'], expect: 302);
+        $this->must(! str_contains($c->send('leader sees English again', $lead, 'GET', '/dashboard', expect: 200)->getContent(), 'Palmares simule'), 'the override outlived its removal');
     }
 
     /** @return array<string,array{rank:?int,total:float}> */

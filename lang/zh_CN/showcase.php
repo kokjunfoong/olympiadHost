@@ -61,4 +61,7 @@ return [
     'needs_permission_ask_the_host' => '需要 :permission（请向主办方申请）',
     'example_not_set_up_run' => '示例尚未设置 — 请运行 php artisan olym:demo',
     'no_example_is_set_up' => '您的账户尚未设置示例。',
+    'use_in_your_language' => '使用您的语言',
+    'pick_a_language_in_the' => '在语言菜单中选择英语、中文、马来语、西班牙语或法语；主办方可以编辑任何文字。',
+    'language_note' => '从顶部菜单（或登录页）选择语言：它会保存在您的账户中。',
 ];

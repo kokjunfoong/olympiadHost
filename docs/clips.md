@@ -41,6 +41,7 @@ after ~800 ms (`AI_FAKE_DELAY_MS`). The usage page of clip 14 then has rows too.
 | 18 | `18-leader-authoring.gif` | With `OLYM_LEADER_AUTHORING=true`, as `leader.usa11`: Create New Section → add a question → edit it; then as `leader.usa10` the section is absent from the dashboard. |
 | 19 | `19-student-profiles.gif` | As `leader.usa11`: Students → **Add New Student** (name, age, school; country defaults to the delegation's; note "use made-up names only") → open its profile → Edit. Other delegations' rows show only serial and delegation (names, age, school hidden) until the host publishes the results, then they show. |
 | 20 | `20-review.gif` | As `grader.usa10`: submit a section's marks. Log in as `reviewer.usa10` (labelled "Reviewer — organising team, not part of the delegation"): open the marks, **Send back** with a reason. Back as the grader the reason shows and the form is open again; resubmit. As the reviewer **Approve marks**; as `host` only now **Finalise and lock** appears. |
+| 21 | `21-language.gif` | Log in, open the profile menu, pick **Français**: the nav and page switch to French and the choice sticks after a reload. As `host`, open **Language texts** from the dashboard, filter French with **Missing translations only**, change one text, save, and show it live on another page. |
 
 Screenshots (PNG, 1440×900) for the table under "Screenshots": `docs/media/shot-dashboard.png`,
 `shot-translation.png`, `shot-results.png`, `shot-ai-admin.png`.

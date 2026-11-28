@@ -61,4 +61,7 @@ return [
     'needs_permission_ask_the_host' => 'Nécessite :permission (demandez à l\'hôte)',
     'example_not_set_up_run' => 'Exemple non configuré — exécutez php artisan olym:demo',
     'no_example_is_set_up' => 'Aucun exemple n\'est encore configuré pour votre compte.',
+    'use_in_your_language' => 'Utilisez-le dans votre langue',
+    'pick_a_language_in_the' => 'Choisissez l\'anglais, le chinois, le malais, l\'espagnol ou le français dans le menu de langue ; l\'hôte peut modifier n\'importe quel texte.',
+    'language_note' => 'Choisissez une langue dans le menu en haut (ou sur la page de connexion) : elle est enregistrée sur votre compte.',
 ];

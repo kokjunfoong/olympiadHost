@@ -61,6 +61,7 @@ covered by 600 Pest tests and a whole-tournament simulation that drives the real
   students, cumulative) and an honourable mention. Until the host **publishes** the results, a delegation sees only its
   own students and only sections already moderated; publishing is gated on every delegation and section pair being
   moderated (or an override with a stated reason) and can be reverted. The same visibility rule feeds the page, the CSV and the PDF.
+- **Use it in your language**: all UI text lives in `lang/<locale>/*.php` (English, Chinese (Simplified), Malay, Spanish, French; the non-English files are machine drafts); a picker in the menu and on the login page saves the choice on the account, and the host edits any text in the app (`/admin/translations`, stored in `ui_translations` over the files). Locales are listed in `config/olym.php`.
 - **Audit log**: an append-only trail of state-changing events (publish and unpublish, unlocks, grants, AI settings, model
   comparisons, ...) written by `App\Support\Audit`; the model and its query builder refuse update and delete. The host reads
   all of it at `/admin/audit`, everyone sees their own at `/audit/mine`.

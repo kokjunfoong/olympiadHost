@@ -204,6 +204,7 @@ return [
         'review' => 'Opens marks that a delegation has submitted and that wait for the reviewer (organising team, not part of the delegation) to approve them or send them back with a reason. Needs the review permission.',
         'results' => 'Opens the results board; CSV export downloads the same table. Unpublished results are visible to the host only.',
         'ai_admin' => 'Opens the AI adapter settings (providers and models per feature) and the usage and cost log. Needs manage-users.',
+        'language' => 'Pick the interface language in the menu or on the login page; the host can edit any text under Language texts (manage-users).',
         'audit' => 'Opens the audit log of every change (manage-users), or for a delegation leader the changes to their own delegation.',
         'users' => 'Opens the user list, where accounts are created and given grants per delegation. Needs manage-users.',
         'team_generator' => 'The login page can generate a test delegation with three accounts for a guest; it is switched on with OLYM_TEAM_GENERATOR=true.',

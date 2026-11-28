@@ -56,4 +56,7 @@ return [
     'needs_permission_ask_the_host' => 'Needs :permission (ask the host)',
     'example_not_set_up_run' => 'Example not set up — run php artisan olym:demo',
     'no_example_is_set_up' => 'No example is set up for your account yet.',
+    'use_in_your_language' => 'Use it in your language',
+    'pick_a_language_in_the' => 'Pick English, Chinese, Malay, Spanish or French in the language menu; the host can edit any text.',
+    'language_note' => 'Choose a language from the menu at the top (or the login page): it is saved on your account.',
 ];

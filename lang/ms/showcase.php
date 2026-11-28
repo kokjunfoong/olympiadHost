@@ -61,4 +61,7 @@ return [
     'needs_permission_ask_the_host' => 'Memerlukan :permission (minta daripada hos)',
     'example_not_set_up_run' => 'Contoh belum disediakan — jalankan php artisan olym:demo',
     'no_example_is_set_up' => 'Belum ada contoh disediakan untuk akaun anda.',
+    'use_in_your_language' => 'Gunakan dalam bahasa anda',
+    'pick_a_language_in_the' => 'Pilih Inggeris, Cina, Melayu, Sepanyol atau Perancis dalam menu bahasa; hos boleh menyunting sebarang teks.',
+    'language_note' => 'Pilih bahasa daripada menu di atas (atau halaman log masuk): ia disimpan pada akaun anda.',
 ];

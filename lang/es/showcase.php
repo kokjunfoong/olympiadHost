@@ -61,4 +61,7 @@ return [
     'needs_permission_ask_the_host' => 'Requiere :permission (pídalo al anfitrión)',
     'example_not_set_up_run' => 'Ejemplo no configurado — ejecute php artisan olym:demo',
     'no_example_is_set_up' => 'Aún no hay ningún ejemplo configurado para su cuenta.',
+    'use_in_your_language' => 'Úselo en su idioma',
+    'pick_a_language_in_the' => 'Elija inglés, chino, malayo, español o francés en el menú de idioma; el anfitrión puede editar cualquier texto.',
+    'language_note' => 'Elija un idioma en el menú superior (o en la página de inicio de sesión): se guarda en su cuenta.',
 ];

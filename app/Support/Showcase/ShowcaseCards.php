@@ -119,6 +119,9 @@ final class ShowcaseCards
             $host
                 ? self::card('users', 'users', __('showcase.users_and_permissions'), __('showcase.create_accounts_and_grant_bundles'), 'link', ['href' => route('users.index')])
                 : self::locked('users', 'users', __('showcase.users_and_permissions'), __('showcase.create_accounts_and_grant_bundles'), 'manage-users'),
+            $host
+                ? self::card('language', 'sparkles', __('showcase.use_in_your_language'), __('showcase.pick_a_language_in_the'), 'link', ['href' => route('ui-translations.index'), 'note' => __('showcase.language_note')])
+                : self::card('language', 'sparkles', __('showcase.use_in_your_language'), __('showcase.pick_a_language_in_the'), 'info', ['note' => __('showcase.language_note')]),
             self::card('team_generator', 'sparkles', __('showcase.team_generator'), __('showcase.a_guest_generates_a_test'), 'info', [
                 'note' => config('olym.team_generator.enabled')
                     ? __('showcase.it_is_on_the_login')
