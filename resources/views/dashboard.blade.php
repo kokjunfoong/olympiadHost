@@ -143,6 +143,8 @@
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">{{ __('common.ai_settings') }}</a> <x-help key="dashboard.ai_settings" />
                     <a href="{{ route('audit.index') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">{{ __('common.audit_trail') }}</a> <x-help key="audit.index" />
+                    <a href="{{ route('ui-translations.index') }}"
+                        class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">{{ __('localization.title') }}</a>
                 </div>
             @endcan
             @if (auth()->user()->leaderDelegationIds())

@@ -12,6 +12,7 @@ use App\Ai\Testing\DemoTransport;
 use App\Livewire\HelpChat;
 use App\Livewire\Tour;
 use App\Livewire\VotePoll;
+use App\Support\Translation\DbOverrideLoader;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Schema;
@@ -30,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AiTransport::class, fn () => DemoAi::active() ? new DemoTransport : $this->app->make(PrismTransport::class));
         $this->app->bind(AiClient::class, ManagedAiClient::class);
         $this->app->singleton(ModelAllowlist::class);
+        $this->app->extend('translation.loader', fn ($loader) => new DbOverrideLoader($loader));
 
         if (self::shouldForceHttps(config('app.force_https'), (string) config('app.url'))) {
             URL::forceScheme(scheme: 'https');

@@ -18,6 +18,7 @@ use App\Http\Controllers\ShowcaseController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\SubmissionsController;
 use App\Http\Controllers\TranslationController;
+use App\Http\Controllers\UiTranslationController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VotingController;
 use App\Models\Question;
@@ -270,6 +271,8 @@ Route::middleware(['auth', 'can.read'])->group(function () {
 
     // Audit trail
     Route::get('/admin/audit', [AuditController::class, 'index'])->name('audit.index')->middleware('can.global:manage-users');
+    Route::get('/admin/translations', [UiTranslationController::class, 'index'])->name('ui-translations.index')->middleware('can.global:manage-users');
+    Route::post('/admin/translations', [UiTranslationController::class, 'update'])->name('ui-translations.update')->middleware('can.global:manage-users');
     Route::get('/audit/mine', [AuditController::class, 'mine'])->name('audit.mine');
 
     // Delegations
