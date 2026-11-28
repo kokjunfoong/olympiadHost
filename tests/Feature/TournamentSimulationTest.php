@@ -78,3 +78,18 @@ it('broadcasts the tallies during the voting phase and nothing about who voted',
     $latestVenue = $final->options()->orderBy('id')->get()->map(fn ($o) => ['option_id' => $o->id, 'votes' => $o->votes])->all();
     expect($last->tallies)->toBe($latestVenue);
 })->group('simulation');
+
+it('runs the tournament with every demo switch on, as olym:demo does on a showcase server', function () {
+    Storage::fake('public');
+    config([
+        'olym.demo.leader_authoring' => true,
+        'olym.team_generator.enabled' => true,
+        'olym.registration_open' => true,
+        'olym.landing' => 'dashboard',
+    ]);
+    $client = SimClient::make($this->app);
+    (new TournamentScenario($client, countries: 2, studentsPer: 2, ocr: false))->run();
+
+    expect(max(array_column($client->steps, 'status')))->toBeLessThan(500)
+        ->and(config('olym.demo.leader_authoring'))->toBeTrue();
+})->group('simulation');

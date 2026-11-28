@@ -204,7 +204,14 @@ final class TournamentScenario
         $c->send('leader cannot create a delegation', $lead, 'POST', '/delegations', ['name' => 'Rogue', 'tag' => 'ROG'], expect: 403);
         $c->send('leader cannot register a student', $lead, 'POST', '/students', ['delegation_id' => $this->delegations[1]['model']->id, 'name' => 'Ghost'], expect: 403);
         $c->send('leader cannot create a user', $lead, 'POST', '/users', ['name' => 'X', 'email' => "x.{$this->run}@sim.test", 'password' => 'password1', 'team' => 'MYS', 'role_id' => 3], expect: 403);
-        $c->send('leader cannot create a section', $lead, 'POST', '/sections', ['title' => 'Rogue', 'description' => 'x'], expect: 403);
+        // Checked with leader authoring off; leaderAuthoring() covers the flag-on case.
+        $was = config('olym.demo.leader_authoring');
+        config(['olym.demo.leader_authoring' => false]);
+        try {
+            $c->send('leader cannot create a section', $lead, 'POST', '/sections', ['title' => 'Rogue', 'description' => 'x'], expect: 403);
+        } finally {
+            config(['olym.demo.leader_authoring' => $was]);
+        }
         $c->send('observer cannot register a student', $this->observer, 'POST', '/students', ['delegation_id' => $this->delegations[1]['model']->id, 'name' => 'Ghost'], expect: 403);
         $c->send('observer reads the student list', $this->observer, 'GET', '/students');
         $c->send('admin cannot create users', $this->admin, 'POST', '/users', ['name' => 'X', 'email' => "y.{$this->run}@sim.test", 'password' => 'password1', 'team' => 'MYS', 'role_id' => 3], expect: 403);
