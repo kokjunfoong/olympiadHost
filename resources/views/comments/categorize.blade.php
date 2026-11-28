@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-white font-semibold text-xl leading-tight">
+        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl leading-tight">
             Categorized Comments
         </h2>
     </x-slot>

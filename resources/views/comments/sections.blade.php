@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-white leading-tight">
+        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
         {{ __('Comments') }}        
         </h2>
     </x-slot>
@@ -9,13 +9,13 @@
 
     
     <div class="py-12">
-    <h2 class="font-semibold text-4xl text-white text-center mb-4">
+    <h2 class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">
     Sections
     </h2>
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <!-- Display Sections Table -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 bg-white border-b border-gray-200">
+                <div class="p-6 bg-white border-b border-gray-200 overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200">
                         <!-- Table header -->
                         <thead class="bg-gray-50">

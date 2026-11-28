@@ -9,15 +9,15 @@
 
 
 
-    <div class="flex">
+    <div class="flex flex-wrap">
         <!-- Sidebar -->
-        <div class="w-1/4 bg-black h-screen p-4">
-            <a href="{{ route('questions.editor', ['question' => $question->id]) }}" class="block text-gray-800 dark:text-gray-200">Editor</a>
-            <a href="{{ route('questions.logs', ['question' => $question->id]) }}" class="block text-gray-800 dark:text-gray-200">History</a> <x-help key="questions.history" />
+        <div class="w-full md:w-1/4 bg-gray-800 md:min-h-screen p-4">
+            <a href="{{ route('questions.editor', ['question' => $question->id]) }}" class="block text-gray-100 underline">Editor</a>
+            <a href="{{ route('questions.logs', ['question' => $question->id]) }}" class="block text-gray-100 underline">History</a> <x-help key="questions.history" />
         </div>
 
         <!-- Split layout -->
-        <div class="w-3/4 p-4">
+        <div class="w-full md:w-3/4 p-4">
             <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">Title</h3>
             <form action="{{ route('questions.updateTitle', ['question' => $question->id]) }}" method="POST">
                 @csrf
@@ -84,7 +84,7 @@
             </script>
         </div>
 
-        <div class="w-3/4 p-4">
+        <div class="w-full md:w-3/4 md:ml-auto p-4">
             @if ($question->file_path)
                 <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">Preview</h3>
                 <!-- PDF preview -->

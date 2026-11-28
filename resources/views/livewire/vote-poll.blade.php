@@ -4,7 +4,7 @@
      x-data x-init="setInterval(() => { if (!window.olymLiveConnected()) $wire.$refresh() }, {{ $pollSeconds * 1000 }})" @endif>
     <div class="py-8">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
                 <label for="title" class="block text-gray-700 text-sm font-bold mb-2">Title</label>
                 <h3>{{ $poll->title }}</h3>
                 <label for="description" class="block text-gray-700 text-sm font-bold mb-2">Description</label>

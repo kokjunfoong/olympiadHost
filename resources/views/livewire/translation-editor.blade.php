@@ -1,14 +1,14 @@
 <div class="min-h-screen bg-gray-900 p-6">
     <!-- Header -->
     <x-slot name="header">
-        <h2 class="text-2xl font-semibold text-white leading-tight mb-6">
+        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
             {{ $language }} Translation for Question {{ $question->title }} of {{ $sectionName }}@if ($isFinal) (final, read-only)@endif
         </h2>
     </x-slot>
 
     <div class="flex flex-col lg:flex-row lg:space-x-6">
         <!-- Sidebar -->
-        <aside class="lg:w-1/4 bg-gray-800 p-6 rounded-lg shadow-lg mb-6 lg:mb-0">
+        <aside class="lg:w-1/4 lg:self-start bg-gray-800 p-6 rounded-lg shadow-lg mb-6 lg:mb-0">
             <!-- Editor Button -->
             <button class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg mb-2">
                 Editor

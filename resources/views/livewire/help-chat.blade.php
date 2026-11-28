@@ -11,7 +11,7 @@
     <aside x-show="open" x-cloak style="display: none;" role="dialog" aria-modal="true" aria-labelledby="help-chat-title"
         class="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col bg-white shadow-xl dark:bg-gray-800">
         <div class="flex items-center justify-between border-b px-4 py-3 dark:border-gray-700">
-            <h2 id="help-chat-title" class="font-semibold text-gray-800 dark:text-gray-200">
+            <h2 id="help-chat-title" class="mb-0 text-lg font-semibold text-gray-800 dark:text-gray-200">
                 {{ __('How do I use this site?') }} <x-help key="help_chat.panel" />
             </h2>
             <button type="button" @click="open = false" aria-label="{{ __('Close') }}" class="text-gray-500 hover:text-gray-700">&times;</button>

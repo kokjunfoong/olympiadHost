@@ -1,22 +1,22 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-white font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
             Comments
         </h2>
     </x-slot>
 
     <script src="https://cdn.ckeditor.com/ckeditor5/41.2.0/classic/ckeditor.js"></script>
 
-    <div class="flex">
+    <div class="flex flex-wrap">
         <!-- Left side: Preview -->
-        <div class="w-1/2 p-4">
-            <h3 class="text-lg font-semibold mb-4 text-white">Header</h3>
+        <div class="w-full md:w-1/2 p-4">
+            <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">Header</h3>
             <!-- Display the current title -->
-            <p class="text-white">{{ $question->title }}</p>
+            <p class="text-gray-800 dark:text-gray-200">{{ $question->title }}</p>
 
             <!-- Display the current content -->
             <div class="mb-4">
-                <label for="content" class="block text-white text-sm font-bold mb-2">Content</label>
+                <label for="content" class="block text-gray-800 dark:text-gray-200 text-sm font-bold mb-2">Content</label>
                 <textarea name="content" id="editor" contenteditable="false">{{ $question->content }}</textarea>
             </div>
             <script nonce="{{ Vite::cspNonce() }}">
@@ -57,7 +57,7 @@
         </div>
 
         <!-- Right side: Comment Section -->
-        <div class="w-1/2 bg-slate-800 p-4">
+        <div class="w-full md:w-1/2 bg-slate-800 p-4">
             <h3 class="text-white text-lg font-semibold mb-4">Comments</h3>
             <!-- Display actual comments -->
             <div class="mb-4">
@@ -75,7 +75,7 @@
         </div>
 
         <!-- New comment button -->
-        <div class="flex justify-end">
+        <div class="flex w-full items-center justify-end gap-2 p-4">
             @can('comment')
             <button data-href="{{ route('comments.create', ['question_id' => $question->id]) }}"
                 class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
