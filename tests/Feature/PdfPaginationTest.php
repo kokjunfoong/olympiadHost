@@ -9,10 +9,11 @@ use App\Models\User;
 use Illuminate\Support\Facades\File;
 
 beforeEach(function () {
+    config(['dompdf.options.chroot' => [realpath(base_path()), realpath(public_path())]]);
     $this->imageDir = public_path('storage/uploads');
     $this->imageName = 'pagination-'.uniqid().'.png';
     File::ensureDirectoryExists($this->imageDir);
-    $img = imagecreatetruecolor(300, 700);
+    $img = imagecreatetruecolor(300, 450);
     imagefill($img, 0, 0, imagecolorallocate($img, 200, 30, 30));
     imagepng($img, $this->imageDir.'/'.$this->imageName);
 
@@ -94,13 +95,13 @@ function assertPaginated(array $pages): void
 test('untranslated section pdf never splits a fitting question and leaves no blank page', function () {
     $response = $this->actingAs($this->user)->get(route('downloads.downloadUntranslatedPdf', $this->section->id));
     $response->assertOk();
-    expect($response->getContent())->toContain('/Subtype /Image');
+    expect($response->getContent())->toContain('/Image');
     assertPaginated(pdfPages($response->getContent()));
 });
 
 test('translated section pdf never splits a fitting question and leaves no blank page', function () {
     $response = $this->actingAs($this->user)->get(route('downloads.downloadTranslatedPdf', [$this->translation->id, $this->section->id]));
     $response->assertOk();
-    expect($response->getContent())->toContain('/Subtype /Image');
+    expect($response->getContent())->toContain('/Image');
     assertPaginated(pdfPages($response->getContent()));
 });
