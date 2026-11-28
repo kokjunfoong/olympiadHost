@@ -7,6 +7,7 @@ use App\Models\Delegation;
 use App\Models\User;
 use App\Support\Audit;
 use App\Support\Permissions;
+use App\Support\Username;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
@@ -31,9 +32,14 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
+        if ($request->filled('username')) {
+            $request->merge(['username' => Username::normalize($request->input('username'))]);
+        }
+
         // Validate the request data
         $validatedData = $request->validate([
             'name' => 'required|string|max:255',
+            'username' => Username::rules(),
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:8',
             'team' => 'nullable|required_with:role_id|string|max:255',
@@ -44,19 +50,22 @@ class UserController extends Controller
         $team = isset($validatedData['team']) ? strtoupper($validatedData['team']) : null;
 
         // Create the user with the validated data and uppercase team value
-        DB::transaction(function () use ($validatedData, $team) {
+        DB::transaction(function () use (&$validatedData, $team) {
             $user = User::create([
                 'name' => $validatedData['name'],
+                // Blank: the User model derives one from the email.
+                'username' => $validatedData['username'] ?? null,
                 'email' => $validatedData['email'],
                 'password' => bcrypt($validatedData['password']),
                 'team' => $team, // Use the uppercase team value
                 'role_id' => $validatedData['role_id'] ?? null,
             ]);
-            Audit::record('user.create', 'user', $user->id, null, null, ['name' => $user->name, 'email' => $user->email, 'team' => $user->team, 'role_id' => $user->role_id]);
+            Audit::record('user.create', 'user', $user->id, null, null, ['name' => $user->name, 'username' => $user->username, 'email' => $user->email, 'team' => $user->team, 'role_id' => $user->role_id]);
+            $validatedData['username'] = $user->username;
         });
 
         // Redirect or return response
-        return redirect()->route('users.create')->with('success', 'User (' . $validatedData['name'] . ') created successfully!');
+        return redirect()->route('users.create')->with('success', 'User (' . $validatedData['name'] . ', username ' . $validatedData['username'] . ') created successfully!');
     }
 
     public function destroy(User $user)

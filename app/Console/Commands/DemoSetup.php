@@ -65,7 +65,7 @@ class DemoSetup extends Command
         $created = ShowcaseSetup::ensure(DemoLogins::host());
 
         $this->line($created === [] ? 'Showcase examples: all present.' : 'Showcase examples created: '.implode(', ', $created).'.');
-        $this->table(['Login', 'Password', 'Access'], $logins);
+        $this->table(['Username', 'Email', 'Password', 'Access'], $logins);
 
         return self::SUCCESS;
     }

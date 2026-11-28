@@ -28,7 +28,7 @@ final class TestAccountProvisioner
     public const TEAM = ['leader' => 'leader', 'grader' => 'grader', 'translator' => 'translator'];
 
     /**
-     * @return array{delegation: string, accounts: array<int, array{email: string, password: string, roles: string[]}>, expires_at: string, login_url: string}
+     * @return array{delegation: string, accounts: array<int, array{username: string, email: string, password: string, roles: string[]}>, expires_at: string, login_url: string}
      *
      * @throws ProvisionException
      */
@@ -51,7 +51,7 @@ final class TestAccountProvisioner
      * kept, so olym:expire-test-accounts and LogoutExpiredTestAccount leave them alone).
      * $ip is hashed with the app key before it is stored.
      *
-     * @return array{delegation: string, accounts: array<int, array{email: string, password: string, roles: string[]}>, expires_at: null, login_url: string}
+     * @return array{delegation: string, accounts: array<int, array{username: string, email: string, password: string, roles: string[]}>, expires_at: null, login_url: string}
      *
      * @throws ProvisionException
      */
@@ -119,7 +119,9 @@ final class TestAccountProvisioner
             $password = Str::password(20, symbols: false);
             $email = $this->accountEmail($delegation->code, $suffix);
             $name = $suffix === '' ? "{$delegation->code} test account" : "{$delegation->code} $suffix (test)";
-            $user = User::create(['name' => $name, 'email' => $email, 'password' => $password]);
+            // The username is the address before "@" (nzl-10-leader); anyEmailTaken() made sure it is free.
+            $username = Str::before($email, '@');
+            $user = User::create(['name' => $name, 'username' => $username, 'email' => $email, 'password' => $password]);
             $user->forceFill(['expires_at' => $expires, 'ai_disabled' => $generated])->save();
 
             foreach ($parsed['bundles'] as $bundle) {
@@ -136,7 +138,7 @@ final class TestAccountProvisioner
                 'email' => $email, 'delegation' => $delegation->code, 'roles' => $roles, 'expires_at' => $expires?->toIso8601String(), 'requester' => $requester,
             ] + ($generated ? ['origin' => 'team_generator'] : []));
 
-            $out[] = ['email' => $email, 'password' => $password, 'roles' => $roles];
+            $out[] = ['username' => $username, 'email' => $email, 'password' => $password, 'roles' => $roles];
             $userIds[] = $user->id;
             $allRoles = array_merge($allRoles, $roles);
         }
@@ -169,7 +171,12 @@ final class TestAccountProvisioner
     {
         $emails = array_map(fn ($s) => $this->accountEmail($code, (string) $s), $suffixes);
 
-        return User::withoutGlobalScopes()->whereIn(DB::raw('lower(email)'), $emails)->exists();
+        // A username is the address before "@", so a clash on either skips the number.
+        $usernames = array_map(fn ($e) => Str::before($e, '@'), $emails);
+
+        return User::withoutGlobalScopes()
+            ->where(fn ($q) => $q->whereIn(DB::raw('lower(email)'), $emails)->orWhereIn(DB::raw('lower(username)'), $usernames))
+            ->exists();
     }
 
     private function enforceLimits(?string $requester, ?string $ipHash = null): void

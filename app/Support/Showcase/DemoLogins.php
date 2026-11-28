@@ -5,7 +5,9 @@ namespace App\Support\Showcase;
 use App\Enums\Role;
 use App\Models\Delegation;
 use App\Models\User;
+use App\Support\Username;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 /**
  * The fixed demo logins olym:demo always creates (password "password"), for
@@ -35,17 +37,23 @@ final class DemoLogins
 
     /**
      * Creates the missing accounts (existing ones are left as they are) and
-     * returns the logins table: [email, password, access].
+     * returns the logins table: [username, email, password, access].
+     * The username is the address before "@" (host, leader.usa11, ...).
      *
-     * @return list<array{0:string,1:string,2:string}>
+     * @return list<array{0:string,1:string,2:string,3:string}>
      */
     public static function ensure(): array
     {
         $rows = [];
         foreach (self::ACCOUNTS as $email => [$name, $grant, $code]) {
             $delegation = $code === null ? null : self::delegation($code);
-            if (! User::where('email', $email)->exists()) {
-                $user = new User(['name' => $name, 'email' => $email, 'password' => Hash::make(self::PASSWORD)]);
+            $username = Str::before($email, '@');
+            $existing = User::where('email', $email)->first();
+            if ($existing) {
+                $username = (string) $existing->username;
+            } else {
+                $user = new User(['name' => $name, 'username' => Username::taken($username) ? Username::fromEmail($email) : $username, 'email' => $email, 'password' => Hash::make(self::PASSWORD)]);
+                $username = (string) $user->username;
                 if ($grant instanceof Role) {
                     $user->forceFill(['role_id' => (string) $grant->value]);
                 }
@@ -55,7 +63,7 @@ final class DemoLogins
                     $user->grantRole($grant, $delegation);
                 }
             }
-            $rows[] = [$email, self::PASSWORD, ($grant instanceof Role ? strtolower($grant->name) : $grant).' on '.($code ?? 'every delegation')];
+            $rows[] = [$username, $email, self::PASSWORD, ($grant instanceof Role ? strtolower($grant->name) : $grant).' on '.($code ?? 'every delegation')];
         }
 
         return $rows;

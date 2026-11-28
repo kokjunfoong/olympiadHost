@@ -11,8 +11,8 @@ README in place of the file link.
 
 Setup before recording: `DEMO_SEED=true docker compose up -d --build` (or `php artisan olym:demo --fresh` locally)
 for a full tournament plus the Showcase examples. The fixed logins always exist and are printed at the end
-(`docker compose logs app`): `host@demo.test`, `admin@demo.test`, `readonly@demo.test`, `leader.usa11@demo.test`,
-`grader.usa10@demo.test`, `translator.usa10@demo.test`, password `password`. Every login lands on the Showcase page,
+(`docker compose logs app`), usernames `host`, `admin`, `readonly`, `leader.usa11`, `grader.usa10`,
+`translator.usa10` (or the email `<username>@demo.test`), password `password`. Every login lands on the Showcase page,
 whose **Try it** links open each example directly. For AI clips
 (5, 6, 7, 10, 11, 14) either set a real provider key, or record without keys: put `AI_FAKE_TRANSPORT=true` and
 `APP_ENV=local` in `.env` and run `php artisan olym:demo --fresh` — that seeds three approved demo models per
@@ -21,10 +21,10 @@ after ~800 ms (`AI_FAKE_DELAY_MS`). The usage page of clip 14 then has rows too.
 
 | # | File | What to show |
 |---|------|--------------|
-| 1 | `01-overview.gif` | Hero clip, ~20 s. Log in as `host@demo.test` → lands on the Showcase page (pause on the cards) → click through Sections, Translations, Voting, Results in the top nav. Slow mouse, pause ~1 s per page. |
-| 2 | `02-team-generator.gif` | Logged out on `/login` (with `OLYM_TEAM_GENERATOR=true`): pick a country, press **Generate team accounts**, show the credentials panel, press **Copy all**, log in as the new leader. |
+| 1 | `01-overview.gif` | Hero clip, ~20 s. Log in as `host` → lands on the Showcase page (pause on the cards) → click through Sections, Translations, Voting, Results in the top nav. Slow mouse, pause ~1 s per page. |
+| 2 | `02-team-generator.gif` | Logged out on `/login` (with `OLYM_TEAM_GENERATOR=true`): pick a country, press **Generate team accounts**, show the credentials panel (username, email, password per account), press **Download .txt** and open the saved file, then log in as the new leader with its username. |
 | 3 | `03-permissions.gif` | As host: `/users` → open a user → grant `grader` on one delegation only → log in as that user in a private window and show the translate button is missing / a translate URL gives 403. |
-| 4 | `04-read-only.gif` | Log in as `readonly@demo.test` / `password` (DemoSeeder): browse freely, try to post a comment or vote → refused. |
+| 4 | `04-read-only.gif` | Log in as `readonly` / `password` (DemoSeeder): browse freely, try to post a comment or vote → refused. |
 | 5 | `05-ai-translation.gif` | Translation editor (as a leader): pick the translation and critique models in the two pickers → **Generate AI Translation** → the draft and its critique appear → edit the text and save. |
 | 6 | `06-model-compare.gif` | Same editor: open **Compare models**, choose 2–3 models, run, adopt one output. |
 | 7 | `07-help-chat.gif` | Click the chat button top right, pick a model, ask "How do I finalise a translation?", show the answer with its links; hover two ℹ️ info icons on the page. |

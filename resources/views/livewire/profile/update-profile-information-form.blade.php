@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Providers\RouteServiceProvider;
+use App\Support\Username;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\Rule;
@@ -10,6 +11,7 @@ use Livewire\Volt\Component;
 new class extends Component
 {
     public string $name = '';
+    public string $username = '';
     public string $email = '';
 
     /**
@@ -18,6 +20,7 @@ new class extends Component
     public function mount(): void
     {
         $this->name = Auth::user()->name;
+        $this->username = (string) Auth::user()->username;
         $this->email = Auth::user()->email;
     }
 
@@ -27,9 +30,11 @@ new class extends Component
     public function updateProfileInformation(): void
     {
         $user = Auth::user();
+        $this->username = Username::normalize($this->username);
 
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
+            'username' => Username::rules($user->id, required: true),
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)->ignore($user->id)],
         ]);
 
@@ -79,6 +84,13 @@ new class extends Component
             <x-input-label for="name" :value="__('Name')" />
             <x-text-input wire:model="name" id="name" name="name" type="text" class="mt-1 block w-full" required autofocus autocomplete="name" />
             <x-input-error class="mt-2" :messages="$errors->get('name')" />
+        </div>
+
+        <div>
+            <x-input-label for="username" :value="__('Username')" />
+            <x-text-input wire:model="username" id="username" name="username" type="text" class="mt-1 block w-full" required maxlength="50" autocapitalize="none" spellcheck="false" autocomplete="off" />
+            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ __('Log in with this or your email. 3-50 characters: a-z, 0-9, dot, underscore, dash; no @.') }}</p>
+            <x-input-error class="mt-2" :messages="$errors->get('username')" />
         </div>
 
         <div>

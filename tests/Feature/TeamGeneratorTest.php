@@ -100,7 +100,7 @@ it('lets every generated account log in', function () {
     $page = generate('DEU');
     $accounts = (fn () => $this->generated)->call($page->instance())['accounts'];
     foreach ($accounts as $account) {
-        Volt::test('pages.auth.login')->set('form.email', $account['email'])->set('form.password', $account['password'])->call('login')->assertHasNoErrors();
+        Volt::test('pages.auth.login')->set('form.login', $account['email'])->set('form.password', $account['password'])->call('login')->assertHasNoErrors();
         $this->assertAuthenticated();
         auth()->logout();
     }

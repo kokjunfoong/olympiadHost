@@ -97,8 +97,8 @@ covered by 600 Pest tests and a whole-tournament simulation that drives the real
 | ![](docs/media/shot-dashboard.png) | ![](docs/media/shot-translation.png) | ![](docs/media/shot-results.png) | ![](docs/media/shot-ai-admin.png) |
 
 Try it locally in one command: `DEMO_SEED=true docker compose up -d --build`, then open <http://localhost:8088>
-and sign in with a fixed login (password `password`): `host@demo.test`, `admin@demo.test`, `readonly@demo.test`,
-`leader.usa11@demo.test`, `grader.usa10@demo.test` or `translator.usa10@demo.test`. `DEMO_SEED=true` runs
+and sign in with a fixed login (password `password`), by username or email: `host`, `admin`, `readonly`,
+`leader.usa11`, `grader.usa10` or `translator.usa10` (emails `<username>@demo.test`). `DEMO_SEED=true` runs
 `php artisan olym:demo --fresh --force`: a simulated tournament (Malaysia, France, USA-10, USA-11, 5 students each),
 those logins, and the examples of the **Showcase** page, where a login lands: one card per feature with a
 **Try it** link into a live example (a poll that never closes, a draft translation, a question with comments, an
@@ -249,7 +249,10 @@ pcov coverage, and an optional coverage upload when a `CODECOV_TOKEN` secret exi
 - Every AI feature has per-user per-minute, per-user daily-cost and global daily-cost caps (`config/ai.php`), and a user
   runs one call per feature at a time; unpriced models count at `AI_FALLBACK_PRICE_*`. Uploaded PDFs are page-size checked
   and rendered under a memory cap (`prlimit`).
-- Teams made by the login-page generator have AI turned off and are limited to one per network per day.
+- Teams made by the login-page generator have AI turned off and are limited to one per network per day. Their
+  passwords are shown once; **Download .txt** builds the file in the browser, so no server copy exists.
+- The login field takes an email or a username. Usernames are 3-50 characters of `a-z 0-9 . _ -`, never contain
+  `@`, are unique regardless of case, and default to the part of the email before `@`.
 - Containers run as a non-root user with `APP_DEBUG=false`; the database port is not published.
 
 ## Known issues

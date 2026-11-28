@@ -32,7 +32,30 @@ function copyText(text) {
     return legacyCopy(text);
 }
 
+// Saves text as a file built in the browser: nothing is fetched, so shown-once data stays client-side.
+function downloadText(text, filename) {
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.hidden = true;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 document.addEventListener('click', (event) => {
+    // data-download-text="element-id" saves that element's text as data-filename.
+    const downloader = event.target.closest('[data-download-text]');
+    if (downloader) {
+        event.preventDefault();
+        const source = document.getElementById(downloader.dataset.downloadText);
+        if (source) {
+            downloadText(source.textContent, downloader.dataset.filename || 'download.txt');
+        }
+        return;
+    }
     // data-copy="text" copies that text and shows data-copied on the button for a moment.
     const copier = event.target.closest('[data-copy]');
     if (copier) {

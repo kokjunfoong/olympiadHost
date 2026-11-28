@@ -144,11 +144,11 @@ it('expires accounts, grants and delegations and blocks expired logins', functio
     $keep->grantRole('read-only');
     $delegation = Delegation::where('code', $out['delegation'])->first();
 
-    Volt::test('pages.auth.login')->set('form.email', $email)->set('form.password', $password)->call('login')->assertHasNoErrors();
+    Volt::test('pages.auth.login')->set('form.login', $email)->set('form.password', $password)->call('login')->assertHasNoErrors();
     auth()->logout();
 
     $this->travel(15)->days();
-    Volt::test('pages.auth.login')->set('form.email', $email)->set('form.password', $password)->call('login')->assertHasErrors('form.email');
+    Volt::test('pages.auth.login')->set('form.login', $email)->set('form.password', $password)->call('login')->assertHasErrors('form.login');
     $this->assertGuest();
 
     $this->artisan('olym:expire-test-accounts')->assertExitCode(0);

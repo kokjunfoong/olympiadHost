@@ -80,11 +80,11 @@ new #[Layout('layouts.guest')] class extends Component
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
     <form wire:submit="login">
-        <!-- Email Address -->
+        <!-- Email or username -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input wire:model="form.email" id="email" class="block mt-1 w-full" type="email" name="email" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('form.email')" class="mt-2" />
+            <x-input-label for="login" :value="__('Email or username')" />
+            <x-text-input wire:model="form.login" id="login" class="block mt-1 w-full" type="text" name="login" required autofocus autocomplete="username" autocapitalize="none" spellcheck="false" />
+            <x-input-error :messages="$errors->get('form.login')" class="mt-2" />
         </div>
 
         <!-- Password -->
@@ -132,17 +132,20 @@ new #[Layout('layouts.guest')] class extends Component
                         <dt>{{ __('Log in at') }}</dt><dd class="m-0 min-w-0 break-all"><a class="underline" href="{{ $generated['login_url'] }}">{{ $generated['login_url'] }}</a></dd>
                     </dl>
                     @php
-                        $copyAll = __('Country').': '.$generated['country']."\n".__('Delegation').': '.$generated['delegation']."\n".__('Log in at').': '.$generated['login_url'];
+                        // The one plain-text block behind both "Copy all" and "Download .txt"; built here,
+                        // never stored or served again, so the passwords stay shown-once.
+                        $copyAll = config('app.name')."\n".__('Log in at').': '.$generated['login_url']."\n".__('Country').': '.$generated['country']."\n".__('Delegation').': '.$generated['delegation']."\n".__('Generated').': '.now()->format('Y-m-d H:i T');
                         foreach ($generated['accounts'] as $account) {
-                            $copyAll .= "\n\n".implode(', ', $account['roles'])."\n".__('Email').': '.$account['email']."\n".__('Password').': '.$account['password'];
+                            $copyAll .= "\n\n".__('Role').': '.implode(', ', $account['roles'])."\n".__('Username').': '.$account['username']."\n".__('Email').': '.$account['email']."\n".__('Password').': '.$account['password'];
                         }
+                        $copyAll .= "\n\n".__('AI features are off for these accounts.')."\n";
                     @endphp
                     <ul class="mt-3 space-y-2 ps-0 mb-0 list-none">
                         @foreach ($generated['accounts'] as $account)
                             <li class="rounded-md bg-white dark:bg-gray-800 p-3 shadow-sm">
                                 <p class="mb-0 font-semibold capitalize">{{ implode(', ', $account['roles']) }}</p>
                                 <dl class="mt-1 mb-0 space-y-2">
-                                    @foreach ([__('Email') => $account['email'], __('Password') => $account['password']] as $label => $value)
+                                    @foreach ([__('Username') => $account['username'], __('Email') => $account['email'], __('Password') => $account['password']] as $label => $value)
                                         <div>
                                             <dt class="text-xs text-gray-500 dark:text-gray-400">{{ $label }}</dt>
                                             <dd class="m-0 flex items-center gap-2">
@@ -155,7 +158,11 @@ new #[Layout('layouts.guest')] class extends Component
                             </li>
                         @endforeach
                     </ul>
-                    <button type="button" id="copy-all-credentials" data-copy="{{ $copyAll }}" data-copied="{{ __('Copied') }}" class="mt-3 inline-flex items-center rounded-md border border-gray-300 dark:border-gray-600 px-3 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">{{ __('Copy all') }}</button>
+                    <pre id="team-credentials-text" hidden>{{ $copyAll }}</pre>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <button type="button" id="copy-all-credentials" data-copy="{{ $copyAll }}" data-copied="{{ __('Copied') }}" class="inline-flex items-center rounded-md border border-gray-300 dark:border-gray-600 px-3 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">{{ __('Copy all') }}</button>
+                        <button type="button" id="download-credentials" data-download-text="team-credentials-text" data-filename="olymproject-{{ $generated['delegation'] }}-accounts.txt" class="inline-flex items-center rounded-md border border-gray-300 dark:border-gray-600 px-3 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">{{ __('Download .txt') }}</button>
+                    </div>
                     <p class="mt-2">{{ __('AI features are turned off for these accounts.') }}</p>
                 </div>
             @else

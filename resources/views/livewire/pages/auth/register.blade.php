@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Providers\RouteServiceProvider;
+use App\Support\Username;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -12,6 +13,7 @@ use Livewire\Volt\Component;
 new #[Layout('layouts.guest')] class extends Component
 {
     public string $name = '';
+    public string $username = '';
     public string $email = '';
     public string $password = '';
     public string $password_confirmation = '';
@@ -30,13 +32,18 @@ new #[Layout('layouts.guest')] class extends Component
     {
         abort_unless(config('olym.registration_open'), 404);
 
+        $this->username = Username::normalize($this->username);
+
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
+            'username' => Username::rules(),
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
+        // Blank: the User model derives one from the email.
+        $validated['username'] = $validated['username'] ?: null;
 
         event(new Registered($user = User::create($validated)));
 
@@ -60,6 +67,14 @@ new #[Layout('layouts.guest')] class extends Component
             <x-input-label for="email" :value="__('Email')" />
             <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="email" name="email" required autocomplete="username" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        </div>
+
+        <!-- Username (optional) -->
+        <div class="mt-4">
+            <x-input-label for="username" :value="__('Username (optional)')" />
+            <x-text-input wire:model="username" id="username" class="block mt-1 w-full" type="text" name="username" maxlength="50" autocapitalize="none" spellcheck="false" autocomplete="off" />
+            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ __('Blank: the part of your email before @.') }}</p>
+            <x-input-error :messages="$errors->get('username')" class="mt-2" />
         </div>
 
         <!-- Password -->

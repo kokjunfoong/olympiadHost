@@ -34,6 +34,13 @@
                             required />
                     </div>
                     <div class="mb-4">
+                        <label for="username" class="block text-gray-700 text-sm font-bold mb-2">Username (optional)</label>
+                        <input type="text" name="username" id="username" maxlength="50" autocapitalize="none" spellcheck="false"
+                            class="form-control rounded-md shadow-sm mt-1 w-full" value="{{ old('username') }}"
+                            placeholder="Blank: the part of the email before @" />
+                        <p class="mt-1 text-xs text-gray-500">3-50 characters: a-z, 0-9, dot, underscore, dash; no @. Used to log in instead of the email.</p>
+                    </div>
+                    <div class="mb-4">
                         <label for="password" class="block text-gray-700 text-sm font-bold mb-2">Password</label> <x-help key="users.password" />
                         <input type="password" name="password" id="password"
                             class="form-control rounded-md shadow-sm mt-1 w-full" required />

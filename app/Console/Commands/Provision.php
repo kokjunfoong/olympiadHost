@@ -32,7 +32,7 @@ class Provision extends Command
 
         $this->info("Delegation {$result['delegation']} created, expires {$result['expires_at']}");
         foreach ($result['accounts'] as $account) {
-            $this->line("  {$account['email']}  password: {$account['password']}  roles: ".implode(', ', $account['roles']));
+            $this->line("  {$account['email']}  username: {$account['username']}  password: {$account['password']}  roles: ".implode(', ', $account['roles']));
         }
         $this->line("Login: {$result['login_url']}");
         $this->warn('The password is shown only now.');

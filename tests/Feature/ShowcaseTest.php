@@ -65,7 +65,7 @@ it('lands on the showcase after login, or on the dashboard with OLYM_LANDING=das
     config(['olym.landing' => $landing]);
     $user = User::factory()->create();
 
-    Volt::test('pages.auth.login')->set('form.email', $user->email)->set('form.password', 'password')->call('login')
+    Volt::test('pages.auth.login')->set('form.login', $user->email)->set('form.password', 'password')->call('login')
         ->assertHasNoErrors()->assertRedirect($path);
 })->with([['showcase', '/showcase'], ['dashboard', '/dashboard']]);
 
@@ -75,7 +75,7 @@ it('lands a generated team account on the configured page too', function (string
     $leader->forceFill(['password' => Hash::make('team-pass-1')])->save();
     auth()->logout();
 
-    Volt::test('pages.auth.login')->set('form.email', $leader->email)->set('form.password', 'team-pass-1')->call('login')
+    Volt::test('pages.auth.login')->set('form.login', $leader->email)->set('form.password', 'team-pass-1')->call('login')
         ->assertHasNoErrors()->assertRedirect($path);
 })->with([['showcase', '/showcase'], ['dashboard', '/dashboard']]);
 

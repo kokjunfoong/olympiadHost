@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Role;
 use App\Models\Concerns\HasDelegationGrants;
 use App\Support\Audit;
+use App\Support\Username;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,6 +17,12 @@ class User extends Authenticatable
 
     protected static function booted(): void
     {
+        // Every account has a login name: one not given is derived from the email (seeders, simulation, old forms).
+        static::creating(function (User $user) {
+            if (blank($user->username) && filled($user->email)) {
+                $user->username = Username::fromEmail((string) $user->email);
+            }
+        });
         // Keeps legacy role_id/team writes (old forms, seeders, tests) mapped to grants.
         static::saved(function (User $user) {
             if ($user->wasRecentlyCreated || $user->wasChanged(['role_id', 'team'])) {
@@ -36,6 +43,7 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'username',
         'email',
         'password',
         'role_id', // Add role_id here

@@ -27,6 +27,9 @@
                                     Name</th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Username</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                     Delegation <x-help key="users.team" /></th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -48,6 +51,7 @@
                                 <tr>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $user->id }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $user->name }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap"><code>{{ $user->username }}</code></td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $user->team }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $user->role?->name ?? '-' }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
