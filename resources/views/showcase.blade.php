@@ -44,6 +44,22 @@
             @if ($cards === [])
                 <p class="text-sm text-gray-600 dark:text-gray-400" data-showcase-empty>{{ __('Your account cannot open any feature yet. Ask the host for access.') }}</p>
             @endif
+            @php
+                $aiClient = app(\App\Ai\Contracts\AiClient::class);
+                $showAiWarning = ! \App\Ai\AiAccess::denied() && collect($cards)->contains(function ($card) use ($aiClient) {
+                    return match ($card['id']) {
+                        'help_chat' => $card['state'] === 'action',
+                        'ai_translation', 'model_compare' => $card['state'] === 'link' && $aiClient->available('translation'),
+                        'answer_reading' => $card['state'] === 'link' && $aiClient->available('answer_reading'),
+                        default => false,
+                    };
+                });
+            @endphp
+            @if ($showAiWarning)
+                <div data-showcase-ai-warning>
+                    <x-ai-warning />
+                </div>
+            @endif
             <ul class="mb-0 list-none ps-0 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-showcase>
                 @foreach ($cards as $card)
                     @php $dim = in_array($card['state'], ['locked', 'missing'], true); @endphp

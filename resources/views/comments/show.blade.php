@@ -38,6 +38,9 @@
                     });
             </script>
             @if (auth()->user()->isGloballyGranted('manage-polls') && app(\App\Ai\Contracts\AiClient::class)->available('comment_grouping'))
+            <div class="mb-3 w-full basis-full">
+                <x-ai-warning />
+            </div>
             <form method="POST" action="{{ route('comments.categorize', ['question_id' => $question->id]) }}" class="flex flex-wrap items-center gap-3">
                 @csrf
                 <x-ai-model-picker feature="comment_grouping" name="choice" />

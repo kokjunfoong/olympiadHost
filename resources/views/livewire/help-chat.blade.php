@@ -33,6 +33,7 @@
         </div>
 
         <form wire:submit="ask" class="space-y-2 border-t px-4 py-3 dark:border-gray-700">
+            <x-ai-warning />
             @if ($models->count() > 1)
                 <label class="inline-flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
                     <span>{{ __('Model') }}</span>
