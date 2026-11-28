@@ -12,7 +12,40 @@ document.addEventListener('submit', (event) => {
     }
 }, true);
 
+function legacyCopy(text) {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand('copy'); } catch (e) { /* no clipboard available */ }
+    area.remove();
+    return Promise.resolve();
+}
+
+function copyText(text) {
+    if (navigator.clipboard?.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+    }
+    return legacyCopy(text);
+}
+
 document.addEventListener('click', (event) => {
+    // data-copy="text" copies that text and shows data-copied on the button for a moment.
+    const copier = event.target.closest('[data-copy]');
+    if (copier) {
+        event.preventDefault();
+        copyText(copier.dataset.copy).then(() => {
+            const original = copier.dataset.label ?? copier.textContent;
+            copier.dataset.label = original;
+            copier.textContent = copier.dataset.copied || 'Copied';
+            clearTimeout(copier.copyTimer);
+            copier.copyTimer = setTimeout(() => { copier.textContent = original; }, 1500);
+        });
+        return;
+    }
     // data-href="/path" on a button navigates there.
     const link = event.target.closest('[data-href]');
     if (link) {

@@ -122,7 +122,7 @@ new #[Layout('layouts.guest')] class extends Component
 
     @if (config('olym.team_generator.enabled'))
         <div id="team-generator" class="mt-6 p-4 text-sm text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-900 rounded-md">
-            <h2 class="font-semibold">{{ __('Generate team accounts') }} <x-help key="login.team_generator" /></h2>
+            <h2 class="font-semibold">{{ __('Generate team accounts') }}<x-help key="login.team_generator" /></h2>
             @if ($generated)
                 <div id="team-credentials" role="status" class="mt-2">
                     <p class="font-semibold text-red-700 dark:text-red-400">{{ __('Copy these now: they will not be shown again.') }}</p>
@@ -131,18 +131,29 @@ new #[Layout('layouts.guest')] class extends Component
                         <dt>{{ __('Delegation') }}</dt><dd><code>{{ $generated['delegation'] }}</code></dd>
                         <dt>{{ __('Log in at') }}</dt><dd><a class="underline" href="{{ $generated['login_url'] }}">{{ $generated['login_url'] }}</a></dd>
                     </dl>
-                    <table class="mt-2 w-full text-left">
-                        <thead><tr><th>{{ __('Role') }}</th><th>{{ __('Email') }}</th><th>{{ __('Password') }}</th></tr></thead>
-                        <tbody>
-                            @foreach ($generated['accounts'] as $account)
-                                <tr>
-                                    <td>{{ implode(', ', $account['roles']) }}</td>
-                                    <td><code class="select-all">{{ $account['email'] }}</code></td>
-                                    <td><code class="select-all">{{ $account['password'] }}</code></td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                    @php
+                        $copyAll = __('Country').': '.$generated['country']."\n".__('Delegation').': '.$generated['delegation']."\n".__('Log in at').': '.$generated['login_url'];
+                        foreach ($generated['accounts'] as $account) {
+                            $copyAll .= "\n\n".implode(', ', $account['roles'])."\n".__('Email').': '.$account['email']."\n".__('Password').': '.$account['password'];
+                        }
+                    @endphp
+                    <ul class="mt-3 space-y-2">
+                        @foreach ($generated['accounts'] as $account)
+                            <li class="rounded-md bg-white dark:bg-gray-800 p-3 shadow-sm">
+                                <p class="font-semibold capitalize">{{ implode(', ', $account['roles']) }}</p>
+                                <dl class="mt-1 space-y-1">
+                                    @foreach ([__('Email') => $account['email'], __('Password') => $account['password']] as $label => $value)
+                                        <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                            <dt class="w-20 shrink-0 text-gray-500 dark:text-gray-400">{{ $label }}</dt>
+                                            <dd class="min-w-0 flex-1"><code class="select-all break-all">{{ $value }}</code></dd>
+                                            <button type="button" data-copy="{{ $value }}" data-copied="{{ __('Copied') }}" aria-label="{{ __('Copy') }}: {{ $label }}" class="shrink-0 rounded border border-gray-300 dark:border-gray-600 px-2 py-0.5 text-xs font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">{{ __('Copy') }}</button>
+                                        </div>
+                                    @endforeach
+                                </dl>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <button type="button" id="copy-all-credentials" data-copy="{{ $copyAll }}" data-copied="{{ __('Copied') }}" class="mt-3 inline-flex items-center rounded-md border border-gray-300 dark:border-gray-600 px-3 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">{{ __('Copy all') }}</button>
                     <p class="mt-2">{{ __('AI features are turned off for these accounts.') }}</p>
                 </div>
             @else

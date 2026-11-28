@@ -265,3 +265,10 @@ it('leaves the olym:provision single-account contract alone', function () {
     expect($user->email)->toBe('usa-10@demo.test')->and($user->ai_disabled)->toBeFalse()
         ->and(TestAccountRequest::sole()->ip_hash)->toBeNull();
 });
+
+it('renders a copy button per value and a copy-all button on the credentials', function () {
+    generate('USA')->assertHasNoErrors()
+        ->assertSeeHtml('data-copy="'.e(User::whereIn('id', TestAccountRequest::sole()->user_ids)->orderBy('id')->first()->email).'"')
+        ->assertSeeHtml('id="copy-all-credentials"')
+        ->assertSee('Copy all');
+});

@@ -1,0 +1,37 @@
+# Demo clips
+
+Shot list for the README. Each clip is short (10–40 s), silent, recorded at 1440×900 in a clean browser window
+(no bookmarks bar, zoom 100%). Save it as `docs/media/<file>` with the exact file name below; the README already
+links every name, so a dropped-in file shows up without editing the README.
+
+Format: `.mp4` (H.264) is preferred, under 10 MB. GitHub plays a repository `.mp4` only as a link, so for inline
+playback either (a) also save a `.gif` with the same name (≤ 8 MB, 10–12 fps, 960 px wide), or (b) drag the `.mp4`
+into any GitHub issue/PR comment box and paste the resulting `https://github.com/user-attachments/...` URL into the
+README in place of the file link.
+
+Setup before recording: `DEMO_SEED=true docker compose up -d --build` (or `php artisan olym:simulate --countries=4
+--students=5 --fresh` locally), log in as `host@demo.test` / `password` unless the clip says otherwise. For AI clips
+set a real provider key, or `AI_FAKE_TRANSPORT=true` (local only) for canned replies.
+
+| # | File | What to show |
+|---|------|--------------|
+| 1 | `01-overview.gif` | Hero clip, ~20 s. Log in as host → dashboard → click through Sections, Translations, Voting, Results in the top nav. Slow mouse, pause ~1 s per page. |
+| 2 | `02-team-generator.gif` | Logged out on `/login` (with `OLYM_TEAM_GENERATOR=true`): pick a country, press **Generate team accounts**, show the credentials panel, press **Copy all**, log in as the new leader. |
+| 3 | `03-permissions.gif` | As host: `/users` → open a user → grant `grader` on one delegation only → log in as that user in a private window and show the translate button is missing / a translate URL gives 403. |
+| 4 | `04-read-only.gif` | Log in as `readonly@demo.test` / `password`: browse freely, try to post a comment or vote → refused. |
+| 5 | `05-ai-translation.gif` | Translation editor (as a leader): pick the translation and critique models in the two pickers → press the AI button → the draft and its critique appear → edit the text and save. |
+| 6 | `06-model-compare.gif` | Same editor: open **Compare models**, choose 2–3 models, run, adopt one output. |
+| 7 | `07-help-chat.gif` | Click the chat button top right, pick a model, ask "How do I finalise a translation?", show the answer with its links; hover two ℹ️ info icons on the page. |
+| 8 | `08-guided-tour.gif` | First login of a fresh user (or bump `OLYM_TOUR_VERSION`): step through 3–4 tour steps. |
+| 9 | `09-live-voting.gif` | Two windows side by side (host and a leader): host creates a poll, leader votes, the tally updates live in the host's window without reload. |
+| 10 | `10-comments-grouping.gif` | Comments page of a question with several comments → **Categorize Comments** → the themed groups appear. |
+| 11 | `11-answer-reading.gif` | As an examiner: upload photos of an answer sheet (shows them merged to one PDF) → **Read answer sheet** → suggested marks appear → correct one and confirm. |
+| 12 | `12-moderation.gif` | Marks for a section: submit → host moderates → section locks; host unlocks with a reason. |
+| 13 | `13-results.gif` | Results page: ranking with medals, filter by delegation, export CSV and PDF; publish results. |
+| 14 | `14-ai-admin.gif` | `/admin/ai/adapters`: change a feature's provider/model and fallback, edit the allowlist; then `/admin/ai/usage` with tokens and cost. |
+| 15 | `15-audit-log.gif` | `/admin/audit`: filter events; then `/audit/mine` as a leader. |
+| 16 | `16-simulation.gif` | Terminal: `php artisan olym:simulate --countries=4 --students=5 --fresh --ocr` running to its summary table. |
+| 17 | `17-mobile.gif` | Phone-sized window (390×844): dashboard, nav menu, a poll vote. |
+
+Screenshots (PNG, 1440×900) for the table under "Screenshots": `docs/media/shot-dashboard.png`,
+`shot-translation.png`, `shot-results.png`, `shot-ai-admin.png`.
