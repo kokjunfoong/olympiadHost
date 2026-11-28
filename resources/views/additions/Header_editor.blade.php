@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl text-gray-800 leading-tight">
-            Editor
+            {{ __('common.editor') }}
         </h2>
     </x-slot>
 
@@ -13,31 +13,30 @@
         <!-- Split layout -->
         <div class="w-3/4 p-4">
 
-            <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">Header</h3>
+            <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">{{ __('common.header') }}</h3>
             <!-- Text editor -->
             <form action="{{ route('header.save-header') }}" method="POST">
                 @csrf
                 <textarea name="header" id="editor">{{ \App\Support\RichText::clean($header->content ?? '') }}</textarea>
                 <button type="submit"
-                    class= "btn btn-primary font-bold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">Save
-                    Header</button>
+                    class= "btn btn-primary font-bold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">{{ __('common.save_header') }}</button>
             </form><br>
 
             <form action="{{ route('header.upload-image') }}" method="POST" enctype="multipart/form-data">
                 @csrf
-                <label class="block mb-2 font-semibold">Upload Header Image (Logo)</label>
+                <label class="block mb-2 font-semibold">{{ __('common.upload_header_image_logo') }}</label>
                 <input type="file" name="image" accept="image/*"
                     class="border rounded p-2 mb-4">
 
                 <button type="submit"
                     class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">
-                    Upload Image
+                    {{ __('common.upload_image') }}
                 </button>
             </form>
 
             @if ($header && $header->image_path)
                 <div class="mt-4">
-                    <label class="font-semibold">Current Image:</label><br>
+                    <label class="font-semibold">{{ __('common.current_image') }}</label><br>
                     <img src="{{ asset('storage/' . $header->image_path) }}" alt="Header Image" class="mt-2 w-32 h-auto rounded border">
                 </div>
             @endif
@@ -46,7 +45,7 @@
             <form method="POST" action="{{ route('header.generate-pdf') }}" class="inline"
                 data-confirm="Are you sure you want to generate the PDF preview of header?">
                 @csrf
-                <button type="submit" class="btn btn-secondary text-white">Generate PDF</button>
+                <button type="submit" class="btn btn-secondary text-white">{{ __('common.generate_pdf') }}</button>
             </form>
 
 
@@ -66,12 +65,12 @@
 
         <div class="w-3/4 p-4">
             @if (!empty($header->pdf_path))
-                <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">Header Preview</h3>
+                <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">{{ __('common.header_preview') }}</h3>
 
                 <!-- PDF Preview -->
                 <iframe src="{{ asset($header->pdf_path) }}" width="100%" height="600px" frameborder="0"></iframe>
             @else
-                <p class="text-gray-800 dark:text-gray-200">No header PDF available yet.</p>
+                <p class="text-gray-800 dark:text-gray-200">{{ __('common.no_header_pdf_available_yet') }}</p>
             @endif
         </div>
 

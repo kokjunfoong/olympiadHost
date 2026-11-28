@@ -63,7 +63,7 @@ class AiAdapterController extends Controller
                 ['models' => array_map(fn ($key) => ['model' => $key, 'default' => $key === $default], array_keys($pairs))]);
         });
 
-        return redirect()->route('ai.adapters')->with('success', 'Approved models saved.');
+        return redirect()->route('ai.adapters')->with('success', __('ai.approved_models_saved'));
     }
 
     public function storeModel(Request $request)
@@ -87,7 +87,7 @@ class AiAdapterController extends Controller
             Audit::record('ai.model.add', 'ai_model', $custom->id, null, null, $custom->only(['provider', 'model', 'vision', 'input_price', 'output_price']));
         });
 
-        return redirect()->route('ai.adapters')->with('success', 'Model added.');
+        return redirect()->route('ai.adapters')->with('success', __('ai.model_added'));
     }
 
     public function destroyModel(int $id)
@@ -99,7 +99,7 @@ class AiAdapterController extends Controller
             $custom->delete();
         });
 
-        return redirect()->route('ai.adapters')->with('success', 'Model removed.');
+        return redirect()->route('ai.adapters')->with('success', __('ai.model_removed'));
     }
 
     private function viewData(): array

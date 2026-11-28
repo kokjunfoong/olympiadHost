@@ -2,71 +2,67 @@
 
 namespace App\Http\Controllers;
 
-use Exception;
-use App\Models\Comment;
-use App\Models\Section;
-use App\Models\Question;
-use Illuminate\Http\Request;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiException;
 use App\Ai\Exceptions\ModelNotApproved;
 use App\Ai\Limits\FeatureLimits;
 use App\Ai\ModelAllowlist;
 use App\Ai\Prompts;
-use Illuminate\Support\Facades\Log;
+use App\Models\Comment;
+use App\Models\Question;
+use App\Models\Section;
+use App\Support\RichText;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class CommentsController extends Controller
 {
-
-    public function __construct(protected AiClient $ai, protected ModelAllowlist $allowlist, protected FeatureLimits $limits)
-    {
-    }
+    public function __construct(protected AiClient $ai, protected ModelAllowlist $allowlist, protected FeatureLimits $limits) {}
 
     public function categorize(Request $request, $questionId)
     {
-            try {
-                $choice = $this->allowlist->resolve('comment_grouping', $request->input('choice'));
-            } catch (ModelNotApproved $e) {
-                return redirect()->route('comment.show', ['question' => $questionId])->with('error', $e->getMessage());
-            }
+        try {
+            $choice = $this->allowlist->resolve('comment_grouping', $request->input('choice'));
+        } catch (ModelNotApproved $e) {
+            return redirect()->route('comment.show', ['question' => $questionId])->with('error', $e->getMessage());
+        }
 
-            // Fetch all comments related to the specific question
-            $comments = Comment::where('question_id', $questionId)->get();
+        // Fetch all comments related to the specific question
+        $comments = Comment::where('question_id', $questionId)->get();
 
-            // Extract the comment texts
-            $commentTexts = $comments->pluck('content')->toArray();
+        // Extract the comment texts
+        $commentTexts = $comments->pluck('content')->toArray();
 
-            // Check if there are comments to process
-            if (empty($commentTexts)) {
-                return redirect()->route('comment.show', ['question' => $questionId])
-                    ->with('error', 'No comments found for this question.');
-            }
+        // Check if there are comments to process
+        if (empty($commentTexts)) {
+            return redirect()->route('comment.show', ['question' => $questionId])
+                ->with('error', __('comments.no_comments_found_for_this'));
+        }
 
-            if (! $this->ai->available('comment_grouping')) {
-                return redirect()->route('comment.show', ['question' => $questionId])
-                    ->with('error', 'AI comment grouping is not enabled.');
-            }
-            $user = $request->user();
-            $summary = '';
-            try {
-                [$system, $prompt] = Prompts::commentGrouping($commentTexts);
-                $refusal = $this->limits->guarded($user, 'comment_grouping', fn () => $this->limits->refusal($user, 'comment_grouping'), function () use (&$summary, $system, $prompt, $choice) {
-                    $summary = $this->ai->text('comment_grouping', $system, $prompt, $choice)->text;
-                });
-            } catch (AiException) {
-                return redirect()->route('comment.show', ['question' => $questionId])
-                    ->with('error', 'The AI service is unavailable. Please try again later.');
-            }
-            if ($refusal) {
-                return redirect()->route('comment.show', ['question' => $questionId])->with('error', $refusal);
-            }
+        if (! $this->ai->available('comment_grouping')) {
+            return redirect()->route('comment.show', ['question' => $questionId])
+                ->with('error', __('comments.ai_comment_grouping_is_not'));
+        }
+        $user = $request->user();
+        $summary = '';
+        try {
+            [$system, $prompt] = Prompts::commentGrouping($commentTexts);
+            $refusal = $this->limits->guarded($user, 'comment_grouping', fn () => $this->limits->refusal($user, 'comment_grouping'), function () use (&$summary, $system, $prompt, $choice) {
+                $summary = $this->ai->text('comment_grouping', $system, $prompt, $choice)->text;
+            });
+        } catch (AiException) {
+            return redirect()->route('comment.show', ['question' => $questionId])
+                ->with('error', __('comments.the_ai_service_is_unavailable'));
+        }
+        if ($refusal) {
+            return redirect()->route('comment.show', ['question' => $questionId])->with('error', $refusal);
+        }
 
-            // Parse the summary into categories
-            return view('comments.categorize', [
-                'questionId' => $questionId,
-                'content' => $summary,  // Pass the full summary directly as content
-            ]);
+        // Parse the summary into categories
+        return view('comments.categorize', [
+            'questionId' => $questionId,
+            'content' => $summary,  // Pass the full summary directly as content
+        ]);
     }
 
     protected function parseSummary($summary)
@@ -88,10 +84,10 @@ class CommentsController extends Controller
         return $categories;
     }
 
-
     public function index()
     {
         $sections = Section::visibleTo(auth()->user())->get();
+
         return view('comments.sections', ['sections' => $sections]);
     }
 
@@ -126,7 +122,6 @@ class CommentsController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-
     public function store(Request $request, Question $question)
     {
         // Validate the request data
@@ -135,8 +130,8 @@ class CommentsController extends Controller
         ]);
 
         // Create the comment
-        $comment = new Comment();
-        $comment->content = \App\Support\RichText::clean($validatedData['content']);
+        $comment = new Comment;
+        $comment->content = RichText::clean($validatedData['content']);
         $comment->question_id = $question->id;
         $comment->user_id = Auth::id(); // Get the authenticated user's ID
 

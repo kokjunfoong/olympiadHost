@@ -1,14 +1,15 @@
 <?php
+
 namespace App\Http\Controllers;
 
-use App\Models\Section;
-use App\Models\Translation;
-use setasign\Fpdi\Fpdi;
 use App\Models\Addition;
 use App\Models\Question;
-use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\QuestionTranslation;
+use App\Models\Section;
+use App\Models\Translation;
 use App\Support\TranslationPdf;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
 class PDFController extends Controller
@@ -21,16 +22,16 @@ class PDFController extends Controller
 
         // Prepare the data for the PDF
         $data = ['question' => $question,
-            'title'             => $question->title];
+            'title' => $question->title];
 
         // Generate the PDF
         $pdf = Pdf::loadView('pdf_layouts/pdf_template_question', $data);
 
         // Define the file path in the public directory
-        $pdfPath = 'pdfs/questions/question_' . $id . '.pdf';
+        $pdfPath = 'pdfs/questions/question_'.$id.'.pdf';
 
         // Save the PDF to the public directory
-        \Illuminate\Support\Facades\File::ensureDirectoryExists(dirname(public_path($pdfPath)));
+        File::ensureDirectoryExists(dirname(public_path($pdfPath)));
         $pdf->save(public_path($pdfPath));
 
         // Store the path in the database
@@ -38,7 +39,7 @@ class PDFController extends Controller
         $question->save();
 
         // Redirect to the editor page with a success message
-        return redirect()->route('questions.editor', ['question' => $question])->with('success', 'PDF generated successfully!');
+        return redirect()->route('questions.editor', ['question' => $question])->with('success', __('common.pdf_generated_successfully'));
     }
 
     public function translationPDF($questionTranslationId)
@@ -47,7 +48,7 @@ class PDFController extends Controller
         TranslationPdf::render($questionTranslation);
 
         return redirect()->route('question-translation.editor', [
-            'questionTranslation' => $questionTranslation])->with('success', 'PDF generated successfully!');
+            'questionTranslation' => $questionTranslation])->with('success', __('common.pdf_generated_successfully'));
     }
 
     /** Streams a stored translation PDF; the route's check.translation.delegation decides who may see it. */
@@ -60,7 +61,7 @@ class PDFController extends Controller
         return $disk->response($questionTranslation->file_path, 'translation_'.$questionTranslation->id.'.pdf', ['Content-Type' => 'application/pdf'], 'inline');
     }
 
-    //Generate PDF for untranslated questions
+    // Generate PDF for untranslated questions
     public function downloadUntranslatedSectionPDF($sectionId)
     {
         $section = Section::with('questions')->findOrFail($sectionId);
@@ -69,9 +70,9 @@ class PDFController extends Controller
         $footer = Addition::where('type', 'footer')->first();
 
         // Character-based pagination
-        $maxCharsPerPage      = 3000;
-        $currentCharCount     = 0;
-        $pages                = [];
+        $maxCharsPerPage = 3000;
+        $currentCharCount = 0;
+        $pages = [];
         $currentPageQuestions = [];
 
         foreach ($section->questions as $question) {
@@ -79,11 +80,11 @@ class PDFController extends Controller
 
             if ($currentCharCount + $questionLength > $maxCharsPerPage) {
                 $pages[] = view('pdf_layouts.untranslated-section-page', [
-                    'section'   => $section,
+                    'section' => $section,
                     'questions' => collect($currentPageQuestions),
                 ])->render();
 
-                $currentCharCount     = 0;
+                $currentCharCount = 0;
                 $currentPageQuestions = [];
             }
 
@@ -93,79 +94,77 @@ class PDFController extends Controller
 
         if (! empty($currentPageQuestions)) {
             $pages[] = view('pdf_layouts.untranslated-section-page', [
-                'section'   => $section,
+                'section' => $section,
                 'questions' => collect($currentPageQuestions),
             ])->render();
         }
 
         $pdf = Pdf::loadView('pdf_layouts.untranslated-section-wrapper', [
-            'pages'        => $pages,
-            'header'       => $header, // Pass the full object now
-            'footer'       => $footer?->content ?? '',
+            'pages' => $pages,
+            'header' => $header, // Pass the full object now
+            'footer' => $footer?->content ?? '',
         ]);
 
-
-        return $pdf->download('untranslated-section-' . $section->id . '.pdf');
+        return $pdf->download('untranslated-section-'.$section->id.'.pdf');
     }
 
     public function downloadTranslatedSectionPDF($translationId, $sectionId)
-{
-    // Fetch the section
-    $section = Section::findOrFail($sectionId);
-    $final = Translation::findOrFail($translationId)->isFinal($sectionId);
+    {
+        // Fetch the section
+        $section = Section::findOrFail($sectionId);
+        $final = Translation::findOrFail($translationId)->isFinal($sectionId);
 
-    // Find Questions belonging to the section
-    $questionIds = Question::where('section_id', $sectionId)->pluck('id');
+        // Find Questions belonging to the section
+        $questionIds = Question::where('section_id', $sectionId)->pluck('id');
 
-    // Fetch all QuestionTranslations for the given section and translation
-    $questionTranslations = QuestionTranslation::whereIn('question_id', $questionIds)
-        ->where('translation_id', $translationId)
-        ->orderBy('created_at', 'asc')
-        ->get();
+        // Fetch all QuestionTranslations for the given section and translation
+        $questionTranslations = QuestionTranslation::whereIn('question_id', $questionIds)
+            ->where('translation_id', $translationId)
+            ->orderBy('created_at', 'asc')
+            ->get();
 
-    // Fetch header and footer
-    $header = Addition::where('type', 'header')->first();
-    $footer = Addition::where('type', 'footer')->first();
+        // Fetch header and footer
+        $header = Addition::where('type', 'header')->first();
+        $footer = Addition::where('type', 'footer')->first();
 
-    // Character-based pagination
-    $maxCharsPerPage      = 3000;
-    $currentCharCount     = 0;
-    $pages                = [];
-    $currentPageQuestions = [];
+        // Character-based pagination
+        $maxCharsPerPage = 3000;
+        $currentCharCount = 0;
+        $pages = [];
+        $currentPageQuestions = [];
 
-    foreach ($questionTranslations as $questionTranslation) {
-        $question = $questionTranslation->question;
-        $questionLength = strlen(strip_tags($questionTranslation->content));
+        foreach ($questionTranslations as $questionTranslation) {
+            $question = $questionTranslation->question;
+            $questionLength = strlen(strip_tags($questionTranslation->content));
 
-        if ($currentCharCount + $questionLength > $maxCharsPerPage) {
-            $pages[] = view('pdf_layouts.translated-section-page', [
-                'section'   => $section,
-                'questions' => collect($currentPageQuestions),
-            ])->render();
+            if ($currentCharCount + $questionLength > $maxCharsPerPage) {
+                $pages[] = view('pdf_layouts.translated-section-page', [
+                    'section' => $section,
+                    'questions' => collect($currentPageQuestions),
+                ])->render();
 
-            $currentCharCount     = 0;
-            $currentPageQuestions = [];
+                $currentCharCount = 0;
+                $currentPageQuestions = [];
+            }
+
+            $currentPageQuestions[] = $questionTranslation;
+            $currentCharCount += $questionLength;
         }
 
-        $currentPageQuestions[] = $questionTranslation;
-        $currentCharCount += $questionLength;
+        if (! empty($currentPageQuestions)) {
+            $pages[] = view('pdf_layouts.translated-section-page', [
+                'section' => $section,
+                'questions' => collect($currentPageQuestions),
+            ])->render();
+        }
+
+        $pdf = Pdf::loadView('pdf_layouts.translated-section-wrapper', [
+            'pages' => $pages,
+            'header' => $header, // Pass the full object now
+            'footer' => $footer?->content ?? '',
+            'final' => $final,
+        ]);
+
+        return $pdf->download('translated-section-'.$section->id.($final ? '-final' : '').'.pdf');
     }
-
-    if (! empty($currentPageQuestions)) {
-        $pages[] = view('pdf_layouts.translated-section-page', [
-            'section'   => $section,
-            'questions' => collect($currentPageQuestions),
-        ])->render();
-    }
-
-    $pdf = Pdf::loadView('pdf_layouts.translated-section-wrapper', [
-        'pages'        => $pages,
-        'header'       => $header, // Pass the full object now
-        'footer'       => $footer?->content ?? '',
-        'final'        => $final,
-    ]);
-
-    return $pdf->download('translated-section-' . $section->id . ($final ? '-final' : '') . '.pdf');
-}
-
 }

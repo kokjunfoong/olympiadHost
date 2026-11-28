@@ -3,7 +3,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl leading-tight">
-            Create New Section
+            {{ __('common.create_new_section') }}
         </h2>
     </x-slot>
 
@@ -13,7 +13,7 @@
                 @csrf
 
                 <div class="mb-4">
-                    <label for="title" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">Title</label>
+                    <label for="title" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">{{ __('common.title') }}</label>
                     <input id="title" type="text" name="title"
                         class="form-input w-full @error('title') border-red-500 @enderror" value="{{ old('title') }}"
                         required autofocus>
@@ -24,7 +24,7 @@
 
                 <div class="mb-4">
                     <label for="description"
-                        class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">Description</label>
+                        class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">{{ __('common.description') }}</label>
                     <textarea id="description" name="description"
                         class="form-textarea w-full @error('description') border-red-500 @enderror" rows="4" required>{{ old('description') }}</textarea>
                     @error('description')
@@ -35,7 +35,7 @@
                 <div class="flex items-center justify-end">
                     <button type="submit"
                         class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
-                        Create Section
+                        {{ __('common.create_section') }}
                     </button>
                 </div>
             </form>

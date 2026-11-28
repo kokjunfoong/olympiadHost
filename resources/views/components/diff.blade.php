@@ -1,6 +1,6 @@
 @php($rows = $result['rows'])
 @if (! $result['changed'])
-    <p class="text-sm italic text-gray-500 dark:text-gray-400">No text change (formatting only)</p>
+    <p class="text-sm italic text-gray-500 dark:text-gray-400">{{ __('common.no_text_change_formatting_only') }}</p>
 @else
     <div class="overflow-x-auto rounded border border-gray-200 dark:border-gray-700 text-xs sm:text-sm font-mono leading-5">
         <div class="min-w-max">

@@ -1,8 +1,8 @@
 @php($student ??= null)
 <div class="mb-4">
-    <label for="delegation_id" class="font-semibold text-2xl text-gray-800 dark:text-gray-200 mb-2 block">Delegation</label>
+    <label for="delegation_id" class="font-semibold text-2xl text-gray-800 dark:text-gray-200 mb-2 block">{{ __('students.delegation') }}</label>
     <select id="delegation_id" name="delegation_id" class="form-select w-full @error('delegation_id') border-red-500 @enderror" required @disabled($student)>
-        @unless($student)<option value="">Select a Delegation</option>@endunless
+        @unless($student)<option value="">{{ __('students.select_a_delegation') }}</option>@endunless
         @foreach($delegations as $delegation)
             <option value="{{ $delegation->id }}" @selected(old('delegation_id', $student?->delegation_id ?? ($delegations->count() === 1 ? $delegation->id : null)) == $delegation->id)>{{ $delegation->name }}</option>
         @endforeach
@@ -16,4 +16,4 @@
         @error($field)<p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>@enderror
     </div>
 @endforeach
-<p class="text-xs text-gray-500 mb-4">Demo site: use made-up names only.</p>
+<p class="text-xs text-gray-500 mb-4">{{ __('students.demo_site_use_made_up') }}</p>

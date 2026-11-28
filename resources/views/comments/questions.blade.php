@@ -15,13 +15,13 @@
                             <tr>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Title</th>
+                                    {{ __('comments.title') }}</th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Description</th>
+                                    {{ __('comments.description') }}</th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Actions</th>
+                                    {{ __('comments.actions') }}</th>
                             </tr>
                         </thead>
                         <!-- Table body -->
@@ -32,13 +32,12 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $question->description }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <a href="{{ route('comment.show', ['question' => $question->id]) }}"
-                                            class="text-indigo-600 hover:text-indigo-900">View Comments</a> <x-help key="comments.view_comments" />
+                                            class="text-indigo-600 hover:text-indigo-900">{{ __('comments.view_comments') }}</a> <x-help key="comments.view_comments" />
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="3" class="px-6 py-4 whitespace-nowrap text-center">No questions
-                                        found</td>
+                                    <td colspan="3" class="px-6 py-4 whitespace-nowrap text-center">{{ __('comments.no_questions_found') }}</td>
                                 </tr>
                             @endforelse
                         </tbody>

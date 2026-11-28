@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Ai\AnswerReading\ReadingLimits;
-use App\Ai\AnswerReading\TempFiles;
 use App\Ai\AnswerReading\ReadingParser;
 use App\Ai\AnswerReading\ReadingPrompt;
 use App\Ai\AnswerReading\SheetPages;
 use App\Ai\AnswerReading\SheetRejected;
+use App\Ai\AnswerReading\TempFiles;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiException;
 use App\Ai\Exceptions\ModelNotApproved;
@@ -46,11 +46,11 @@ class AnswerReadingController extends Controller
             return $back->with('error', $e->getMessage());
         }
         if (! $this->ai->available(ReadingLimits::FEATURE)) {
-            return $back->with('error', 'Answer sheet reading is not set up. Please enter marks by hand.');
+            return $back->with('error', __('moderation.answer_sheet_reading_is_not'));
         }
         $disk = Storage::disk($submission->disk);
         if (! $submission->file || ! $disk->exists($submission->file)) {
-            return $back->with('error', 'The answer sheet file is missing.');
+            return $back->with('error', __('moderation.the_answer_sheet_file_is'));
         }
 
         $questions = Question::where('section_id', $sectionId)->orderBy('created_at')->orderBy('id')->get();

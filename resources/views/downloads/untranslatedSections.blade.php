@@ -1,13 +1,13 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('Download Examination Papers') }}
+            {{ __('common.download_examination_papers') }}
         </h2>
     </x-slot>
 
     <div class="py-12">
         <h2 class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">
-            Select Language
+            {{ __('common.select_language') }}
         </h2>
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <!-- Display Translations Table -->
@@ -20,26 +20,25 @@
                                 <tr>
                                     <th
                                         class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Delegation Name</th>
+                                        {{ __('common.delegation_name') }}</th>
                                     <th
                                         class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Language</th>
+                                        {{ __('common.language') }}</th>
                                     <th
                                         class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Actions</th>
+                                        {{ __('common.actions') }}</th>
                                 </tr>
                             </thead>
                             <!-- Table body -->
                             <tbody class="bg-white divide-y divide-gray-200">
                                 <tr>
-                                    <td class="px-6 py-4 whitespace-nowrap">Original Sections
+                                    <td class="px-6 py-4 whitespace-nowrap">{{ __('common.original_sections') }}
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-black">Untranslated</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-black">{{ __('common.untranslated') }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <!-- Buttons for actions -->
                                         <a href="{{ route('downloads.untranslated') }}"
-                                            class="bg-blue-500 hover:bg-blue-600 text-black font-semibold py-2 px-4 rounded-lg">View
-                                            Sections</a>
+                                            class="bg-blue-500 hover:bg-blue-600 text-black font-semibold py-2 px-4 rounded-lg">{{ __('common.view_sections') }}</a>
                                     </td>
                                 </tr>
                                 @foreach ($translations as $translation)
@@ -50,8 +49,7 @@
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             <!-- Buttons for actions -->
                                             <a href="{{ route('downloads.sections', ['translationId' => $translation->id]) }}"
-                                                class="bg-blue-500 hover:bg-blue-600 text-black font-semibold py-2 px-4 rounded-lg">View
-                                                Sections</a>
+                                                class="bg-blue-500 hover:bg-blue-600 text-black font-semibold py-2 px-4 rounded-lg">{{ __('common.view_sections') }}</a>
                                         </td>
                                     </tr>
                                 @endforeach
@@ -59,7 +57,7 @@
                         </table>
                     </div>
                 @else
-                    <p class="p-6 bg-white border-b border-gray-200 text-center">No translations found</p>
+                    <p class="p-6 bg-white border-b border-gray-200 text-center">{{ __('common.no_translations_found') }}</p>
                 @endif
             </div>
         </div>

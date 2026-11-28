@@ -79,7 +79,7 @@ class ResultsController extends Controller
             Audit::record('results.medals', 'results', null, null, $before, $after);
         });
 
-        return redirect()->route('results.index')->with('success', 'Medal rules saved.');
+        return redirect()->route('results.index')->with('success', __('results.medal_rules_saved'));
     }
 
     private function options(Request $request): array

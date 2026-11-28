@@ -27,31 +27,31 @@ new class extends Component {
 
                 <div class="hidden lg:-my-px lg:ms-8 lg:flex lg:gap-x-6 xl:gap-x-8">
                     <x-nav-link data-tour="nav-showcase" :href="route('showcase')" :active="request()->routeIs('showcase')" wire:navigate>
-                        {{ __('Showcase') }}
+                        {{ __('nav.showcase') }}
                     </x-nav-link>
                     <x-nav-link data-tour="nav-dashboard" :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('Dashboard') }}
+                        {{ __('nav.dashboard') }}
                     </x-nav-link>
                     <x-nav-link data-tour="nav-comments" :href="route('comments')" :active="request()->routeIs('comments')" wire:navigate>
-                        {{ __('Comments') }}
+                        {{ __('nav.comments') }}
                     </x-nav-link>
                     <x-nav-link data-tour="nav-voting" :href="route('voting.index')" :active="request()->routeIs('voting*')" wire:navigate>
-                        {{ __('Voting') }}
+                        {{ __('nav.voting') }}
                     </x-nav-link>
                     <x-nav-link data-tour="nav-translations" :href="route('translation.index')" :active="request()->routeIs('translation*')" wire:navigate>
-                        {{ __('Translations') }}
+                        {{ __('nav.translations') }}
                     </x-nav-link>
                     <x-nav-link data-tour="nav-submissions" :href="route('submissions.index')" :active="request()->routeIs('submissions*')" wire:navigate>
-                        {{ __('Submissions') }}
+                        {{ __('nav.submissions') }}
                     </x-nav-link>
                     <x-nav-link data-tour="nav-moderation" :href="route('moderation.index')" :active="request()->routeIs('moderation*')" wire:navigate>
-                        {{ __('Moderation') }}
+                        {{ __('nav.moderation') }}
                     </x-nav-link>
                     <x-nav-link data-tour="nav-results" :href="route('results.index')" :active="request()->routeIs('results*')" wire:navigate>
-                        {{ __('Results') }}
+                        {{ __('nav.results') }}
                     </x-nav-link>
                     <x-nav-link data-tour="nav-downloads" :href="route('downloads.translations')" :active="request()->routeIs('downloads*')" wire:navigate>
-                        {{ __('Downloads') }}
+                        {{ __('nav.downloads') }}
                     </x-nav-link>
                 </div>
             </div>
@@ -84,18 +84,18 @@ new class extends Component {
 
                         <x-slot name="content">
                             <x-dropdown-link :href="route('profile')" wire:navigate>
-                                {{ __('Profile') }}
+                                {{ __('nav.profile') }}
                             </x-dropdown-link>
 
                             <button type="button" @click="$dispatch('tour-restart')" class="w-full text-start">
                                 <x-dropdown-link>
-                                    {{ __('Restart tour') }}
+                                    {{ __('nav.restart_tour') }}
                                 </x-dropdown-link>
                             </button>
 
                             <button wire:click="logout" class="w-full text-start">
                                 <x-dropdown-link>
-                                    {{ __('Log Out') }}
+                                    {{ __('nav.log_out') }}
                                 </x-dropdown-link>
                             </button>
                         </x-slot>
@@ -103,7 +103,7 @@ new class extends Component {
                 </div>
 
                 <div class="-me-2 flex items-center lg:hidden">
-                    <button data-tour="menu" @click="open = ! open" aria-label="{{ __('Menu') }}" :aria-expanded="open.toString()"
+                    <button data-tour="menu" @click="open = ! open" aria-label="{{ __('nav.menu') }}" :aria-expanded="open.toString()"
                         class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 dark:text-gray-500 hover:text-gray-500 dark:hover:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900 focus:outline-none focus:bg-gray-100 dark:focus:bg-gray-900 focus:text-gray-500 dark:focus:text-gray-400 transition duration-150 ease-in-out">
                         <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                             <path :class="{ 'hidden': open, 'inline-flex': !open }" class="inline-flex"
@@ -122,31 +122,31 @@ new class extends Component {
     <div :class="{ 'block': open, 'hidden': !open }" class="hidden lg:hidden">
         <div class="pt-2 pb-3 space-y-1">
                 <x-responsive-nav-link data-tour="nav-showcase" :href="route('showcase')" :active="request()->routeIs('showcase')" wire:navigate>
-                    {{ __('Showcase') }}
+                    {{ __('nav.showcase') }}
                 </x-responsive-nav-link>
                 <x-responsive-nav-link data-tour="nav-dashboard" :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
-                    {{ __('Dashboard') }}
+                    {{ __('nav.dashboard') }}
                 </x-responsive-nav-link>
                 <x-responsive-nav-link data-tour="nav-comments" :href="route('comments')" :active="request()->routeIs('comments')" wire:navigate>
-                    {{ __('Comments') }}
+                    {{ __('nav.comments') }}
                 </x-responsive-nav-link>
                 <x-responsive-nav-link data-tour="nav-voting" :href="route('voting.index')" :active="request()->routeIs('voting*')" wire:navigate>
-                    {{ __('Voting') }}
+                    {{ __('nav.voting') }}
                 </x-responsive-nav-link>
                 <x-responsive-nav-link data-tour="nav-translations" :href="route('translation.index')" :active="request()->routeIs('translation*')" wire:navigate>
-                    {{ __('Translations') }}
+                    {{ __('nav.translations') }}
                 </x-responsive-nav-link>
                 <x-responsive-nav-link data-tour="nav-submissions" :href="route('submissions.index')" :active="request()->routeIs('submissions*')" wire:navigate>
-                    {{ __('Submissions') }}
+                    {{ __('nav.submissions') }}
                 </x-responsive-nav-link>
                 <x-responsive-nav-link data-tour="nav-moderation" :href="route('moderation.index')" :active="request()->routeIs('moderation*')" wire:navigate>
-                    {{ __('Moderation') }}
+                    {{ __('nav.moderation') }}
                 </x-responsive-nav-link>
                 <x-responsive-nav-link data-tour="nav-results" :href="route('results.index')" :active="request()->routeIs('results*')" wire:navigate>
-                    {{ __('Results') }}
+                    {{ __('nav.results') }}
                 </x-responsive-nav-link>
                 <x-responsive-nav-link data-tour="nav-downloads" :href="route('downloads.translations')" :active="request()->routeIs('downloads*')" wire:navigate>
-                    {{ __('Downloads') }}
+                    {{ __('nav.downloads') }}
                 </x-responsive-nav-link>
         </div>
 
@@ -159,18 +159,18 @@ new class extends Component {
 
             <div class="mt-3 space-y-1">
                 <x-responsive-nav-link :href="route('profile')" wire:navigate>
-                    {{ __('Profile') }}
+                    {{ __('nav.profile') }}
                 </x-responsive-nav-link>
 
                 <button type="button" @click="$dispatch('tour-restart')" class="w-full text-start">
                     <x-responsive-nav-link>
-                        {{ __('Restart tour') }}
+                        {{ __('nav.restart_tour') }}
                     </x-responsive-nav-link>
                 </button>
 
                 <button wire:click="logout" class="w-full text-start">
                     <x-responsive-nav-link>
-                        {{ __('Log Out') }}
+                        {{ __('nav.log_out') }}
                     </x-responsive-nav-link>
                 </button>
             </div>

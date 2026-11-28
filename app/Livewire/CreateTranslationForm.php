@@ -9,7 +9,9 @@ use Livewire\Component;
 class CreateTranslationForm extends Component
 {
     public $delegations;
+
     public $delegationId;
+
     public $language;
 
     public function mount()
@@ -39,7 +41,7 @@ class CreateTranslationForm extends Component
 
         // Redirect or show success message
         // ...
-        return redirect()->route('translation.index')->with('success', 'Translation created successfully.');
+        return redirect()->route('translation.index')->with('success', __('translation.translation_created_successfully_2'));
 
     }
 

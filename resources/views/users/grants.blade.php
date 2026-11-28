@@ -17,8 +17,8 @@
             <table class="min-w-full divide-y divide-gray-200 mb-6">
                 <thead>
                     <tr>
-                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Role / permission</th>
-                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Delegation</th>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('admin.role_permission') }}</th>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('admin.delegation') }}</th>
                         <th class="px-4 py-2"></th>
                     </tr>
                 </thead>
@@ -34,13 +34,13 @@
                                         @method('DELETE')
                                         <input type="hidden" name="role" value="{{ $grant->name }}">
                                         <input type="hidden" name="team_id" value="{{ $grant->team_id }}">
-                                        <button type="submit" class="text-red-600 hover:text-red-900">Remove</button> <x-help key="users.remove_grant" />
+                                        <button type="submit" class="text-red-600 hover:text-red-900">{{ __('admin.remove') }}</button> <x-help key="users.remove_grant" />
                                     </form>
                                 @endif
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="3" class="px-4 py-2 text-gray-500">No grants: this user can sign in but do nothing.</td></tr>
+                        <tr><td colspan="3" class="px-4 py-2 text-gray-500">{{ __('admin.no_grants_this_user_can') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -48,7 +48,7 @@
             <form action="{{ route('users.grants.store', $user) }}" method="POST" class="flex gap-4 items-end">
                 @csrf
                 <div>
-                    <label for="role" class="block text-gray-700 text-sm font-bold mb-2">Role</label> <x-help key="users.grants_role" />
+                    <label for="role" class="block text-gray-700 text-sm font-bold mb-2">{{ __('admin.role') }}</label> <x-help key="users.grants_role" />
                     <select name="role" id="role" class="form-select rounded-md shadow-sm">
                         @foreach ($bundles as $name => $perms)
                             <option value="{{ $name }}">{{ \App\Support\Permissions::label($name) }} ({{ implode(', ', $perms) }})</option>
@@ -56,15 +56,15 @@
                     </select>
                 </div>
                 <div>
-                    <label for="delegation_id" class="block text-gray-700 text-sm font-bold mb-2">Delegation</label> <x-help key="users.grants_delegation" />
+                    <label for="delegation_id" class="block text-gray-700 text-sm font-bold mb-2">{{ __('admin.delegation') }}</label> <x-help key="users.grants_delegation" />
                     <select name="delegation_id" id="delegation_id" class="form-select rounded-md shadow-sm">
-                        <option value="">All delegations</option>
+                        <option value="">{{ __('admin.all_delegations') }}</option>
                         @foreach ($delegations as $delegation)
                             <option value="{{ $delegation->id }}">{{ $delegation->code }} ({{ $delegation->name }})</option>
                         @endforeach
                     </select>
                 </div>
-                <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Add grant</button> <x-help key="users.add_grant" />
+                <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">{{ __('admin.add_grant') }}</button> <x-help key="users.add_grant" />
             </form>
         </div>
     </div>

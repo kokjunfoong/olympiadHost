@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl leading-tight">Create New Student</h2>
+        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl leading-tight">{{ __('students.create_new_student') }}</h2>
     </x-slot>
 
     <div class="py-12">
@@ -9,7 +9,7 @@
                 @csrf
                 @include('students._form')
                 <div class="flex items-center justify-end">
-                    <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">Create Student</button>
+                    <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">{{ __('students.create_student') }}</button>
                 </div>
             </form>
         </div>

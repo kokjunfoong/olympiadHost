@@ -5,12 +5,19 @@ namespace App\Providers;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Contracts\AiTransport;
 use App\Ai\ManagedAiClient;
+use App\Ai\ModelAllowlist;
 use App\Ai\PrismTransport;
+use App\Ai\Testing\DemoAi;
+use App\Ai\Testing\DemoTransport;
+use App\Livewire\HelpChat;
+use App\Livewire\Tour;
+use App\Livewire\VotePoll;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Features\SupportEvents\SupportEvents;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -20,9 +27,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         // Decided on each resolve, so the local-only guard is read from the live config.
-        $this->app->bind(AiTransport::class, fn () => \App\Ai\Testing\DemoAi::active() ? new \App\Ai\Testing\DemoTransport : $this->app->make(PrismTransport::class));
+        $this->app->bind(AiTransport::class, fn () => DemoAi::active() ? new DemoTransport : $this->app->make(PrismTransport::class));
         $this->app->bind(AiClient::class, ManagedAiClient::class);
-        $this->app->singleton(\App\Ai\ModelAllowlist::class);
+        $this->app->singleton(ModelAllowlist::class);
 
         if (self::shouldForceHttps(config('app.force_https'), (string) config('app.url'))) {
             URL::forceScheme(scheme: 'https');
@@ -48,7 +55,7 @@ class AppServiceProvider extends ServiceProvider
             // so judge the listener method the event resolves to.
             if ($method === '__dispatch' && $user && $user->isReadOnly()) {
                 try {
-                    $method = \Livewire\Features\SupportEvents\SupportEvents::getListenerMethodName($component, $params[0] ?? '');
+                    $method = SupportEvents::getListenerMethodName($component, $params[0] ?? '');
                 } catch (\Throwable) {
                     return;
                 }
@@ -68,11 +75,11 @@ class AppServiceProvider extends ServiceProvider
         $minutes = config('auth.passwords.'.config('auth.defaults.passwords').'.expire');
 
         return (new MailMessage)
-            ->subject(__(':site: reset the password of :username', ['site' => $site, 'username' => $notifiable->username]))
-            ->line(__('Someone asked to reset the password of the :site account ":username".', ['site' => $site, 'username' => $notifiable->username]))
-            ->action(__('Reset Password'), $url)
-            ->line(__('This password reset link will expire in :count minutes.', ['count' => $minutes]))
-            ->line(__('If you did not request this, ignore this email: the password stays as it is.'));
+            ->subject(__('common.site_reset_the_password_of', ['site' => $site, 'username' => $notifiable->username]))
+            ->line(__('common.someone_asked_to_reset_the', ['site' => $site, 'username' => $notifiable->username]))
+            ->action(__('common.reset_password'), $url)
+            ->line(__('common.this_password_reset_link_will', ['count' => $minutes]))
+            ->line(__('common.if_you_did_not_request'));
     }
 
     /** FORCE_HTTPS wins when set; otherwise follow APP_URL, so the http Docker quickstart keeps working. */
@@ -94,9 +101,9 @@ class AppServiceProvider extends ServiceProvider
      * writes only the user's own tour_version/tour_completed_at, so a read-only user can finish it.
      */
     public const READ_ONLY_COMPONENT_ACTIONS = [
-        \App\Livewire\HelpChat::class => ['ask', 'clear'],
-        \App\Livewire\Tour::class => ['complete', 'restart'],
+        HelpChat::class => ['ask', 'clear'],
+        Tour::class => ['complete', 'restart'],
         // Live poll pushes only re-read the poll.
-        \App\Livewire\VotePoll::class => ['liveUpdate'],
+        VotePoll::class => ['liveUpdate'],
     ];
 }

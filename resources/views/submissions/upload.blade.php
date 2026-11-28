@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl text-gray-800 leading-tight">
-            Upload Submission
+            {{ __('common.upload_submission') }}
         </h2>
     </x-slot>
 
@@ -11,9 +11,9 @@
                 @csrf
 
                 <div class="mb-4">
-                    <label for="student_id" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">Student</label>
+                    <label for="student_id" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">{{ __('common.student') }}</label>
                     <select id="student_id" name="student_id" class="form-select w-full @error('student_id') border-red-500 @enderror" required>
-                        <option value="">Select a student</option>
+                        <option value="">{{ __('common.select_a_student') }}</option>
                         @foreach($students as $student)
                             <option value="{{ $student->id }}">{{ $student->name }} ({{ $student->serialNo }})</option>
                         @endforeach
@@ -24,9 +24,9 @@
                 </div>
 
                 <div class="mb-4">
-                    <label for="section_id" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">Section</label>
+                    <label for="section_id" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">{{ __('common.section') }}</label>
                     <select id="section_id" name="section_id" class="form-select w-full @error('section_id') border-red-500 @enderror" required>
-                        <option value="">Select a section</option>
+                        <option value="">{{ __('common.select_a_section') }}</option>
                         @foreach($sections as $section)
                             <option value="{{ $section->id }}">{{ $section->title }}</option>
                         @endforeach
@@ -37,7 +37,7 @@
                 </div>
 
                 <div class="mb-4">
-                    <label for="files" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">PDF or photos</label> <x-help key="submissions.pdf_file" />
+                    <label for="files" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">{{ __('common.pdf_or_photos') }}</label> <x-help key="submissions.pdf_file" />
                     <input id="files" type="file" name="files[]" multiple class="form-input w-full @if($errors->has('file') || $errors->has('files') || $errors->has('files.*')) border-red-500 @endif" accept=".pdf,.jpg,.jpeg,.png,image/jpeg,image/png,application/pdf" required>
                     @foreach (['file', 'files', 'files.*'] as $field)
                         @error($field)
@@ -48,7 +48,7 @@
 
                 <div class="flex items-center justify-end">
                     <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
-                        Upload
+                        {{ __('common.upload') }}
                     </button>
                 </div>
             </form>

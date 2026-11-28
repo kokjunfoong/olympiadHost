@@ -7,8 +7,8 @@ use App\Ai\ProviderKeys;
 use App\Models\AiFeatureSetting;
 use App\Models\AiUsageLog;
 use App\Support\Audit;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class AiAdminController extends Controller
@@ -55,7 +55,7 @@ class AiAdminController extends Controller
             Audit::record('ai.settings', 'ai_feature', $feature, null, $before, $data);
         });
 
-        return redirect()->route('ai.settings')->with('success', 'AI settings saved.');
+        return redirect()->route('ai.settings')->with('success', __('ai.ai_settings_saved'));
     }
 
     public function reset(string $feature)
@@ -67,7 +67,7 @@ class AiAdminController extends Controller
             Audit::record('ai.settings.reset', 'ai_feature', $feature, null, $before);
         });
 
-        return redirect()->route('ai.settings')->with('success', 'Reset to the configured defaults.');
+        return redirect()->route('ai.settings')->with('success', __('ai.reset_to_the_configured_defaults'));
     }
 
     public function usage(Request $request)

@@ -3,16 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Models\AnswerReading;
+use App\Models\AuditEvent;
 use App\Models\Delegation;
 use App\Models\Mark;
 use App\Models\MarkModeration;
 use App\Models\Question;
 use App\Models\Section;
 use App\Models\Student;
+use App\Models\Submission;
 use App\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
+use Illuminate\Validation\Rule;
 
 class ModerationController extends Controller
 {
@@ -52,13 +55,13 @@ class ModerationController extends Controller
             ->get();
         // Fetch all students in the delegation
         $students = Student::where('delegation_id', $delegationId)->get();
-        $sheets = \App\Models\Submission::where('section_id', $sectionId)->whereIn('student_id', $students->pluck('id'))
+        $sheets = Submission::where('section_id', $sectionId)->whereIn('student_id', $students->pluck('id'))
             ->latest('id')->get()->unique('student_id')->keyBy('student_id');
 
         $state = MarkModeration::stateOf($delegationId, $sectionId);
         $canEdit = auth()->user()->can('grade', $delegation) && MarkModeration::allowsEdit($state, auth()->user(), $delegationId);
         $review = MarkModeration::reviewOf($delegationId, $sectionId);
-        $events = \App\Models\AuditEvent::whereIn('action', ['moderation.state', 'moderation.review'])->where('delegation_id', $delegationId)->where('subject_id', (string) $sectionId)->latest('id')->limit(10)->get();
+        $events = AuditEvent::whereIn('action', ['moderation.state', 'moderation.review'])->where('delegation_id', $delegationId)->where('subject_id', (string) $sectionId)->latest('id')->limit(10)->get();
 
         return view('moderation.show', compact('delegation', 'section', 'students', 'questions', 'sheets', 'state', 'canEdit', 'events', 'review'));
     }
@@ -71,7 +74,7 @@ class ModerationController extends Controller
         $validatedData = $request->validate([
             'students' => 'array',
             // Only this delegation's students: the grade check is on the URL's delegation.
-            'students.*' => \Illuminate\Validation\Rule::exists('students', 'id')->where('delegation_id', $delegationId),
+            'students.*' => Rule::exists('students', 'id')->where('delegation_id', $delegationId),
             'marks' => 'array',
             'marks.*' => 'array',
             'marks.*.*' => 'numeric|nullable',
@@ -82,7 +85,7 @@ class ModerationController extends Controller
 
         if (empty($students)) {
             return redirect()->route('moderation.show', [$delegationId, $sectionId])
-                ->with('error', 'No students selected.');
+                ->with('error', __('moderation.no_students_selected'));
         }
 
         $maxOf = Question::where('section_id', $sectionId)->pluck('max_marks', 'id');
@@ -134,7 +137,7 @@ class ModerationController extends Controller
         });
 
         return redirect()->route('moderation.show', [$delegationId, $sectionId])
-            ->with('success', 'Marks saved successfully!');
+            ->with('success', __('moderation.marks_saved_successfully'));
     }
 
     /** The AI reading the form came from, only when it is a good one of this section and one of the saved students. */
@@ -192,7 +195,7 @@ class ModerationController extends Controller
     {
         $row = MarkModeration::reviewOf($delegationId, $sectionId);
         if ($row?->state === MarkModeration::SUBMITTED && $row->review_status !== MarkModeration::APPROVED) {
-            return redirect()->route('moderation.show', [$delegationId, $sectionId])->with('error', 'The marks must be approved by a reviewer before they can be moderated.');
+            return redirect()->route('moderation.show', [$delegationId, $sectionId])->with('error', __('moderation.the_marks_must_be_approved'));
         }
 
         return $this->transition($delegationId, $sectionId, [MarkModeration::SUBMITTED], MarkModeration::MODERATED, $request->user(), null, 'Marks moderated and locked.');

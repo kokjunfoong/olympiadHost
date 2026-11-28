@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'delegation' => 'Delegation',
+    'select_a_delegation' => 'Select a Delegation',
+    'demo_site_use_made_up' => 'Demo site: use made-up names only.',
+    'serial_number' => 'Serial number',
+    'name' => 'Name',
+    'age' => 'Age',
+    'school' => 'School',
+    'country' => 'Country',
+    'back_to_the_list' => 'Back to the list',
+    'edit' => 'Edit',
+    'create_new_student' => 'Create New Student',
+    'create_student' => 'Create Student',
+    'students_list' => 'Students List',
+    'all_delegations' => 'All delegations',
+    'filter' => 'Filter',
+    'no_students_in_your_delegation' => 'No students in your delegation yet.',
+    'serial_number_2' => 'Serial Number',
+    'actions' => 'Actions',
+    'delete' => 'Delete',
+    'add_new_student' => 'Add New Student',
+    'save_student' => 'Save Student',
+    'student_updated_successfully' => 'Student updated successfully!',
+    'student_created_successfully' => 'Student created successfully!',
+    'student_deleted_successfully' => 'Student deleted successfully!',
+];

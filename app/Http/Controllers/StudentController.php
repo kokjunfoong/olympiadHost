@@ -10,12 +10,11 @@ use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
-
     public function index(Request $request)
     {
         $scope = StudentAccess::listDelegationIds($request->user());
         $filter = $request->integer('delegation') ?: null;
-        $delegations = $scope === null ? \App\Models\Delegation::orderBy('name')->get(['id', 'name']) : collect();
+        $delegations = $scope === null ? Delegation::orderBy('name')->get(['id', 'name']) : collect();
         $students = Student::with('delegation')
             ->when($scope !== null, fn ($q) => $q->whereIn('delegation_id', $scope))
             ->when($scope === null && $filter, fn ($q) => $q->where('delegation_id', $filter))
@@ -57,7 +56,7 @@ class StudentController extends Controller
         abort_unless(StudentAccess::canManage($request->user(), (int) $student->delegation_id), 403);
         $student->update($this->profile($request));
 
-        return redirect()->route('students.show', $student)->with('success', 'Student updated successfully!');
+        return redirect()->route('students.show', $student)->with('success', __('students.student_updated_successfully'));
     }
 
     private function profile(Request $request, ?Delegation $delegation = null): array
@@ -117,7 +116,7 @@ class StudentController extends Controller
 
         // Redirect with success message
         return redirect()->route('students.index')
-            ->with('success', 'Student created successfully!');
+            ->with('success', __('students.student_created_successfully'));
     }
 
     public function destroy(Student $student)
@@ -126,7 +125,6 @@ class StudentController extends Controller
         $student->delete();
 
         // Redirect with success message
-        return redirect()->route('students.index')->with('success', 'Student deleted successfully!');
+        return redirect()->route('students.index')->with('success', __('students.student_deleted_successfully'));
     }
-
 }

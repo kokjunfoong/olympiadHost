@@ -8,7 +8,7 @@
         </h1>
 
         <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            Manage Users
+            {{ __('admin.manage_users') }}
         </h2>
     </x-slot>
 
@@ -21,22 +21,22 @@
                             <tr>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    ID</th>
+                                    {{ __('admin.id') }}</th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Name</th>
+                                    {{ __('admin.name') }}</th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Username</th>
+                                    {{ __('admin.username') }}</th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Recovery email <x-help key="users.recovery_email" /></th>
+                                    {{ __('admin.recovery_email') }} <x-help key="users.recovery_email" /></th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Delegation <x-help key="users.team" /></th>
+                                    {{ __('admin.delegation') }} <x-help key="users.team" /></th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Role <x-help key="users.role" /></th>
+                                    {{ __('admin.role') }} <x-help key="users.role" /></th>
                                 <!-- New Column Headers -->
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -59,7 +59,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $user->team }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $user->role?->name ?? '-' }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <a href="{{ route('users.grants', $user) }}" class="text-blue-600 hover:text-blue-900">Grants</a> <x-help key="users.grants" />
+                                        <a href="{{ route('users.grants', $user) }}" class="text-blue-600 hover:text-blue-900">{{ __('admin.grants') }}</a> <x-help key="users.grants" />
                                     </td>
                                     <!-- Delete Button -->
                                     <td class="px-6 py-4 whitespace-nowrap">
@@ -67,7 +67,7 @@
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
-                                                Delete
+                                                {{ __('admin.delete') }}
                                             </button> <x-help key="users.delete_user" />
                                         </form>
                                     </td>
@@ -77,8 +77,7 @@
                     </table>
                     <div class="mt-6">
                         <a href="{{ route('users.create') }}"
-                            class="bg-green-500 hover:bg-green-600 text-black font-semibold py-2 px-4 rounded-lg">Create
-                            New User</a> <x-help key="users.create_user" />
+                            class="bg-green-500 hover:bg-green-600 text-black font-semibold py-2 px-4 rounded-lg">{{ __('admin.create_new_user') }}</a> <x-help key="users.create_user" />
                     </div>
                 </div>
             </div>

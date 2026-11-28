@@ -2,13 +2,13 @@
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 mt-4 space-y-2" data-flash>
         @if (session('success'))
             <div class="bg-green-50 border border-green-400 text-green-800 px-4 py-3 rounded" role="status">
-                <strong class="font-bold">Success!</strong>
+                <strong class="font-bold">{{ __('common.success') }}</strong>
                 <span class="block sm:inline">{{ session('success') }}</span>
             </div>
         @endif
         @if (session('error'))
             <div class="bg-red-50 border border-red-400 text-red-800 px-4 py-3 rounded" role="alert">
-                <strong class="font-bold">Error!</strong>
+                <strong class="font-bold">{{ __('common.error') }}</strong>
                 <span class="block sm:inline">{{ session('error') }}</span>
             </div>
         @endif

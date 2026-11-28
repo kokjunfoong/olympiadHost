@@ -11,12 +11,12 @@
                 @method('PUT')
                 <input type="hidden" name="content" value="{{$newTranslation}}">
                 <button type="submit" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded">
-                    Accept Changes
+                    {{ __('translation.accept_changes') }}
                 </button> <x-help key="translation.accept_changes" />
             </form>
             <a href="{{ route('question-translation.editor', ['questionTranslation' => $questionTranslation->id]) }}"
                 class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded">
-                Reject Changes
+                {{ __('translation.reject_changes') }}
             </a> <x-help key="translation.reject_changes" />
         </div>
     </x-slot>
@@ -24,13 +24,13 @@
     <div class="mx-auto mt-6">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 w-[80%]">            <!-- Original Translation -->
             <div class="bg-gray-800 p-4 rounded-lg shadow-md">
-                <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-2">Original Translation</h3>
+                <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-2">{{ __('translation.original_translation') }}</h3>
                 <textarea id="editorOriginal" class="w-full h-40 bg-black text-white p-2 rounded" readonly>{{ \App\Support\RichText::clean($originalTranslation) }}</textarea>
             </div>
 
             <!-- New Translation -->
             <div class="bg-gray-800 p-4 rounded-lg shadow-md">
-                <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-2">New Translation</h3>
+                <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-2">{{ __('translation.new_translation') }}</h3>
                 <textarea id="editorNew" class="w-full h-40 bg-black text-white p-2 rounded" readonly>{{ \App\Support\RichText::clean($newTranslation) }}</textarea>
             </div>
 

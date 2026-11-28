@@ -3,25 +3,25 @@
         <h1 class="flex items-center justify-start mb-4 ml-4">
             <a href="{{ route('ai.settings') }}" class="text-white hover:text-gray-300 mr-4" style="font-size: 24px;">&lt;</a>
         </h1>
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">AI Usage</h2>
+        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">{{ __('ai.ai_usage') }}</h2>
     </x-slot>
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
             <div class="text-sm">
                 @if ($chosenOnly)
-                    Showing only calls with a model picked by a user. <a class="text-blue-600" href="{{ route('ai.usage') }}">Show all</a>
+                    Showing only calls with a model picked by a user. <a class="text-blue-600" href="{{ route('ai.usage') }}">{{ __('ai.show_all') }}</a>
                 @else
-                    <a class="text-blue-600" href="{{ route('ai.usage', ['chosen' => 1]) }}">Only calls with a user-picked model</a>
+                    <a class="text-blue-600" href="{{ route('ai.usage', ['chosen' => 1]) }}">{{ __('ai.only_calls_with_a_user') }}</a>
                 @endif
             </div>
             <div class="bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto">
-                <h3 class="font-semibold mb-2">Totals</h3>
+                <h3 class="font-semibold mb-2">{{ __('ai.totals') }}</h3>
                 <table class="min-w-full divide-y divide-gray-200 text-sm">
                     <thead><tr class="text-left text-xs uppercase text-gray-500">
-                        <th class="px-3 py-2">Feature</th><th class="px-3 py-2">Provider</th><th class="px-3 py-2">Model</th>
-                        <th class="px-3 py-2">Calls</th><th class="px-3 py-2">Failed <x-help key="ai.usage_failed" /></th>
-                        <th class="px-3 py-2">Input tokens <x-help key="ai.usage_tokens" /></th><th class="px-3 py-2">Output tokens</th><th class="px-3 py-2">Est. cost (USD) <x-help key="ai.usage_cost" /></th>
+                        <th class="px-3 py-2">{{ __('ai.feature') }}</th><th class="px-3 py-2">{{ __('ai.provider') }}</th><th class="px-3 py-2">{{ __('ai.model') }}</th>
+                        <th class="px-3 py-2">{{ __('ai.calls') }}</th><th class="px-3 py-2">{{ __('ai.failed') }} <x-help key="ai.usage_failed" /></th>
+                        <th class="px-3 py-2">{{ __('ai.input_tokens') }} <x-help key="ai.usage_tokens" /></th><th class="px-3 py-2">{{ __('ai.output_tokens') }}</th><th class="px-3 py-2">{{ __('ai.est_cost_usd') }} <x-help key="ai.usage_cost" /></th>
                     </tr></thead>
                     <tbody>
                         @foreach ($totals as $t)
@@ -33,7 +33,7 @@
                             </tr>
                         @endforeach
                         <tr class="font-semibold border-t">
-                            <td class="px-3 py-2" colspan="3">Total</td>
+                            <td class="px-3 py-2" colspan="3">{{ __('ai.total') }}</td>
                             <td class="px-3 py-2">{{ $grand->calls }}</td><td class="px-3 py-2">{{ $grand->failures }}</td>
                             <td class="px-3 py-2">{{ $grand->input_tokens }}</td><td class="px-3 py-2">{{ $grand->output_tokens }}</td>
                             <td class="px-3 py-2">{{ number_format($grand->cost, 4) }}</td>
@@ -43,11 +43,11 @@
             </div>
 
             <div class="bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto">
-                <h3 class="font-semibold mb-2">Recent calls</h3>
+                <h3 class="font-semibold mb-2">{{ __('ai.recent_calls') }}</h3>
                 <table class="min-w-full divide-y divide-gray-200 text-sm">
                     <thead><tr class="text-left text-xs uppercase text-gray-500">
-                        <th class="px-3 py-2">When</th><th class="px-3 py-2">Feature</th><th class="px-3 py-2">Provider / model</th>
-                        <th class="px-3 py-2">Tokens in/out</th><th class="px-3 py-2">ms <x-help key="ai.usage_ms" /></th><th class="px-3 py-2">Result</th><th class="px-3 py-2">User</th>
+                        <th class="px-3 py-2">{{ __('ai.when') }}</th><th class="px-3 py-2">{{ __('ai.feature') }}</th><th class="px-3 py-2">{{ __('ai.provider_model') }}</th>
+                        <th class="px-3 py-2">{{ __('ai.tokens_in_out') }}</th><th class="px-3 py-2">{{ __('ai.ms') }} <x-help key="ai.usage_ms" /></th><th class="px-3 py-2">{{ __('ai.result') }}</th><th class="px-3 py-2">{{ __('ai.user') }}</th>
                     </tr></thead>
                     <tbody>
                         @foreach ($logs as $l)

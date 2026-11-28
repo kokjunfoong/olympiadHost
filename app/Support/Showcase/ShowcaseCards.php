@@ -7,9 +7,11 @@ use App\Ai\Contracts\AiClient;
 use App\Livewire\HelpChat;
 use App\Models\MarkModeration;
 use App\Models\QuestionTranslation;
+use App\Models\Section;
 use App\Models\ShowcaseItem;
 use App\Models\Submission;
 use App\Models\User;
+use App\Support\Permissions;
 use App\Support\Tour\TourSteps;
 use Illuminate\Support\Collection;
 
@@ -34,12 +36,12 @@ final class ShowcaseCards
         $global = fn (string $p) => $user->isGloballyGranted($p);
         $host = $global('manage-users');
         $aiOff = AiAccess::denied($user);
-        $aiNote = fn (string $feature) => app(AiClient::class)->available($feature) ? null : __('No AI provider is set up for this feature yet, so its button is hidden (host: AI settings).');
+        $aiNote = fn (string $feature) => app(AiClient::class)->available($feature) ? null : __('showcase.no_ai_provider_is_set');
 
         $qt = self::translationFor($user);
         $translation = fn (string $id, string $icon, string $title, string $body, string $anchor = '', ?string $aiFeature = null) => match (true) {
             ! $can('translate') => self::locked($id, $icon, $title, $body, 'translate'),
-            $aiFeature !== null && $aiOff => self::card($id, $icon, $title, $body, 'locked', ['needs' => __('AI is turned off for this account.')]),
+            $aiFeature !== null && $aiOff => self::card($id, $icon, $title, $body, 'locked', ['needs' => __('showcase.ai_is_turned_off_for')]),
             $qt === null => self::missing($id, $icon, $title, $body, $host),
             default => self::card($id, $icon, $title, $body, 'link', ['href' => route('question-translation.editor', $qt).$anchor, 'note' => $aiFeature ? $aiNote($aiFeature) : null]),
         };
@@ -54,75 +56,75 @@ final class ShowcaseCards
 
         return [
             match (true) {
-                ! $can('vote') && ! $global('manage-polls') => self::locked('voting', 'check', __('Live voting'), __('Delegations vote on a poll and the result updates live.'), 'vote'),
-                $poll === null => self::missing('voting', 'check', __('Live voting'), __('Delegations vote on a poll and the result updates live.'), $host),
-                default => self::card('voting', 'check', __('Live voting'), __('Delegations vote on a poll and the result updates live.'), 'link', ['href' => route('voting.show', $poll)]),
+                ! $can('vote') && ! $global('manage-polls') => self::locked('voting', 'check', __('showcase.live_voting'), __('showcase.delegations_vote_on_a_poll'), 'vote'),
+                $poll === null => self::missing('voting', 'check', __('showcase.live_voting'), __('showcase.delegations_vote_on_a_poll'), $host),
+                default => self::card('voting', 'check', __('showcase.live_voting'), __('showcase.delegations_vote_on_a_poll'), 'link', ['href' => route('voting.show', $poll)]),
             },
-            $translation('translation', 'language', __('Translation'), __('Translate a question side by side with the original and save drafts.')),
-            $translation('ai_translation', 'sparkles', __('AI translation'), __('Draft a translation with AI and get a critique of it.'), '#ai-translate', 'translation'),
-            $translation('model_compare', 'columns', __('Model compare'), __('Run two AI models on the same draft and keep the better one.'), '#model-compare', 'translation'),
+            $translation('translation', 'language', __('showcase.translation'), __('showcase.translate_a_question_side_by')),
+            $translation('ai_translation', 'sparkles', __('showcase.ai_translation'), __('showcase.draft_a_translation_with_ai'), '#ai-translate', 'translation'),
+            $translation('model_compare', 'columns', __('showcase.model_compare'), __('showcase.run_two_ai_models_on'), '#model-compare', 'translation'),
             HelpChat::visibleTo($user) && ! $aiOff
-                ? self::card('help_chat', 'chat', __('Help chat'), __('Ask in your own words how to do something on this site.'), 'action', ['action' => 'help-chat'])
-                : self::card('help_chat', 'chat', __('Help chat'), __('Ask in your own words how to do something on this site.'), 'locked', ['needs' => $aiOff ? __('AI is turned off for this account.') : __('No AI provider is set up for the help chat (host: AI settings).')]),
+                ? self::card('help_chat', 'chat', __('showcase.help_chat'), __('showcase.ask_in_your_own_words'), 'action', ['action' => 'help-chat'])
+                : self::card('help_chat', 'chat', __('showcase.help_chat'), __('showcase.ask_in_your_own_words'), 'locked', ['needs' => $aiOff ? __('showcase.ai_is_turned_off_for') : __('showcase.no_ai_provider_is_set_2')]),
             TourSteps::for($user) === []
-                ? self::locked('tour', 'map', __('Guided tour'), __('A short tour of what your account can do.'), 'view')
-                : self::card('tour', 'map', __('Guided tour'), __('A short tour of what your account can do.'), 'action', ['action' => 'tour']),
+                ? self::locked('tour', 'map', __('showcase.guided_tour'), __('showcase.a_short_tour_of_what'), 'view')
+                : self::card('tour', 'map', __('showcase.guided_tour'), __('showcase.a_short_tour_of_what'), 'action', ['action' => 'tour']),
             match (true) {
-                ! $can('comment') && ! $global('manage-polls') => self::locked('comments', 'comment', __('Comments'), __('Leaders comment on a question; the host groups the comments with AI.'), 'comment'),
-                $question === null => self::missing('comments', 'comment', __('Comments'), __('Leaders comment on a question; the host groups the comments with AI.'), $host),
-                default => self::card('comments', 'comment', __('Comments'), __('Leaders comment on a question; the host groups the comments with AI.'), 'link', ['href' => route('comment.show', $question)]),
+                ! $can('comment') && ! $global('manage-polls') => self::locked('comments', 'comment', __('showcase.comments'), __('showcase.leaders_comment_on_a_question'), 'comment'),
+                $question === null => self::missing('comments', 'comment', __('showcase.comments'), __('showcase.leaders_comment_on_a_question'), $host),
+                default => self::card('comments', 'comment', __('showcase.comments'), __('showcase.leaders_comment_on_a_question'), 'link', ['href' => route('comment.show', $question)]),
             },
             match (true) {
-                ! \App\Models\Section::authoringEnabled() => self::card('leader_authoring', 'document', __('Write your own questions'), __('Leaders write practice sections and questions that only their delegation and the host see.'), 'locked', ['needs' => __('Turned off on this site (OLYM_LEADER_AUTHORING).')]),
-                \App\Models\Section::authoringDelegationFor($user) === null => self::locked('leader_authoring', 'document', __('Write your own questions'), __('Leaders write practice sections and questions that only their delegation and the host see.'), 'author'),
-                default => self::card('leader_authoring', 'document', __('Write your own questions'), __('Leaders write practice sections and questions that only their delegation and the host see.'), 'link', ['href' => route('create'), 'extra' => [['label' => __('Your sections'), 'href' => route('dashboard')]]]),
+                ! Section::authoringEnabled() => self::card('leader_authoring', 'document', __('showcase.write_your_own_questions'), __('showcase.leaders_write_practice_sections_and'), 'locked', ['needs' => __('showcase.turned_off_on_this_site')]),
+                Section::authoringDelegationFor($user) === null => self::locked('leader_authoring', 'document', __('showcase.write_your_own_questions'), __('showcase.leaders_write_practice_sections_and'), 'author'),
+                default => self::card('leader_authoring', 'document', __('showcase.write_your_own_questions'), __('showcase.leaders_write_practice_sections_and'), 'link', ['href' => route('create'), 'extra' => [['label' => __('showcase.your_sections'), 'href' => route('dashboard')]]]),
             },
             match (true) {
-                ! $can('grade') => self::locked('answer_reading', 'document', __('AI answer reading'), __('AI reads a scanned answer sheet and suggests marks to review.'), 'grade'),
-                $aiOff => self::card('answer_reading', 'document', __('AI answer reading'), __('AI reads a scanned answer sheet and suggests marks to review.'), 'locked', ['needs' => __('AI is turned off for this account.')]),
-                $reading === null => self::missing('answer_reading', 'document', __('AI answer reading'), __('AI reads a scanned answer sheet and suggests marks to review.'), $host),
-                default => self::card('answer_reading', 'document', __('AI answer reading'), __('AI reads a scanned answer sheet and suggests marks to review.'), 'link', [
+                ! $can('grade') => self::locked('answer_reading', 'document', __('showcase.ai_answer_reading'), __('showcase.ai_reads_a_scanned_answer'), 'grade'),
+                $aiOff => self::card('answer_reading', 'document', __('showcase.ai_answer_reading'), __('showcase.ai_reads_a_scanned_answer'), 'locked', ['needs' => __('showcase.ai_is_turned_off_for')]),
+                $reading === null => self::missing('answer_reading', 'document', __('showcase.ai_answer_reading'), __('showcase.ai_reads_a_scanned_answer'), $host),
+                default => self::card('answer_reading', 'document', __('showcase.ai_answer_reading'), __('showcase.ai_reads_a_scanned_answer'), 'link', [
                     'href' => route('moderation.show', ['delegation_id' => $reading->student->delegation_id, 'section_id' => $reading->section_id]),
                     'note' => $aiNote('answer_reading'),
                 ]),
             },
             match (true) {
-                ! $can('grade') && ! $global('manage-exam') => self::locked('moderation', 'scale', __('Marks and moderation'), __('Graders enter marks, submit them, and the host moderates.'), 'grade'),
-                $moderation === null => self::missing('moderation', 'scale', __('Marks and moderation'), __('Graders enter marks, submit them, and the host moderates.'), $host),
-                default => self::card('moderation', 'scale', __('Marks and moderation'), __('Graders enter marks, submit them, and the host moderates.'), 'link', [
+                ! $can('grade') && ! $global('manage-exam') => self::locked('moderation', 'scale', __('showcase.marks_and_moderation'), __('showcase.graders_enter_marks_submit_them'), 'grade'),
+                $moderation === null => self::missing('moderation', 'scale', __('showcase.marks_and_moderation'), __('showcase.graders_enter_marks_submit_them'), $host),
+                default => self::card('moderation', 'scale', __('showcase.marks_and_moderation'), __('showcase.graders_enter_marks_submit_them'), 'link', [
                     'href' => route('moderation.show', ['delegation_id' => $moderation->delegation_id, 'section_id' => $moderation->section_id]),
                 ]),
             },
             match (true) {
-                ! $can('review') => self::locked('review', 'check', __('Review step'), __('A reviewer approves submitted marks or sends them back with a reason; only approved marks reach host moderation.'), 'review'),
-                $review === null => self::missing('review', 'check', __('Review step'), __('A reviewer approves submitted marks or sends them back with a reason; only approved marks reach host moderation.'), $host),
-                default => self::card('review', 'check', __('Review step'), __('A reviewer approves submitted marks or sends them back with a reason; only approved marks reach host moderation.'), 'link', [
+                ! $can('review') => self::locked('review', 'check', __('showcase.review_step'), __('showcase.a_reviewer_approves_submitted_marks'), 'review'),
+                $review === null => self::missing('review', 'check', __('showcase.review_step'), __('showcase.a_reviewer_approves_submitted_marks'), $host),
+                default => self::card('review', 'check', __('showcase.review_step'), __('showcase.a_reviewer_approves_submitted_marks'), 'link', [
                     'href' => route('moderation.show', ['delegation_id' => $review->delegation_id, 'section_id' => $review->section_id]),
-                    'note' => __(\App\Support\Permissions::LABELS['reviewer']),
+                    'note' => __(Permissions::LABELS['reviewer']),
                 ]),
             },
-            self::card('results', 'trophy', __('Results'), __('Rankings, medals and the CSV or PDF export.'), 'link', [
-                'href' => route('results.index'), 'extra' => [['label' => __('CSV export'), 'href' => route('results.csv')]],
+            self::card('results', 'trophy', __('showcase.results'), __('showcase.rankings_medals_and_the_csv'), 'link', [
+                'href' => route('results.index'), 'extra' => [['label' => __('showcase.csv_export'), 'href' => route('results.csv')]],
             ]),
             $host
-                ? self::card('ai_admin', 'chip', __('AI adapters and usage'), __('Choose providers and models per feature and see what they cost.'), 'link', [
-                    'href' => route('ai.adapters'), 'extra' => [['label' => __('Usage'), 'href' => route('ai.usage')]],
+                ? self::card('ai_admin', 'chip', __('showcase.ai_adapters_and_usage'), __('showcase.choose_providers_and_models_per'), 'link', [
+                    'href' => route('ai.adapters'), 'extra' => [['label' => __('showcase.usage'), 'href' => route('ai.usage')]],
                 ])
-                : self::locked('ai_admin', 'chip', __('AI adapters and usage'), __('Choose providers and models per feature and see what they cost.'), 'manage-users'),
+                : self::locked('ai_admin', 'chip', __('showcase.ai_adapters_and_usage'), __('showcase.choose_providers_and_models_per'), 'manage-users'),
             match (true) {
-                $host => self::card('audit', 'clock', __('Audit log'), __('Every change to marks, grants and translations, with who and when.'), 'link', ['href' => route('audit.index')]),
-                $user->leaderDelegationIds() !== [] => self::card('audit', 'clock', __('Audit log'), __('Every change to your delegation\'s marks, grants and translations.'), 'link', ['href' => route('audit.mine')]),
-                default => self::locked('audit', 'clock', __('Audit log'), __('Every change to marks, grants and translations, with who and when.'), 'manage-users or leader'),
+                $host => self::card('audit', 'clock', __('showcase.audit_log'), __('showcase.every_change_to_marks_grants'), 'link', ['href' => route('audit.index')]),
+                $user->leaderDelegationIds() !== [] => self::card('audit', 'clock', __('showcase.audit_log'), __('showcase.every_change_to_your_delegation'), 'link', ['href' => route('audit.mine')]),
+                default => self::locked('audit', 'clock', __('showcase.audit_log'), __('showcase.every_change_to_marks_grants'), 'manage-users or leader'),
             },
             $host
-                ? self::card('users', 'users', __('Users and permissions'), __('Create accounts and grant bundles per delegation.'), 'link', ['href' => route('users.index')])
-                : self::locked('users', 'users', __('Users and permissions'), __('Create accounts and grant bundles per delegation.'), 'manage-users'),
-            self::card('team_generator', 'sparkles', __('Team generator'), __('A guest generates a test delegation with a leader, a grader, a translator and a reviewer.'), 'info', [
+                ? self::card('users', 'users', __('showcase.users_and_permissions'), __('showcase.create_accounts_and_grant_bundles'), 'link', ['href' => route('users.index')])
+                : self::locked('users', 'users', __('showcase.users_and_permissions'), __('showcase.create_accounts_and_grant_bundles'), 'manage-users'),
+            self::card('team_generator', 'sparkles', __('showcase.team_generator'), __('showcase.a_guest_generates_a_test'), 'info', [
                 'note' => config('olym.team_generator.enabled')
-                    ? __('It is on the login page: sign out to try it.')
-                    : __('It is on the login page when OLYM_TEAM_GENERATOR=true; sign out to try it.'),
+                    ? __('showcase.it_is_on_the_login')
+                    : __('showcase.it_is_on_the_login_2'),
             ]),
-            self::card('simulation', 'play', __('Tournament simulation'), __('Runs a whole tournament through the real routes, for demos and as a test.'), 'info', [
+            self::card('simulation', 'play', __('showcase.tournament_simulation'), __('showcase.runs_a_whole_tournament_through'), 'info', [
                 'code' => 'php artisan olym:simulate --countries=4 --students=5 --fresh',
             ]),
         ];
@@ -147,12 +149,12 @@ final class ShowcaseCards
 
     private static function locked(string $id, string $icon, string $title, string $body, string $permission): array
     {
-        return self::card($id, $icon, $title, $body, 'locked', ['needs' => __('Needs :permission (ask the host)', ['permission' => $permission])]);
+        return self::card($id, $icon, $title, $body, 'locked', ['needs' => __('showcase.needs_permission_ask_the_host', ['permission' => $permission])]);
     }
 
     private static function missing(string $id, string $icon, string $title, string $body, bool $host): array
     {
-        return self::card($id, $icon, $title, $body, 'missing', ['note' => $host ? __('Example not set up — run php artisan olym:demo') : __('No example is set up for your account yet.')]);
+        return self::card($id, $icon, $title, $body, 'missing', ['note' => $host ? __('showcase.example_not_set_up_run') : __('showcase.no_example_is_set_up')]);
     }
 
     private static function card(string $id, string $icon, string $title, string $body, string $state, array $extra = []): array

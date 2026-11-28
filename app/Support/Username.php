@@ -36,7 +36,7 @@ final class Username
             'regex:'.self::PATTERN,
             function (string $attribute, mixed $value, Closure $fail) use ($ignoreId) {
                 if (is_string($value) && self::taken($value, $ignoreId)) {
-                    $fail(__('This username is already taken.'));
+                    $fail(__('admin.this_username_is_already_taken'));
                 }
             },
         ];

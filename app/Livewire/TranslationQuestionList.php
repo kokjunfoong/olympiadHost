@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\Question;
 use App\Models\QuestionTranslation;
 use Illuminate\Support\Facades\Redirect;
 use Livewire\Component;
@@ -9,8 +10,11 @@ use Livewire\Component;
 class TranslationQuestionList extends Component
 {
     public $translation;
+
     public $section;
+
     public $questions;
+
     public $questionTranslations;
 
     public function mount($translation, $section)
@@ -48,7 +52,7 @@ class TranslationQuestionList extends Component
     /** The question id comes from the client: refuse one outside this list's section, so its finality check is the right one. */
     private function assertQuestionInSection($questionId): void
     {
-        abort_unless(\App\Models\Question::whereKey($questionId)->where('section_id', $this->section->id)->exists(), 404);
+        abort_unless(Question::whereKey($questionId)->where('section_id', $this->section->id)->exists(), 404);
     }
 
     public function createTranslation($questionId)
@@ -57,7 +61,7 @@ class TranslationQuestionList extends Component
         $this->assertQuestionInSection($questionId);
         abort_if($this->translation->isFinal($this->section->id), 403, 'This translation is final; reopen it to change it.');
         // Logic to create a new translation for the given question
-        $translation = new QuestionTranslation();
+        $translation = new QuestionTranslation;
         $translation->question_id = $questionId;
         $translation->translation_id = $this->translation->id;
         // You may need to adjust this depending on your actual implementation
@@ -68,7 +72,7 @@ class TranslationQuestionList extends Component
         return Redirect::route('translations.questions', [
             'translationId' => $this->translation->id,
             'sectionId' => $this->section->id,
-        ])->with('success', 'Translation created successfully!');
+        ])->with('success', __('translation.translation_created_successfully'));
     }
 
     public function deleteTranslation($questionId)
@@ -89,7 +93,7 @@ class TranslationQuestionList extends Component
             return Redirect::route('translations.questions', [
                 'translationId' => $this->translation->id,
                 'sectionId' => $this->section->id,
-            ])->with('success', 'Translation deleted successfully!');
+            ])->with('success', __('translation.translation_deleted_successfully_2'));
         }
     }
 

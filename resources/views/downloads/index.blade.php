@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('Dashboard') }}
+            {{ __('common.dashboard') }}
         </h2>
     </x-slot>
 
@@ -11,7 +11,7 @@
     <div class="py-12">
 
         <h2 class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">
-            Sections
+            {{ __('common.sections') }}
         </h2>
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <!-- Display Sections Table -->
@@ -23,10 +23,10 @@
                             <tr>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Title</th>
+                                    {{ __('common.title') }}</th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Description</th>
+                                    {{ __('common.description') }}</th>
                             </tr>
                         </thead>
                         <!-- Table body -->
@@ -39,7 +39,7 @@
                                         <!-- Buttons for actions -->
                                         <button class="text-indigo-600 hover:text-indigo-900"
                                             data-href="/sections/{{ $section->id }}">
-                                            View
+                                            {{ __('common.view') }}
                                         </button>
                                         @can('manage-exam')
                                             <form action="{{ route('sections.delete', ['section' => $section->id]) }}"
@@ -47,14 +47,14 @@
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit"
-                                                    class="text-red-600 hover:text-red-900 ml-4">Delete</button>
+                                                    class="text-red-600 hover:text-red-900 ml-4">{{ __('common.delete') }}</button>
                                             </form>
                                         @endcan
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="3" class="px-6 py-4 whitespace-nowrap text-center">No sections found
+                                    <td colspan="3" class="px-6 py-4 whitespace-nowrap text-center">{{ __('common.no_sections_found') }}
                                     </td>
                                 </tr>
                             @endforelse
@@ -67,16 +67,14 @@
             @can('manage-exam')
                 <div class="mt-6">
                     <a href="{{ route('create') }}"
-                        class="bg-green-500 hover:bg-green-600 text-black font-semibold py-2 px-4 rounded-lg">Create New
-                        Section</a>
+                        class="bg-green-500 hover:bg-green-600 text-black font-semibold py-2 px-4 rounded-lg">{{ __('common.create_new_section') }}</a>
                 </div>
             @endcan
 
             @can('manage-users')
                 <div class="mt-6">
                     <a href="{{ route('users.index') }}"
-                        class="bg-green-500 hover:bg-green-600 text-black font-semibold py-2 px-4 rounded-lg">Manage
-                        Users</a>
+                        class="bg-green-500 hover:bg-green-600 text-black font-semibold py-2 px-4 rounded-lg">{{ __('common.manage_users') }}</a>
                 </div>
             @endcan
         </div>

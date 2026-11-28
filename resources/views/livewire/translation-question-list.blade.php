@@ -7,14 +7,14 @@
             @if ($canReopen)
                 <form method="POST" action="{{ route('translations.reopenSection', [$translation->id, $section->id]) }}">
                     @csrf
-                    <button type="submit" class="bg-red-500 hover:bg-red-700 text-black font-bold py-2 px-4 rounded">Reopen</button> <x-help key="translation.reopen" />
+                    <button type="submit" class="bg-red-500 hover:bg-red-700 text-black font-bold py-2 px-4 rounded">{{ __('translation.reopen') }}</button> <x-help key="translation.reopen" />
                 </form>
             @endif
         @else
             @can('translate', $translation->delegation)
                 <form method="POST" action="{{ route('translations.finaliseSection', [$translation->id, $section->id]) }}" data-confirm="Mark this translation final? It becomes read-only until the host or your leader reopens it.">
                     @csrf
-                    <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">Mark final</button> <x-help key="translation.finalise" />
+                    <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">{{ __('translation.mark_final') }}</button> <x-help key="translation.finalise" />
                 </form>
             @endcan
         @endif
@@ -22,11 +22,11 @@
     <div class="overflow-x-auto"><table class="min-w-full divide-y divide-gray-200">
         <thead class="bg-gray-50">
             <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('translation.title') }}</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('translation.description') }}
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status <x-help key="translation.status" /></th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('translation.status') }} <x-help key="translation.status" /></th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('translation.actions') }}</th>
 
             </tr>
         </thead>
@@ -52,21 +52,21 @@
                         @can('translate', $translation->delegation)
                         @if ($isFinal)
                             @if ($translation1)
-                                <a class="text-blue-600 hover:text-blue-900" href="{{ route('question-translation.editor', ['questionTranslation' => $translation1->id]) }}">View</a>
+                                <a class="text-blue-600 hover:text-blue-900" href="{{ route('question-translation.editor', ['questionTranslation' => $translation1->id]) }}">{{ __('translation.view') }}</a>
                             @endif
                         @elseif ($translation1)
                             <button class="text-blue-600 hover:text-blue-900"
                                 wire:click="updateTranslation({{ $question->id }})">
-                                Update Translation
+                                {{ __('translation.update_translation') }}
                             </button> <x-help key="translation.update_translation" /><br>
                             <button class="text-red-600 hover:text-red-900"
                                 wire:click="deleteTranslation({{ $question->id }})">
-                                Delete Translation
+                                {{ __('translation.delete_translation') }}
                             </button> <x-help key="translation.delete_translation" />
                         @else
                             <button class="text-green-600 hover:text-green-900"
                                 wire:click="createTranslation({{ $question->id }})">
-                                Create New Translation
+                                {{ __('translation.create_new_translation') }}
                             </button> <x-help key="translation.start_translation" />
                         @endif
                         @endcan

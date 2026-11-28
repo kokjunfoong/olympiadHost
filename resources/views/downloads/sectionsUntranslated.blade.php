@@ -1,14 +1,14 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            Downloads for Untranslated examination papers
+            {{ __('common.downloads_for_untranslated_examinati') }}
         </h2>
     </x-slot>
 
     <div class="py-12">
 
         <h2 class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">
-            All Sections
+            {{ __('common.all_sections') }}
         </h2>
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <!-- Display Sections Table -->
@@ -20,10 +20,10 @@
                             <tr>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Title</th>
+                                    {{ __('common.title') }}</th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Description</th>
+                                    {{ __('common.description') }}</th>
                             </tr>
                         </thead>
                         <!-- Table body -->
@@ -36,13 +36,13 @@
                                         <!-- Download PDF button -->
                                         <a href="{{ route('downloads.downloadUntranslatedPdf', ['sectionId' => $section->id]) }}"
                                             class="text-black hover:text-indigo-900">
-                                            Download PDF
+                                            {{ __('common.download_pdf') }}
                                         </a> <x-help key="downloads.download_pdf" />
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="3" class="text-center">No sections available.</td>
+                                    <td colspan="3" class="text-center">{{ __('common.no_sections_available') }}</td>
                                 </tr>
                             @endforelse
 

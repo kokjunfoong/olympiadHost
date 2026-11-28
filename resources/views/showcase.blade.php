@@ -21,7 +21,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('Showcase') }} <x-help key="showcase.page" />
+            {{ __('showcase.showcase') }} <x-help key="showcase.page" />
         </h2>
     </x-slot>
 
@@ -30,7 +30,7 @@
             @php
                 $tabs = ['all' => __('All features'), 'mine' => __('What I can do')];
             @endphp
-            <nav class="mb-4 flex gap-2 border-b border-gray-200 dark:border-gray-700" aria-label="{{ __('Showcase views') }}" data-showcase-tabs>
+            <nav class="mb-4 flex gap-2 border-b border-gray-200 dark:border-gray-700" aria-label="{{ __('showcase.showcase_views') }}" data-showcase-tabs>
                 @foreach ($tabs as $key => $label)
                     <a href="{{ route('showcase', $key === 'mine' ? ['tab' => 'mine'] : []) }}"
                         @if ($tab === $key) aria-current="page" @endif
@@ -39,10 +39,10 @@
                 @endforeach
             </nav>
             <p class="mb-6 text-sm text-gray-600 dark:text-gray-400">
-                {{ $tab === 'mine' ? __('Only what your account can open right now; switch to All features to see the rest and what each one needs.') : __('Every feature of the site, each with a live example to try.') }}
+                {{ $tab === 'mine' ? __('showcase.only_what_your_account_can') : __('showcase.every_feature_of_the_site') }}
             </p>
             @if ($cards === [])
-                <p class="text-sm text-gray-600 dark:text-gray-400" data-showcase-empty>{{ __('Your account cannot open any feature yet. Ask the host for access.') }}</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400" data-showcase-empty>{{ __('showcase.your_account_cannot_open_any') }}</p>
             @endif
             @php
                 $aiClient = app(\App\Ai\Contracts\AiClient::class);
@@ -80,13 +80,13 @@
                         <div class="mt-4 flex flex-wrap items-center gap-2 text-sm">
                             @switch($card['state'])
                                 @case('link')
-                                    <a href="{{ $card['href'] }}" class="{{ $button }}" data-try>{{ __('Try it') }}</a>
+                                    <a href="{{ $card['href'] }}" class="{{ $button }}" data-try>{{ __('showcase.try_it') }}</a>
                                     @foreach ($card['extra'] ?? [] as $extra)
                                         <a href="{{ $extra['href'] }}" class="text-indigo-600 underline hover:text-indigo-800 dark:text-indigo-400" data-try>{{ $extra['label'] }}</a>
                                     @endforeach
                                     @break
                                 @case('action')
-                                    <button type="button" class="{{ $button }}" data-try-action="{{ $card['action'] }}" {{ $card['action'] === 'help-chat' ? 'data-open-help-chat' : 'data-restart-tour' }}>{{ __('Try it') }}</button>
+                                    <button type="button" class="{{ $button }}" data-try-action="{{ $card['action'] }}" {{ $card['action'] === 'help-chat' ? 'data-open-help-chat' : 'data-restart-tour' }}>{{ __('showcase.try_it') }}</button>
                                     @break
                                 @case('locked')
                                     <span class="inline-flex items-center gap-1 text-gray-500 dark:text-gray-400" data-needs>
@@ -100,7 +100,7 @@
                                 @default
                                     @isset($card['code'])
                                         <code class="min-w-0 break-all rounded bg-gray-100 px-2 py-1 text-xs text-gray-800 dark:bg-gray-900 dark:text-gray-200">{{ $card['code'] }}</code>
-                                        <button type="button" class="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300" data-copy="{{ $card['code'] }}" data-copied="{{ __('Copied') }}">{{ __('Copy') }}</button>
+                                        <button type="button" class="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300" data-copy="{{ $card['code'] }}" data-copied="{{ __('showcase.copied') }}">{{ __('showcase.copy') }}</button>
                                     @endisset
                             @endswitch
                         </div>

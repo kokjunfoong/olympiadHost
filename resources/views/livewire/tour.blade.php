@@ -87,18 +87,18 @@
                 aria-labelledby="tour-title" aria-describedby="tour-body"
                 class="fixed z-[60] max-w-[calc(100vw-1rem)] rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-800 shadow-xl dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
                 <p class="text-xs text-gray-500 dark:text-gray-400" aria-live="polite">
-                    {{ __('Step') }} <span x-text="i + 1"></span> {{ __('of') }} <span x-text="steps.length"></span>
+                    {{ __('nav.step') }} <span x-text="i + 1"></span> {{ __('nav.of') }} <span x-text="steps.length"></span>
                 </p>
                 <h2 id="tour-title" class="mt-1 text-base font-semibold" x-text="steps[i].title"></h2>
                 <p id="tour-body" class="mt-1 text-gray-600 dark:text-gray-300" x-text="steps[i].body"></p>
                 <div class="mt-3 flex items-center justify-between gap-2">
-                    <button type="button" @click="finish()" class="rounded px-2 py-1 text-gray-500 underline hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">{{ __('Skip tour') }}</button>
+                    <button type="button" @click="finish()" class="rounded px-2 py-1 text-gray-500 underline hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">{{ __('nav.skip_tour') }}</button>
                     <div class="flex gap-2">
                         <button type="button" @click="go(i - 1)" :disabled="i === 0"
-                            class="rounded border border-gray-300 px-3 py-1 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-40 dark:border-gray-600 dark:hover:bg-gray-700">{{ __('Back') }}</button>
+                            class="rounded border border-gray-300 px-3 py-1 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-40 dark:border-gray-600 dark:hover:bg-gray-700">{{ __('nav.back') }}</button>
                         <button type="button" x-ref="next" @click="next()"
                             class="rounded bg-indigo-600 px-3 py-1 font-semibold text-white hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
-                            x-text="i === steps.length - 1 ? '{{ __('Done') }}' : '{{ __('Next') }}'"></button>
+                            x-text="i === steps.length - 1 ? '{{ __('nav.done') }}' : '{{ __('nav.next') }}'"></button>
                     </div>
                 </div>
             </div>

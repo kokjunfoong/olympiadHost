@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\View;
 
 class QuestionsController extends Controller
 {
-    //Method to create question
+    // Method to create question
     public function create($sectionId)
     {
         // Find the section by ID
@@ -50,7 +50,7 @@ class QuestionsController extends Controller
 
         // Redirect back to the section's questions page with a success message
         return redirect()->route('sections.show', ['section' => $validatedData['section_id']])
-            ->with('success', 'Question created successfully!');
+            ->with('success', __('questions.question_created_successfully'));
     }
 
     public function destroy(Question $question)
@@ -74,7 +74,7 @@ class QuestionsController extends Controller
         ]);
 
         // Redirect back to the section's questions page with a success message
-        return redirect()->back()->with('success', 'Question deleted successfully!');
+        return redirect()->back()->with('success', __('questions.question_deleted_successfully'));
     }
 
     public function editor(Question $question)
@@ -101,7 +101,7 @@ class QuestionsController extends Controller
         Audit::record('question.update', 'question', $question->id, $question->section?->owner_delegation_id, $before, ['title' => $question->title, 'max_marks' => $question->max_marks]);
 
         // Redirect back to the editor page with a success message
-        return redirect()->back()->with('success', 'Question title updated successfully!');
+        return redirect()->back()->with('success', __('questions.question_title_updated_successfully'));
     }
 
     public function saveContent(Request $request, $questionId)
@@ -130,10 +130,10 @@ class QuestionsController extends Controller
         ]);
         Audit::record('question.update', 'question', $question->id, $question->section?->owner_delegation_id, null, ['content' => 'changed']);
 
-        return redirect()->back()->with('success', 'Content updated successfully');
+        return redirect()->back()->with('success', __('questions.content_updated_successfully'));
     }
 
-    //show logs
+    // show logs
     public function showLogs(Question $question)
     {
         // Fetch logs related to the specified question

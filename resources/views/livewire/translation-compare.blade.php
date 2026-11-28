@@ -1,14 +1,14 @@
 <div class="space-y-3 rounded-lg bg-gray-700 p-4 text-gray-100" x-data="{ open: {{ $columns ? 'true' : 'false' }} }">
     <button type="button" @click="open = ! open" :aria-expanded="open.toString()" aria-controls="compare-panel"
         class="inline-flex items-center gap-2 rounded-full bg-indigo-500 px-4 py-2 font-bold text-white hover:bg-indigo-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
-        Compare models
+        {{ __('translation.compare_models') }}
     </button>
     <x-help key="translation.compare" />
 
     <div id="compare-panel" x-show="open" x-cloak style="display: none;" class="space-y-3">
         <x-ai-warning />
         @if ($allowed->count() < 2)
-            <p class="text-sm">Comparing needs at least two approved translation models. Ask the host to approve more on the AI adapters page.</p>
+            <p class="text-sm">{{ __('translation.comparing_needs_at_least_two') }}</p>
         @else
             <form wire:submit="start" class="space-y-2">
                 <fieldset class="space-y-1">
@@ -22,7 +22,7 @@
                 </fieldset>
                 <button type="submit" wire:loading.attr="disabled" @disabled($queue !== [])
                     class="rounded-full bg-blue-500 px-4 py-2 font-bold text-black hover:bg-blue-600 disabled:opacity-50">
-                    Run comparison
+                    {{ __('translation.run_comparison') }}
                 </button>
             </form>
         @endif
@@ -46,16 +46,16 @@
                             <h4 class="font-semibold">{{ $c['label'] }}</h4>
                             <dl class="mb-2 text-xs text-gray-300">
                                 @if ($c['status'] === 'waiting')
-                                    <dd>Waiting</dd>
+                                    <dd>{{ __('translation.waiting') }}</dd>
                                 @elseif ($c['status'] === 'failed')
-                                    <dd>Failed</dd>
+                                    <dd>{{ __('translation.failed') }}</dd>
                                 @elseif ($c['status'] === 'done')
                                     <dd>Time: {{ number_format($c['ms'] / 1000, 1) }} s</dd>
                                     <dd>Tokens: {{ $c['in'] }} in / {{ $c['out'] }} out</dd>
                                     <dd>Cost: {{ $c['cost'] === null ? 'not priced' : '$'.number_format($c['cost'], 4) }}</dd>
                                 @endif
                                 @if ($queue !== [] && $c['status'] === 'waiting' && ($queue[0] ?? null) === $c['key'])
-                                    <dd class="text-yellow-300">Running now...</dd>
+                                    <dd class="text-yellow-300">{{ __('translation.running_now') }}</dd>
                                 @endif
                             </dl>
                             @if ($c['note'])
@@ -65,7 +65,7 @@
                                 <div class="mb-2 max-h-64 flex-1 overflow-y-auto whitespace-pre-wrap break-words rounded bg-black p-2 text-sm [&_p]:mb-1">{!! \App\Support\RichText::clean($c['text']) !!}</div>
                                 <button type="button" wire:click="use({{ $i }})"
                                     class="self-start rounded-full bg-green-500 px-3 py-1 text-sm font-bold text-black hover:bg-green-600">
-                                    Use this one
+                                    {{ __('translation.use_this_one') }}
                                 </button>
                             @endif
                         </section>

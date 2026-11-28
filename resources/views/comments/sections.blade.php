@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-        {{ __('Comments') }}        
+        {{ __('comments.comments') }}        
         </h2>
     </x-slot>
 
@@ -10,7 +10,7 @@
     
     <div class="py-12">
     <h2 class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">
-    Sections
+    {{ __('comments.sections') }}
     </h2>
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <!-- Display Sections Table -->
@@ -20,8 +20,8 @@
                         <!-- Table header -->
                         <thead class="bg-gray-50">
                             <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('comments.title') }}</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('comments.description') }}</th>
                             </tr>
                         </thead>
                         <!-- Table body -->
@@ -33,13 +33,13 @@
             <td class="px-6 py-4 whitespace-nowrap">
                 <!-- Buttons for actions -->
                 <button class="text-indigo-600 hover:text-indigo-900" data-href="/comments/{{ $section->id }}">
-    View Questions
+    {{ __('comments.view_questions') }}
 </button> <x-help key="comments.view_questions" />
             </td>
         </tr>
     @empty
         <tr>
-            <td colspan="3" class="px-6 py-4 whitespace-nowrap text-center">No sections found</td>
+            <td colspan="3" class="px-6 py-4 whitespace-nowrap text-center">{{ __('comments.no_sections_found') }}</td>
         </tr>
     @endforelse
 </tbody>

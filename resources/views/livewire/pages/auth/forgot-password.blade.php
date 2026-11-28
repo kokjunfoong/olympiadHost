@@ -50,7 +50,7 @@ new #[Layout('layouts.guest')] class extends Component
 
 <div>
     <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">
-        {{ __('Forgot your password? Enter your email or username and we will email a password reset link to the address on the account (for generated team accounts, their recovery email).') }}
+        {{ __('auth.forgot_your_password_enter_your') }}
     </div>
 
     <!-- Session Status -->
@@ -59,14 +59,14 @@ new #[Layout('layouts.guest')] class extends Component
     <form wire:submit="sendPasswordResetLink">
         <!-- Email or username -->
         <div>
-            <x-input-label for="email" :value="__('Email or username')" />
+            <x-input-label for="email" :value="__('auth.email_or_username')" />
             <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="text" name="email" required autofocus autocomplete="username" autocapitalize="none" spellcheck="false" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
         <div class="flex items-center justify-end mt-4">
             <x-primary-button>
-                {{ __('Email Password Reset Link') }}
+                {{ __('auth.email_password_reset_link') }}
             </x-primary-button>
         </div>
     </form>

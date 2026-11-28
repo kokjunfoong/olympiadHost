@@ -5,7 +5,7 @@
 @endphp
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl leading-tight">Results</h2>
+        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl leading-tight">{{ __('results.results') }}</h2>
     </x-slot>
 
     <div class="py-12">
@@ -14,51 +14,51 @@
                 <span class="font-semibold" data-results-status>{{ $board['published'] ? 'Published' : 'Not published' }}</span>
                 <x-help key="results.visibility" />
                 @if ($board['provisional'])
-                    <span class="text-sm text-amber-700">Provisional <x-help key="results.provisional" /></span>
+                    <span class="text-sm text-amber-700">{{ __('results.provisional') }} <x-help key="results.provisional" /></span>
                 @endif
                 @if (! $board['full'])
-                    <span class="text-sm text-gray-600">Showing your own delegation and moderated sections only.</span>
+                    <span class="text-sm text-gray-600">{{ __('results.showing_your_own_delegation_and') }}</span>
                 @endif
                 <span class="ml-auto flex gap-2">
-                    <a class="btn btn-primary" href="{{ route('results.csv', array_filter($query)) }}">CSV</a> <x-help key="results.export_csv" />
-                    <a class="btn btn-primary" href="{{ route('results.pdf', array_filter($query)) }}">PDF</a> <x-help key="results.export_pdf" />
+                    <a class="btn btn-primary" href="{{ route('results.csv', array_filter($query)) }}">{{ __('results.csv') }}</a> <x-help key="results.export_csv" />
+                    <a class="btn btn-primary" href="{{ route('results.pdf', array_filter($query)) }}">{{ __('results.pdf') }}</a> <x-help key="results.export_pdf" />
                 </span>
             </div>
 
             <form method="GET" action="{{ route('results.index') }}" class="bg-white shadow-sm sm:rounded-lg p-4 flex flex-wrap items-end gap-4">
-                <label>Delegation
+                <label>{{ __('results.delegation') }}
                     <select name="delegation" class="form-select">
-                        <option value="">All</option>
+                        <option value="">{{ __('results.all') }}</option>
                         @foreach ($board['delegations'] as $id => $name)
                             <option value="{{ $id }}" @selected((string) ($query['delegation'] ?? '') === (string) $id)>{{ $name }}</option>
                         @endforeach
                     </select>
                 </label>
-                <label>Section
+                <label>{{ __('results.section') }}
                     <select name="section" class="form-select">
-                        <option value="">All sections</option>
+                        <option value="">{{ __('results.all_sections') }}</option>
                         @foreach ($board['sections'] as $s)
                             <option value="{{ $s['id'] }}" @selected((string) ($query['section'] ?? '') === (string) $s['id'])>{{ $s['title'] }}</option>
                         @endforeach
                     </select>
                 </label>
-                <button type="submit" class="btn btn-primary">Filter</button> <x-help key="results.filter" />
+                <button type="submit" class="btn btn-primary">{{ __('results.filter') }}</button> <x-help key="results.filter" />
             </form>
 
             <div class="bg-white shadow-sm sm:rounded-lg overflow-x-auto">
                 <table class="table-auto w-full" data-results-table>
                     <thead>
                         <tr>
-                            <th class="border px-4 py-2"><a href="{{ $sortLink('rank') }}">Rank</a> <x-help key="results.rank" /></th>
-                            <th class="border px-4 py-2"><a href="{{ $sortLink('name') }}">Student</a></th>
-                            <th class="border px-4 py-2"><a href="{{ $sortLink('delegation') }}">Delegation</a></th>
+                            <th class="border px-4 py-2"><a href="{{ $sortLink('rank') }}">{{ __('results.rank') }}</a> <x-help key="results.rank" /></th>
+                            <th class="border px-4 py-2"><a href="{{ $sortLink('name') }}">{{ __('results.student') }}</a></th>
+                            <th class="border px-4 py-2"><a href="{{ $sortLink('delegation') }}">{{ __('results.delegation') }}</a></th>
                             @foreach ($scoredSections as $s)
                                 <th class="border px-4 py-2">{{ $s['title'] }}</th>
                             @endforeach
-                            <th class="border px-4 py-2"><a href="{{ $sortLink('total') }}">Total</a></th>
+                            <th class="border px-4 py-2"><a href="{{ $sortLink('total') }}">{{ __('results.total') }}</a></th>
                             <th class="border px-4 py-2"><a href="{{ $sortLink('percent') }}">%</a> <x-help key="results.percent" /></th>
                             @if ($board['medals']['enabled'])
-                                <th class="border px-4 py-2">Medal <x-help key="results.medal_column" /></th>
+                                <th class="border px-4 py-2">{{ __('results.medal') }} <x-help key="results.medal_column" /></th>
                             @endif
                         </tr>
                     </thead>
@@ -74,7 +74,7 @@
                                         @if ($cell['shown'])
                                             {{ $fmt($cell['marks']) }}
                                         @else
-                                            <span class="text-xs text-gray-500">provisional</span>
+                                            <span class="text-xs text-gray-500">{{ __('results.provisional_2') }}</span>
                                         @endif
                                         @if ($cell['shown'] && $cell['state'] !== 'moderated')
                                             <span class="text-xs text-amber-700">({{ $cell['state'] }})</span>
@@ -88,7 +88,7 @@
                                 @endif
                             </tr>
                         @empty
-                            <tr><td colspan="{{ 5 + $scoredSections->count() }}" class="border px-4 py-2 text-center text-gray-500">No students to show.</td></tr>
+                            <tr><td colspan="{{ 5 + $scoredSections->count() }}" class="border px-4 py-2 text-center text-gray-500">{{ __('results.no_students_to_show') }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -99,9 +99,9 @@
             @endif
 
             <div class="bg-white shadow-sm sm:rounded-lg p-4 overflow-x-auto">
-                <h3 class="font-semibold mb-2">Delegations <x-help key="results.summary" /></h3>
+                <h3 class="font-semibold mb-2">{{ __('results.delegations') }} <x-help key="results.summary" /></h3>
                 <table class="table-auto w-full" data-results-summary>
-                    <thead><tr><th class="border px-4 py-2">Delegation</th><th class="border px-4 py-2">Students</th><th class="border px-4 py-2">With marks</th><th class="border px-4 py-2">Average</th><th class="border px-4 py-2">Best</th></tr></thead>
+                    <thead><tr><th class="border px-4 py-2">{{ __('results.delegation') }}</th><th class="border px-4 py-2">{{ __('results.students') }}</th><th class="border px-4 py-2">{{ __('results.with_marks') }}</th><th class="border px-4 py-2">{{ __('results.average') }}</th><th class="border px-4 py-2">{{ __('results.best') }}</th></tr></thead>
                     <tbody>
                         @foreach ($board['summary'] as $d)
                             <tr>
@@ -123,31 +123,31 @@
                             @csrf
                             @if (count($pending))
                                 <span class="text-sm text-amber-700">{{ count($pending) }} delegation and section pairs are not moderated yet.</span>
-                                <input type="text" name="reason" maxlength="250" placeholder="Override reason" class="form-input">
+                                <input type="text" name="reason" maxlength="250" placeholder="{{ __('results.override_reason') }}" class="form-input">
                             @endif
-                            <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">Publish results</button> <x-help key="results.publish" />
+                            <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">{{ __('results.publish_results') }}</button> <x-help key="results.publish" />
                         </form>
                     @else
                         <form method="POST" action="{{ route('results.unpublish') }}" class="flex flex-wrap items-center gap-2">
                             @csrf
-                            <input type="text" name="reason" required minlength="3" maxlength="250" placeholder="Reason" class="form-input">
-                            <button type="submit" class="bg-red-500 hover:bg-red-700 text-black font-bold py-2 px-4 rounded">Unpublish</button> <x-help key="results.unpublish" />
+                            <input type="text" name="reason" required minlength="3" maxlength="250" placeholder="{{ __('results.reason') }}" class="form-input">
+                            <button type="submit" class="bg-red-500 hover:bg-red-700 text-black font-bold py-2 px-4 rounded">{{ __('results.unpublish') }}</button> <x-help key="results.unpublish" />
                         </form>
                     @endif
 
                     <form method="POST" action="{{ route('results.medals') }}" class="flex flex-wrap items-end gap-3">
                         @csrf
-                        <label class="flex items-center gap-1"><input type="checkbox" name="enabled" value="1" @checked($board['medals']['rules']['enabled'])> Medals <x-help key="results.medals" /></label>
+                        <label class="flex items-center gap-1"><input type="checkbox" name="enabled" value="1" @checked($board['medals']['rules']['enabled'])> {{ __('results.medals') }} <x-help key="results.medals" /></label>
                         @foreach (['gold', 'silver', 'bronze'] as $tier)
                             <label>{{ ucfirst($tier) }} %<input type="number" step="0.1" min="0" max="100" name="{{ $tier }}" value="{{ $board['medals']['rules'][$tier] }}" class="form-input w-24"></label>
                         @endforeach
-                        <label class="flex items-center gap-1"><input type="checkbox" name="honourable_mention" value="1" @checked($board['medals']['rules']['honourable_mention'])> Honourable mention</label>
-                        <button type="submit" class="btn btn-primary">Save medal rules</button>
+                        <label class="flex items-center gap-1"><input type="checkbox" name="honourable_mention" value="1" @checked($board['medals']['rules']['honourable_mention'])> {{ __('results.honourable_mention') }}</label>
+                        <button type="submit" class="btn btn-primary">{{ __('results.save_medal_rules') }}</button>
                     </form>
 
                     @if ($events->isNotEmpty())
                         <div>
-                            <h3 class="font-semibold">History <x-help key="results.history" /></h3>
+                            <h3 class="font-semibold">{{ __('results.history') }} <x-help key="results.history" /></h3>
                             <ul class="text-sm text-gray-700">
                                 @foreach ($events as $e)
                                     <li>{{ $e->created_at }}: {{ $e->action === 'results.publish' ? 'published' : 'unpublished' }} by {{ $e->actor_name ?? 'a removed user' }}@if ($e->reason) ({{ $e->reason }})@endif</li>

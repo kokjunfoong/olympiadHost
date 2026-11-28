@@ -1,15 +1,15 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            History <x-help key="questions.log_operation" />
+            {{ __('questions.history') }} <x-help key="questions.log_operation" />
         </h2>
     </x-slot>
 
     <div class="py-8">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <nav class="mb-4 flex gap-4 text-sm">
-                <a href="{{ route('questions.editor', ['question' => $question->id]) }}" class="text-indigo-600 dark:text-indigo-400 hover:underline">Editor</a>
-                <span class="font-semibold text-gray-800 dark:text-gray-200">History</span>
+                <a href="{{ route('questions.editor', ['question' => $question->id]) }}" class="text-indigo-600 dark:text-indigo-400 hover:underline">{{ __('questions.editor') }}</a>
+                <span class="font-semibold text-gray-800 dark:text-gray-200">{{ __('questions.history') }}</span>
             </nav>
 
             <p class="mb-6 text-lg font-semibold text-gray-800 dark:text-gray-200">{{ $question->title }}</p>
@@ -35,11 +35,11 @@
                         @if ($isContent)
                             <x-diff :old="\App\Support\RichText::clean($log->original_content)" :new="\App\Support\RichText::clean($log->updated_content)" />
                         @else
-                            <p class="text-sm italic text-gray-500 dark:text-gray-400">No content recorded for this entry.</p>
+                            <p class="text-sm italic text-gray-500 dark:text-gray-400">{{ __('questions.no_content_recorded_for_this') }}</p>
                         @endif
                     </article>
                 @empty
-                    <p class="text-gray-500 dark:text-gray-400">No history yet.</p>
+                    <p class="text-gray-500 dark:text-gray-400">{{ __('questions.no_history_yet') }}</p>
                 @endforelse
             </div>
         </div>

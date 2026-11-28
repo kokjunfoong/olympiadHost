@@ -5,16 +5,16 @@
     <div class="py-8">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
-                <label for="title" class="block text-gray-700 text-sm font-bold mb-2">Title</label>
+                <label for="title" class="block text-gray-700 text-sm font-bold mb-2">{{ __('voting.title') }}</label>
                 <h3>{{ $poll->title }}</h3>
-                <label for="description" class="block text-gray-700 text-sm font-bold mb-2">Description</label>
+                <label for="description" class="block text-gray-700 text-sm font-bold mb-2">{{ __('voting.description') }}</label>
 
                 <h4>{{ $poll->description }}</h4>
             </div>
         </div>
     </div>
     <h2 class="font-semibold text-gray-800 dark:text-gray-200 text-center">
-        Vote
+        {{ __('voting.vote') }}
     </h2>
     <div class="">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
@@ -35,9 +35,9 @@
                     <table class="w-full min-w-full divide-y divide-gray-200 border-collapse">
                         <thead>
                             <tr class="text-center bg-gray-100">
-                                <th class="border">Option</th>
-                                <th class="border">Delegations <x-help key="voting.votes" /></th>
-                                <th class="border">Action</th>
+                                <th class="border">{{ __('voting.option') }}</th>
+                                <th class="border">{{ __('voting.delegations') }} <x-help key="voting.votes" /></th>
+                                <th class="border">{{ __('voting.action') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -52,15 +52,15 @@
                                         @if (!$pollOpen)
                                             <span class="text-gray-500">{{ $ownVote?->option_id === $option->id ? 'Your delegation\'s vote' : 'Voting closed' }}</span>
                                         @elseif (Auth::user()->cannot('vote'))
-                                            <span class="text-gray-500">Read only</span> <x-help key="voting.read_only" />
+                                            <span class="text-gray-500">{{ __('voting.read_only') }}</span> <x-help key="voting.read_only" />
                                         @elseif (!$delegationId)
-                                            <span class="text-gray-500">No delegation, no vote</span> <x-help key="voting.no_delegation" />
+                                            <span class="text-gray-500">{{ __('voting.no_delegation_no_vote') }}</span> <x-help key="voting.no_delegation" />
                                         @elseif ($ownVote?->option_id === $option->id)
                                             <form action="{{ route('unvote', $option->id) }}" method="POST">
                                                 @csrf
                                                 <button type="submit"
                                                     class="bg-red-500 hover:bg-red-600 text-black font-bold py-2 px-4 rounded">
-                                                    Unvote
+                                                    {{ __('voting.unvote') }}
                                                 </button> <x-help key="voting.unvote" />
                                             </form>
                                         @else

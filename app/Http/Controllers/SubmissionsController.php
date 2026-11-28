@@ -7,8 +7,9 @@ use App\Models\MarkModeration;
 use App\Models\Section;
 use App\Models\Student;
 use App\Models\Submission;
-use Illuminate\Http\Request;
+use App\Support\DownloadName;
 use App\Support\SheetBuilder;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -24,8 +25,6 @@ class SubmissionsController extends Controller
 
         return view('submissions.index', compact('submissions'));
     }
-
-
 
     public function upload()
     {
@@ -87,7 +86,7 @@ class SubmissionsController extends Controller
         });
         abort_if($locked, 403, 'The marks for this delegation and section are locked, so no sheet can be uploaded.');
 
-        return redirect()->route('submissions.index')->with('success', 'Answer sheet uploaded.');
+        return redirect()->route('submissions.index')->with('success', __('common.answer_sheet_uploaded'));
     }
 
     public function download($id)
@@ -102,7 +101,7 @@ class SubmissionsController extends Controller
         }
         $section = Section::findOrFail($submission->section_id);
 
-        $filename = \App\Support\DownloadName::make([$student->serialNo, $section->title], 'pdf', 'submission-'.$submission->id);
+        $filename = DownloadName::make([$student->serialNo, $section->title], 'pdf', 'submission-'.$submission->id);
 
         return response()->download($disk->path($submission->file), $filename, [
             'Content-Type' => 'application/pdf',
@@ -111,22 +110,21 @@ class SubmissionsController extends Controller
     }
 
     public function destroy($id)
-{
-    // Find the submission by ID
-    $submission = Submission::findOrFail($id);
+    {
+        // Find the submission by ID
+        $submission = Submission::findOrFail($id);
 
-    // Delete the file from storage
-    if (Storage::disk($submission->disk)->exists($submission->file)) {
-        Storage::disk($submission->disk)->delete($submission->file);
+        // Delete the file from storage
+        if (Storage::disk($submission->disk)->exists($submission->file)) {
+            Storage::disk($submission->disk)->delete($submission->file);
+        }
+
+        // Delete the submission record from the database
+        $submission->delete();
+
+        // Redirect back with a success message
+        return redirect()->route('submissions.index')->with('success', __('common.submission_deleted_successfully'));
     }
-
-    // Delete the submission record from the database
-    $submission->delete();
-
-    // Redirect back with a success message
-    return redirect()->route('submissions.index')->with('success', 'Submission deleted successfully.');
-}
-
 
     /** Grade (examiners, leaders) or manage-exam (host, admin) on the student's own delegation. */
     private function mayUploadFor($user, Student $student): bool

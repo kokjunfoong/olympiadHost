@@ -6,14 +6,13 @@ use App\Models\Section;
 use App\Models\Translation;
 use App\Support\Audit;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\View;
 
 class SectionController extends Controller
 {
-
     public function index()
     {
         $sections = Section::visibleTo(auth()->user())->get();
+
         return view('livewire.index', compact('sections'));
     }
 
@@ -58,7 +57,7 @@ class SectionController extends Controller
         $section->delete();
         Audit::record('section.delete', 'section', $section->id, $section->owner_delegation_id, ['title' => $section->title]);
 
-        return redirect()->route('dashboard')->with('success', 'Section deleted successfully!');
+        return redirect()->route('dashboard')->with('success', __('sections.section_deleted_successfully'));
     }
 
     public function store(Request $request)
@@ -79,11 +78,11 @@ class SectionController extends Controller
         Audit::record('section.create', 'section', $section->id, $owner, null, ['title' => $section->title]);
 
         if ($owner !== null) {
-            return redirect()->route('sections.show', $section)->with('success', 'Section created: only your delegation and the host can see it.');
+            return redirect()->route('sections.show', $section)->with('success', __('sections.section_created_only_your_delegation'));
         }
 
         // Redirect back to the section creation page with a success message
-        return redirect()->route('dashboard')->with('success', 'Section created successfully!');
+        return redirect()->route('dashboard')->with('success', __('sections.section_created_successfully'));
     }
 
     public function update(Request $request, Section $section)
@@ -96,6 +95,6 @@ class SectionController extends Controller
         $section->update($validated);
         Audit::record('section.update', 'section', $section->id, $section->owner_delegation_id, $before, $section->only(['title', 'description']));
 
-        return redirect()->route('sections.show', $section)->with('success', 'Section updated.');
+        return redirect()->route('sections.show', $section)->with('success', __('sections.section_updated'));
     }
 }

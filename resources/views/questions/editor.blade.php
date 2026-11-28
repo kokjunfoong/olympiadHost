@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl text-gray-800 leading-tight">
-            Editor
+            {{ __('questions.editor') }}
         </h2>
     </x-slot>
 
@@ -12,13 +12,13 @@
     <div class="flex flex-wrap">
         <!-- Sidebar -->
         <div class="w-full md:w-1/4 bg-gray-800 md:min-h-screen p-4">
-            <a href="{{ route('questions.editor', ['question' => $question->id]) }}" class="block text-gray-100 underline">Editor</a>
-            <a href="{{ route('questions.logs', ['question' => $question->id]) }}" class="block text-gray-100 underline">History</a> <x-help key="questions.history" />
+            <a href="{{ route('questions.editor', ['question' => $question->id]) }}" class="block text-gray-100 underline">{{ __('questions.editor') }}</a>
+            <a href="{{ route('questions.logs', ['question' => $question->id]) }}" class="block text-gray-100 underline">{{ __('questions.history') }}</a> <x-help key="questions.history" />
         </div>
 
         <!-- Split layout -->
         <div class="w-full md:w-3/4 p-4">
-            <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">Title</h3>
+            <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">{{ __('questions.title') }}</h3>
             <form action="{{ route('questions.updateTitle', ['question' => $question->id]) }}" method="POST">
                 @csrf
                 @method('PUT')
@@ -31,7 +31,7 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="max_marks" class="text-sm text-gray-800 dark:text-gray-200">Maximum marks <x-help key="questions.max_marks" /></label>
+                    <label for="max_marks" class="text-sm text-gray-800 dark:text-gray-200">{{ __('questions.maximum_marks') }} <x-help key="questions.max_marks" /></label>
                     <input id="max_marks" type="number" name="max_marks" step="0.5" min="0"
                         class="form-input w-32 @error('max_marks') border-red-500 @enderror"
                         value="{{ old('max_marks', $question->max_marks) }}">
@@ -45,21 +45,20 @@
                     @if ($canAuthor)
                     <button type="submit"
                         class="btn btn-primary font-bold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">
-                        Update Title
+                        {{ __('questions.update_title') }}
                     </button> <x-help key="questions.update_title" />
                 @endif
 <br>
                 </div>
             </form>
-            <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">Content</h3>
+            <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">{{ __('questions.content') }}</h3>
             <!-- Text editor -->
             <form action="{{ route('questions.save-content', ['questionId' => $question->id]) }}" method="POST">
                 @csrf
                 <textarea name="content" id="editor">{{ $question->content }}</textarea>
                 @if ($canAuthor)
                     <button type="submit"
-                    class= "btn btn-primary font-bold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">Save
-                    Content</button> <x-help key="questions.save_content" />
+                    class= "btn btn-primary font-bold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">{{ __('questions.save_content') }}</button> <x-help key="questions.save_content" />
                 @endif
 
             </form><br>
@@ -67,7 +66,7 @@
             <form method="POST" action="{{ route('questions.generate-pdf', ['id' => $question->id]) }}" class="inline"
                 data-confirm="Are you sure you want to generate the PDF?">
                 @csrf
-                <button type="submit" class="btn btn-secondary text-white">Generate PDF</button>
+                <button type="submit" class="btn btn-secondary text-white">{{ __('questions.generate_pdf') }}</button>
             </form> <x-help key="questions.generate_pdf" />
             @endif
             <script nonce="{{ Vite::cspNonce() }}">
@@ -86,7 +85,7 @@
 
         <div class="w-full md:w-3/4 md:ml-auto p-4">
             @if ($question->file_path)
-                <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">Preview</h3>
+                <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">{{ __('questions.preview') }}</h3>
                 <!-- PDF preview -->
                     <!-- Embed the PDF -->
                     <iframe src="{{ asset($question->file_path) }}" width="100%" height="600px"

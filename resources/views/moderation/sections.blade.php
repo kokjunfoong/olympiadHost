@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl text-gray-800 leading-tight">
-            Sections
+            {{ __('moderation.sections') }}
         </h2>
     </x-slot>
 
@@ -11,8 +11,8 @@
                 <table class="table-auto w-full">
                     <thead>
                         <tr>
-                            <th class="px-4 py-2">Section Title</th>
-                            <th class="px-4 py-2">Actions</th>
+                            <th class="px-4 py-2">{{ __('moderation.section_title') }}</th>
+                            <th class="px-4 py-2">{{ __('moderation.actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -20,7 +20,7 @@
                             <tr>
                                 <td class="border px-4 py-2">{{ $section->title }}</td>
                                 <td class="border px-4 py-2">
-                                    <a href="{{ route('moderation.show', ['delegation_id' => $delegation->id, 'section_id' => $section->id]) }}" class="btn btn-primary">View</a> <x-help key="moderation.sections" />
+                                    <a href="{{ route('moderation.show', ['delegation_id' => $delegation->id, 'section_id' => $section->id]) }}" class="btn btn-primary">{{ __('moderation.view') }}</a> <x-help key="moderation.sections" />
                                 </td>
                             </tr>
                         @endforeach

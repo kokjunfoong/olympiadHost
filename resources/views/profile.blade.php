@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('Profile') }}
+            {{ __('auth.profile') }}
         </h2>
     </x-slot>
 
@@ -21,9 +21,9 @@
 
             <div class="p-4 sm:p-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg">
                 <div class="max-w-xl">
-                    <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">{{ __('Guided tour') }}</h2>
-                    <p class="mt-1 mb-4 text-sm text-gray-600 dark:text-gray-400">{{ __('See the short walk-through of what your account can do again.') }}</p>
-                    <x-secondary-button type="button" x-data @click="$dispatch('tour-restart')">{{ __('Restart tour') }}</x-secondary-button>
+                    <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">{{ __('auth.guided_tour') }}</h2>
+                    <p class="mt-1 mb-4 text-sm text-gray-600 dark:text-gray-400">{{ __('auth.see_the_short_walk_through') }}</p>
+                    <x-secondary-button type="button" x-data @click="$dispatch('tour-restart')">{{ __('auth.restart_tour') }}</x-secondary-button>
                 </div>
             </div>
 

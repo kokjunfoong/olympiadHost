@@ -15,7 +15,7 @@
                 <input type="hidden" name="section_id" value="{{ $section->id }}">
 
                 <div class="mb-4">
-                    <label for="title" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">Title</label> <x-help key="questions.new_title" />
+                    <label for="title" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">{{ __('questions.title') }}</label> <x-help key="questions.new_title" />
                     <input id="title" type="text" name="title" class="form-input w-full @error('title') border-red-500 @enderror" value="{{ old('title') }}" required autofocus>
                     @error('title')
                         <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
@@ -23,7 +23,7 @@
                 </div>
 
                 <div class="mb-4">
-                    <label for="description" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">Description</label> <x-help key="questions.new_description" />
+                    <label for="description" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">{{ __('questions.description') }}</label> <x-help key="questions.new_description" />
                     <textarea id="description" name="description" class="form-textarea w-full @error('description') border-red-500 @enderror" rows="4" required>{{ old('description') }}</textarea>
                     @error('description')
                         <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
@@ -32,7 +32,7 @@
 
                 <div class="flex items-center justify-end">
                     <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
-                        Create Question
+                        {{ __('questions.create_question') }}
                     </button>
                 </div>
             </form>        

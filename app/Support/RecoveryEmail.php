@@ -24,7 +24,7 @@ final class RecoveryEmail
             'email:rfc',
             function (string $attribute, mixed $value, Closure $fail) {
                 if (is_string($value) && self::inTestDomain($value)) {
-                    $fail(__('Use a real mailbox, not an address at :domain.', ['domain' => self::testDomain()]));
+                    $fail(__('auth.use_a_real_mailbox_not', ['domain' => self::testDomain()]));
                 }
             },
         ];

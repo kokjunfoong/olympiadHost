@@ -9,13 +9,13 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
             <form method="GET" action="{{ route($mine ? 'audit.mine' : 'audit.index') }}" class="bg-white shadow-sm sm:rounded-lg p-4 flex flex-wrap items-end gap-4 text-sm">
                 @unless ($mine)
-                    <label>Actor id <x-help key="audit.filter_actor" /><input type="number" min="1" name="actor" value="{{ $filters['actor'] ?? '' }}" class="form-input w-24 block"></label>
+                    <label>{{ __('audit.actor_id') }} <x-help key="audit.filter_actor" /><input type="number" min="1" name="actor" value="{{ $filters['actor'] ?? '' }}" class="form-input w-24 block"></label>
                 @endunless
-                <label>Action <x-help key="audit.filter_action" />
+                <label>{{ __('audit.action') }} <x-help key="audit.filter_action" />
                     <input type="text" name="action" value="{{ $filters['action'] ?? '' }}" list="audit-actions" maxlength="60" class="form-input block">
                     <datalist id="audit-actions">@foreach ($actions as $a)<option value="{{ $a }}">@endforeach</datalist>
                 </label>
-                <label>Delegation
+                <label>{{ __('audit.delegation') }}
                     <select name="delegation" class="form-select block">
                         <option value="">{{ $mine ? 'All of mine' : 'All' }}</option>
                         @foreach ($delegations as $d)
@@ -23,18 +23,18 @@
                         @endforeach
                     </select>
                 </label>
-                <label>From<input type="date" name="from" value="{{ $filters['from'] ?? '' }}" class="form-input block"></label>
-                <label>To<input type="date" name="to" value="{{ $filters['to'] ?? '' }}" class="form-input block"></label>
-                <button type="submit" class="btn btn-primary">Filter</button>
+                <label>{{ __('audit.from') }}<input type="date" name="from" value="{{ $filters['from'] ?? '' }}" class="form-input block"></label>
+                <label>{{ __('audit.to') }}<input type="date" name="to" value="{{ $filters['to'] ?? '' }}" class="form-input block"></label>
+                <button type="submit" class="btn btn-primary">{{ __('audit.filter') }}</button>
             </form>
 
             <div class="bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-200 text-sm">
                     <thead><tr class="text-left text-xs uppercase text-gray-500">
-                        <th class="px-3 py-2">When</th><th class="px-3 py-2">Who</th><th class="px-3 py-2">Action</th>
-                        <th class="px-3 py-2">Subject</th><th class="px-3 py-2">Delegation</th>
-                        <th class="px-3 py-2">Change</th><th class="px-3 py-2">Reason</th>
-                        @unless ($mine)<th class="px-3 py-2">IP</th>@endunless
+                        <th class="px-3 py-2">{{ __('audit.when') }}</th><th class="px-3 py-2">{{ __('audit.who') }}</th><th class="px-3 py-2">{{ __('audit.action') }}</th>
+                        <th class="px-3 py-2">{{ __('audit.subject') }}</th><th class="px-3 py-2">{{ __('audit.delegation') }}</th>
+                        <th class="px-3 py-2">{{ __('audit.change') }}</th><th class="px-3 py-2">{{ __('audit.reason') }}</th>
+                        @unless ($mine)<th class="px-3 py-2">{{ __('audit.ip') }}</th>@endunless
                     </tr></thead>
                     <tbody>
                         @forelse ($events as $e)
@@ -49,7 +49,7 @@
                                 @unless ($mine)<td class="px-3 py-2">{{ $e->ip }}</td>@endunless
                             </tr>
                         @empty
-                            <tr><td class="px-3 py-4 text-gray-500" colspan="8">No events match.</td></tr>
+                            <tr><td class="px-3 py-4 text-gray-500" colspan="8">{{ __('audit.no_events_match') }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>

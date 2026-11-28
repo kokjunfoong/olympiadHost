@@ -11,12 +11,12 @@
         <aside class="lg:w-1/4 lg:self-start bg-gray-800 p-6 rounded-lg shadow-lg mb-6 lg:mb-0">
             <!-- Editor Button -->
             <button class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg mb-2">
-                Editor
+                {{ __('translation.editor') }}
             </button>
 
             <!-- History Button -->
             <button class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg">
-                History
+                {{ __('translation.history') }}
             </button>
         </aside>
 
@@ -26,18 +26,18 @@
             <section class="bg-gray-800 rounded-lg shadow-lg p-6 space-y-6">
                 <!-- Title Section -->
                 <div>
-                    <h3 class="text-xl font-semibold text-white">Question Title</h3>
+                    <h3 class="text-xl font-semibold text-white">{{ __('translation.question_title') }}</h3>
                     <p class="bg-gray-700 text-lg text-white font-bold p-3 rounded">{{ $question->title }}</p>
                 </div>
 
-                <h3 class="text-lg font-semibold text-white">Original Question</h3>
+                <h3 class="text-lg font-semibold text-white">{{ __('translation.original_question') }}</h3>
                 <textarea id="editor1" class="w-full h-40 p-2 border rounded" readonly>{{ \App\Support\RichText::clean($question->content) }}</textarea>
 
-                <h3 class="text-lg font-semibold text-white">Translated Question</h3>
+                <h3 class="text-lg font-semibold text-white">{{ __('translation.translated_question') }}</h3>
                 <textarea name="content" id="editor2" class="w-full h-40 p-2 border rounded">{{ \App\Support\RichText::clean($questionTranslation->content) }}</textarea>
 
                 @if ($isFinal)
-                    <p class="text-sm text-gray-300">This translation is final. The host or your delegation leader can reopen it. <x-help key="translation.final_readonly" /></p>
+                    <p class="text-sm text-gray-300">{{ __('translation.this_translation_is_final_the') }} <x-help key="translation.final_readonly" /></p>
                 @endif
                 <form id="translationForm" action="{{ route('translations.update', ['questionTranslationId' => $questionTranslation->id]) }}" method="POST">
                     @csrf
@@ -48,7 +48,7 @@
 
                     <!-- Save Translation Button -->
                     <button type="submit" @disabled($isFinal) class="bg-green-500 hover:bg-green-600 text-black font-bold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">
-                        Save Translation
+                        {{ __('translation.save_translation') }}
                     </button> <x-help key="translation.save" /><br>
                 </form>
 
@@ -59,7 +59,7 @@
                     <x-ai-model-picker feature="translation" name="translation_choice" label-class="text-gray-100" />
                     <x-ai-model-picker feature="critique" name="critique_choice" label-class="text-gray-100" />
                     <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-black font-bold py-2 px-4 rounded-full focus:outline-none">
-                        Generate AI Translation
+                        {{ __('translation.generate_ai_translation') }}
                     </button>
                     <x-help key="translation.ai_generate" />
                 </form>
@@ -71,7 +71,7 @@
                 @endif
                 <form method="POST" action="{{ route('translationPDF', ['questionTranslationId' => $questionTranslation->id]) }}" class="inline">
                     @csrf
-                    <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-full focus:outline-none">Generate PDF</button>
+                    <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-full focus:outline-none">{{ __('translation.generate_pdf') }}</button>
                 </form> <x-help key="translation.generate_pdf" /><br>
             </section>
 
@@ -81,7 +81,7 @@
                     <iframe src="{{ route('translationPDF.file', ['questionTranslationId' => $questionTranslation->id]) }}" width="100%" height="600px" frameborder="0"></iframe>
                 @else
                     <!-- Optionally display a message or content if file_path is null -->
-                    <p>No file available to display.</p>
+                    <p>{{ __('translation.no_file_available_to_display') }}</p>
                 @endif
             </section>
         </main>

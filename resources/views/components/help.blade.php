@@ -47,7 +47,7 @@
             type="button"
             x-ref="btn"
             aria-describedby="{{ $tipId }}"
-            aria-label="{{ __('Help') }}"
+            aria-label="{{ __('common.help') }}"
             :aria-expanded="open.toString()"
             @click.prevent.stop="$event.pointerType === 'mouse' || ! open ? show() : (open = false)"
             @focus="if ($el.matches(':focus-visible')) show()"

@@ -12,13 +12,13 @@
                     <thead class="bg-gray-50">
                         <tr>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Title</th>
+                                {{ __('translation.title') }}</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Description</th>
+                                    {{ __('translation.description') }}</th>
                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Actions</th>
+                                        {{ __('translation.actions') }}</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    State <x-help key="translation.final_state" /></th>
+                                    {{ __('translation.state') }} <x-help key="translation.final_state" /></th>
                         </tr>
                     </thead>
                     <!-- Table body -->
@@ -30,15 +30,14 @@
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <!-- Buttons for actions -->
                                     <a href="{{ route('translations.questions', ['translationId' => $translation->id, 'sectionId' => $section->id]) }}"
-                                        class="bg-blue-500 hover:bg-blue-600 text-black font-semibold py-2 px-4 rounded-lg">View
-                                        Questions</a>
+                                        class="bg-blue-500 hover:bg-blue-600 text-black font-semibold py-2 px-4 rounded-lg">{{ __('translation.view_questions') }}</a>
 
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">{{ in_array($section->id, $finalIds, true) ? 'Final' : 'Draft' }}</td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="3" class="px-6 py-4 whitespace-nowrap text-center">No sections found
+                                <td colspan="3" class="px-6 py-4 whitespace-nowrap text-center">{{ __('translation.no_sections_found') }}
                                 </td>
                             </tr>
                         @endforelse
@@ -48,13 +47,13 @@
                     @can('translate', $translation->delegation)
                         <form method="POST" action="{{ route('translations.finalise', $translation->id) }}" data-confirm="Mark every section final?">
                             @csrf
-                            <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">Mark all sections final</button> <x-help key="translation.finalise" />
+                            <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">{{ __('translation.mark_all_sections_final') }}</button> <x-help key="translation.finalise" />
                         </form>
                     @endcan
                     @if ($canReopen)
                         <form method="POST" action="{{ route('translations.reopen', $translation->id) }}">
                             @csrf
-                            <button type="submit" class="bg-red-500 hover:bg-red-700 text-black font-bold py-2 px-4 rounded">Reopen all sections</button> <x-help key="translation.reopen" />
+                            <button type="submit" class="bg-red-500 hover:bg-red-700 text-black font-bold py-2 px-4 rounded">{{ __('translation.reopen_all_sections') }}</button> <x-help key="translation.reopen" />
                         </form>
                     @endif
                 </div>

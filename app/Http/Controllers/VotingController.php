@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Delegation;
+use App\Models\Option;
+use App\Models\Poll;
+use App\Models\Vote;
 use App\Support\Audit;
 use App\Support\LivePolls;
 use Carbon\Carbon;
-use App\Models\Poll;
-use App\Models\Delegation;
-use App\Models\Option;
-use App\Models\Vote;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -35,7 +35,6 @@ class VotingController extends Controller
         // Pass the polls data to the view
         return view('voting.index', compact('livePolls', 'draftPolls', 'closedPolls'));
     }
-
 
     public function store(Request $request)
     {
@@ -70,7 +69,7 @@ class VotingController extends Controller
         LivePolls::state($poll);
 
         // Redirect to the desired page after successful creation
-        return redirect()->route('voting.index')->with('success', 'Poll created successfully.');
+        return redirect()->route('voting.index')->with('success', __('voting.poll_created_successfully'));
     }
 
     public function delete(Poll $poll)
@@ -86,18 +85,18 @@ class VotingController extends Controller
         // Delete the poll
         $poll->delete();
 
-        return redirect()->route('voting.index')->with('success', 'Poll(' . $poll->title . ') deleted successfully.');
+        return redirect()->route('voting.index')->with('success', 'Poll('.$poll->title.') deleted successfully.');
     }
 
     public function create()
     {
         return view('voting.create');
     }
+
     public function manage(Poll $poll)
     {
         // Retrieve the poll data along with its associated options
         $poll->load('options');
-
 
         // Pass the poll data to the view
         return view('voting.manage', compact('poll'));
@@ -108,6 +107,7 @@ class VotingController extends Controller
         $poll->load('options'); // Eager load options with their votes
 
         $poll->load('options.votes'); // Eager load options with their votes
+
         return view('voting.show', compact('poll'));
     }
 
@@ -154,14 +154,14 @@ class VotingController extends Controller
 
         $result = DB::transaction(function () use ($optionId, $change, $delegationId, $user, &$poll) {
             $option = Option::find($optionId);
-            if (!$option) {
+            if (! $option) {
                 return 'Option not found!';
             }
             $poll = $option->poll;
-            if (!$poll->isOpen()) {
+            if (! $poll->isOpen()) {
                 return 'This poll is not open for voting.';
             }
-            if (!$delegationId || !Delegation::whereKey($delegationId)->exists()) {
+            if (! $delegationId || ! Delegation::whereKey($delegationId)->exists()) {
                 return 'Only a member of a delegation can vote; the host has no vote.';
             }
 

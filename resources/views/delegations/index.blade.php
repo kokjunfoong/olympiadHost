@@ -8,7 +8,7 @@
         </h1>
 
         <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            Manage Delegations
+            {{ __('admin.manage_delegations') }}
         </h2>
     </x-slot>
 
@@ -21,13 +21,13 @@
                             <tr>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    ID</th>
+                                    {{ __('admin.id') }}</th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Delegation</th>
+                                    {{ __('admin.delegation') }}</th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Code <x-help key="delegations.code" /></th>
+                                    {{ __('admin.code') }} <x-help key="delegations.code" /></th>
                                 <!-- New Column Headers -->
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -50,7 +50,7 @@
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
-                                                Delete
+                                                {{ __('admin.delete') }}
                                             </button> <x-help key="delegations.delete" />
                                         </form>
                                     </td>
@@ -60,8 +60,7 @@
                     </table>
                     <div class="mt-6">
                         <a href="{{ route('delegations.create') }}"
-                            class="bg-green-500 hover:bg-green-600 text-black font-semibold py-2 px-4 rounded-lg">Create
-                            New Delegation</a> <x-help key="delegations.create" />
+                            class="bg-green-500 hover:bg-green-600 text-black font-semibold py-2 px-4 rounded-lg">{{ __('admin.create_new_delegation') }}</a> <x-help key="delegations.create" />
                     </div>
                 </div>
             </div>

@@ -2,26 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Question;
-use App\Models\QuestionTranslation;
-use App\Models\Section;
-use App\Models\Translation;
-use App\Support\Audit;
-use App\Support\TranslationPdf;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiException;
 use App\Ai\Exceptions\ModelNotApproved;
 use App\Ai\Limits\FeatureLimits;
 use App\Ai\ModelAllowlist;
 use App\Ai\Prompts;
+use App\Models\Question;
+use App\Models\QuestionTranslation;
+use App\Models\Section;
+use App\Models\Translation;
+use App\Support\Audit;
+use App\Support\RichText;
+use App\Support\TranslationPdf;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class TranslationController extends Controller
 {
-
-    public function __construct(protected AiClient $ai, protected ModelAllowlist $allowlist, protected FeatureLimits $limits)
-    {
-    }
+    public function __construct(protected AiClient $ai, protected ModelAllowlist $allowlist, protected FeatureLimits $limits) {}
 
     public function aiTranslation(Request $request, $questionTranslationId)
     {
@@ -98,7 +97,7 @@ class TranslationController extends Controller
     /**
      * Display a listing of the translations.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -110,7 +109,7 @@ class TranslationController extends Controller
     /**
      * Show the form for creating a new translation.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function create()
     {
@@ -135,8 +134,7 @@ class TranslationController extends Controller
     /**
      * Display the specified translation.
      *
-     * @param  \App\Models\Translation  $translation
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show(Translation $translation)
     {
@@ -156,14 +154,14 @@ class TranslationController extends Controller
 
         $translation->update($validatedData);
 
-        return redirect()->route('translations.index')->with('success', 'Translation updated successfully.');
+        return redirect()->route('translations.index')->with('success', __('translation.translation_updated_successfully'));
     }
 
     public function destroy(Translation $translation)
     {
         $translation->delete();
 
-        return redirect()->route('translations.index')->with('success', 'Translation deleted successfully.');
+        return redirect()->route('translations.index')->with('success', __('translation.translation_deleted_successfully'));
     }
 
     public function editor(QuestionTranslation $questionTranslation)
@@ -173,7 +171,7 @@ class TranslationController extends Controller
 
     public function updateTranslation(Request $request, $QuestionTranslationId)
     {
-        //Find Question Translation
+        // Find Question Translation
         $questionTranslation = QuestionTranslation::findOrFail($QuestionTranslationId);
         abort_if($questionTranslation->isFinal(), 403, 'This translation is final; reopen it to change it.');
 
@@ -182,12 +180,12 @@ class TranslationController extends Controller
 
         // Update the content for the selected question
         $questionTranslation->update([
-            'content' => \App\Support\RichText::clean($content),
+            'content' => RichText::clean($content),
         ]);
 
         return redirect()->route('question-translation.editor', [
             'questionTranslation' => $questionTranslation,
-        ])->with('success', 'Content updated successfully');
+        ])->with('success', __('translation.content_updated_successfully'));
     }
 
     public function finalise(Request $request, $translationId, $sectionId = null)

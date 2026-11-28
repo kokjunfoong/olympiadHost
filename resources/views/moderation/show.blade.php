@@ -14,7 +14,7 @@
                 <div class="mb-4 flex flex-wrap items-center gap-4">
                     <span class="font-semibold">Status: {{ ucfirst($state) }}</span> <x-help key="moderation.state" />
                     @if (! $canEdit && $state !== 'open')
-                        <span class="text-sm text-gray-600">Marks are locked.</span>
+                        <span class="text-sm text-gray-600">{{ __('moderation.marks_are_locked') }}</span>
                     @endif
                     @if ($state === 'open' && ($review?->review_status === 'sent_back'))
                         <span class="text-sm text-red-700" data-review-reason>Sent back by the reviewer: {{ $review->review_reason }}</span>
@@ -26,12 +26,12 @@
                         @if ($state === 'submitted' && $review?->review_status !== 'approved')
                             <form method="POST" action="{{ route('moderation.approve', [$delegation->id, $section->id]) }}">
                                 @csrf
-                                <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">Approve marks</button>
+                                <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">{{ __('moderation.approve_marks') }}</button>
                             </form>
                             <form method="POST" action="{{ route('moderation.sendBack', [$delegation->id, $section->id]) }}" class="flex items-center gap-2">
                                 @csrf
-                                <input type="text" name="reason" required minlength="3" maxlength="250" placeholder="Reason for sending back" class="form-input">
-                                <button type="submit" class="bg-red-500 hover:bg-red-700 text-black font-bold py-2 px-4 rounded">Send back</button>
+                                <input type="text" name="reason" required minlength="3" maxlength="250" placeholder="{{ __('moderation.reason_for_sending_back') }}" class="form-input">
+                                <button type="submit" class="bg-red-500 hover:bg-red-700 text-black font-bold py-2 px-4 rounded">{{ __('moderation.send_back') }}</button>
                             </form>
                         @endif
                     @endcan
@@ -39,21 +39,21 @@
                         @if ($state === 'open')
                             <form method="POST" action="{{ route('moderation.submit', [$delegation->id, $section->id]) }}" data-confirm="Submit these marks for moderation? You will not be able to change them afterwards.">
                                 @csrf
-                                <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">Submit for moderation</button> <x-help key="moderation.submit" />
+                                <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">{{ __('moderation.submit_for_moderation') }}</button> <x-help key="moderation.submit" />
                             </form>
                         @endif
                         @if (auth()->user()->hasPermissionIn('manage-exam', $delegation))
                             @if ($state === 'submitted' && $review?->review_status === 'approved')
                                 <form method="POST" action="{{ route('moderation.moderate', [$delegation->id, $section->id]) }}">
                                     @csrf
-                                    <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">Finalise and lock</button> <x-help key="moderation.finalise" />
+                                    <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">{{ __('moderation.finalise_and_lock') }}</button> <x-help key="moderation.finalise" />
                                 </form>
                             @endif
                             @if ($state !== 'open')
                                 <form method="POST" action="{{ route('moderation.unlock', [$delegation->id, $section->id]) }}" class="flex items-center gap-2">
                                     @csrf
-                                    <input type="text" name="reason" required minlength="3" maxlength="250" placeholder="Reason for unlocking" class="form-input">
-                                    <button type="submit" class="bg-red-500 hover:bg-red-700 text-black font-bold py-2 px-4 rounded">Unlock</button> <x-help key="moderation.unlock" />
+                                    <input type="text" name="reason" required minlength="3" maxlength="250" placeholder="{{ __('moderation.reason_for_unlocking') }}" class="form-input">
+                                    <button type="submit" class="bg-red-500 hover:bg-red-700 text-black font-bold py-2 px-4 rounded">{{ __('moderation.unlock') }}</button> <x-help key="moderation.unlock" />
                                 </form>
                             @endif
                         @endif
@@ -77,15 +77,15 @@
                     <table class="table-auto w-full">
                         <thead>
                             <tr>
-                                <th class="border px-4 py-2">Serial Number <x-help key="moderation.serial" /></th>
+                                <th class="border px-4 py-2">{{ __('moderation.serial_number') }} <x-help key="moderation.serial" /></th>
                                 @foreach ($questions as $question)
                                     <th class="border px-4 py-2">{{ $question->title }}@if ($question->max_marks !== null) <span class="text-xs text-gray-500">(max {{ $question->max_marks + 0 }})</span>@endif <x-help key="moderation.question_marks" /></th>
                                 @endforeach
-                                <th class="border px-4 py-2">Total Marks <x-help key="moderation.total" /></th>
+                                <th class="border px-4 py-2">{{ __('moderation.total_marks') }} <x-help key="moderation.total" /></th>
                                 @if ($canRead)
-                                    <th class="border px-4 py-2">Answer sheet <x-help key="moderation.read_sheet" /></th>
+                                    <th class="border px-4 py-2">{{ __('moderation.answer_sheet') }} <x-help key="moderation.read_sheet" /></th>
                                 @endif
-                                <th class="border px-4 py-2">Select <x-help key="moderation.select" /></th>
+                                <th class="border px-4 py-2">{{ __('moderation.select') }} <x-help key="moderation.select" /></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -123,9 +123,9 @@
                                             @if ($sheet = $sheets[$student->id] ?? null)
                                                 <button type="submit" form="read-sheet"
                                                     formaction="{{ route('moderation.readSheet', ['delegation_id' => $delegation->id, 'section_id' => $section->id, 'submission' => $sheet->id]) }}"
-                                                    class="text-blue-600 underline text-sm">Read answer sheet</button>
+                                                    class="text-blue-600 underline text-sm">{{ __('moderation.read_answer_sheet') }}</button>
                                             @else
-                                                <span class="text-xs text-gray-500">No sheet uploaded</span>
+                                                <span class="text-xs text-gray-500">{{ __('moderation.no_sheet_uploaded') }}</span>
                                             @endif
                                         </td>
                                     @endif
@@ -142,14 +142,14 @@
                     <div class="mt-4">
                         <button type="submit"
                             class="bg-blue-500 hover:bg-blue-700 text-black font-bold py-2 px-4 rounded">
-                            Save Marks
+                            {{ __('moderation.save_marks_2') }}
                         </button> <x-help key="moderation.save_marks" />
                     </div>
                     @endif
                 </form>
 
                 @if ($events->isNotEmpty())
-                    <h3 class="mt-6 font-semibold">Moderation history <x-help key="moderation.history" /></h3>
+                    <h3 class="mt-6 font-semibold">{{ __('moderation.moderation_history') }} <x-help key="moderation.history" /></h3>
                     <ul class="text-sm text-gray-700">
                         @foreach ($events as $event)
                             <li>{{ $event->created_at }}: {{ $event->actor_name ?? 'a removed user' }} @if ($event->action === 'moderation.review'){{ $event->after['review'] === 'approved' ? 'approved the marks' : 'sent the marks back' }}@else moved the marks from {{ $event->before['state'] }} to {{ $event->after['state'] }}@endif @if ($event->reason) ({{ $event->reason }})@endif</li>

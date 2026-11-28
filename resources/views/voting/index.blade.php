@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">{{ __('Voting') }}</h2>
+        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">{{ __('voting.voting') }}</h2>
     </x-slot>
 
     <!-- Add script block for redirection -->
@@ -11,23 +11,23 @@
             <!-- Live Polls Table -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 bg-white border-b border-gray-200 overflow-x-auto">
-                    <h3 class="font-semibold text-xl text-gray-800 mb-4">Live Polls</h3>
+                    <h3 class="font-semibold text-xl text-gray-800 mb-4">{{ __('voting.live_polls') }}</h3>
                     <table class="min-w-full divide-y divide-gray-200">
                         <!-- Table header -->
                         <thead class="bg-gray-50">
                             <tr>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Title</th>
+                                    {{ __('voting.title') }}</th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Created By <x-help key="voting.created_by" /></th>
+                                    {{ __('voting.created_by') }} <x-help key="voting.created_by" /></th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Closes By <x-help key="voting.closes_by" /></th>
+                                    {{ __('voting.closes_by') }} <x-help key="voting.closes_by" /></th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Actions</th>
+                                    {{ __('voting.actions') }}</th>
                             </tr>
                         </thead>
                         <!-- Table body -->
@@ -41,13 +41,13 @@
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         @if (auth()->user()->isGloballyGranted('manage-polls'))
                                         <a href="{{ route('voting.edit', $poll) }}" style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
-                                        data-hover-bg="#4f46e5">Manage Poll</a> <x-help key="voting.manage_poll" /><br><br>
+                                        data-hover-bg="#4f46e5">{{ __('voting.manage_poll') }}</a> <x-help key="voting.manage_poll" /><br><br>
 
 
                                         <a href="{{ route('voting.destroy', $poll) }}"
                                             data-submit-form="delete-poll-{{ $poll->id }}" style="background-color: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                             data-hover-bg="#d32f2f">
-                                            Delete Poll
+                                            {{ __('voting.delete_poll') }}
                                         </a> <x-help key="voting.delete_poll" /><br><br>
 
                                         <form id="delete-poll-{{ $poll->id }}" action="{{ route('voting.destroy', $poll) }}" method="POST" style="display: none;">
@@ -57,7 +57,7 @@
                                     @endif
 
                                     <a href="{{ route('voting.show', $poll) }}" style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
-                                    data-hover-bg="#4f46e5">View Poll</a> <x-help key="voting.view_poll" />
+                                    data-hover-bg="#4f46e5">{{ __('voting.view_poll') }}</a> <x-help key="voting.view_poll" />
 
 
 
@@ -79,23 +79,23 @@
             <!-- Draft Polls Table -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mt-6">
                 <div class="p-6 bg-white border-b border-gray-200 overflow-x-auto">
-                    <h3 class="font-semibold text-xl text-gray-800 mb-4">Draft Polls</h3>
+                    <h3 class="font-semibold text-xl text-gray-800 mb-4">{{ __('voting.draft_polls') }}</h3>
                     <table class="min-w-full divide-y divide-gray-200">
                         <!-- Table header -->
                         <thead class="bg-gray-50">
                             <tr>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Title</th>
+                                    {{ __('voting.title') }}</th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Created By <x-help key="voting.created_by" /></th>
+                                    {{ __('voting.created_by') }} <x-help key="voting.created_by" /></th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Closes By <x-help key="voting.closes_by" /></th>
+                                    {{ __('voting.closes_by') }} <x-help key="voting.closes_by" /></th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Actions</th>
+                                    {{ __('voting.actions') }}</th>
                             </tr>
                         </thead>
                         <!-- Table body -->
@@ -110,19 +110,19 @@
                                         @if (auth()->user()->isGloballyGranted('manage-polls'))
 
                                         <a href="{{ route('voting.edit', $poll) }}" style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
-                                        data-hover-bg="#4f46e5">Manage Poll</a> <x-help key="voting.manage_poll" /><br><br>
+                                        data-hover-bg="#4f46e5">{{ __('voting.manage_poll') }}</a> <x-help key="voting.manage_poll" /><br><br>
 
 
                                         <a href="{{ route('voting.destroy', $poll) }}"
                                             data-submit-form="delete-poll-{{ $poll->id }}"
                                             style="background-color: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                             data-hover-bg="#d32f2f">
-                                            Delete Poll
+                                            {{ __('voting.delete_poll') }}
                                         </a> <x-help key="voting.delete_poll" /><br><br>
                                         @endif
                                         <a href="{{ route('voting.show', $poll) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
-                                        data-hover-bg="#4f46e5">View Poll</a> <x-help key="voting.view_poll" /><br>
+                                        data-hover-bg="#4f46e5">{{ __('voting.view_poll') }}</a> <x-help key="voting.view_poll" /><br>
 
                                         <form id="delete-poll-{{ $poll->id }}"
                                             action="{{ route('voting.destroy', $poll) }}" method="POST"
@@ -141,23 +141,23 @@
             <!-- Closed Polls Table -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mt-6">
                 <div class="p-6 bg-white border-b border-gray-200 overflow-x-auto">
-                    <h3 class="font-semibold text-xl text-gray-800 mb-4">Closed Polls</h3>
+                    <h3 class="font-semibold text-xl text-gray-800 mb-4">{{ __('voting.closed_polls') }}</h3>
                     <table class="min-w-full divide-y divide-gray-200">
                         <!-- Table header -->
                         <thead class="bg-gray-50">
                             <tr>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Title</th>
+                                    {{ __('voting.title') }}</th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Created By <x-help key="voting.created_by" /></th>
+                                    {{ __('voting.created_by') }} <x-help key="voting.created_by" /></th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Closes By <x-help key="voting.closes_by" /></th>
+                                    {{ __('voting.closes_by') }} <x-help key="voting.closes_by" /></th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Actions</th>
+                                    {{ __('voting.actions') }}</th>
                             </tr>
                         </thead>
                         <!-- Table body -->
@@ -172,12 +172,12 @@
                                         @if (auth()->user()->isGloballyGranted('manage-polls'))
                                         <a href="{{ route('voting.edit', $poll) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
-                                        data-hover-bg="#4f46e5">Manage Poll</a> <x-help key="voting.manage_poll" /><br><br>
+                                        data-hover-bg="#4f46e5">{{ __('voting.manage_poll') }}</a> <x-help key="voting.manage_poll" /><br><br>
 
                                         <a href="{{ route('voting.destroy', $poll) }}"
                                             data-submit-form="delete-poll-{{ $poll->id }}" style="background-color: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                             data-hover-bg="#d32f2f">
-                                            Delete Poll
+                                            {{ __('voting.delete_poll') }}
                                         </a> <x-help key="voting.delete_poll" /><br><br>
 
                                         <form id="delete-poll-{{ $poll->id }}"
@@ -190,7 +190,7 @@
 
                                         <a href="{{ route('voting.show', $poll) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
-                                        data-hover-bg="#4f46e5">View Poll</a> <x-help key="voting.view_poll" />
+                                        data-hover-bg="#4f46e5">{{ __('voting.view_poll') }}</a> <x-help key="voting.view_poll" />
                                     </td>
                                 </tr>
                             @endforeach
@@ -203,8 +203,7 @@
             @if (auth()->user()->isGloballyGranted('manage-polls'))
                 <div class="mt-4">
                     <a href="{{ route('createPoll') }}"
-                        class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg">Create New
-                        Poll</a> <x-help key="voting.create_poll" />
+                        class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg">{{ __('voting.create_new_poll') }}</a> <x-help key="voting.create_poll" />
                 </div>
             @endif
         </div>

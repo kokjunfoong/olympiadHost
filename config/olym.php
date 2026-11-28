@@ -10,6 +10,15 @@ return [
     // Self sign-up at /register. Off by default: accounts come from the host or olym:provision.
     'registration_open' => (bool) env('OLYM_REGISTRATION_OPEN', false),
 
+    // UI languages offered in the picker (code => name in its own language). Files live in lang/<code>.
+    'locales' => [
+        'en' => 'English',
+        'zh_CN' => '简体中文',
+        'ms' => 'Bahasa Melayu',
+        'es' => 'Español',
+        'fr' => 'Français',
+    ],
+
     'demo' => [
         // Delegation leaders may write their own sections and questions, seen only by their
         // delegation and the host. Off by default; set it true for the demo site.

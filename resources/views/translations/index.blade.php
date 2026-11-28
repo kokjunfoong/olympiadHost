@@ -1,14 +1,14 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('Translations') }}
+            {{ __('translation.translations') }}
         </h2>
     </x-slot>
 
     <div class="py-12">
 
         <h2 class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">
-            Translations
+            {{ __('translation.translations') }}
         </h2>
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <!-- Display Translations Table -->
@@ -20,13 +20,13 @@
                             <tr>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Delegation Name <x-help key="translation.delegation" /></th>
+                                    {{ __('translation.delegation_name') }} <x-help key="translation.delegation" /></th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Language</th>
+                                    {{ __('translation.language') }}</th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Actions</th>
+                                    {{ __('translation.actions') }}</th>
                             </tr>
                         </thead>
                         <!-- Table body -->
@@ -39,14 +39,13 @@
                                     <td class="px-6 py-4 whitespace-nowrap text-black">
                                         <!-- Buttons for actions -->
                                         <a href="{{ route('translation.sections', ['translationId' => $translation->id]) }}"
-                                            class="bg-blue-500 hover:bg-blue-600 text-black font-semibold py-2 px-4 rounded-lg">View
-                                            Sections</a> <x-help key="translation.view_sections" />
+                                            class="bg-blue-500 hover:bg-blue-600 text-black font-semibold py-2 px-4 rounded-lg">{{ __('translation.view_sections') }}</a> <x-help key="translation.view_sections" />
                                         @if (Auth::user()->can('manage-exam') && \Illuminate\Support\Facades\Route::has('translations.destroy'))
                                             <form action="{{ route('translations.destroy', ['translation' => $translation->id]) }}"
                                                 method="POST">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="text-black hover:text-red-900 ml-4">Delete</button>
+                                                <button type="submit" class="text-black hover:text-red-900 ml-4">{{ __('translation.delete') }}</button>
                                             </form>
                                         @endif
                                     </td>
@@ -55,7 +54,7 @@
 
 
                                 <tr>
-                                    <td colspan="3" class="px-6 py-4 whitespace-nowrap text-center">No translations found</td>
+                                    <td colspan="3" class="px-6 py-4 whitespace-nowrap text-center">{{ __('translation.no_translations_found') }}</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -67,8 +66,7 @@
             @can('manage-exam')
                 <div class="mt-6">
                     <a href="{{ route('translation.create') }}"
-                        class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Create New
-                        Translation</a> <x-help key="translation.create_translation" />
+                        class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">{{ __('translation.create_new_translation') }}</a> <x-help key="translation.create_translation" />
                 </div>
             @endcan
 

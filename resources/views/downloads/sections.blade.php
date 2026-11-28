@@ -20,10 +20,10 @@
                             <tr>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Title</th>
+                                    {{ __('common.title') }}</th>
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Description</th>
+                                    {{ __('common.description') }}</th>
                             </tr>
                         </thead>
                         <!-- Table body -->
@@ -36,13 +36,13 @@
                                         <!-- Download PDF button -->
                                         <a href="{{ route('downloads.downloadTranslatedPdf', ['translationId' => $translation->id, 'sectionId' => $section->id]) }}"
                                             class="text-black hover:text-indigo-900">
-                                            Download PDF
+                                            {{ __('common.download_pdf') }}
                                         </a> <x-help key="downloads.download_pdf" />
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="3" class="text-center">No sections available.</td>
+                                    <td colspan="3" class="text-center">{{ __('common.no_sections_available') }}</td>
                                 </tr>
                             @endforelse
 
