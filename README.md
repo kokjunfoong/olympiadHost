@@ -6,7 +6,7 @@
 A web platform for running an international science olympiad: organisers write the exam, every country's
 delegation translates it into its own language, delegations debate and vote on changes, and graders
 record marks. Access is granted per delegation with fine-grained permissions (including a read-only login
-that the server enforces), and a provider-agnostic AI layer (OpenAI, Anthropic, Gemini, Ollama) assists with
+that the server enforces), and a provider-agnostic AI layer (OpenAI, Anthropic, Gemini, Ollama, Groq, OpenRouter, Mistral) assists with
 translation drafts, translation critique, comment grouping, an in-app help chat and reading scanned
 answer sheets, always with a human making the final call. Built with Laravel 12, Livewire 3 and Tailwind CSS,
 covered by 600 Pest tests and a whole-tournament simulation that drives the real routes.
@@ -113,6 +113,19 @@ comments and sheet, after a short delay (`AI_FAKE_DELAY_MS`, default 800) so the
 fills with rows. `olym:demo` seeds three approved demo models per feature (`--fake-ai` seeds them without the
 switch).
 
+## Running on free API tiers
+
+A public demo can run on free API tiers. Keys stay in `.env` (see `.env.example`); the admin page only shows whether a key is set.
+
+- **Groq** — `GROQ_API_KEY` from [console.groq.com](https://console.groq.com). Free tier, rate limited. Catalogue ids: `llama-3.3-70b-versatile` (text), `meta-llama/llama-4-scout-17b-16e-instruct` (vision), `openai/gpt-oss-120b` (text).
+- **OpenRouter** — `OPENROUTER_API_KEY` from [openrouter.ai](https://openrouter.ai). Free-tier model ids end in `:free` and are rate limited (often a small daily request cap until the account has bought credit). Catalogue ids: `meta-llama/llama-3.3-70b-instruct:free` (text), `google/gemma-3-27b-it:free` (text and images).
+- **Mistral** — `MISTRAL_API_KEY` from [console.mistral.ai](https://console.mistral.ai). Catalogue id: `mistral-small-latest` (text and images). Rate limited on a free tier.
+- **Gemini** — `GEMINI_API_KEY`. Its free tier is rate limited too.
+
+Gemini's and Mistral's free tiers may use prompts for training. For a public demo, prefer Groq or OpenRouter models whose current data terms say they do not train on prompts. Check each provider's data terms before sending anything; do not put personal or sensitive data into the AI features.
+
+Free-tier model ids change. The catalogue marks the ids above "free tier, rate limited" and prices them at 0, so the cost caps count those calls as $0. An unknown model is unchanged: the usage log keeps an empty cost, and the caps still count it at `ai.fallback_price`. On 2026-11-28, secondary checks of provider docs said some of these ids had already left the free tier (Groq's free chat list was cited as `openai/gpt-oss-120b`, `openai/gpt-oss-20b` and `qwen/qwen3.8-27b`; the two OpenRouter `:free` examples above were reported gone). Confirm the live catalogue and, if an id no longer works, add the current one on the AI adapters page.
+
 ## Architecture
 
 ```mermaid
@@ -130,6 +143,9 @@ flowchart LR
     PR --> A[Anthropic]
     PR --> G[Gemini]
     PR --> L[Ollama]
+    PR --> Q[Groq]
+    PR --> R[OpenRouter]
+    PR --> MS[Mistral]
     AI --> LOG[(ai_usage_logs)]
     S[Scheduler container:<br/>schedule:run every minute] --> X[olym:expire-test-accounts]
     X --> DB
@@ -163,7 +179,7 @@ Live voting works out of the box: `BROADCAST_CONNECTION=reverb`, the `REVERB_*` 
 (`olym-local-key`, `olym-local-secret`; set your own `REVERB_APP_KEY` and `REVERB_APP_SECRET` for anything public) and nginx
 proxies `/app` and `/apps` to Reverb, so the browser needs no extra port. Behind another proxy or TLS, set `OLYM_LIVE_HOST`,
 `OLYM_LIVE_PORT` and `OLYM_LIVE_SCHEME` to the public address. The app key is generated once and kept in the storage volume unless you set `APP_KEY`. Pass AI keys as environment
-variables (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`), for example from a `.env` file next to
+variables (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `MISTRAL_API_KEY`), for example from a `.env` file next to
 `docker-compose.yml` that Compose reads. Reset everything with `docker compose down -v`.
 
 ### Bare metal
