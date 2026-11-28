@@ -35,6 +35,11 @@ class Delegation extends Model
         if ($code === '' || ! class_exists(\Locale::class)) {
             return null;
         }
+        // Translate only a plain country name; a custom name ("Malaysia Juniors") is kept as entered.
+        $english = \Locale::getDisplayRegion('-'.$code, 'en');
+        if ($english === '' || strtoupper($english) === $code || strcasecmp(trim((string) $this->name), $english) !== 0) {
+            return null;
+        }
         $name = \Locale::getDisplayRegion('-'.$code, app()->getLocale());
 
         return $name !== '' && strtoupper($name) !== $code ? $name : null;
