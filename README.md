@@ -265,10 +265,6 @@ pcov coverage, and an optional coverage upload when a `CODECOV_TOKEN` secret exi
 
 ## Known issues
 
-- On a fresh MySQL database `php artisan migrate` can fail with a foreign-key error (1824): the migrations
-  `2024_03_09_123512_create_questions_table` and `create_sections_table` share a timestamp and the questions table sorts
-  first. Renaming one of them fixes it but changes migration history for existing installs, so it is pending the owner's
-  decision. SQLite (the test suite) is unaffected.
 - A full-tree `composer lint` still fails on legacy files (see Testing and quality).
 
 ## Project layout
