@@ -33,21 +33,21 @@
                                     <td class="px-6 py-4 whitespace-nowrap">
                                     @if ($canAuthor)
                                         <a href="{{ route('questions.editor', ['question' => $question->id]) }}"
-                                            style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                                            class="inline-block rounded-md bg-indigo-500 hover:bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors"
                                             data-hover-bg="#4f46e5">Edit Question</a> <x-help key="questions.edit_question" /><br><br>
                                         <form method="POST"
                                             action="{{ route('questions.destroy', ['question' => $question->id]) }}">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit"
-                                            style="background-color: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                                            class="inline-block rounded-md bg-red-500 hover:bg-red-700 px-4 py-2 text-sm font-semibold text-white transition-colors"
                                             data-hover-bg="#d32f2f">Delete</button> <x-help key="questions.delete_question" />
                                         </form>
                                     @endif
 
                                     @unless ($canAuthor)
                                     <a href="{{ route('questions.editor', ['question' => $question->id]) }}"
-                                        style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                                        class="inline-block rounded-md bg-indigo-500 hover:bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors"
                                             data-hover-bg="#4f46e5">View Question</a> <x-help key="questions.view_question" /><br>
                                     @endunless
                                     </td>

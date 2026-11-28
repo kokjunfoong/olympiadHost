@@ -33,7 +33,7 @@
                     <thead><tr class="text-left text-xs uppercase text-gray-500">
                         <th class="px-3 py-2">When</th><th class="px-3 py-2">Who</th><th class="px-3 py-2">Action</th>
                         <th class="px-3 py-2">Subject</th><th class="px-3 py-2">Delegation</th>
-                        <th class="px-3 py-2">Before</th><th class="px-3 py-2">After</th><th class="px-3 py-2">Reason</th>
+                        <th class="px-3 py-2">Change</th><th class="px-3 py-2">Reason</th>
                         @unless ($mine)<th class="px-3 py-2">IP</th>@endunless
                     </tr></thead>
                     <tbody>
@@ -44,13 +44,12 @@
                                 <td class="px-3 py-2">{{ $e->action }}</td>
                                 <td class="px-3 py-2">{{ $e->subject_type }}{{ $e->subject_id !== null ? ' '.$e->subject_id : '' }}</td>
                                 <td class="px-3 py-2">{{ $e->delegation?->code ?? '-' }}</td>
-                                <td class="px-3 py-2"><code class="text-xs break-all">{{ $e->before ? json_encode($e->before) : '-' }}</code></td>
-                                <td class="px-3 py-2"><code class="text-xs break-all">{{ $e->after ? json_encode($e->after) : '-' }}</code></td>
+                                <td class="px-3 py-2 min-w-[16rem]">@if ($e->before || $e->after)<x-diff :html="false" :context="1" :old="$e->before ? json_encode($e->before, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : ''" :new="$e->after ? json_encode($e->after, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : ''" />@else-@endif</td>
                                 <td class="px-3 py-2">{{ $e->reason }}</td>
                                 @unless ($mine)<td class="px-3 py-2">{{ $e->ip }}</td>@endunless
                             </tr>
                         @empty
-                            <tr><td class="px-3 py-4 text-gray-500" colspan="9">No events match.</td></tr>
+                            <tr><td class="px-3 py-4 text-gray-500" colspan="8">No events match.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

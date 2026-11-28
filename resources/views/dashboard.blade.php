@@ -38,18 +38,18 @@
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <!-- Buttons for actions -->
                                         <button data-href="/sections/{{ $section->id }}"
-                                            style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                                            class="inline-block rounded-md bg-indigo-500 hover:bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors"
                                             data-hover-bg="#4f46e5">
                                             View
                                         </button> <x-help key="dashboard.view_section" />
-                                        <br></br>
+                                        <br>
                                         @can('manage-exam')
                                             <form action="{{ route('sections.delete', ['section' => $section->id]) }}"
                                                 method="POST">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit"
-                                                    style="background-color: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                                                    class="inline-block rounded-md bg-red-500 hover:bg-red-700 px-4 py-2 text-sm font-semibold text-white transition-colors"
                                                     data-hover-bg="#d32f2f">
                                                     Delete
                                                 </button> <x-help key="dashboard.delete_section" />

@@ -1,47 +1,46 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl text-gray-800 leading-tight">
-            Logs
+        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+            History <x-help key="questions.log_operation" />
         </h2>
     </x-slot>
 
-    <script src="https://cdn.ckeditor.com/ckeditor5/41.2.0/classic/ckeditor.js"></script>
+    <div class="py-8">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <nav class="mb-4 flex gap-4 text-sm">
+                <a href="{{ route('questions.editor', ['question' => $question->id]) }}" class="text-indigo-600 dark:text-indigo-400 hover:underline">Editor</a>
+                <span class="font-semibold text-gray-800 dark:text-gray-200">History</span>
+            </nav>
 
-    <div class="container-fluid">
-        <div class="d-flex flex-row">
-            <!-- Sidebar -->
-            <div class="bg-gray-200 p-4">
-                <a href="{{ route('questions.editor', ['question' => $question->id]) }}" class="block text-gray-800 dark:text-gray-200">Editor</a>
-                <a href="{{ route('questions.logs', ['question' => $question->id]) }}" class="block text-gray-800 dark:text-gray-200">History</a>
-            </div>
+            <p class="mb-6 text-lg font-semibold text-gray-800 dark:text-gray-200">{{ $question->title }}</p>
 
-            <!-- Logs Content -->
-            <div class="flex-grow-1">
-                <div class="container">
-                    <h1 style="color: white;">Logs for Question: {{ $question->title }}</h1>
-                    <table class="table" style="background-color: #333; color: white; border: 1px solid #555; border-collapse: collapse; width: 100%;">
-                        <thead>
-                            <tr>
-                                <th style="border: 1px solid #555; padding: 8px;">User</th>
-                                <th style="border: 1px solid #555; padding: 8px;">Operation <x-help key="questions.log_operation" /></th>
-                                <th style="border: 1px solid #555; padding: 8px;">Original Content <x-help key="questions.log_original" /></th>
-                                <th style="border: 1px solid #555; padding: 8px;">Updated Content <x-help key="questions.log_updated" /></th>
-                                <th style="border: 1px solid #555; padding: 8px;">Timestamp</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($logs as $log)
-                                <tr>
-                                    <td style="border: 1px solid #555; padding: 8px;">{{ $log->user->name }}</td>
-                                    <td style="border: 1px solid #555; padding: 8px;">{{ $log->operation }}</td>
-                                    <td style="border: 1px solid #555; padding: 8px;">{!! \App\Support\RichText::clean($log->original_content) !!}</td>
-                                    <td style="border: 1px solid #555; padding: 8px;">{!! \App\Support\RichText::clean($log->updated_content) !!}</td>
-                                    <td style="border: 1px solid #555; padding: 8px;">{{ $log->created_at }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+            <div class="space-y-4">
+                @forelse ($logs as $log)
+                    @php($isContent = $log->original_content !== null || $log->updated_content !== null)
+                    @php($badge = match ($log->operation) {
+                        'creation', 'create' => 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+                        'deletion', 'delete' => 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
+                        default => 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+                    })
+                    <article class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-4">
+                        <header class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm mb-3">
+                            <span class="font-semibold text-gray-900 dark:text-gray-100">{{ $log->user?->name ?? 'a removed user' }}</span>
+                            <span class="rounded-full px-2 py-0.5 text-xs font-medium {{ $badge }}">{{ $log->operation }}</span>
+                            <time datetime="{{ $log->created_at?->toIso8601String() }}" title="{{ $log->created_at }}" class="text-gray-500 dark:text-gray-400">{{ $log->created_at?->diffForHumans() }} · {{ $log->created_at }}</time>
+                            @if ($isContent)
+                                @php($d = \App\Support\TextDiff::diffHtml(\App\Support\RichText::clean($log->original_content), \App\Support\RichText::clean($log->updated_content)))
+                                <span class="ml-auto font-mono text-xs"><span class="text-green-700 dark:text-green-400">+{{ $d['added'] }}</span> <span class="text-red-700 dark:text-red-400">−{{ $d['removed'] }}</span></span>
+                            @endif
+                        </header>
+                        @if ($isContent)
+                            <x-diff :old="\App\Support\RichText::clean($log->original_content)" :new="\App\Support\RichText::clean($log->updated_content)" />
+                        @else
+                            <p class="text-sm italic text-gray-500 dark:text-gray-400">No content recorded for this entry.</p>
+                        @endif
+                    </article>
+                @empty
+                    <p class="text-gray-500 dark:text-gray-400">No history yet.</p>
+                @endforelse
             </div>
         </div>
     </div>

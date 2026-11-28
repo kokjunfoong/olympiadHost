@@ -34,8 +34,6 @@ return [
         'generate_pdf' => 'Builds the question PDF from the saved content and shows it in the preview on this page. Save the content first, because the PDF uses what is stored.',
         'history' => 'Shows every creation, update and deletion of this question with who did it and what changed.',
         'log_operation' => 'What happened: creation, update or deletion.',
-        'log_original' => 'The question text before this change. Empty for a new question.',
-        'log_updated' => 'The question text after this change. Empty for a creation or deletion.',
     ],
 
     'translation' => [

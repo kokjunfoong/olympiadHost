@@ -137,7 +137,7 @@ class QuestionsController extends Controller
     public function showLogs(Question $question)
     {
         // Fetch logs related to the specified question
-        $logs = QuestionLog::where('question_id', $question->id)->get();
+        $logs = QuestionLog::where('question_id', $question->id)->with('user')->latest('id')->get();
 
         // Pass logs to the view
         return view('questions.log', ['logs' => $logs, 'question' => $question]);

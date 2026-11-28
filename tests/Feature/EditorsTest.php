@@ -87,3 +87,21 @@ describe('question translation editing', function () {
         $this->actingAs($other)->get(route('question-translation.editor', $this->qt->id))->assertForbidden();
     });
 });
+
+test('the question history renders a git-style diff with escaped text', function () {
+    $admin = User::factory()->create(['role_id' => 2]);
+    $question = QuestionFactory::new()->create(['content' => '<p>keep</p><p>old line</p>']);
+
+    $this->actingAs($admin)
+        ->post(route('questions.save-content', $question->id), ['content' => '<p>keep</p><p>new line</p><p>&lt;img src=x onerror=alert(1)&gt;</p>'])
+        ->assertSessionHas('success');
+
+    $this->actingAs($admin)->get(route('questions.logs', $question))
+        ->assertOk()
+        ->assertSee('+2', false)
+        ->assertSee('−1', false)
+        ->assertSee('<mark', false)->assertSee('old')
+        ->assertSee('new')
+        ->assertDontSee('<img src=x', false)
+        ->assertSee('&lt;img src=x', false);
+});
