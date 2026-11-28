@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Comment;
 use App\Models\Delegation;
 use App\Models\Poll;
 use App\Models\Section;
@@ -75,4 +74,15 @@ test('refusal messages from models and support classes are translated', function
     expect(\App\Ai\Limits\FeatureLimits::label('translation'))->toBe('traduction par IA');
     app()->setLocale('zh_CN');
     expect(\App\Support\Results\ResultsPublication::unpublish($this->host, 'x'))->toBe('成绩尚未公布。');
+});
+
+test('zh_CN PDFs use the bundled CJK font and other locales keep DejaVu', function () {
+    app()->setLocale('en');
+    expect(\App\Support\PdfFont::fontFace())->toBe('')->and(\App\Support\PdfFont::family())->toStartWith("'DejaVu Sans'");
+    app()->setLocale('zh_CN');
+    expect(\App\Support\PdfFont::fontFace())->toContain('OlymCjk')->and(file_exists(resource_path('fonts/DroidSansFallbackSubset.ttf')))->toBeTrue();
+
+    $this->host->forceFill(['locale' => 'zh_CN'])->save();
+    $response = $this->actingAs($this->host->fresh())->get(route('results.pdf'))->assertSuccessful();
+    expect($response->headers->get('content-type'))->toContain('pdf');
 });

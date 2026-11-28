@@ -7,7 +7,8 @@
 <head>
     <meta charset="UTF-8">
     <style>
-        body { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 9pt; color: #000; }
+    {!! \App\Support\PdfFont::fontFace() !!}
+        body { font-family: {!! \App\Support\PdfFont::family() !!}; font-size: 9pt; color: #000; }
         table { width: 100%; border-collapse: collapse; }
         th, td { border: 1px solid #444; padding: 3px 5px; text-align: left; }
         th { background: #eee; }

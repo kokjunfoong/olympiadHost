@@ -5,8 +5,9 @@
     <meta charset="UTF-8">
     <title>{{ __('pdf.question_pdf') }}</title>
     <style>
+    {!! \App\Support\PdfFont::fontFace() !!}
         body {
-            font-family: 'DejaVu Sans', Arial, sans-serif;
+            font-family: {!! \App\Support\PdfFont::family() !!};
             font-size: 10pt;
             margin: 20px;
             line-height: 1;

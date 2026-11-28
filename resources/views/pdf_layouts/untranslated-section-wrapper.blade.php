@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <style>
+    {!! \App\Support\PdfFont::fontFace() !!}
         @page {
             margin: 150px 50px 100px 50px;
         }
 
         body {
-            font-family: 'DejaVu Sans', Arial, sans-serif;
+            font-family: {!! \App\Support\PdfFont::family() !!};
             font-size: 10pt;
             color: #000;
         }
