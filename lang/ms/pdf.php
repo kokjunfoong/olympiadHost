@@ -13,4 +13,8 @@ return [
     'not_published' => 'Belum diterbitkan.',
     'provisional_note' => 'Sementara: markah mungkin masih berubah.',
     'own_delegation_only' => 'Delegasi sendiri dan bahagian yang telah dimoderasi sahaja.',
+    'header_preview' => 'Pratonton Pengepala',
+    'header_image_alt' => 'Imej pengepala',
+    'footer_image_alt' => 'Imej pengaki',
+    'footer_preview' => 'Pratonton Pengaki',
 ];

@@ -22,7 +22,7 @@
                         'deletion', 'delete' => 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
                         default => 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
                     })
-                    <article class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-4">
+                    <article class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-4 dark:text-gray-200">
                         <header class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm mb-3">
                             <span class="font-semibold text-gray-900 dark:text-gray-100">{{ $log->user?->name ?? 'a removed user' }}</span>
                             <span class="rounded-full px-2 py-0.5 text-xs font-medium {{ $badge }}">{{ $log->operation }}</span>

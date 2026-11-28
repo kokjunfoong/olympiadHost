@@ -63,4 +63,10 @@ return [
     'marks_unlocked' => 'Notes déverrouillées.',
     'sheet_reading_closed' => 'Les notes de cette section sont à l\'état :state ; la lecture des copies est fermée.',
     'ai_could_not_read' => 'L\'IA n\'a pas pu lire la copie pour le moment. Aucune note n\'a été modifiée ; veuillez réessayer plus tard.',
+    'err_not_submitted' => 'Les notes sont à l\'état :state ; seules les notes soumises peuvent être examinées.',
+    'err_already_approved' => 'Ces notes sont déjà approuvées.',
+    'err_cannot_move' => 'Les notes sont à l\'état :state ; elles ne peuvent pas passer à :to depuis cet état.',
+    'read_by' => 'Lu par :provider / :model le :when.',
+    'review_approved_ready' => 'Approuvé par le relecteur, prêt pour la modération.',
+    'review_awaiting' => 'En attente de relecture.',
 ];

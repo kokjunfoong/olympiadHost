@@ -158,7 +158,7 @@ new #[Layout('layouts.guest')] class extends Component
                     @endphp
                     <ul class="mt-3 space-y-2 ps-0 mb-0 list-none">
                         @foreach ($generated['accounts'] as $account)
-                            <li class="rounded-md bg-white dark:bg-gray-800 p-3 shadow-sm">
+                            <li class="rounded-md bg-white dark:bg-gray-800 p-3 shadow-sm dark:text-gray-200">
                                 <p class="mb-0 font-semibold capitalize">{{ implode(', ', $account['roles']) }}</p>
                                 <dl class="mt-1 mb-0 space-y-2">
                                     @foreach ([__('auth.username') => $account['username'], __('auth.email') => $account['email'], __('auth.password') => $account['password']] as $label => $value)

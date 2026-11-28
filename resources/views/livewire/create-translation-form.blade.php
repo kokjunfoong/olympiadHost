@@ -15,7 +15,7 @@
         <div class="mb-4">
             <label for="language" class="block text-gray-300 text-sm font-bold mb-2">{{ __('common.language') }}</label> <x-help key="translation.new_language" />
             <input type="text" wire:model.defer="language" id="language"
-                class="form-input bg-white text-black rounded-md shadow-sm mt-1 w-full" required />
+                class="form-input bg-white text-black rounded-md shadow-sm mt-1 w-full dark:bg-gray-800" required />
         </div>
 
         <!-- Delegation field -->
@@ -33,7 +33,6 @@
 
 
         <!-- Submit button -->
-        <button type="submit"
-            class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg">{{ __('common.create_translation') }}</button>
+        <x-button variant="primary" type="submit">{{ __('common.create_translation') }}</x-button>
     </form>
 </div>

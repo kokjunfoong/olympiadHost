@@ -63,4 +63,10 @@ return [
     'marks_unlocked' => 'Markah dibuka kunci.',
     'sheet_reading_closed' => 'Markah bahagian ini berstatus :state; bacaan skrip jawapan ditutup.',
     'ai_could_not_read' => 'AI tidak dapat membaca skrip jawapan sekarang. Tiada markah diubah; sila cuba lagi nanti.',
+    'err_not_submitted' => 'Markah berstatus :state; hanya markah yang telah dihantar boleh disemak.',
+    'err_already_approved' => 'Markah ini sudah diluluskan.',
+    'err_cannot_move' => 'Markah berstatus :state; tidak boleh dialihkan ke :to dari situ.',
+    'read_by' => 'Dibaca oleh :provider / :model pada :when.',
+    'review_approved_ready' => 'Diluluskan oleh penyemak, sedia untuk moderasi.',
+    'review_awaiting' => 'Menunggu semakan.',
 ];

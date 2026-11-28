@@ -13,4 +13,8 @@ return [
     'not_published' => 'Non publiés.',
     'provisional_note' => 'Provisoire : les notes peuvent encore changer.',
     'own_delegation_only' => 'Uniquement votre délégation et les sections modérées.',
+    'header_preview' => 'Aperçu de l\'en-tête',
+    'header_image_alt' => 'Image de l\'en-tête',
+    'footer_image_alt' => 'Image du pied de page',
+    'footer_preview' => 'Aperçu du pied de page',
 ];

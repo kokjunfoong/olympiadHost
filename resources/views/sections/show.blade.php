@@ -1,31 +1,29 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl leading-tight">
-            {{ $section->title }}
-        </h2>
+        <x-page-header :title="$section->title" />
     </x-slot>
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 bg-white border-b border-gray-200 overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200">
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg dark:bg-gray-800 dark:text-gray-200">
+                <div class="p-6 bg-white border-b border-gray-200 overflow-x-auto dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200">
+                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <!-- Table header -->
-                        <thead class="bg-gray-50">
+                        <thead class="bg-gray-50 dark:bg-gray-700">
                             <tr>
                                 <th
-                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
                                     {{ __('sections.title') }}</th>
                                 <th
-                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
                                     {{ __('sections.descriptions') }}</th>
                                 <th
-                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
                                     {{ __('sections.actions') }}</th>
                             </tr>
                         </thead>
                         <!-- Table body -->
-                        <tbody class="bg-white divide-y divide-gray-200">
+                        <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-800 dark:divide-gray-700 dark:text-gray-200">
                             @forelse ($questions as $question)
                                 <tr>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $question->title }}</td>
@@ -39,9 +37,9 @@
                                             action="{{ route('questions.destroy', ['question' => $question->id]) }}">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit"
-                                            class="inline-block rounded-md bg-red-500 hover:bg-red-700 px-4 py-2 text-sm font-semibold text-white transition-colors"
-                                            data-hover-bg="#d32f2f">{{ __('sections.delete') }}</button> <x-help key="questions.delete_question" />
+                                            <x-button variant="danger" class="inline-block" type="submit"
+                                           
+                                            data-hover-bg="#d32f2f">{{ __('sections.delete') }}</x-button> <x-help key="questions.delete_question" />
                                         </form>
                                     @endif
 
@@ -75,11 +73,11 @@
                 <input id="section-title" type="text" name="title" value="{{ old('title', $section->title) }}" required maxlength="255" class="form-input w-full mb-2">
                 <label for="section-description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('sections.description') }}</label>
                 <textarea id="section-description" name="description" rows="3" required class="form-textarea w-full mb-2">{{ old('description', $section->description) }}</textarea>
-                <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg">{{ __('sections.save_section') }}</button>
+                <x-button variant="primary" type="submit">{{ __('sections.save_section') }}</x-button>
             </form>
             @endif
             @if ($section->owner_delegation_id)
-                <p class="mt-4 text-sm text-gray-500">{{ __('sections.written_by', ['name' => $section->ownerDelegation?->name]) }}</p>
+                <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">{{ __('sections.written_by', ['name' => $section->ownerDelegation?->name]) }}</p>
             @endif
         </div>
     </div>

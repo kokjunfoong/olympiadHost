@@ -51,4 +51,8 @@ return [
     'poll_updated' => 'Poll updated successfully.',
     'poll_created' => 'Poll(:title) created successfully.',
     'polls_tournament_wide' => 'Polls are tournament-wide: this needs manage-polls on every delegation.',
+    'no_polls' => 'No polls here yet.',
+    'your_delegations_vote' => 'Your delegation\'s vote',
+    'voting_closed' => 'Voting closed',
+    'change_vote' => 'Change vote',
 ];

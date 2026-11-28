@@ -63,4 +63,10 @@ return [
     'marks_unlocked' => '分数已解锁。',
     'sheet_reading_closed' => '此部分的分数状态为 :state;答卷读取已关闭。',
     'ai_could_not_read' => 'AI 暂时无法读取答卷。未更改任何分数,请稍后再试。',
+    'err_not_submitted' => '分数当前为“:state”,只有已提交的分数才能审核。',
+    'err_already_approved' => '这些分数已获批准。',
+    'err_cannot_move' => '分数当前为“:state”,无法从该状态转为“:to”。',
+    'read_by' => '由 :provider / :model 于 :when 读取。',
+    'review_approved_ready' => '审核人已批准,可进行协调。',
+    'review_awaiting' => '等待审核。',
 ];

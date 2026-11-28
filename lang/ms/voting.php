@@ -56,4 +56,8 @@ return [
     'poll_updated' => 'Undian berjaya dikemas kini.',
     'poll_created' => 'Undian(:title) berjaya dicipta.',
     'polls_tournament_wide' => 'Undian meliputi seluruh pertandingan: ini memerlukan manage-polls pada setiap delegasi.',
+    'no_polls' => 'Belum ada undian di sini.',
+    'your_delegations_vote' => 'Undian delegasi anda',
+    'voting_closed' => 'Pengundian ditutup',
+    'change_vote' => 'Tukar undian',
 ];

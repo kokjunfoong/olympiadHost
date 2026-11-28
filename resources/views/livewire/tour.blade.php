@@ -92,7 +92,7 @@
                 <h2 id="tour-title" class="mt-1 text-base font-semibold" x-text="steps[i].title"></h2>
                 <p id="tour-body" class="mt-1 text-gray-600 dark:text-gray-300" x-text="steps[i].body"></p>
                 <div class="mt-3 flex items-center justify-between gap-2">
-                    <button type="button" @click="finish()" class="rounded px-2 py-1 text-gray-500 underline hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">{{ __('nav.skip_tour') }}</button>
+                    <button type="button" @click="finish()" class="rounded px-2 py-1 text-gray-500 underline hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-gray-400">{{ __('nav.skip_tour') }}</button>
                     <div class="flex gap-2">
                         <button type="button" @click="go(i - 1)" :disabled="i === 0"
                             class="rounded border border-gray-300 px-3 py-1 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-40 dark:border-gray-600 dark:hover:bg-gray-700">{{ __('nav.back') }}</button>

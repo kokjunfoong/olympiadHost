@@ -24,7 +24,7 @@
                         &nbsp;
                     </div>
 
-                    <div class="w-3/5 mx-auto text-center font-bold text-gray-700 dark:text-gray-200" style="font-size: 80pt;">
+                    <div class="w-3/5 mx-auto text-center font-bold text-gray-700 dark:text-gray-200 text-[80pt]">
                         {{ __('common.olympiexam') }}
                     </div>
 

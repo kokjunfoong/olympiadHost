@@ -28,16 +28,15 @@
                 <input type="file" name="image" accept="image/*"
                     class="border rounded p-2 mb-4">
 
-                <button type="submit"
-                    class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">
+                <x-button variant="primary" type="submit">
                     {{ __('common.upload_image') }}
-                </button>
+                </x-button>
             </form>
 
             @if ($footer && $footer->image_path)
                 <div class="mt-4">
                     <label class="font-semibold">{{ __('common.current_image') }}</label><br>
-                    <img src="{{ asset('storage/' . $footer->image_path) }}" alt="footer Image" class="mt-2 w-32 h-auto rounded border">
+                    <img src="{{ asset('storage/' . $footer->image_path) }}" alt="{{ __('pdf.footer_image_alt') }}" class="mt-2 w-32 h-auto rounded border">
                 </div>
             @endif
 

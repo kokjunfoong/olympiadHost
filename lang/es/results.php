@@ -43,4 +43,9 @@ return [
     'published_ok' => 'Los resultados están publicados.',
     'hidden_again' => 'Los resultados vuelven a estar ocultos.',
     'shares_over_100' => 'Las tres proporciones juntas no pueden superar el 100 por ciento.',
+    'err_already_published' => 'Los resultados ya están publicados.',
+    'err_not_published' => 'Los resultados no están publicados.',
+    'err_pending_pairs' => 'Hay :count pares de delegación y sección sin moderar. Modérelos o confirme la excepción con un motivo.',
+    'status_published' => 'Publicados',
+    'status_not_published' => 'No publicados',
 ];

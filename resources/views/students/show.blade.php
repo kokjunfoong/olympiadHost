@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl leading-tight">{{ $student->name ?? $student->serialNo }}</h2>
+        <x-page-header :title="$student->name ?? $student->serialNo" />
     </x-slot>
 
     <div class="py-12">
@@ -13,11 +13,11 @@
                 <dt class="font-semibold">{{ __('students.country') }}</dt><dd>{{ $student->country ?? '-' }}</dd>
                 <dt class="font-semibold">{{ __('students.delegation') }}</dt><dd>{{ $student->delegation->name }}</dd>
             </dl>
-            <p class="text-xs text-gray-500 mt-4">{{ __('students.demo_site_use_made_up') }}</p>
+            <p class="text-xs text-gray-500 mt-4 dark:text-gray-400">{{ __('students.demo_site_use_made_up') }}</p>
             <div class="mt-4">
-                <a href="{{ route('students.index') }}" class="text-blue-600 underline">{{ __('students.back_to_the_list') }}</a>
+                <a href="{{ route('students.index') }}" class="text-blue-600 underline dark:text-blue-400">{{ __('students.back_to_the_list') }}</a>
                 @if($canEdit)
-                    <a href="{{ route('students.edit', $student) }}" class="ml-4 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">{{ __('students.edit') }}</a>
+                    <x-button variant="primary" class="ml-4" href="{{ route('students.edit', $student) }}">{{ __('students.edit') }}</x-button>
                 @endif
             </div>
         </div>

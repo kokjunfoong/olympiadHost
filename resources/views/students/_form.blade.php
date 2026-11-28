@@ -16,4 +16,4 @@
         @error($field)<p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>@enderror
     </div>
 @endforeach
-<p class="text-xs text-gray-500 mb-4">{{ __('students.demo_site_use_made_up') }}</p>
+<p class="text-xs text-gray-500 mb-4 dark:text-gray-400">{{ __('students.demo_site_use_made_up') }}</p>

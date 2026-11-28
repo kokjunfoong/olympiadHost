@@ -7,7 +7,7 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <form method="GET" action="{{ route($mine ? 'audit.mine' : 'audit.index') }}" class="bg-white shadow-sm sm:rounded-lg p-4 flex flex-wrap items-end gap-4 text-sm">
+            <form method="GET" action="{{ route($mine ? 'audit.mine' : 'audit.index') }}" class="bg-white shadow-sm sm:rounded-lg p-4 flex flex-wrap items-end gap-4 text-sm dark:bg-gray-800 dark:text-gray-200">
                 @unless ($mine)
                     <label>{{ __('audit.actor_id') }} <x-help key="audit.filter_actor" /><input type="number" min="1" name="actor" value="{{ $filters['actor'] ?? '' }}" class="form-input w-24 block"></label>
                 @endunless
@@ -28,9 +28,9 @@
                 <button type="submit" class="btn btn-primary">{{ __('audit.filter') }}</button>
             </form>
 
-            <div class="bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200 text-sm">
-                    <thead><tr class="text-left text-xs uppercase text-gray-500">
+            <div class="bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto dark:bg-gray-800 dark:text-gray-200">
+                <table class="min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
+                    <thead><tr class="text-left text-xs uppercase text-gray-500 dark:text-gray-400">
                         <th class="px-3 py-2">{{ __('audit.when') }}</th><th class="px-3 py-2">{{ __('audit.who') }}</th><th class="px-3 py-2">{{ __('audit.action') }}</th>
                         <th class="px-3 py-2">{{ __('audit.subject') }}</th><th class="px-3 py-2">{{ __('audit.delegation') }}</th>
                         <th class="px-3 py-2">{{ __('audit.change') }}</th><th class="px-3 py-2">{{ __('audit.reason') }}</th>
@@ -40,7 +40,7 @@
                         @forelse ($events as $e)
                             <tr class="align-top">
                                 <td class="px-3 py-2 whitespace-nowrap">{{ $e->created_at }}</td>
-                                <td class="px-3 py-2">{{ $e->actor_name ?? 'system' }}@if ($e->actor_id && ! $mine) <span class="text-xs text-gray-500">#{{ $e->actor_id }}</span>@endif</td>
+                                <td class="px-3 py-2">{{ $e->actor_name ?? 'system' }}@if ($e->actor_id && ! $mine) <span class="text-xs text-gray-500 dark:text-gray-400">#{{ $e->actor_id }}</span>@endif</td>
                                 <td class="px-3 py-2">{{ $e->action }}</td>
                                 <td class="px-3 py-2">{{ $e->subject_type }}{{ $e->subject_id !== null ? ' '.$e->subject_id : '' }}</td>
                                 <td class="px-3 py-2">{{ $e->delegation?->code ?? '-' }}</td>
@@ -49,7 +49,7 @@
                                 @unless ($mine)<td class="px-3 py-2">{{ $e->ip }}</td>@endunless
                             </tr>
                         @empty
-                            <tr><td class="px-3 py-4 text-gray-500" colspan="8">{{ __('audit.no_events_match') }}</td></tr>
+                            <tr><td class="px-3 py-4 text-gray-500 dark:text-gray-400" colspan="8">{{ __('audit.no_events_match') }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>

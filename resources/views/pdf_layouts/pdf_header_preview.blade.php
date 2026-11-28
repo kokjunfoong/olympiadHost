@@ -30,7 +30,7 @@
         <tr>
             <td class="header-image" style="width: 160px;">
                 @if ($header->image_path)
-                    <img src="{{ public_path('storage/' . $header->image_path) }}" alt="Header Image">
+                    <img src="{{ public_path('storage/' . $header->image_path) }}" alt="{{ __('pdf.header_image_alt') }}">
                 @endif
             </td>
             <td class="header-content">

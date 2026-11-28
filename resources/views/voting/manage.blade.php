@@ -2,7 +2,7 @@
 
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">{{ __('voting.manage_poll') }}</h2>
+        <x-page-header :title="__('voting.manage_poll')" />
     </x-slot>
 
     <div class="py-12">

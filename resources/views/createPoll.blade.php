@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">{{ __('common.create_new_poll') }}</h2>
+        <x-page-header :title="__('common.create_new_poll')" />
     </x-slot>
 
     <div class="py-12">

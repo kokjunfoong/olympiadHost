@@ -1,9 +1,7 @@
 <x-app-layout>
 
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            Sections for {{ $translation }} translation
-        </h2>
+        <x-page-header :title="__('common.heading_sections_for_translation', ['translation' => $translation])" />
     </x-slot>
 
     <div class="py-12">

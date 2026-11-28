@@ -43,4 +43,9 @@ return [
     'published_ok' => 'Les résultats sont publiés.',
     'hidden_again' => 'Les résultats sont de nouveau masqués.',
     'shares_over_100' => 'Les trois parts réunies ne peuvent pas dépasser 100 pour cent.',
+    'err_already_published' => 'Les résultats sont déjà publiés.',
+    'err_not_published' => 'Les résultats ne sont pas publiés.',
+    'err_pending_pairs' => 'Il reste :count paires délégation et section non modérées. Modérez-les ou confirmez la dérogation avec un motif.',
+    'status_published' => 'Publiés',
+    'status_not_published' => 'Non publiés',
 ];

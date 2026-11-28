@@ -1,6 +1,6 @@
 <!-- resources/views/livewire/poll-form.blade.php -->
 
-<div class="p-6 bg-white border-b border-gray-200">
+<div class="p-6 bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200">
     <form wire:submit.prevent="submitForm">
         <!-- Error messages -->
         @if ($errors->any())
@@ -16,28 +16,28 @@
 
         <!-- Title field -->
         <div class="mb-4">
-            <label for="title" class="block text-gray-700 text-sm font-bold mb-2">{{ __('voting.title') }}</label>
+            <label for="title" class="block text-gray-700 text-sm font-bold mb-2 dark:text-gray-300">{{ __('voting.title') }}</label>
             <input type="text" wire:model="title" id="title" class="form-input rounded-md shadow-sm mt-1 w-full"
                 required autofocus />
         </div>
 
         <!-- Description field -->
         <div class="mb-4">
-            <label for="description" class="block text-gray-700 text-sm font-bold mb-2">{{ __('voting.description') }}</label>
+            <label for="description" class="block text-gray-700 text-sm font-bold mb-2 dark:text-gray-300">{{ __('voting.description') }}</label>
             <textarea wire:model="description" id="description" class="form-textarea rounded-md shadow-sm mt-1 w-full"
                 rows="3" required></textarea>
         </div>
 
         <!-- End Time field -->
         <div class="mb-4">
-            <label for="end_time" class="block text-gray-700 text-sm font-bold mb-2">{{ __('voting.end_time_minutes') }}</label> <x-help key="voting.end_time" />
+            <label for="end_time" class="block text-gray-700 text-sm font-bold mb-2 dark:text-gray-300">{{ __('voting.end_time_minutes') }}</label> <x-help key="voting.end_time" />
             <input type="number" wire:model="end_time" id="end_time"
                 class="form-input rounded-md shadow-sm mt-1 w-full" required />
         </div>
 
         <!-- State field -->
         <div class="mb-4">
-            <label for="state" class="block text-gray-700 text-sm font-bold mb-2">{{ __('voting.state') }}</label> <x-help key="voting.state" />
+            <label for="state" class="block text-gray-700 text-sm font-bold mb-2 dark:text-gray-300">{{ __('voting.state') }}</label> <x-help key="voting.state" />
             <select wire:model="state" id="state" class="form-select rounded-md shadow-sm mt-1 w-full" required>
                 <option>{{ __('voting.select_state') }}</option>
                 <option value="live">{{ __('voting.live') }}</option>

@@ -1,8 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-2xl font-semibold text-gray-800 dark:text-gray-200 leading-tight mb-4">
-            Translation Comparison for Question {{ $questionTranslation->question->title }}
-        </h2>
+        <x-page-header :title="__('common.heading_comparison_for_question', ['question' => $questionTranslation->question->title])" />
 
         <div class="mt-6 flex space-x-4">
             <form action="{{ route('translations.update', ['questionTranslationId' => $questionTranslation->id]) }}"
@@ -10,9 +8,9 @@
                 @csrf
                 @method('PUT')
                 <input type="hidden" name="content" value="{{$newTranslation}}">
-                <button type="submit" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded">
+                <x-button variant="success" type="submit">
                     {{ __('translation.accept_changes') }}
-                </button> <x-help key="translation.accept_changes" />
+                </x-button> <x-help key="translation.accept_changes" />
             </form>
             <a href="{{ route('question-translation.editor', ['questionTranslation' => $questionTranslation->id]) }}"
                 class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded">
@@ -37,7 +35,7 @@
             <!-- Comparisons and Suggestions -->
             <div class="bg-gray-800 p-4 rounded-lg shadow-md mt-6">
                 <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-2">{{ __('translation.comparisons_suggestions') }} <x-help key="translation.critique" /></h3>
-                <div class="bg-black text-white p-2 rounded" style="white-space: pre-wrap;">
+                <div class="bg-black text-white p-2 rounded whitespace-pre-wrap">
                     {!! nl2br(e($comparisons)) !!}
                 </div>
             </div>

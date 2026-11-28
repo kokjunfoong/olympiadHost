@@ -43,4 +43,9 @@ return [
     'published_ok' => 'Keputusan telah diterbitkan.',
     'hidden_again' => 'Keputusan disembunyikan semula.',
     'shares_over_100' => 'Ketiga-tiga bahagian bersama tidak boleh melebihi 100 peratus.',
+    'err_already_published' => 'Keputusan sudah diterbitkan.',
+    'err_not_published' => 'Keputusan belum diterbitkan.',
+    'err_pending_pairs' => 'Sebanyak :count pasangan delegasi dan bahagian belum dimoderasi. Moderasikannya, atau sahkan pengatasan dengan satu sebab.',
+    'status_published' => 'Diterbitkan',
+    'status_not_published' => 'Belum diterbitkan',
 ];

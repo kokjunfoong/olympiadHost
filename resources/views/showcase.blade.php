@@ -20,9 +20,7 @@
 @endphp
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('showcase.showcase') }} <x-help key="showcase.page" />
-        </h2>
+        <x-page-header>{{ __('showcase.showcase') }} <x-help key="showcase.page" /></x-page-header>
     </x-slot>
 
     <div class="py-8">

@@ -2,9 +2,7 @@
 
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl text-gray-800 leading-tight">
-            Create New Question for {{ $section->title }}
-        </h2>
+        <x-page-header :title="__('common.heading_create_question_for', ['section' => $section->title])" />
     </x-slot>
 
     <div class="py-12">
@@ -31,9 +29,9 @@
                 </div>
 
                 <div class="flex items-center justify-end">
-                    <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+                    <x-button variant="primary" type="submit">
                         {{ __('questions.create_question') }}
-                    </button>
+                    </x-button>
                 </div>
             </form>        
         </div>

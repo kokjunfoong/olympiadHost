@@ -5,24 +5,24 @@
     </h2>
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
         <!-- Display Sections Table -->
-        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-            <div class="p-6 bg-white border-b border-gray-200 overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200">
+        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg dark:bg-gray-800 dark:text-gray-200">
+            <div class="p-6 bg-white border-b border-gray-200 overflow-x-auto dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200">
+                <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                     <!-- Table header -->
-                    <thead class="bg-gray-50">
+                    <thead class="bg-gray-50 dark:bg-gray-700">
                         <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
                                 {{ __('translation.title') }}</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
                                     {{ __('translation.description') }}</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
                                         {{ __('translation.actions') }}</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
                                     {{ __('translation.state') }} <x-help key="translation.final_state" /></th>
                         </tr>
                     </thead>
                     <!-- Table body -->
-                    <tbody class="bg-white divide-y divide-gray-200">
+                    <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-800 dark:divide-gray-700 dark:text-gray-200">
                         @forelse ($sections as $section)
                             <tr>
                                 <td class="px-6 py-4 whitespace-nowrap">{{ $section->title }}</td>
@@ -47,13 +47,13 @@
                     @can('translate', $translation->delegation)
                         <form method="POST" action="{{ route('translations.finalise', $translation->id) }}" data-confirm="Mark every section final?">
                             @csrf
-                            <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">{{ __('translation.mark_all_sections_final') }}</button> <x-help key="translation.finalise" />
+                            <x-button variant="success" type="submit">{{ __('translation.mark_all_sections_final') }}</x-button> <x-help key="translation.finalise" />
                         </form>
                     @endcan
                     @if ($canReopen)
                         <form method="POST" action="{{ route('translations.reopen', $translation->id) }}">
                             @csrf
-                            <button type="submit" class="bg-red-500 hover:bg-red-700 text-black font-bold py-2 px-4 rounded">{{ __('translation.reopen_all_sections') }}</button> <x-help key="translation.reopen" />
+                            <x-button variant="danger" type="submit">{{ __('translation.reopen_all_sections') }}</x-button> <x-help key="translation.reopen" />
                         </form>
                     @endif
                 </div>

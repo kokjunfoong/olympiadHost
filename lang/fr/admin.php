@@ -43,4 +43,7 @@ return [
     'grant_removed' => 'Droit retiré.',
     'username_hint' => '3 à 50 caractères : a-z, 0-9, point, tiret bas, tiret ; pas de @. Sert à se connecter à la place de l\'e-mail.',
     'username_placeholder' => 'Vide : la partie de l\'e-mail avant @',
+    'confirm_delete_user' => 'Voulez-vous vraiment supprimer cet utilisateur ?',
+    'confirm_delete_delegation' => 'Voulez-vous vraiment supprimer cette délégation ?',
+    'confirm_delete_student' => 'Voulez-vous vraiment supprimer cet étudiant ?',
 ];

@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">{{ __('localization.title') }}</h2>
+        <x-page-header :title="__('localization.title')" />
     </x-slot>
 
     <div class="py-8">
@@ -29,7 +29,7 @@
                 <button type="submit" class="btn btn-primary">{{ __('localization.filter') }}</button>
             </form>
 
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-4 overflow-x-auto">
+            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-4 overflow-x-auto dark:text-gray-200">
                 <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-sm text-gray-800 dark:text-gray-100">
                     <thead><tr class="text-left text-xs uppercase text-gray-500 dark:text-gray-400">
                         <th class="px-3 py-2">{{ __('localization.key') }}</th>
@@ -54,7 +54,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="3" class="px-3 py-4 text-gray-500">{{ __('localization.no_matches') }}</td></tr>
+                            <tr><td colspan="3" class="px-3 py-4 text-gray-500 dark:text-gray-400">{{ __('localization.no_matches') }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>

@@ -16,11 +16,11 @@ use Illuminate\Support\Facades\RateLimiter;
  */
 final class FeatureLimits
 {
-    /** Feature => the name shown in refusals. */
+    /** Feature => lang key of the name shown in refusals. */
     public const LABELS = [
-        'translation' => 'AI translation',
-        'critique' => 'AI critique',
-        'comment_grouping' => 'AI comment grouping',
+        'translation' => 'ai.label_translation',
+        'critique' => 'ai.label_critique',
+        'comment_grouping' => 'ai.label_comment_grouping',
     ];
 
     /**
@@ -48,7 +48,7 @@ final class FeatureLimits
         // Counted before the budget checks so a flood of refused requests is throttled too.
         $key = "ai-limit:$feature:".$user->getKey();
         if (RateLimiter::tooManyAttempts($key, max(1, (int) ($limits['per_minute'] ?? 5)))) {
-            return "You are using $label too quickly. Please wait a minute and try again.";
+            return __('ai.limit_too_quick', ['label' => $label]);
         }
         RateLimiter::hit($key, 60);
 
@@ -60,10 +60,10 @@ final class FeatureLimits
     {
         $label = self::label($feature);
         if ($perUser > 0 && self::spentToday($feature, $user) >= $perUser) {
-            return "You have reached your daily $label spending limit. It resets tomorrow.";
+            return __('ai.limit_user_daily', ['label' => $label]);
         }
         if ($cap > 0 && self::spentToday($feature) >= $cap) {
-            return ucfirst($label).' has reached its daily limit for everyone. Please try again tomorrow.';
+            return __('ai.limit_global_daily', ['label' => $label]);
         }
 
         return null;
@@ -86,7 +86,7 @@ final class FeatureLimits
         $label = self::label($feature);
         $mine = Cache::lock("ai-run:$feature:user:".$user->getKey(), self::lockSeconds());
         if (! $mine->get()) {
-            return "Your previous $label request is still running. Please wait for it to finish and try again.";
+            return __('ai.limit_still_running', ['label' => $label]);
         }
 
         try {
@@ -95,7 +95,7 @@ final class FeatureLimits
             }
             $slot = $this->slot($feature);
             if (! $slot) {
-                return ucfirst($label).' is busy for everyone right now. Please try again in a moment.';
+                return __('ai.limit_busy', ['label' => $label]);
             }
             try {
                 $call();
@@ -129,6 +129,6 @@ final class FeatureLimits
 
     public static function label(string $feature): string
     {
-        return self::LABELS[$feature] ?? 'AI '.str_replace('_', ' ', $feature);
+        return isset(self::LABELS[$feature]) ? __(self::LABELS[$feature]) : __('ai.label_generic', ['name' => str_replace('_', ' ', $feature)]);
     }
 }

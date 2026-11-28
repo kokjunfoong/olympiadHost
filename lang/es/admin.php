@@ -43,4 +43,7 @@ return [
     'grant_removed' => 'Permiso retirado.',
     'username_hint' => '3-50 caracteres: a-z, 0-9, punto, guion bajo, guion; sin @. Se usa para iniciar sesión en lugar del correo.',
     'username_placeholder' => 'En blanco: la parte del correo antes de @',
+    'confirm_delete_user' => '¿Seguro que quiere eliminar a este usuario?',
+    'confirm_delete_delegation' => '¿Seguro que quiere eliminar esta delegación?',
+    'confirm_delete_student' => '¿Seguro que quiere eliminar a este estudiante?',
 ];

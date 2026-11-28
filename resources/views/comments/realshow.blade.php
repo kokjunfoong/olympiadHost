@@ -1,8 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl leading-tight">
-            {{ __('comments.comments') }}
-        </h2>
+        <x-page-header :title="__('comments.comments')" />
     </x-slot>
 
     <script src="https://cdn.ckeditor.com/ckeditor5/41.2.0/classic/ckeditor.js"></script>
@@ -24,7 +22,7 @@
 
             <!-- Display the current content -->
             <div class="mb-4">
-                <label for="content" class="block text-gray-700 text-sm font-bold mb-2">{{ __('comments.content') }}</label>
+                <label for="content" class="block text-gray-700 text-sm font-bold mb-2 dark:text-gray-300">{{ __('comments.content') }}</label>
                 <textarea name="content" id="editor" contenteditable="false">{{ $question->content }}</textarea>
             </div>
             <script nonce="{{ Vite::cspNonce() }}">

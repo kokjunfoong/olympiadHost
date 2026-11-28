@@ -63,4 +63,10 @@ return [
     'marks_unlocked' => 'Notas desbloqueadas.',
     'sheet_reading_closed' => 'Las notas de esta sección están en estado :state; la lectura de hojas está cerrada.',
     'ai_could_not_read' => 'La IA no pudo leer la hoja ahora. No se cambió ninguna nota; inténtalo de nuevo más tarde.',
+    'err_not_submitted' => 'Las notas están en estado :state; solo se pueden revisar las notas enviadas.',
+    'err_already_approved' => 'Estas notas ya están aprobadas.',
+    'err_cannot_move' => 'Las notas están en estado :state; no se pueden pasar a :to desde ahí.',
+    'read_by' => 'Leído por :provider / :model el :when.',
+    'review_approved_ready' => 'Aprobado por el revisor, listo para moderación.',
+    'review_awaiting' => 'Pendiente de revisión.',
 ];

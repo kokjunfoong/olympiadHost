@@ -38,4 +38,9 @@ return [
     'published_ok' => 'The results are published.',
     'hidden_again' => 'The results are hidden again.',
     'shares_over_100' => 'The three shares together cannot be more than 100 percent.',
+    'err_already_published' => 'The results are already published.',
+    'err_not_published' => 'The results are not published.',
+    'err_pending_pairs' => ':count delegation and section pairs are not moderated yet. Moderate them, or confirm the override with a reason.',
+    'status_published' => 'Published',
+    'status_not_published' => 'Not published',
 ];

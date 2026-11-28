@@ -1,24 +1,21 @@
 <x-app-layout>
     <x-slot name="header">
-        <h1 class="flex items-center justify-start mb-4 ml-4">
-            <a href="{{ route('ai.settings') }}" class="text-white hover:text-gray-300 mr-4" style="font-size: 24px;">&lt;</a>
-        </h1>
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">{{ __('ai.ai_usage') }}</h2>
+        <x-page-header :title="__('ai.ai_usage')" :back="route('ai.settings')" />
     </x-slot>
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
             <div class="text-sm">
                 @if ($chosenOnly)
-                    Showing only calls with a model picked by a user. <a class="text-blue-600" href="{{ route('ai.usage') }}">{{ __('ai.show_all') }}</a>
+                    {{ __('ai.showing_chosen_only') }} <a class="text-blue-600 dark:text-blue-400" href="{{ route('ai.usage') }}">{{ __('ai.show_all') }}</a>
                 @else
-                    <a class="text-blue-600" href="{{ route('ai.usage', ['chosen' => 1]) }}">{{ __('ai.only_calls_with_a_user') }}</a>
+                    <a class="text-blue-600 dark:text-blue-400" href="{{ route('ai.usage', ['chosen' => 1]) }}">{{ __('ai.only_calls_with_a_user') }}</a>
                 @endif
             </div>
-            <div class="bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto">
+            <div class="bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto dark:bg-gray-800 dark:text-gray-200">
                 <h3 class="font-semibold mb-2">{{ __('ai.totals') }}</h3>
-                <table class="min-w-full divide-y divide-gray-200 text-sm">
-                    <thead><tr class="text-left text-xs uppercase text-gray-500">
+                <table class="min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
+                    <thead><tr class="text-left text-xs uppercase text-gray-500 dark:text-gray-400">
                         <th class="px-3 py-2">{{ __('ai.feature') }}</th><th class="px-3 py-2">{{ __('ai.provider') }}</th><th class="px-3 py-2">{{ __('ai.model') }}</th>
                         <th class="px-3 py-2">{{ __('ai.calls') }}</th><th class="px-3 py-2">{{ __('ai.failed') }} <x-help key="ai.usage_failed" /></th>
                         <th class="px-3 py-2">{{ __('ai.input_tokens') }} <x-help key="ai.usage_tokens" /></th><th class="px-3 py-2">{{ __('ai.output_tokens') }}</th><th class="px-3 py-2">{{ __('ai.est_cost_usd') }} <x-help key="ai.usage_cost" /></th>
@@ -42,10 +39,10 @@
                 </table>
             </div>
 
-            <div class="bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto">
+            <div class="bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto dark:bg-gray-800 dark:text-gray-200">
                 <h3 class="font-semibold mb-2">{{ __('ai.recent_calls') }}</h3>
-                <table class="min-w-full divide-y divide-gray-200 text-sm">
-                    <thead><tr class="text-left text-xs uppercase text-gray-500">
+                <table class="min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
+                    <thead><tr class="text-left text-xs uppercase text-gray-500 dark:text-gray-400">
                         <th class="px-3 py-2">{{ __('ai.when') }}</th><th class="px-3 py-2">{{ __('ai.feature') }}</th><th class="px-3 py-2">{{ __('ai.provider_model') }}</th>
                         <th class="px-3 py-2">{{ __('ai.tokens_in_out') }}</th><th class="px-3 py-2">{{ __('ai.ms') }} <x-help key="ai.usage_ms" /></th><th class="px-3 py-2">{{ __('ai.result') }}</th><th class="px-3 py-2">{{ __('ai.user') }}</th>
                     </tr></thead>

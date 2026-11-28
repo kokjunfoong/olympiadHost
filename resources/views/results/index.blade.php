@@ -5,19 +5,19 @@
 @endphp
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl leading-tight">{{ __('results.results') }}</h2>
+        <x-page-header :title="__('results.results')" />
     </x-slot>
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <div class="bg-white shadow-sm sm:rounded-lg p-4 flex flex-wrap items-center gap-4">
-                <span class="font-semibold" data-results-status>{{ $board['published'] ? 'Published' : 'Not published' }}</span>
+            <div class="bg-white shadow-sm sm:rounded-lg p-4 flex flex-wrap items-center gap-4 dark:bg-gray-800 dark:text-gray-200">
+                <span class="font-semibold" data-results-status>{{ $board['published'] ? __('results.status_published') : __('results.status_not_published') }}</span>
                 <x-help key="results.visibility" />
                 @if ($board['provisional'])
                     <span class="text-sm text-amber-700">{{ __('results.provisional') }} <x-help key="results.provisional" /></span>
                 @endif
                 @if (! $board['full'])
-                    <span class="text-sm text-gray-600">{{ __('results.showing_your_own_delegation_and') }}</span>
+                    <span class="text-sm text-gray-600 dark:text-gray-300">{{ __('results.showing_your_own_delegation_and') }}</span>
                 @endif
                 <span class="ml-auto flex gap-2">
                     <a class="btn btn-primary" href="{{ route('results.csv', array_filter($query)) }}">{{ __('results.csv') }}</a> <x-help key="results.export_csv" />
@@ -25,7 +25,7 @@
                 </span>
             </div>
 
-            <form method="GET" action="{{ route('results.index') }}" class="bg-white shadow-sm sm:rounded-lg p-4 flex flex-wrap items-end gap-4">
+            <form method="GET" action="{{ route('results.index') }}" class="bg-white shadow-sm sm:rounded-lg p-4 flex flex-wrap items-end gap-4 dark:bg-gray-800 dark:text-gray-200">
                 <label>{{ __('results.delegation') }}
                     <select name="delegation" class="form-select">
                         <option value="">{{ __('results.all') }}</option>
@@ -45,7 +45,7 @@
                 <button type="submit" class="btn btn-primary">{{ __('results.filter') }}</button> <x-help key="results.filter" />
             </form>
 
-            <div class="bg-white shadow-sm sm:rounded-lg overflow-x-auto">
+            <div class="bg-white shadow-sm sm:rounded-lg overflow-x-auto dark:bg-gray-800 dark:text-gray-200">
                 <table class="table-auto w-full" data-results-table>
                     <thead>
                         <tr>
@@ -66,7 +66,7 @@
                         @forelse ($board['rows'] as $r)
                             <tr data-student="{{ $r['serial'] }}">
                                 <td class="border px-4 py-2" data-rank>{{ $r['rank'] }}</td>
-                                <td class="border px-4 py-2">{{ $r['name'] }} <span class="text-xs text-gray-500">{{ $r['serial'] }}</span></td>
+                                <td class="border px-4 py-2">{{ $r['name'] }} <span class="text-xs text-gray-500 dark:text-gray-400">{{ $r['serial'] }}</span></td>
                                 <td class="border px-4 py-2">{{ $r['delegation'] }}</td>
                                 @foreach ($scoredSections as $s)
                                     @php $cell = $r['sections'][$s['id']]; @endphp
@@ -74,7 +74,7 @@
                                         @if ($cell['shown'])
                                             {{ $fmt($cell['marks']) }}
                                         @else
-                                            <span class="text-xs text-gray-500">{{ __('results.provisional_2') }}</span>
+                                            <span class="text-xs text-gray-500 dark:text-gray-400">{{ __('results.provisional_2') }}</span>
                                         @endif
                                         @if ($cell['shown'] && $cell['state'] !== 'moderated')
                                             <span class="text-xs text-amber-700">({{ $cell['state'] }})</span>
@@ -88,17 +88,17 @@
                                 @endif
                             </tr>
                         @empty
-                            <tr><td colspan="{{ 5 + $scoredSections->count() }}" class="border px-4 py-2 text-center text-gray-500">{{ __('results.no_students_to_show') }}</td></tr>
+                            <tr><td colspan="{{ 5 + $scoredSections->count() }}" class="border px-4 py-2 text-center text-gray-500 dark:text-gray-400">{{ __('results.no_students_to_show') }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
 
             @if ($board['medals']['enabled'])
-                <p class="text-sm text-gray-600" data-medal-cutoffs>{{ __('results.medal_cutoffs', ['gold' => $board['medals']['cutoffs']['gold'], 'silver' => $board['medals']['cutoffs']['silver'], 'bronze' => $board['medals']['cutoffs']['bronze'], 'ranked' => $board['ranked']]) }}</p>
+                <p class="text-sm text-gray-600 dark:text-gray-300" data-medal-cutoffs>{{ __('results.medal_cutoffs', ['gold' => $board['medals']['cutoffs']['gold'], 'silver' => $board['medals']['cutoffs']['silver'], 'bronze' => $board['medals']['cutoffs']['bronze'], 'ranked' => $board['ranked']]) }}</p>
             @endif
 
-            <div class="bg-white shadow-sm sm:rounded-lg p-4 overflow-x-auto">
+            <div class="bg-white shadow-sm sm:rounded-lg p-4 overflow-x-auto dark:bg-gray-800 dark:text-gray-200">
                 <h3 class="font-semibold mb-2">{{ __('results.delegations') }} <x-help key="results.summary" /></h3>
                 <table class="table-auto w-full" data-results-summary>
                     <thead><tr><th class="border px-4 py-2">{{ __('results.delegation') }}</th><th class="border px-4 py-2">{{ __('results.students') }}</th><th class="border px-4 py-2">{{ __('results.with_marks') }}</th><th class="border px-4 py-2">{{ __('results.average') }}</th><th class="border px-4 py-2">{{ __('results.best') }}</th></tr></thead>
@@ -117,7 +117,7 @@
             </div>
 
             @if ($board['host'])
-                <div class="bg-white shadow-sm sm:rounded-lg p-4 space-y-4">
+                <div class="bg-white shadow-sm sm:rounded-lg p-4 space-y-4 dark:bg-gray-800 dark:text-gray-200">
                     @if (! $board['published'])
                         <form method="POST" action="{{ route('results.publish') }}" class="flex flex-wrap items-center gap-2">
                             @csrf
@@ -125,13 +125,13 @@
                                 <span class="text-sm text-amber-700">{{ __('results.pairs_not_moderated', ['count' => count($pending)]) }}</span>
                                 <input type="text" name="reason" maxlength="250" placeholder="{{ __('results.override_reason') }}" class="form-input">
                             @endif
-                            <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">{{ __('results.publish_results') }}</button> <x-help key="results.publish" />
+                            <x-button variant="success" type="submit">{{ __('results.publish_results') }}</x-button> <x-help key="results.publish" />
                         </form>
                     @else
                         <form method="POST" action="{{ route('results.unpublish') }}" class="flex flex-wrap items-center gap-2">
                             @csrf
                             <input type="text" name="reason" required minlength="3" maxlength="250" placeholder="{{ __('results.reason') }}" class="form-input">
-                            <button type="submit" class="bg-red-500 hover:bg-red-700 text-black font-bold py-2 px-4 rounded">{{ __('results.unpublish') }}</button> <x-help key="results.unpublish" />
+                            <x-button variant="danger" type="submit">{{ __('results.unpublish') }}</x-button> <x-help key="results.unpublish" />
                         </form>
                     @endif
 
@@ -148,7 +148,7 @@
                     @if ($events->isNotEmpty())
                         <div>
                             <h3 class="font-semibold">{{ __('results.history') }} <x-help key="results.history" /></h3>
-                            <ul class="text-sm text-gray-700">
+                            <ul class="text-sm text-gray-700 dark:text-gray-300">
                                 @foreach ($events as $e)
                                     <li>{{ __($e->action === 'results.publish' ? 'results.history_published' : 'results.history_unpublished', ['time' => $e->created_at, 'actor' => $e->actor_name ?? __('common.a_removed_user')]) }}@if ($e->reason) ({{ $e->reason }})@endif</li>
                                 @endforeach

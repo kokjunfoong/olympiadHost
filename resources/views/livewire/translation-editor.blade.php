@@ -1,23 +1,21 @@
 <div class="min-h-screen bg-gray-900 p-6">
     <!-- Header -->
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ $language }} Translation for Question {{ $question->title }} of {{ $sectionName }}@if ($isFinal) (final, read-only)@endif
-        </h2>
+        <x-page-header :title="__('common.heading_translation_for_question', ['language' => $language, 'question' => $question->title, 'section' => $sectionName]).($isFinal ? ' '.__('common.heading_final_read_only') : '')" />
     </x-slot>
 
     <div class="flex flex-col lg:flex-row lg:space-x-6">
         <!-- Sidebar -->
         <aside class="lg:w-1/4 lg:self-start bg-gray-800 p-6 rounded-lg shadow-lg mb-6 lg:mb-0">
             <!-- Editor Button -->
-            <button class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg mb-2">
+            <x-button variant="primary" class="w-full mb-2">
                 {{ __('translation.editor') }}
-            </button>
+            </x-button>
 
             <!-- History Button -->
-            <button class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg">
+            <x-button variant="primary" class="w-full">
                 {{ __('translation.history') }}
-            </button>
+            </x-button>
         </aside>
 
         <!-- Main Content -->
@@ -47,9 +45,9 @@
                     <input type="hidden" name="content" id="hiddenNewTranslation">
 
                     <!-- Save Translation Button -->
-                    <button type="submit" @disabled($isFinal) class="bg-green-500 hover:bg-green-600 text-black font-bold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">
+                    <x-button variant="success" type="submit" :disabled="$isFinal">
                         {{ __('translation.save_translation') }}
-                    </button> <x-help key="translation.save" /><br>
+                    </x-button> <x-help key="translation.save" /><br>
                 </form>
 
                 @if (! $isFinal && app(\App\Ai\Contracts\AiClient::class)->available('translation'))
@@ -58,9 +56,9 @@
                     @csrf
                     <x-ai-model-picker feature="translation" name="translation_choice" label-class="text-gray-100" />
                     <x-ai-model-picker feature="critique" name="critique_choice" label-class="text-gray-100" />
-                    <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-black font-bold py-2 px-4 rounded-full focus:outline-none">
+                    <x-button variant="primary" type="submit">
                         {{ __('translation.generate_ai_translation') }}
-                    </button>
+                    </x-button>
                     <x-help key="translation.ai_generate" />
                 </form>
                 @endif
@@ -71,7 +69,7 @@
                 @endif
                 <form method="POST" action="{{ route('translationPDF', ['questionTranslationId' => $questionTranslation->id]) }}" class="inline">
                     @csrf
-                    <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-full focus:outline-none">{{ __('translation.generate_pdf') }}</button>
+                    <x-button variant="primary" type="submit">{{ __('translation.generate_pdf') }}</x-button>
                 </form> <x-help key="translation.generate_pdf" /><br>
             </section>
 

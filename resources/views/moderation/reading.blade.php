@@ -1,15 +1,13 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            Review AI reading for {{ $student->serialNo }} - Section: {{ $section->title }} <x-help key="moderation.reading_review" />
-        </h2>
+        <x-page-header>{{ __('common.heading_review_reading', ['serial' => $student->serialNo, 'section' => $section->title]) }} <x-help key="moderation.reading_review" /></x-page-header>
     </x-slot>
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-6">
-                <p class="text-sm text-gray-600 mb-4">
-                    Read by {{ $reading->provider }} / {{ $reading->model }} on {{ $reading->created_at }}.
+            <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-6 dark:bg-gray-800 dark:text-gray-200">
+                <p class="text-sm text-gray-600 mb-4 dark:text-gray-300">
+                    {{ __('moderation.read_by', ['provider' => $reading->provider, 'model' => $reading->model, 'when' => $reading->created_at]) }}
                     {{ __('moderation.suggestions_only') }}
                 </p>
 
@@ -18,7 +16,8 @@
                     <input type="hidden" name="students[]" value="{{ $student->id }}">
                     <input type="hidden" name="reading_id" value="{{ $reading->id }}">
 
-                    <table class="table-auto w-full">
+                    <div class="overflow-x-auto">
+<table class="table-auto w-full">
                         <thead>
                             <tr>
                                 <th class="border px-4 py-2">{{ __('moderation.question') }}</th>
@@ -34,14 +33,14 @@
                                 <tr>
                                     <td class="border px-4 py-2 align-top">
                                         {{ $question->title }}
-                                        @if ($question->max_marks !== null)<div class="text-xs text-gray-500">{{ __('moderation.max_plain', ['max' => $question->max_marks + 0]) }}</div>@endif
+                                        @if ($question->max_marks !== null)<div class="text-xs text-gray-500 dark:text-gray-400">{{ __('moderation.max_plain', ['max' => $question->max_marks + 0]) }}</div>@endif
                                     </td>
                                     <td class="border px-4 py-2 align-top">
                                         @if ($s)
                                             <pre class="whitespace-pre-wrap font-mono text-sm">{{ $s['transcription'] }}</pre>
-                                            @if ($s['reasoning'] !== '')<p class="text-xs text-gray-500 mt-1">{{ $s['reasoning'] }}</p>@endif
+                                            @if ($s['reasoning'] !== '')<p class="text-xs text-gray-500 mt-1 dark:text-gray-400">{{ $s['reasoning'] }}</p>@endif
                                         @else
-                                            <span class="text-xs text-gray-500">{{ __('moderation.not_read_by_the_ai') }}</span>
+                                            <span class="text-xs text-gray-500 dark:text-gray-400">{{ __('moderation.not_read_by_the_ai') }}</span>
                                         @endif
                                     </td>
                                     <td class="border px-4 py-2 align-top">{{ $s && $s['confidence'] !== null ? round($s['confidence'] * 100).'%' : '-' }}</td>
@@ -56,9 +55,10 @@
                             @endforeach
                         </tbody>
                     </table>
+</div>
 
                     <div class="mt-4 flex items-center gap-4">
-                        <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-black font-bold py-2 px-4 rounded">{{ __('moderation.save_marks') }}</button>
+                        <x-button variant="primary" type="submit">{{ __('moderation.save_marks') }}</x-button>
                         <x-help key="moderation.reading_save" />
                         <a href="{{ route('moderation.show', [$delegation->id, $section->id]) }}" class="text-sm underline">{{ __('moderation.back_without_saving') }}</a>
                     </div>

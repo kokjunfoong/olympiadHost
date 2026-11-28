@@ -9,12 +9,12 @@
 
     <div x-show="open" x-cloak style="display: none;" class="fixed inset-0 z-40 bg-black/30" @click="open = false"></div>
     <aside x-show="open" x-cloak style="display: none;" role="dialog" aria-modal="true" aria-labelledby="help-chat-title"
-        class="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col bg-white shadow-xl dark:bg-gray-800">
+        class="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col bg-white shadow-xl dark:bg-gray-800 dark:text-gray-200">
         <div class="flex items-center justify-between border-b px-4 py-3 dark:border-gray-700">
             <h2 id="help-chat-title" class="mb-0 text-lg font-semibold text-gray-800 dark:text-gray-200">
                 {{ __('ai.how_do_i_use_this') }} <x-help key="help_chat.panel" />
             </h2>
-            <button type="button" @click="open = false" aria-label="{{ __('ai.close') }}" class="text-gray-500 hover:text-gray-700">&times;</button>
+            <button type="button" @click="open = false" aria-label="{{ __('ai.close') }}" class="text-gray-500 hover:text-gray-700 dark:text-gray-400">&times;</button>
         </div>
 
         <div class="flex-1 space-y-3 overflow-y-auto px-4 py-3 text-sm" aria-live="polite">
@@ -25,7 +25,7 @@
                     <div class="mr-8 rounded-lg bg-gray-100 px-3 py-2 text-gray-800 dark:bg-gray-700 dark:text-gray-100">{!! \App\Ai\HelpChat\ReplyFormatter::toHtml($turn['text']) !!}</div>
                 @endif
             @empty
-                <p class="text-gray-500">{{ __('ai.ask_how_to_do_something') }}</p>
+                <p class="text-gray-500 dark:text-gray-400">{{ __('ai.ask_how_to_do_something') }}</p>
             @endforelse
             @if ($notice)
                 <p class="rounded bg-yellow-50 px-3 py-2 text-yellow-800">{{ $notice }}</p>
@@ -37,7 +37,7 @@
             @if ($models->count() > 1)
                 <label class="inline-flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
                     <span>{{ __('ai.model') }}</span>
-                    <select wire:model="model" class="rounded border-gray-300 text-xs">
+                    <select wire:model="model" class="rounded border-gray-300 text-xs dark:border-gray-600">
                         @foreach ($models as $row)
                             <option value="{{ $row->provider.'|'.$row->model }}">{{ ($adapters[$row->provider] ?? $row->provider).' / '.$row->model }}</option>
                         @endforeach
@@ -46,11 +46,11 @@
                 </label>
             @endif
             <textarea wire:model="message" rows="3" maxlength="{{ config('ai.help_chat.max_chars') }}" aria-label="{{ __('ai.your_question') }}"
-                class="w-full rounded border-gray-300 text-sm dark:bg-gray-900 dark:text-gray-100"
+                class="w-full rounded border-gray-300 text-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-600"
                 @keydown.enter="if (! $event.shiftKey) { $event.preventDefault(); $wire.ask(); }"></textarea>
             <div class="flex items-center justify-between">
                 <span>
-                    <button type="button" wire:click="clear" class="text-xs text-gray-500 hover:text-gray-700">{{ __('ai.clear') }}</button>
+                    <button type="button" wire:click="clear" class="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400">{{ __('ai.clear') }}</button>
                     <x-help key="help_chat.clear" />
                 </span>
                 <button type="submit" wire:loading.attr="disabled" class="rounded-lg bg-indigo-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">

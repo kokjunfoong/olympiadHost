@@ -1,48 +1,52 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('common.submissions') }}
-        </h2>
+        <x-page-header :title="__('common.submissions')" />
     </x-slot>
 
-    <!-- Table -->
-    <div class="overflow-x-auto px-4 py-4 sm:px-6 lg:px-8"><table class="table" style="background-color: white; color: black; width: 100%; border-collapse: collapse;">
-        <thead>
-            <tr>
-                <th style="background-color: #f8f9fa; color: black; padding: 8px; border: 1px solid #dee2e6;">{{ __('common.exam') }}</th>
-                <th style="background-color: #f8f9fa; color: black; padding: 8px; border: 1px solid #dee2e6;">{{ __('common.delegation') }}</th>
-                <th style="background-color: #f8f9fa; color: black; padding: 8px; border: 1px solid #dee2e6;">{{ __('common.serial_number') }}</th>
-                <th style="background-color: #f8f9fa; color: black; padding: 8px; border: 1px solid #dee2e6;">{{ __('common.uploaded') }}</th>
-                <th style="background-color: #f8f9fa; color: black; padding: 8px; border: 1px solid #dee2e6;">{{ __('common.by') }}</th>
-                <th style="background-color: #f8f9fa; color: black; padding: 8px; border: 1px solid #dee2e6;">{{ __('common.actions') }}</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach ($submissions as $submission)
-                <tr style="background-color: white; color: black; border: 1px solid #dee2e6;">
-                    <td style="padding: 8px;">{{ $submission->section->title }}</td>
-                    <td style="padding: 8px;">{{ $submission->student->delegation->name }}</td>
-                    <td style="padding: 8px;">{{ $submission->student->serialNo }}</td>
-                    <td style="padding: 8px;">{{ $submission->created_at->format('Y-m-d H:i') }}@unless ($submission->isCurrent()) <span class="text-xs text-gray-500">{{ __('common.replaced') }}</span>@endunless</td>
-                    <td style="padding: 8px;">{{ $submission->uploader?->name ?? '-' }}</td>
-                    <td style="padding: 8px;">
-                        <a href="{{ route('submissions.download', $submission->id) }}" class="btn btn-primary">{{ __('common.download_pdf') }}</a> <x-help key="submissions.download" />
-                        @can('manage-exam')
-                        <form action="{{ route('submissions.destroy', $submission->id) }}" method="POST" style="display:inline;">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-danger">{{ __('common.delete') }}</button> <x-help key="submissions.delete" />
-                        </form>
-                        @endcan
-                    </td>
-                </tr>
-            @endforeach
-        </tbody>
-    </table></div>
+    <div class="py-12">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-4">
+            <x-card>
+                @if ($submissions->isEmpty())
+                    <x-empty-state>{{ __('common.no_submissions_yet') }}</x-empty-state>
+                @else
+                    <x-table-wrap>
+                        <thead class="bg-gray-50 dark:bg-gray-700">
+                            <tr>
+                                @foreach (['exam', 'delegation', 'serial_number', 'uploaded', 'by', 'actions'] as $column)
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">{{ __('common.'.$column) }}</th>
+                                @endforeach
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                            @foreach ($submissions as $submission)
+                                <tr>
+                                    <td class="px-4 py-3">{{ $submission->section->title }}</td>
+                                    <td class="px-4 py-3">{{ $submission->student->delegation->name }}</td>
+                                    <td class="px-4 py-3">{{ $submission->student->serialNo }}</td>
+                                    <td class="px-4 py-3 whitespace-nowrap">{{ $submission->created_at->format('Y-m-d H:i') }}@unless ($submission->isCurrent()) <span class="text-xs text-gray-500 dark:text-gray-400">{{ __('common.replaced') }}</span>@endunless</td>
+                                    <td class="px-4 py-3">{{ $submission->uploader?->name ?? '-' }}</td>
+                                    <td class="px-4 py-3">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <x-button :href="route('submissions.download', $submission->id)">{{ __('common.download_pdf') }}</x-button> <x-help key="submissions.download" />
+                                            @can('manage-exam')
+                                                <form action="{{ route('submissions.destroy', $submission->id) }}" method="POST" class="inline">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <x-button type="submit" variant="danger">{{ __('common.delete') }}</x-button> <x-help key="submissions.delete" />
+                                                </form>
+                                            @endcan
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </x-table-wrap>
+                @endif
+            </x-card>
 
-
-    <!-- Upload PDF button -->
-    <div class="mt-4 text-gray-800 dark:text-gray-200">
-        <a href="{{ route('submissions.upload') }}" class="btn btn-success">{{ __('common.upload_exam_paper') }}</a> <x-help key="submissions.upload" />
+            <div>
+                <x-button :href="route('submissions.upload')" variant="success">{{ __('common.upload_exam_paper') }}</x-button> <x-help key="submissions.upload" />
+            </div>
+        </div>
     </div>
 </x-app-layout>

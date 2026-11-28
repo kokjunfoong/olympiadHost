@@ -1,8 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('common.dashboard') }}
-        </h2>
+        <x-page-header :title="__('common.dashboard')" />
     </x-slot>
 
     <!-- Add this script block in your Blade view -->
@@ -15,22 +13,22 @@
         </h2>
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <!-- Display Sections Table -->
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 bg-white border-b border-gray-200 overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200">
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg dark:bg-gray-800 dark:text-gray-200">
+                <div class="p-6 bg-white border-b border-gray-200 overflow-x-auto dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200">
+                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <!-- Table header -->
-                        <thead class="bg-gray-50">
+                        <thead class="bg-gray-50 dark:bg-gray-700">
                             <tr>
                                 <th
-                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
                                     {{ __('common.title') }}</th>
                                 <th
-                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
                                     {{ __('common.description') }}</th>
                             </tr>
                         </thead>
                         <!-- Table body -->
-                        <tbody class="bg-white divide-y divide-gray-200">
+                        <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-800 dark:divide-gray-700 dark:text-gray-200">
                             @forelse ($sections as $section)
                                 <tr>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $section->title }}</td>
@@ -48,11 +46,11 @@
                                                 method="POST">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit"
-                                                    class="inline-block rounded-md bg-red-500 hover:bg-red-700 px-4 py-2 text-sm font-semibold text-white transition-colors"
+                                                <x-button variant="danger" class="inline-block" type="submit"
+                                                   
                                                     data-hover-bg="#d32f2f">
                                                     {{ __('common.delete') }}
-                                                </button> <x-help key="dashboard.delete_section" />
+                                                </x-button> <x-help key="dashboard.delete_section" />
                                             </form>
                                         @endcan
                                     </td>
@@ -71,37 +69,34 @@
             <!-- Button to Create New Section -->
             @if (auth()->user()->can('manage-exam') || \App\Models\Section::authoringDelegationFor(auth()->user()) !== null)
                 <div class="mt-6">
-                    <a href="{{ route('create') }}"
-                        class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">{{ __('common.create_new_section') }}</a> <x-help key="dashboard.create_section" />
+                    <x-button variant="success" href="{{ route('create') }}">{{ __('common.create_new_section') }}</x-button> <x-help key="dashboard.create_section" />
                 </div>
             @endif
 
             <!-- Button to Edit Header -->
             @can('manage-exam')
                 <div class="mt-6">
-                    <a href="{{ route('additions.headerEditor') }}"
-                        class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">{{ __('common.edit_header') }}</a> <x-help key="dashboard.edit_header" />
+                    <x-button variant="success" href="{{ route('additions.headerEditor') }}">{{ __('common.edit_header') }}</x-button> <x-help key="dashboard.edit_header" />
                 </div>
             @endcan
 
             <!-- Button to Edit Footer -->
             @can('manage-exam')
             <div class="mt-6">
-                <a href="{{ route('additions.footerEditor') }}"
-                    class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">{{ __('common.edit_footer') }}</a> <x-help key="dashboard.edit_footer" />
+                <x-button variant="success" href="{{ route('additions.footerEditor') }}">{{ __('common.edit_footer') }}</x-button> <x-help key="dashboard.edit_footer" />
             </div>
             @endcan
             <br><br>
 
             @can('manage-exam')
-                <div class="mt-6 bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto">
+                <div class="mt-6 bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto dark:bg-gray-800 dark:text-gray-200">
                     <h3 class="font-semibold mb-2">{{ __('common.translations') }} <x-help key="dashboard.translation_status" /></h3>
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
+                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                        <thead class="bg-gray-50 dark:bg-gray-700">
                             <tr>
-                                <th class="px-6 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('common.delegation') }}</th>
-                                <th class="px-6 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('common.language') }}</th>
-                                <th class="px-6 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('common.final_sections') }}</th>
+                                <th class="px-6 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">{{ __('common.delegation') }}</th>
+                                <th class="px-6 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">{{ __('common.language') }}</th>
+                                <th class="px-6 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">{{ __('common.final_sections') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -122,38 +117,32 @@
             <!-- Button to View all students -->
             @can('manage-exam')
                 <div class="mt-6">
-                    <a href="{{ route('students.index') }}"
-                        class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">{{ __('common.view_all_students') }}</a> <x-help key="dashboard.all_students" />
+                    <x-button variant="success" href="{{ route('students.index') }}">{{ __('common.view_all_students') }}</x-button> <x-help key="dashboard.all_students" />
                 </div>
             @endcan
 
             <!-- Button to View all delegations -->
             @can('manage-exam')
                 <div class="mt-6">
-                    <a data-tour="dashboard-delegations" href="{{ route('delegations.index') }}"
-                        class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">{{ __('common.view_all_delegations') }}</a> <x-help key="dashboard.all_delegations" />
+                    <x-button variant="success" data-tour="dashboard-delegations" href="{{ route('delegations.index') }}">{{ __('common.view_all_delegations') }}</x-button> <x-help key="dashboard.all_delegations" />
                 </div>
             @endcan
 
             @can('manage-users')
                 <div class="mt-6">
-                    <a data-tour="dashboard-users" href="{{ route('users.index') }}"
-                        class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">{{ __('common.manage_users') }}</a> <x-help key="dashboard.manage_users" />
-                    <a data-tour="dashboard-ai" href="{{ route('ai.settings') }}"
-                        class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">{{ __('common.ai_settings') }}</a> <x-help key="dashboard.ai_settings" />
-                    <a href="{{ route('audit.index') }}"
-                        class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">{{ __('common.audit_trail') }}</a> <x-help key="audit.index" />
-                    <a href="{{ route('ui-translations.index') }}"
-                        class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">{{ __('localization.title') }}</a>
+                    <x-button variant="success" data-tour="dashboard-users" href="{{ route('users.index') }}">{{ __('common.manage_users') }}</x-button> <x-help key="dashboard.manage_users" />
+                    <x-button variant="success" data-tour="dashboard-ai" href="{{ route('ai.settings') }}">{{ __('common.ai_settings') }}</x-button> <x-help key="dashboard.ai_settings" />
+                    <x-button variant="success" href="{{ route('audit.index') }}">{{ __('common.audit_trail') }}</x-button> <x-help key="audit.index" />
+                    <x-button variant="success" href="{{ route('ui-translations.index') }}">{{ __('localization.title') }}</x-button>
                 </div>
             @endcan
             @if (auth()->user()->leaderDelegationIds())
                 <div class="mt-6">
-                    <a href="{{ route('audit.mine') }}" class="text-blue-600 hover:text-blue-900">{{ __('common.audit_trail_of_your_delegation') }}</a> <x-help key="audit.mine" />
+                    <a href="{{ route('audit.mine') }}" class="text-blue-600 hover:text-blue-900 dark:text-blue-400">{{ __('common.audit_trail_of_your_delegation') }}</a> <x-help key="audit.mine" />
                 </div>
             @endif
             <div class="mt-6">
-                <a href="{{ route('ai.models') }}" class="text-blue-600 hover:text-blue-900">{{ __('common.ai_models') }}</a>
+                <a href="{{ route('ai.models') }}" class="text-blue-600 hover:text-blue-900 dark:text-blue-400">{{ __('common.ai_models') }}</a>
             </div>
         </div>
     </div>

@@ -38,4 +38,7 @@ return [
     'grant_removed' => 'Grant removed.',
     'username_hint' => '3-50 characters: a-z, 0-9, dot, underscore, dash; no @. Used to log in instead of the email.',
     'username_placeholder' => 'Blank: the part of the email before @',
+    'confirm_delete_user' => 'Are you sure you want to delete this user?',
+    'confirm_delete_delegation' => 'Are you sure you want to delete this delegation?',
+    'confirm_delete_student' => 'Are you sure you want to delete this student?',
 ];

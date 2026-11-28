@@ -58,7 +58,7 @@ class AdditionController extends Controller
         }
 
         // Prepare the data for the PDF
-        $data = ['header' => $header, 'title' => 'Header Preview'];
+        $data = ['header' => $header, 'title' => __('pdf.header_preview')];
 
         // Generate the PDF
         $pdf = Pdf::loadView('pdf_layouts.pdf_header_preview', $data);
@@ -133,7 +133,7 @@ class AdditionController extends Controller
         }
 
         // Prepare the data for the PDF
-        $data = ['footer' => $footer, 'title' => 'footer Preview'];
+        $data = ['footer' => $footer, 'title' => __('pdf.footer_preview')];
 
         // Generate the PDF
         $pdf = Pdf::loadView('pdf_layouts.pdf_footer_preview', $data);

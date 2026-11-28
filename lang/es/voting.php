@@ -56,4 +56,8 @@ return [
     'poll_updated' => 'Votación actualizada correctamente.',
     'poll_created' => 'Votación(:title) creada correctamente.',
     'polls_tournament_wide' => 'Las votaciones abarcan todo el torneo: esto necesita manage-polls en todas las delegaciones.',
+    'no_polls' => 'Aún no hay votaciones aquí.',
+    'your_delegations_vote' => 'El voto de su delegación',
+    'voting_closed' => 'Votación cerrada',
+    'change_vote' => 'Cambiar voto',
 ];

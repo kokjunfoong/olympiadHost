@@ -1,25 +1,22 @@
 <x-app-layout>
     <x-slot name="header">
-        <h1 class="flex items-center justify-start mb-4 ml-4">
-            <a href="{{ route('ai.settings') }}" class="text-white hover:text-gray-300 mr-4" style="font-size: 24px;">&lt;</a>
-        </h1>
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">{{ __('ai.ai_adapters_and_approved_models') }}</h2>
+        <x-page-header :title="__('ai.ai_adapters_and_approved_models')" :back="route('ai.settings')" />
     </x-slot>
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            @if (session('success'))<div class="bg-green-100 p-3 rounded">{{ session('success') }}</div>@endif
+            @if (session('success'))<div class="bg-green-100 p-3 rounded dark:bg-green-900 dark:text-gray-100">{{ session('success') }}</div>@endif
             @if ($errors->any())
-                <div class="bg-red-100 p-3 rounded"><ul>@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
+                <div class="bg-red-100 p-3 rounded dark:bg-red-900 dark:text-gray-100"><ul>@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
             @endif
 
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
+            <div class="bg-white shadow-sm sm:rounded-lg p-6 dark:bg-gray-800 dark:text-gray-200">
                 <h3 class="font-semibold mb-2">{{ __('ai.adapters') }} <x-help key="ai.adapters" /></h3>
-                <p class="text-sm text-gray-600 mb-2">{{ __('ai.users_pick_only_from_the') }}</p>
+                <p class="text-sm text-gray-600 mb-2 dark:text-gray-300">{{ __('ai.users_pick_only_from_the') }}</p>
                 @foreach ($adapters as $adapter)
                     <div class="mb-2">
                         <strong>{{ $adapter['label'] }}</strong>
-                        <span class="text-xs {{ $adapter['key_set'] ? 'text-green-700' : 'text-red-700' }}">{{ $adapter['key_set'] ? 'key set' : 'key missing' }}</span>
+                        <span class="text-xs {{ $adapter['key_set'] ? 'text-green-700' : 'text-red-700' }}">{{ $adapter['key_set'] ? __('ai.key_set') : __('ai.key_missing') }}</span>
                         <ul class="text-sm ml-4 list-disc">
                             @foreach ($adapter['models'] as $m)
                                 <li>{{ $m['name'] }} ({{ $m['id'] }}) - {{ $m['input'] !== null ? '$'.$m['input'].' / $'.$m['output'] : 'no price' }}
@@ -39,25 +36,26 @@
                 <form method="POST" action="{{ route('ai.adapters.models.store') }}" class="mt-3 flex flex-wrap gap-3 items-end">
                     @csrf
                     <label class="text-sm">{{ __('ai.adapter') }}
-                        <select name="provider" class="block rounded border-gray-300">
+                        <select name="provider" class="block rounded border-gray-300 dark:border-gray-600">
                             @foreach ($adapters as $adapter)<option value="{{ $adapter['id'] }}">{{ $adapter['label'] }}</option>@endforeach
                         </select>
                     </label>
-                    <label class="text-sm">{{ __('ai.new_model_id') }} <input name="model" required maxlength="100" class="block rounded border-gray-300" value="{{ old('model') }}"></label>
-                    <label class="text-sm">{{ __('ai.input_price') }} <x-help key="ai.model_price" /> <input name="input_price" type="number" step="0.0001" min="0" class="block rounded border-gray-300 w-28"></label>
-                    <label class="text-sm">{{ __('ai.output_price') }} <x-help key="ai.model_output_price" /> <input name="output_price" type="number" step="0.0001" min="0" class="block rounded border-gray-300 w-28"></label>
+                    <label class="text-sm">{{ __('ai.new_model_id') }} <input name="model" required maxlength="100" class="block rounded border-gray-300 dark:border-gray-600" value="{{ old('model') }}"></label>
+                    <label class="text-sm">{{ __('ai.input_price') }} <x-help key="ai.model_price" /> <input name="input_price" type="number" step="0.0001" min="0" class="block rounded border-gray-300 w-28 dark:border-gray-600"></label>
+                    <label class="text-sm">{{ __('ai.output_price') }} <x-help key="ai.model_output_price" /> <input name="output_price" type="number" step="0.0001" min="0" class="block rounded border-gray-300 w-28 dark:border-gray-600"></label>
                     <label class="text-sm inline-flex items-center gap-1"><input type="checkbox" name="vision" value="1"> {{ __('ai.reads_images') }} <x-help key="ai.model_vision" /></label>
-                    <button class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">{{ __('ai.add_model') }}</button> <x-help key="ai.add_model" />
+                    <x-button type="submit" variant="success">{{ __('ai.add_model') }}</x-button> <x-help key="ai.add_model" />
                 </form>
             </div>
 
             @foreach ($features as $feature => $f)
-                <div class="bg-white shadow-sm sm:rounded-lg p-6">
+                <div class="bg-white shadow-sm sm:rounded-lg p-6 dark:bg-gray-800 dark:text-gray-200">
                     <h3 class="font-semibold mb-2">{{ $f['label'] }}</h3>
                     <form method="POST" action="{{ route('ai.adapters.feature.update', $feature) }}">
                         @csrf @method('PUT')
-                        <table class="text-sm">
-                            <thead><tr class="text-left text-xs uppercase text-gray-500"><th class="px-3">{{ __('ai.allowed') }} <x-help key="ai.allowed_models" /></th><th class="px-3">{{ __('ai.default') }} <x-help key="ai.default_model" /></th><th class="px-3">{{ __('ai.model') }}</th></tr></thead>
+                        <div class="overflow-x-auto">
+<table class="text-sm">
+                            <thead><tr class="text-left text-xs uppercase text-gray-500 dark:text-gray-400"><th class="px-3">{{ __('ai.allowed') }} <x-help key="ai.allowed_models" /></th><th class="px-3">{{ __('ai.default') }} <x-help key="ai.default_model" /></th><th class="px-3">{{ __('ai.model') }}</th></tr></thead>
                             <tbody>
                                 @foreach ($adapters as $adapter)
                                     @foreach ($adapter['models'] as $m)
@@ -72,7 +70,8 @@
                                 @endforeach
                             </tbody>
                         </table>
-                        <button class="mt-2 bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">{{ __('ai.save') }}</button> <x-help key="ai.save_allowlist" />
+</div>
+                        <x-button type="submit" variant="success" class="mt-2">{{ __('ai.save') }}</x-button> <x-help key="ai.save_allowlist" />
                     </form>
                 </div>
             @endforeach

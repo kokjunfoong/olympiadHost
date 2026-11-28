@@ -56,4 +56,8 @@ return [
     'poll_updated' => '投票更新成功。',
     'poll_created' => '投票(:title)创建成功。',
     'polls_tournament_wide' => '投票面向整个赛事:需要在所有代表团上拥有 manage-polls 权限。',
+    'no_polls' => '这里还没有投票。',
+    'your_delegations_vote' => '您代表团的投票',
+    'voting_closed' => '投票已结束',
+    'change_vote' => '更改投票',
 ];

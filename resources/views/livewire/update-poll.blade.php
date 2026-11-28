@@ -1,6 +1,6 @@
 <!-- update-poll.blade.php -->
 
-<div class="p-6 bg-white border-b border-gray-200">
+<div class="p-6 bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200">
     <form wire:submit.prevent="submitForm">
         <!-- Error messages -->
         @if ($errors->any())
@@ -15,28 +15,28 @@
         @endif
         <!-- Title field -->
         <div class="mb-4">
-            <label for="state" class="block text-gray-900 text-lg font-bold mb-2 tracking-wider">{{ __('voting.title') }}</label>
+            <label for="state" class="block text-gray-900 text-lg font-bold mb-2 tracking-wider dark:text-gray-100">{{ __('voting.title') }}</label>
             <input type="text" wire:model="title" id="title" class="form-input rounded-md shadow-sm mt-1 w-full"
                 required autofocus> </input>
         </div>
 
         <!-- Description field -->
         <div class="mb-4">
-            <label for="state" class="block text-gray-900 text-lg font-bold mb-2 tracking-wider">{{ __('voting.description') }}</label>
+            <label for="state" class="block text-gray-900 text-lg font-bold mb-2 tracking-wider dark:text-gray-100">{{ __('voting.description') }}</label>
             <textarea wire:model="description" id="description" class="form-textarea rounded-md shadow-sm mt-1 w-full"
                 rows="3" required></textarea>
         </div>
 
         <!-- End Time field -->
         <div class="mb-4">
-            <label for="state" class="block text-gray-900 text-lg font-bold mb-2 tracking-wider">{{ __('voting.end_time_minutes') }}</label> <x-help key="voting.end_time" />
+            <label for="state" class="block text-gray-900 text-lg font-bold mb-2 tracking-wider dark:text-gray-100">{{ __('voting.end_time_minutes') }}</label> <x-help key="voting.end_time" />
             <input type="number" wire:model="end_time" id="end_time"
                 class="form-input rounded-md shadow-sm mt-1 w-full" required />
         </div>
 
         <!-- State field -->
         <div class="mb-4">
-            <label for="state" class="block text-gray-900 text-lg font-bold mb-2 tracking-wider">{{ __('voting.state') }}</label> <x-help key="voting.state" />
+            <label for="state" class="block text-gray-900 text-lg font-bold mb-2 tracking-wider dark:text-gray-100">{{ __('voting.state') }}</label> <x-help key="voting.state" />
             <select wire:model="state" id="state" class="form-select rounded-md shadow-sm mt-1 w-full" required>
                 <option>{{ __('voting.select_state') }}</option>
                 <option value="live">{{ __('voting.live') }}</option>
@@ -46,7 +46,7 @@
         </div>
 
         <!-- Options -->
-        <label for="state" class="block text-gray-900 text-lg font-bold mb-2 tracking-wider">{{ __('voting.voting_options') }}</label> <x-help key="voting.options" />
+        <label for="state" class="block text-gray-900 text-lg font-bold mb-2 tracking-wider dark:text-gray-100">{{ __('voting.voting_options') }}</label> <x-help key="voting.options" />
 
         <div id="options-container">
             @foreach ($options as $index => $option)

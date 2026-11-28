@@ -43,4 +43,7 @@ return [
     'grant_removed' => 'Geran dibuang.',
     'username_hint' => '3-50 aksara: a-z, 0-9, titik, garis bawah, sempang; tanpa @. Digunakan untuk log masuk sebagai ganti e-mel.',
     'username_placeholder' => 'Kosong: bahagian e-mel sebelum @',
+    'confirm_delete_user' => 'Adakah anda pasti mahu memadam pengguna ini?',
+    'confirm_delete_delegation' => 'Adakah anda pasti mahu memadam delegasi ini?',
+    'confirm_delete_student' => 'Adakah anda pasti mahu memadam pelajar ini?',
 ];

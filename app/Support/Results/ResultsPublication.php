@@ -46,12 +46,12 @@ final class ResultsPublication
     {
         return DB::transaction(function () use ($by, $overrideReason) {
             if (self::isPublished()) {
-                return 'The results are already published.';
+                return __('results.err_already_published');
             }
             $pending = count(self::pending());
             $reason = trim((string) $overrideReason);
             if ($pending > 0 && $reason === '') {
-                return "$pending delegation and section pairs are not moderated yet. Moderate them, or confirm the override with a reason.";
+                return __('results.err_pending_pairs', ['count' => $pending]);
             }
             Audit::record(self::PUBLISH, 'results', null, null, ['published' => false], ['published' => true, 'pending_pairs' => $pending], $pending > 0 ? $reason : null, $by);
 
@@ -63,7 +63,7 @@ final class ResultsPublication
     {
         return DB::transaction(function () use ($by, $reason) {
             if (! self::isPublished()) {
-                return 'The results are not published.';
+                return __('results.err_not_published');
             }
             Audit::record(self::UNPUBLISH, 'results', null, null, ['published' => true], ['published' => false], $reason, $by);
 

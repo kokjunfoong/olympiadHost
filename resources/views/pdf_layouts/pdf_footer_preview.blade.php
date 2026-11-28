@@ -30,7 +30,7 @@
         <tr>
             <td class="footer-image" style="width: 160px;">
                 @if ($footer->image_path)
-                    <img src="{{ public_path('storage/' . $footer->image_path) }}" alt="footer Image">
+                    <img src="{{ public_path('storage/' . $footer->image_path) }}" alt="{{ __('pdf.footer_image_alt') }}">
                 @endif
             </td>
             <td class="footer-content">

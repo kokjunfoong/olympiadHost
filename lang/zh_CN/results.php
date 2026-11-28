@@ -43,4 +43,9 @@ return [
     'published_ok' => '成绩已发布。',
     'hidden_again' => '成绩已再次隐藏。',
     'shares_over_100' => '三项比例之和不能超过 100%。',
+    'err_already_published' => '成绩已经公布。',
+    'err_not_published' => '成绩尚未公布。',
+    'err_pending_pairs' => '有 :count 个代表团与科目组合尚未完成协调。请先完成协调,或填写理由确认强制发布。',
+    'status_published' => '已公布',
+    'status_not_published' => '未公布',
 ];

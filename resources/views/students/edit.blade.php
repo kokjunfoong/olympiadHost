@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl leading-tight">{{ __('students.edit_serial', ['serial' => $student->serialNo]) }}</h2>
+        <x-page-header :title="__('students.edit_serial', ['serial' => $student->serialNo])" />
     </x-slot>
 
     <div class="py-12">
@@ -10,7 +10,7 @@
                 @method('PUT')
                 @include('students._form')
                 <div class="flex items-center justify-end">
-                    <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">{{ __('students.save_student') }}</button>
+                    <x-button variant="primary" type="submit">{{ __('students.save_student') }}</x-button>
                 </div>
             </form>
         </div>

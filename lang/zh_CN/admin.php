@@ -43,4 +43,7 @@ return [
     'grant_removed' => '授权已移除。',
     'username_hint' => '3-50 个字符：a-z、0-9、点、下划线、短横线;不含 @。可用来代替邮箱登录。',
     'username_placeholder' => '留空:使用邮箱 @ 之前的部分',
+    'confirm_delete_user' => '确定要删除此用户吗?',
+    'confirm_delete_delegation' => '确定要删除此代表团吗?',
+    'confirm_delete_student' => '确定要删除此学生吗?',
 ];

@@ -56,4 +56,8 @@ return [
     'poll_updated' => 'Scrutin mis à jour avec succès.',
     'poll_created' => 'Scrutin(:title) créé avec succès.',
     'polls_tournament_wide' => 'Les scrutins concernent tout le tournoi : cela nécessite manage-polls sur toutes les délégations.',
+    'no_polls' => 'Aucun scrutin pour l\'instant.',
+    'your_delegations_vote' => 'Le vote de votre délégation',
+    'voting_closed' => 'Vote clos',
+    'change_vote' => 'Modifier le vote',
 ];

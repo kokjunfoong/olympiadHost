@@ -17,20 +17,20 @@ final class ReadingLimits
         // Counted before the budget checks so a flood of refused requests is throttled too.
         $key = 'answer-reading:'.$user->getKey();
         if (RateLimiter::tooManyAttempts($key, (int) config('ai.answer_reading.per_minute', 5))) {
-            return 'You are reading sheets too quickly. Please wait a minute and try again.';
+            return __('ai.reading_too_quick');
         }
         RateLimiter::hit($key, 60);
 
         $daily = (int) config('ai.answer_reading.daily_per_user', 200);
         $mine = AnswerReading::where('user_id', $user->getKey())->where('created_at', '>=', now()->startOfDay())->count();
         if ($mine >= $daily) {
-            return 'You have read your allowance of answer sheets for today. It resets tomorrow.';
+            return __('ai.reading_daily_allowance');
         }
 
         $cap = (float) config('ai.answer_reading.daily_cost_cap', 10.0);
         $spent = FeatureLimits::spentToday(self::FEATURE);
         if ($cap > 0 && $spent >= $cap) {
-            return 'Answer sheet reading has reached its daily cost limit. Please enter marks by hand or try again tomorrow.';
+            return __('ai.reading_cost_limit');
         }
 
         return null;

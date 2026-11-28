@@ -1,8 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('common.editor') }}
-        </h2>
+        <x-page-header :title="__('common.editor')" />
     </x-slot>
 
     <script src="https://cdn.ckeditor.com/ckeditor5/41.2.0/classic/ckeditor.js"></script>
@@ -28,16 +26,15 @@
                 <input type="file" name="image" accept="image/*"
                     class="border rounded p-2 mb-4">
 
-                <button type="submit"
-                    class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">
+                <x-button variant="primary" type="submit">
                     {{ __('common.upload_image') }}
-                </button>
+                </x-button>
             </form>
 
             @if ($header && $header->image_path)
                 <div class="mt-4">
                     <label class="font-semibold">{{ __('common.current_image') }}</label><br>
-                    <img src="{{ asset('storage/' . $header->image_path) }}" alt="Header Image" class="mt-2 w-32 h-auto rounded border">
+                    <img src="{{ asset('storage/' . $header->image_path) }}" alt="{{ __('pdf.header_image_alt') }}" class="mt-2 w-32 h-auto rounded border">
                 </div>
             @endif
 

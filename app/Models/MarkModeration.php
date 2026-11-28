@@ -44,10 +44,10 @@ class MarkModeration extends Model
         return DB::transaction(function () use ($delegationId, $sectionId, $approve, $by, $reason) {
             $row = static::lock($delegationId, $sectionId);
             if ($row->state !== self::SUBMITTED) {
-                return "The marks are {$row->state}; only submitted marks can be reviewed.";
+                return __('moderation.err_not_submitted', ['state' => __('moderation.state_'.$row->state)]);
             }
             if ($row->review_status === self::APPROVED) {
-                return 'These marks are already approved.';
+                return __('moderation.err_already_approved');
             }
             $to = $approve ? self::APPROVED : self::SENT_BACK;
             Audit::record('moderation.review', 'moderation', $sectionId, (int) $delegationId, ['review' => $row->review_status, 'state' => $row->state], ['review' => $to, 'state' => $approve ? $row->state : self::OPEN], $reason, $by);
@@ -95,7 +95,7 @@ class MarkModeration extends Model
         return DB::transaction(function () use ($delegationId, $sectionId, $allowedFrom, $to, $by, $reason) {
             $row = static::lock($delegationId, $sectionId);
             if (! in_array($row->state, $allowedFrom, true)) {
-                return "The marks are {$row->state}; they cannot be moved to $to from there.";
+                return __('moderation.err_cannot_move', ['state' => __('moderation.state_'.$row->state), 'to' => __('moderation.state_'.$to)]);
             }
 
             Audit::record('moderation.state', 'moderation', $sectionId, (int) $delegationId, ['state' => $row->state], ['state' => $to], $reason, $by);

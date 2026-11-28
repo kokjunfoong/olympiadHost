@@ -1,8 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('common.download_examination_papers') }}
-        </h2>
+        <x-page-header :title="__('common.download_examination_papers')" />
     </x-slot>
 
     <div class="py-12">
@@ -11,34 +9,33 @@
          <x-help key="downloads.select_language" /></h2>
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <!-- Display Translations Table -->
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg dark:bg-gray-800 dark:text-gray-200">
                 @if ($translations->count() > 0)
-                    <div class="p-6 bg-white border-b border-gray-200 overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
+                    <div class="p-6 bg-white border-b border-gray-200 overflow-x-auto dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200">
+                        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                             <!-- Table header -->
-                            <thead class="bg-gray-50">
+                            <thead class="bg-gray-50 dark:bg-gray-700">
                                 <tr>
                                     <th
-                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
                                         {{ __('common.delegation_name') }}</th>
                                     <th
-                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
                                         {{ __('common.language') }}</th>
                                     <th
-                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
                                         {{ __('common.actions') }}</th>
                                 </tr>
                             </thead>
                             <!-- Table body -->
-                            <tbody class="bg-white divide-y divide-gray-200">
+                            <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-800 dark:divide-gray-700 dark:text-gray-200">
                                 <tr>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ __('common.original_sections') }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-black">{{ __('common.untranslated') }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <!-- Buttons for actions -->
-                                        <a href="{{ route('downloads.sectionsUntranslated') }}"
-                                            class="bg-blue-500 hover:bg-blue-600 text-black font-semibold py-2 px-4 rounded-lg">{{ __('common.view_sections') }}</a> <x-help key="downloads.untranslated" />
+                                        <x-button variant="primary" href="{{ route('downloads.sectionsUntranslated') }}">{{ __('common.view_sections') }}</x-button> <x-help key="downloads.untranslated" />
                                     </td>
                                 </tr>
                                 @foreach ($translations as $translation)
@@ -57,7 +54,7 @@
                         </table>
                     </div>
                 @else
-                    <p class="p-6 bg-white border-b border-gray-200 text-center">{{ __('common.no_translations_found') }}</p>
+                    <p class="p-6 bg-white border-b border-gray-200 text-center dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200">{{ __('common.no_translations_found') }}</p>
                 @endif
             </div>
         </div>

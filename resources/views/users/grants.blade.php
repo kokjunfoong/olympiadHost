@@ -1,24 +1,23 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            Grants for {{ $user->name }}
-        </h2>
+        <x-page-header :title="__('common.heading_grants_for', ['name' => $user->name])" />
     </x-slot>
 
     <div class="py-12">
-        <div class="max-w-4xl mx-auto bg-white shadow-sm sm:rounded-lg p-6">
+        <div class="max-w-4xl mx-auto bg-white shadow-sm sm:rounded-lg p-6 dark:bg-gray-800 dark:text-gray-200">
             @if (session('success'))
-                <div class="mb-4 text-green-700">{{ session('success') }}</div>
+                <div class="mb-4 text-green-700 dark:text-green-300">{{ session('success') }}</div>
             @endif
             @if ($errors->any())
                 <div class="mb-4 text-red-600">{{ $errors->first() }}</div>
             @endif
 
-            <table class="min-w-full divide-y divide-gray-200 mb-6">
+            <div class="overflow-x-auto">
+<table class="min-w-full divide-y divide-gray-200 mb-6 dark:divide-gray-700">
                 <thead>
                     <tr>
-                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('admin.role_permission') }}</th>
-                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('admin.delegation') }}</th>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase dark:text-gray-400">{{ __('admin.role_permission') }}</th>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase dark:text-gray-400">{{ __('admin.delegation') }}</th>
                         <th class="px-4 py-2"></th>
                     </tr>
                 </thead>
@@ -26,7 +25,7 @@
                     @forelse ($grants as $grant)
                         <tr>
                             <td class="px-4 py-2">{{ $grant->kind === 'role' ? \App\Support\Permissions::label($grant->name) : $grant->name }}@if ($grant->kind === 'permission') (permission) <x-help key="users.permission_grant" />@endif</td>
-                            <td class="px-4 py-2">{{ $grant->team_id == \App\Support\Permissions::GLOBAL_TEAM ? 'All delegations' : ($delegations[$grant->team_id]->code ?? '#' . $grant->team_id) }}</td>
+                            <td class="px-4 py-2">{{ $grant->team_id == \App\Support\Permissions::GLOBAL_TEAM ? __('admin.all_delegations') : ($delegations[$grant->team_id]->code ?? '#' . $grant->team_id) }}</td>
                             <td class="px-4 py-2">
                                 @if ($grant->kind === 'role')
                                     <form action="{{ route('users.grants.destroy', $user) }}" method="POST">
@@ -40,15 +39,16 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="3" class="px-4 py-2 text-gray-500">{{ __('admin.no_grants_this_user_can') }}</td></tr>
+                        <tr><td colspan="3" class="px-4 py-2 text-gray-500 dark:text-gray-400">{{ __('admin.no_grants_this_user_can') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>
+</div>
 
             <form action="{{ route('users.grants.store', $user) }}" method="POST" class="flex gap-4 items-end">
                 @csrf
                 <div>
-                    <label for="role" class="block text-gray-700 text-sm font-bold mb-2">{{ __('admin.role') }}</label> <x-help key="users.grants_role" />
+                    <label for="role" class="block text-gray-700 text-sm font-bold mb-2 dark:text-gray-300">{{ __('admin.role') }}</label> <x-help key="users.grants_role" />
                     <select name="role" id="role" class="form-select rounded-md shadow-sm">
                         @foreach ($bundles as $name => $perms)
                             <option value="{{ $name }}">{{ \App\Support\Permissions::label($name) }} ({{ implode(', ', $perms) }})</option>
@@ -56,7 +56,7 @@
                     </select>
                 </div>
                 <div>
-                    <label for="delegation_id" class="block text-gray-700 text-sm font-bold mb-2">{{ __('admin.delegation') }}</label> <x-help key="users.grants_delegation" />
+                    <label for="delegation_id" class="block text-gray-700 text-sm font-bold mb-2 dark:text-gray-300">{{ __('admin.delegation') }}</label> <x-help key="users.grants_delegation" />
                     <select name="delegation_id" id="delegation_id" class="form-select rounded-md shadow-sm">
                         <option value="">{{ __('admin.all_delegations') }}</option>
                         @foreach ($delegations as $delegation)
@@ -64,7 +64,7 @@
                         @endforeach
                     </select>
                 </div>
-                <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">{{ __('admin.add_grant') }}</button> <x-help key="users.add_grant" />
+                <x-button variant="primary" type="submit">{{ __('admin.add_grant') }}</x-button> <x-help key="users.add_grant" />
             </form>
         </div>
     </div>
