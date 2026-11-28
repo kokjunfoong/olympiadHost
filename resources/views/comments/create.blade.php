@@ -14,7 +14,7 @@
                 <textarea name="content" id="content" class="form-textarea w-full @error('content') border-red-500 @enderror"
                     rows="5" required>{{ old('content') }}</textarea>
                 @error('content')
-                    <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
+                    <p class="mt-1 text-sm font-medium text-red-700 dark:text-red-300">{{ $message }}</p>
                 @enderror
             </div>
 

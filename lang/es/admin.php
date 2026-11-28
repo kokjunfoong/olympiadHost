@@ -46,4 +46,5 @@ return [
     'confirm_delete_user' => '¿Seguro que quiere eliminar a este usuario?',
     'confirm_delete_delegation' => '¿Seguro que quiere eliminar esta delegación?',
     'confirm_delete_student' => '¿Seguro que quiere eliminar a este estudiante?',
+    'no_delegations_yet' => 'Aún no hay delegaciones. Cree la primera abajo.',
 ];

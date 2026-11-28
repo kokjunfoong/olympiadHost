@@ -76,4 +76,5 @@ return [
     'unauthorized_translation' => '无权访问此翻译',
     'delegation_required' => '代表团为必填项。',
     'delegation_invalid' => '所选代表团无效。',
+    'no_questions_found' => '此部分还没有题目。',
 ];

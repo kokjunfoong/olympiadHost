@@ -54,7 +54,7 @@
                         </table>
                     </div>
                 @else
-                    <p class="p-6 bg-white border-b border-gray-200 text-center dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200">{{ __('common.no_translations_found') }}</p>
+                    <x-empty-state>{{ __('common.no_translations_found') }}</x-empty-state>
                 @endif
             </div>
         </div>

@@ -21,4 +21,5 @@ return [
     'no_comments_found_for_this' => 'No comments found for this question.',
     'ai_comment_grouping_is_not' => 'AI comment grouping is not enabled.',
     'the_ai_service_is_unavailable' => 'The AI service is unavailable. Please try again later.',
+    'no_comments_yet' => 'No comments yet.',
 ];

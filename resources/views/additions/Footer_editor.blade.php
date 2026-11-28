@@ -18,6 +18,7 @@
             <form action="{{ route('footer.save-footer') }}" method="POST">
                 @csrf
                 <textarea name="footer" id="editor">{{ \App\Support\RichText::clean($footer->content ?? '') }}</textarea>
+                @error('footer')<p class="mt-1 text-sm font-medium text-red-700 dark:text-red-300">{{ $message }}</p>@enderror
                 <button type="submit"
                     class= "btn btn-primary font-bold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">{{ __('common.save_footer') }}</button>
             </form><br>
@@ -26,7 +27,8 @@
                 @csrf
                 <label class="block mb-2 font-semibold text-gray-800 dark:text-gray-200">{{ __('common.upload_footer_image_logo') }}</label>
                 <input type="file" name="image" accept="image/*"
-                    class="border rounded p-2 mb-4">
+                    class="border rounded p-2 @error('image') border-red-500 @enderror @if(! $errors->has('image')) mb-4 @endif">
+                @error('image')<p class="mb-4 mt-1 text-sm font-medium text-red-700 dark:text-red-300">{{ $message }}</p>@enderror
 
                 <x-button variant="primary" type="submit">
                     {{ __('common.upload_image') }}

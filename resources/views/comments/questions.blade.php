@@ -34,9 +34,7 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr>
-                                    <td colspan="3" class="px-6 py-4 whitespace-nowrap text-center">{{ __('comments.no_questions_found') }}</td>
-                                </tr>
+                                <tr><td colspan="3"><x-empty-state>{{ __('comments.no_questions_found') }}</x-empty-state></td></tr>
                             @endforelse
                         </tbody>
                     </table>

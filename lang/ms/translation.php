@@ -76,4 +76,5 @@ return [
     'unauthorized_translation' => 'Akses tidak dibenarkan kepada terjemahan ini',
     'delegation_required' => 'Medan delegasi diperlukan.',
     'delegation_invalid' => 'Delegasi yang dipilih tidak sah.',
+    'no_questions_found' => 'Belum ada soalan dalam bahagian ini.',
 ];

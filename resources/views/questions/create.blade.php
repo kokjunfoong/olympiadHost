@@ -16,7 +16,7 @@
                     <label for="title" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">{{ __('questions.title') }}</label> <x-help key="questions.new_title" />
                     <input id="title" type="text" name="title" class="form-input w-full @error('title') border-red-500 @enderror" value="{{ old('title') }}" required autofocus>
                     @error('title')
-                        <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
+                        <p class="mt-1 text-sm font-medium text-red-700 dark:text-red-300">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -24,7 +24,7 @@
                     <label for="description" class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">{{ __('questions.description') }}</label> <x-help key="questions.new_description" />
                     <textarea id="description" name="description" class="form-textarea w-full @error('description') border-red-500 @enderror" rows="4" required>{{ old('description') }}</textarea>
                     @error('description')
-                        <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
+                        <p class="mt-1 text-sm font-medium text-red-700 dark:text-red-300">{{ $message }}</p>
                     @enderror
                 </div>
 

@@ -34,7 +34,7 @@
                         class="form-input w-full @error('title') border-red-500 @enderror"
                         value="{{ old('title', $question->title) }}" required>
                     @error('title')
-                        <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
+                        <p class="mt-1 text-sm font-medium text-red-700 dark:text-red-300">{{ $message }}</p>
                     @enderror
                 </div>
                 <div class="mb-4">
@@ -43,7 +43,7 @@
                         class="form-input w-32 @error('max_marks') border-red-500 @enderror"
                         value="{{ old('max_marks', $question->max_marks) }}">
                     @error('max_marks')
-                        <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
+                        <p class="mt-1 text-sm font-medium text-red-700 dark:text-red-300">{{ $message }}</p>
                     @enderror
                 </div>
 

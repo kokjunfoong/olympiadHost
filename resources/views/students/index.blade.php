@@ -20,7 +20,8 @@
             </form>
             @endif
             @if($students->isEmpty())
-            <p class="text-gray-600 dark:text-gray-400 mb-4">{{ __('students.no_students_in_your_delegation') }}</p>
+            <x-empty-state class="mb-4">{{ __('students.no_students_in_your_delegation') }}<x-slot name="action">@if($manageable === null || $manageable !== [])
+<x-button variant="primary" href="{{ route('student.create') }}">{{ __('students.add_new_student') }}</x-button>@endif</x-slot></x-empty-state>
             @endif
             <!-- Students Table -->
             <div class="overflow-x-auto">

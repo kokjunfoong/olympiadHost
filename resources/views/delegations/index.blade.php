@@ -30,7 +30,7 @@
                             </tr>
                         </thead>
                         <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-800 dark:divide-gray-700 dark:text-gray-200">
-                            @foreach ($delegations as $delegation)
+                            @forelse ($delegations as $delegation)
                                 <tr>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $delegation->id }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $delegation->name }}</td>
@@ -47,7 +47,9 @@
                                         </form>
                                     </td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr><td colspan="4"><x-empty-state>{{ __('admin.no_delegations_yet') }}</x-empty-state></td></tr>
+                            @endforelse
                         </tbody>
                     </table>
                     <div class="mt-6">

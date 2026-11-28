@@ -88,7 +88,7 @@
                                 @endif
                             </tr>
                         @empty
-                            <tr><td colspan="{{ 5 + $scoredSections->count() }}" class="border px-4 py-2 border-gray-200 dark:border-gray-600 text-center text-gray-500 dark:text-gray-400">{{ __('results.no_students_to_show') }}</td></tr>
+                            <tr><td colspan="{{ 5 + $scoredSections->count() }}"><x-empty-state>{{ __('results.no_students_to_show') }}</x-empty-state></td></tr>
                         @endforelse
                     </tbody>
                 </table>

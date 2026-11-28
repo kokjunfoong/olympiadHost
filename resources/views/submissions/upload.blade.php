@@ -17,7 +17,7 @@
                         @endforeach
                     </select>
                     @error('student_id')
-                        <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
+                        <p class="mt-1 text-sm font-medium text-red-700 dark:text-red-300">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -30,7 +30,7 @@
                         @endforeach
                     </select>
                     @error('section_id')
-                        <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
+                        <p class="mt-1 text-sm font-medium text-red-700 dark:text-red-300">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -39,7 +39,7 @@
                     <input id="files" type="file" name="files[]" multiple class="form-input w-full @if($errors->has('file') || $errors->has('files') || $errors->has('files.*')) border-red-500 @endif" accept=".pdf,.jpg,.jpeg,.png,image/jpeg,image/png,application/pdf" required>
                     @foreach (['file', 'files', 'files.*'] as $field)
                         @error($field)
-                            <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
+                            <p class="mt-1 text-sm font-medium text-red-700 dark:text-red-300">{{ $message }}</p>
                         @enderror
                     @endforeach
                 </div>

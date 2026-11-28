@@ -1,4 +1,4 @@
-@php($showErrors = $errors->any() && ! request()->routeIs('student.create', 'student.store', 'students.edit', 'students.update'))
+@php($showErrors = $errors->any() && ! request()->routeIs('student.create', 'student.store', 'students.edit', 'students.update', 'create', 'questions.create', 'questions.editor', 'sections.show', 'comments.create', 'comment.show', 'users.create', 'users.grants', 'delegations.create', 'submissions.upload', 'additions.headerEditor', 'additions.footerEditor', 'moderation.show', 'profile', 'translation.create', 'createPoll', 'voting.edit'))
 @if (session()->has('success') || session()->has('error') || $showErrors)
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 mt-4 space-y-2" data-flash>
         @if (session('success'))

@@ -76,4 +76,5 @@ return [
     'unauthorized_translation' => 'Accès non autorisé à cette traduction',
     'delegation_required' => 'Le champ délégation est obligatoire.',
     'delegation_invalid' => 'La délégation sélectionnée n\'est pas valide.',
+    'no_questions_found' => 'Aucune question dans cette section pour l\'instant.',
 ];

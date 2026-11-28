@@ -39,9 +39,7 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr>
-                                    <td colspan="3" class="text-center">{{ __('common.no_sections_available') }}</td>
-                                </tr>
+                                <tr><td colspan="3"><x-empty-state>{{ __('common.no_sections_available') }}</x-empty-state></td></tr>
                             @endforelse
 
                         </tbody>

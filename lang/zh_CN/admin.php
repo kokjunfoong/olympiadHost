@@ -46,4 +46,5 @@ return [
     'confirm_delete_user' => '确定要删除此用户吗?',
     'confirm_delete_delegation' => '确定要删除此代表团吗?',
     'confirm_delete_student' => '确定要删除此学生吗?',
+    'no_delegations_yet' => '还没有代表团。请在下方创建第一个。',
 ];

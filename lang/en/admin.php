@@ -41,4 +41,5 @@ return [
     'confirm_delete_user' => 'Are you sure you want to delete this user?',
     'confirm_delete_delegation' => 'Are you sure you want to delete this delegation?',
     'confirm_delete_student' => 'Are you sure you want to delete this student?',
+    'no_delegations_yet' => 'No delegations yet. Create the first one below.',
 ];

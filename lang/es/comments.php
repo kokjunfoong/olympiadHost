@@ -26,4 +26,5 @@ return [
     'no_comments_found_for_this' => 'No se encontraron comentarios para esta pregunta.',
     'ai_comment_grouping_is_not' => 'La agrupación de comentarios con IA no está activada.',
     'the_ai_service_is_unavailable' => 'El servicio de IA no está disponible. Inténtelo de nuevo más tarde.',
+    'no_comments_yet' => 'Aún no hay comentarios.',
 ];

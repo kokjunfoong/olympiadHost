@@ -49,7 +49,7 @@
                                 @unless ($mine)<td data-label="{{ __('audit.ip') }}" class="block sm:table-cell px-3 py-1 sm:py-2 before:content-[attr(data-label)] before:block before:text-xs before:uppercase before:text-gray-500 dark:before:text-gray-400 sm:before:hidden">{{ $e->ip }}</td>@endunless
                             </tr>
                         @empty
-                            <tr><td class="px-3 py-4 text-gray-500 dark:text-gray-400" colspan="8">{{ __('audit.no_events_match') }}</td></tr>
+                            <tr><td colspan="8"><x-empty-state>{{ __('audit.no_events_match') }}</x-empty-state></td></tr>
                         @endforelse
                     </tbody>
                 </table>

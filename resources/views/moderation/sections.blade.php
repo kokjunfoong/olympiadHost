@@ -15,14 +15,16 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($sections as $section)
+                        @forelse ($sections as $section)
                             <tr>
                                 <td class="border px-4 py-2">{{ $section->title }}</td>
                                 <td class="border px-4 py-2">
                                     <a href="{{ route('moderation.show', ['delegation_id' => $delegation->id, 'section_id' => $section->id]) }}" class="btn btn-primary">{{ __('moderation.view') }}</a> <x-help key="moderation.sections" />
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr><td colspan="2"><x-empty-state>{{ __('common.no_sections_found') }}</x-empty-state></td></tr>
+                        @endforelse
                     </tbody>
                 </table>
 </div>

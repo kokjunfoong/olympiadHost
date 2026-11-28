@@ -52,9 +52,8 @@
                                 </tr>
 
                             @empty
-                                <tr>
-                                    <td colspan="3" class="px-6 py-4 whitespace-nowrap text-center">{{ __('sections.no_questions_found') }}</td>
-                                </tr>
+                                <tr><td colspan="3"><x-empty-state>{{ __('sections.no_questions_found') }}<x-slot name="action">@if ($canAuthor)
+<x-button variant="success" href="{{ route('questions.create', ['section' => $section->id]) }}">{{ __('sections.create_new_question') }}</x-button>@endif</x-slot></x-empty-state></td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -70,9 +69,11 @@
                 @method('PUT')
                 <h3 class="text-lg font-semibold mb-2 text-gray-800 dark:text-gray-200">{{ __('sections.edit_section') }}</h3>
                 <label for="section-title" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('sections.title') }}</label>
-                <input id="section-title" type="text" name="title" value="{{ old('title', $section->title) }}" required maxlength="255" class="form-input w-full mb-2">
+                <input id="section-title" type="text" name="title" value="{{ old('title', $section->title) }}" required maxlength="255" class="form-input w-full mb-2 @error('title') border-red-500 @enderror">
+                @error('title')<p class="mb-2 text-sm font-medium text-red-700 dark:text-red-300">{{ $message }}</p>@enderror
                 <label for="section-description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('sections.description') }}</label>
-                <textarea id="section-description" name="description" rows="3" required class="form-textarea w-full mb-2">{{ old('description', $section->description) }}</textarea>
+                <textarea id="section-description" name="description" rows="3" required class="form-textarea w-full mb-2 @error('description') border-red-500 @enderror">{{ old('description', $section->description) }}</textarea>
+                @error('description')<p class="mb-2 text-sm font-medium text-red-700 dark:text-red-300">{{ $message }}</p>@enderror
                 <x-button variant="primary" type="submit">{{ __('sections.save_section') }}</x-button>
             </form>
             @endif

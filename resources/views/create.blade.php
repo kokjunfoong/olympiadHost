@@ -16,7 +16,7 @@
                         class="form-input w-full @error('title') border-red-500 @enderror" value="{{ old('title') }}"
                         required autofocus>
                     @error('title')
-                        <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
+                        <p class="mt-1 text-sm font-medium text-red-700 dark:text-red-300">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -26,7 +26,7 @@
                     <textarea id="description" name="description"
                         class="form-textarea w-full @error('description') border-red-500 @enderror" rows="4" required>{{ old('description') }}</textarea>
                     @error('description')
-                        <p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>
+                        <p class="mt-1 text-sm font-medium text-red-700 dark:text-red-300">{{ $message }}</p>
                     @enderror
                 </div>
 

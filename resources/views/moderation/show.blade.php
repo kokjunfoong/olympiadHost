@@ -57,7 +57,7 @@
                         @endif
                     @endcan
                 </div>
-                @error('reason')<p class="mb-2 text-sm text-red-600">{{ $message }}</p>@enderror
+                @error('reason')<p class="mb-2 text-sm font-medium text-red-700 dark:text-red-300">{{ $message }}</p>@enderror
                 @if ($canRead)
                     <x-ai-warning />
                     {{-- One form for every row's "Read answer sheet" button; each button sets its own action. --}}
@@ -105,7 +105,7 @@
                                                 @disabled(! $canEdit)
                                                 @error('marks.'.$student->id.'.'.$question->id) aria-invalid="true" @enderror
                                                 class="form-input w-full min-w-[4.5rem] disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 disabled:opacity-70 dark:disabled:bg-gray-700 dark:disabled:text-gray-400 @error('marks.'.$student->id.'.'.$question->id) border-red-600 @enderror">
-                                            @error('marks.'.$student->id.'.'.$question->id)<p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>@enderror
+                                            @error('marks.'.$student->id.'.'.$question->id)<p class="mt-1 text-xs font-medium text-red-700 dark:text-red-300">{{ $message }}</p>@enderror
                                         </td>
 
                                         @php

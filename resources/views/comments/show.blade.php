@@ -43,17 +43,8 @@
                 @csrf
                 <x-ai-model-picker feature="comment_grouping" name="choice" />
                 <button type="submit" class="btn btn-primary text-white">{{ __('comments.categorize_comments') }}</button> <x-help key="comments.categorize" />
+                @error('choice')<p class="mt-1 w-full basis-full text-sm font-medium text-red-300">{{ $message }}</p>@enderror
             </form>
-            @endif
-
-            @if ($errors->any())
-                <div class="bg-red-500 text-white p-4 mb-4 rounded">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
             @endif
         </div>
 
@@ -62,7 +53,7 @@
             <h3 class="text-white text-lg font-semibold mb-4">{{ __('comments.comments') }}</h3>
             <!-- Display actual comments -->
             <div class="mb-4">
-                @foreach ($question->comments->reverse() as $comment)
+                @forelse ($question->comments->reverse() as $comment)
                     <div class="flex mb-2">
                         <div class="w-12 h-12 bg-gray-400 rounded-full mr-4"></div>
                         <div>
@@ -70,7 +61,9 @@
                             <div class="text-gray-400">{!! \App\Support\RichText::clean($comment->content) !!}</div>
                         </div>
                     </div>
-                @endforeach
+                @empty
+                    <p class="text-sm text-gray-300 text-center py-4">{{ __('comments.no_comments_yet') }}</p>
+                @endforelse
 
             </div>
         </div>

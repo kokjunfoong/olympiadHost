@@ -8,9 +8,6 @@
             @if (session('success'))
                 <div class="mb-4 text-green-700 dark:text-green-300">{{ session('success') }}</div>
             @endif
-            @if ($errors->any())
-                <div class="mb-4 text-red-600">{{ $errors->first() }}</div>
-            @endif
 
             <div class="overflow-x-auto">
 <table class="min-w-full divide-y divide-gray-200 mb-6 dark:divide-gray-700">
@@ -39,7 +36,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="3" class="px-4 py-2 text-gray-500 dark:text-gray-400">{{ __('admin.no_grants_this_user_can') }}</td></tr>
+                        <tr><td colspan="3"><x-empty-state>{{ __('admin.no_grants_this_user_can') }}</x-empty-state></td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -49,20 +46,22 @@
                 @csrf
                 <div class="w-full sm:w-auto">
                     <label for="role" class="block text-gray-700 text-sm font-bold mb-2 dark:text-gray-300">{{ __('admin.role') }}</label> <x-help key="users.grants_role" />
-                    <select name="role" id="role" class="form-select w-full rounded-md shadow-sm sm:w-auto">
+                    <select name="role" id="role" class="form-select w-full rounded-md shadow-sm sm:w-auto @error('role') border-red-500 @enderror">
                         @foreach ($bundles as $name => $perms)
                             <option value="{{ $name }}">{{ \App\Support\Permissions::label($name) }} ({{ implode(', ', $perms) }})</option>
                         @endforeach
                     </select>
+                    @error('role')<p class="mt-1 text-sm font-medium text-red-700 dark:text-red-300">{{ $message }}</p>@enderror
                 </div>
                 <div class="w-full sm:w-auto">
                     <label for="delegation_id" class="block text-gray-700 text-sm font-bold mb-2 dark:text-gray-300">{{ __('admin.delegation') }}</label> <x-help key="users.grants_delegation" />
-                    <select name="delegation_id" id="delegation_id" class="form-select w-full rounded-md shadow-sm sm:w-auto">
+                    <select name="delegation_id" id="delegation_id" class="form-select w-full rounded-md shadow-sm sm:w-auto @error('delegation_id') border-red-500 @enderror">
                         <option value="">{{ __('admin.all_delegations') }}</option>
                         @foreach ($delegations as $delegation)
                             <option value="{{ $delegation->id }}">{{ $delegation->code }} ({{ $delegation->name }})</option>
                         @endforeach
                     </select>
+                    @error('delegation_id')<p class="mt-1 text-sm font-medium text-red-700 dark:text-red-300">{{ $message }}</p>@enderror
                 </div>
                 <x-button variant="primary" type="submit">{{ __('admin.add_grant') }}</x-button> <x-help key="users.add_grant" />
             </form>

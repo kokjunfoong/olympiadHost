@@ -64,3 +64,5 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="button"]:fo
 @media (prefers-color-scheme: dark) {
     a:focus-visible, button:focus-visible, summary:focus-visible, [role="button"]:focus-visible, [tabindex]:focus-visible { outline-color: #a5b4fc; }
 }
+/* A field with an inline error keeps its red border over the dark and bootstrap input defaults. */
+input.border-red-500, select.border-red-500, textarea.border-red-500 { border-color: rgb(239 68 68) !important; }

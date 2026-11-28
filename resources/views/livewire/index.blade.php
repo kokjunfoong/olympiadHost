@@ -40,9 +40,8 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr>
-                                    <td colspan="3" class="px-6 py-4 text-center">{{ __('common.no_sections_found') }}</td>
-                                </tr>
+                                <tr><td colspan="3"><x-empty-state>{{ __('common.no_sections_found') }}<x-slot name="action">@if (auth()->user()->can('manage-exam') || \App\Models\Section::authoringDelegationFor(auth()->user()) !== null)
+<x-button variant="success" href="{{ route('create') }}">{{ __('common.create_new_section') }}</x-button>@endif</x-slot></x-empty-state></td></tr>
                             @endforelse
                         </tbody>
                     </table>

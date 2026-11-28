@@ -46,4 +46,5 @@ return [
     'confirm_delete_user' => 'Adakah anda pasti mahu memadam pengguna ini?',
     'confirm_delete_delegation' => 'Adakah anda pasti mahu memadam delegasi ini?',
     'confirm_delete_student' => 'Adakah anda pasti mahu memadam pelajar ini?',
+    'no_delegations_yet' => 'Belum ada delegasi. Cipta yang pertama di bawah.',
 ];

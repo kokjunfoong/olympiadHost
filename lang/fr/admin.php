@@ -46,4 +46,5 @@ return [
     'confirm_delete_user' => 'Voulez-vous vraiment supprimer cet utilisateur ?',
     'confirm_delete_delegation' => 'Voulez-vous vraiment supprimer cette délégation ?',
     'confirm_delete_student' => 'Voulez-vous vraiment supprimer cet étudiant ?',
+    'no_delegations_yet' => 'Aucune délégation pour l\'instant. Créez la première ci-dessous.',
 ];

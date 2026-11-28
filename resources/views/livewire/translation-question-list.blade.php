@@ -31,7 +31,7 @@
             </tr>
         </thead>
         <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-800 dark:divide-gray-700 dark:text-gray-200">
-            @foreach ($questions as $question)
+            @forelse ($questions as $question)
                 <tr>
                     <td class="px-6 py-4 whitespace-nowrap">{{ $question->title }}</td>
                     <td class="px-6 py-4 whitespace-nowrap">{{ $question->description }}</td>
@@ -72,7 +72,9 @@
                         @endcan
                     </td>
                 </tr>
-            @endforeach
+            @empty
+                <tr><td colspan="4"><x-empty-state>{{ __('translation.no_questions_found') }}</x-empty-state></td></tr>
+            @endforelse
         </tbody>
     </table></div>
 

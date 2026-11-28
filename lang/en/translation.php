@@ -71,4 +71,5 @@ return [
     'unauthorized_translation' => 'Unauthorized access to this translation',
     'delegation_required' => 'The delegation field is required.',
     'delegation_invalid' => 'The selected delegation is invalid.',
+    'no_questions_found' => 'No questions in this section yet.',
 ];
