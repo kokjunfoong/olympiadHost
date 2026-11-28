@@ -35,7 +35,7 @@
                     @endcan
                     @can('grade', $delegation)
                         @if ($state === 'open')
-                            <form method="POST" action="{{ route('moderation.submit', [$delegation->id, $section->id]) }}" data-confirm="Submit these marks for moderation? You will not be able to change them afterwards.">
+                            <form method="POST" action="{{ route('moderation.submit', [$delegation->id, $section->id]) }}" data-confirm="{{ __('common.confirm_submit_marks') }}">
                                 @csrf
                                 <x-button variant="success" type="submit">{{ __('moderation.submit_for_moderation') }}</x-button> <x-help key="moderation.submit" />
                             </form>

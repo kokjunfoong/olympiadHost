@@ -12,7 +12,7 @@
             @endif
         @else
             @can('translate', $translation->delegation)
-                <form method="POST" action="{{ route('translations.finaliseSection', [$translation->id, $section->id]) }}" data-confirm="Mark this translation final? It becomes read-only until the host or your leader reopens it.">
+                <form method="POST" action="{{ route('translations.finaliseSection', [$translation->id, $section->id]) }}" data-confirm="{{ __('common.confirm_finalise_section') }}">
                     @csrf
                     <x-button variant="success" type="submit">{{ __('translation.mark_final') }}</x-button> <x-help key="translation.finalise" />
                 </form>

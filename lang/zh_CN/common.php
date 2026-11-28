@@ -136,4 +136,12 @@ return [
     'heading_downloads_for' => ':language 翻译试卷下载',
     'heading_create_question_for' => '为 :section 新建题目',
     'no_submissions_yet' => '暂无提交。',
+    'confirm_finalise_all' => '将所有部分标记为最终版？',
+    'confirm_generate_pdf' => '确定要生成 PDF 吗？',
+    'confirm_delete_section' => '删除此部分？',
+    'confirm_footer_preview' => '确定要生成页脚的 PDF 预览吗？',
+    'confirm_header_preview' => '确定要生成页眉的 PDF 预览吗？',
+    'confirm_submit_marks' => '提交这些分数以供审核？除非审核员退回，否则您将无法再修改。',
+    'confirm_finalise_section' => '将此翻译标记为最终版？在主办方或您的领队重新打开之前，它将为只读。',
+    'ai_disabled' => '此账户的 AI 功能已关闭。',
 ];

@@ -47,7 +47,7 @@ final class ManagedAiClient implements AiClient
     private function run(string $feature, ?ModelChoice $choice, bool $vision, Closure $call): AiResult
     {
         if (AiAccess::denied()) {
-            throw new AiUnavailable(AiAccess::REFUSAL);
+            throw new AiUnavailable(AiAccess::refusal());
         }
         $attempts = $this->settings->usableAttempts($feature);
         if ($choice !== null && ProviderKeys::isSet($choice->provider)) {

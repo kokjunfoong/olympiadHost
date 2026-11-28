@@ -81,7 +81,7 @@ final class FeatureLimits
     public function guarded(User $user, string $feature, Closure $refusal, Closure $call): ?string
     {
         if (AiAccess::denied($user)) {
-            return AiAccess::REFUSAL;
+            return AiAccess::refusal();
         }
         $label = self::label($feature);
         $mine = Cache::lock("ai-run:$feature:user:".$user->getKey(), self::lockSeconds());

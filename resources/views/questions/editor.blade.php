@@ -62,7 +62,7 @@
             </form><br>
             @if ($canAuthor)
             <form method="POST" action="{{ route('questions.generate-pdf', ['id' => $question->id]) }}" class="inline"
-                data-confirm="Are you sure you want to generate the PDF?">
+                data-confirm="{{ __('common.confirm_generate_pdf') }}">
                 @csrf
                 <button type="submit" class="btn btn-secondary text-white">{{ __('questions.generate_pdf') }}</button>
             </form> <x-help key="questions.generate_pdf" />

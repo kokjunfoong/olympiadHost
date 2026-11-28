@@ -136,4 +136,12 @@ return [
     'heading_downloads_for' => 'Muat turun kertas peperiksaan terjemahan :language',
     'heading_create_question_for' => 'Cipta soalan baharu untuk :section',
     'no_submissions_yet' => 'Belum ada penghantaran.',
+    'confirm_finalise_all' => 'Tandakan setiap bahagian sebagai muktamad?',
+    'confirm_generate_pdf' => 'Adakah anda pasti mahu menjana PDF?',
+    'confirm_delete_section' => 'Padam bahagian ini?',
+    'confirm_footer_preview' => 'Adakah anda pasti mahu menjana pratonton PDF pengaki?',
+    'confirm_header_preview' => 'Adakah anda pasti mahu menjana pratonton PDF pengepala?',
+    'confirm_submit_marks' => 'Hantar markah ini untuk semakan? Anda tidak boleh mengubahnya melainkan penyemak menghantarnya kembali.',
+    'confirm_finalise_section' => 'Tandakan terjemahan ini sebagai muktamad? Ia menjadi baca sahaja sehingga hos atau ketua anda membukanya semula.',
+    'ai_disabled' => 'Ciri AI dimatikan untuk akaun ini.',
 ];

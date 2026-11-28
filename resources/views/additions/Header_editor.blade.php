@@ -40,7 +40,7 @@
 
 
             <form method="POST" action="{{ route('header.generate-pdf') }}" class="inline"
-                data-confirm="Are you sure you want to generate the PDF preview of header?">
+                data-confirm="{{ __('common.confirm_header_preview') }}">
                 @csrf
                 <button type="submit" class="btn btn-secondary text-white">{{ __('common.generate_pdf') }}</button>
             </form>

@@ -131,4 +131,12 @@ return [
     'heading_downloads_for' => 'Downloads for the :language translation examination papers',
     'heading_create_question_for' => 'Create new question for :section',
     'no_submissions_yet' => 'No submissions yet.',
+    'confirm_finalise_all' => 'Mark every section final?',
+    'confirm_generate_pdf' => 'Are you sure you want to generate the PDF?',
+    'confirm_delete_section' => 'Delete this section?',
+    'confirm_footer_preview' => 'Are you sure you want to generate the PDF preview of the footer?',
+    'confirm_header_preview' => 'Are you sure you want to generate the PDF preview of the header?',
+    'confirm_submit_marks' => 'Submit these marks for review? You will not be able to change them unless the reviewer sends them back.',
+    'confirm_finalise_section' => 'Mark this translation final? It becomes read-only until the host or your leader reopens it.',
+    'ai_disabled' => 'AI features are turned off for this account.',
 ];

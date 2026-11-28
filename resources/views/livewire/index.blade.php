@@ -26,7 +26,7 @@
                                         <a href="{{ route('sections.show', $section) }}" class="text-indigo-600 hover:text-indigo-900">{{ __('common.view_questions') }}</a>
                                         @if ($section->canBeAuthoredBy(auth()->user()))
                                             <form action="{{ route('sections.delete', $section) }}" method="POST" class="inline"
-                                                data-confirm="Delete this section?">
+                                                data-confirm="{{ __('common.confirm_delete_section') }}">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="text-red-600 hover:text-red-900 ml-4">{{ __('common.delete') }}</button>

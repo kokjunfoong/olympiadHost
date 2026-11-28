@@ -136,4 +136,12 @@ return [
     'heading_downloads_for' => 'Téléchargements des sujets d\'examen en :language',
     'heading_create_question_for' => 'Créer une nouvelle question pour :section',
     'no_submissions_yet' => 'Aucun dépôt pour l\'instant.',
+    'confirm_finalise_all' => 'Marquer toutes les sections comme finales ?',
+    'confirm_generate_pdf' => 'Voulez-vous vraiment générer le PDF ?',
+    'confirm_delete_section' => 'Supprimer cette section ?',
+    'confirm_footer_preview' => 'Voulez-vous vraiment générer l’aperçu PDF du pied de page ?',
+    'confirm_header_preview' => 'Voulez-vous vraiment générer l’aperçu PDF de l’en-tête ?',
+    'confirm_submit_marks' => 'Soumettre ces notes pour relecture ? Vous ne pourrez plus les modifier sauf si le relecteur les renvoie.',
+    'confirm_finalise_section' => 'Marquer cette traduction comme finale ? Elle passe en lecture seule jusqu’à ce que l’hôte ou votre chef la rouvre.',
+    'ai_disabled' => 'Les fonctions d’IA sont désactivées pour ce compte.',
 ];

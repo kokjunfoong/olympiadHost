@@ -11,7 +11,13 @@ use App\Models\User;
  */
 final class AiAccess
 {
+    /** English source text; refusal() returns it in the user's language. */
     public const REFUSAL = 'AI features are turned off for this account.';
+
+    public static function refusal(): string
+    {
+        return __('common.ai_disabled');
+    }
 
     public static function denied(?User $user = null): bool
     {

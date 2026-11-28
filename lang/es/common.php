@@ -136,4 +136,12 @@ return [
     'heading_downloads_for' => 'Descargas de los exámenes de la traducción al :language',
     'heading_create_question_for' => 'Crear una pregunta nueva para :section',
     'no_submissions_yet' => 'Aún no hay entregas.',
+    'confirm_finalise_all' => '¿Marcar todas las secciones como finales?',
+    'confirm_generate_pdf' => '¿Seguro que quieres generar el PDF?',
+    'confirm_delete_section' => '¿Eliminar esta sección?',
+    'confirm_footer_preview' => '¿Seguro que quieres generar la vista previa en PDF del pie de página?',
+    'confirm_header_preview' => '¿Seguro que quieres generar la vista previa en PDF del encabezado?',
+    'confirm_submit_marks' => '¿Enviar estas notas a revisión? No podrás cambiarlas salvo que el revisor las devuelva.',
+    'confirm_finalise_section' => '¿Marcar esta traducción como final? Quedará de solo lectura hasta que el anfitrión o tu líder la reabra.',
+    'ai_disabled' => 'Las funciones de IA están desactivadas para esta cuenta.',
 ];
