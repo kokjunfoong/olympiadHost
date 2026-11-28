@@ -9,7 +9,7 @@ record marks. Access is granted per delegation with fine-grained permissions (in
 that the server enforces), and a provider-agnostic AI layer (OpenAI, Anthropic, Gemini, Ollama) assists with
 translation drafts, translation critique, comment grouping, an in-app help chat and reading scanned
 answer sheets, always with a human making the final call. Built with Laravel 12, Livewire 3 and Tailwind CSS,
-covered by 543 Pest tests and a whole-tournament simulation that drives the real routes.
+covered by 600 Pest tests and a whole-tournament simulation that drives the real routes.
 
 ## Features
 
@@ -67,13 +67,39 @@ covered by 543 Pest tests and a whole-tournament simulation that drives the real
   5xx, that permission refusals hold and that totals add up. `--ocr` adds the answer-sheet reading phase with a fake AI;
   it needs no network and no dev dependencies, so it also runs inside the Docker image.
 
-## Screenshots
+## Demo
 
-Screenshots are not committed yet; add them under `docs/screenshots/` and link them here.
+<!-- Clips live in docs/media/; the shot list and recording notes are in docs/clips.md. -->
 
-| Dashboard | Translation editor | AI settings |
-| --- | --- | --- |
-| _placeholder_ | _placeholder_ | _placeholder_ |
+![Overview](docs/media/01-overview.gif)
+
+| Feature | Clip |
+| --- | --- |
+| Generate a test team from the login page | [02-team-generator](docs/media/02-team-generator.gif) |
+| Per-delegation permissions | [03-permissions](docs/media/03-permissions.gif) |
+| Read-only login enforced by the server | [04-read-only](docs/media/04-read-only.gif) |
+| AI translation draft and critique, with model picker | [05-ai-translation](docs/media/05-ai-translation.gif) |
+| Side-by-side model comparison | [06-model-compare](docs/media/06-model-compare.gif) |
+| Help chat and info icons | [07-help-chat](docs/media/07-help-chat.gif) |
+| Guided tour | [08-guided-tour](docs/media/08-guided-tour.gif) |
+| Live voting over websockets | [09-live-voting](docs/media/09-live-voting.gif) |
+| AI comment grouping | [10-comments-grouping](docs/media/10-comments-grouping.gif) |
+| Answer-sheet upload and AI reading | [11-answer-reading](docs/media/11-answer-reading.gif) |
+| Marking and moderation | [12-moderation](docs/media/12-moderation.gif) |
+| Results, medals and export | [13-results](docs/media/13-results.gif) |
+| AI adapters, allowlist and usage | [14-ai-admin](docs/media/14-ai-admin.gif) |
+| Audit log | [15-audit-log](docs/media/15-audit-log.gif) |
+| Whole-tournament simulation | [16-simulation](docs/media/16-simulation.gif) |
+| Phone layout | [17-mobile](docs/media/17-mobile.gif) |
+
+| Dashboard | Translation editor | Results | AI adapters |
+| --- | --- | --- | --- |
+| ![](docs/media/shot-dashboard.png) | ![](docs/media/shot-translation.png) | ![](docs/media/shot-results.png) | ![](docs/media/shot-ai-admin.png) |
+
+Try it locally in one command: `DEMO_SEED=true docker compose up -d --build`, then open <http://localhost:8088>
+and sign in with the host login printed by `docker compose logs app` (the simulation creates it). The smaller
+`DemoSeeder` (see Quick start) has fixed logins: `host@demo.test`, `readonly@demo.test`, `leader.usa11@demo.test`, ...,
+all with password `password`.
 
 ## Architecture
 
@@ -150,7 +176,8 @@ php artisan db:seed --class=DemoSeeder      # host@demo.test, admin@demo.test, .
 php artisan olym:simulate --countries=4 --students=5 --fresh   # wipes the database
 ```
 
-New registrations get the Examiner role. To make the first Host:
+Self-registration is closed by default (`OLYM_REGISTRATION_OPEN=true` opens it; new registrations get the Examiner role).
+To make the first Host:
 
 ```bash
 php artisan tinker --execute="App\Models\User::where('email','you@example.com')->update(['role_id'=>1]);"
@@ -200,6 +227,15 @@ pcov coverage, and an optional coverage upload when a `CODECOV_TOKEN` secret exi
 - Uploaded photos lose all metadata (GPS, camera) before they are stored; the audit log cannot be edited or deleted
   through the app; results stay hidden from other delegations until the host publishes them.
 - Reverb credentials in `docker-compose.yml` are local placeholders; override them with your own for any shared deployment.
+- Rich text (questions, translations, comments) is sanitised on save and on output; draft translation PDFs live on a
+  private disk and are served only to their delegation.
+- Every web page sends a nonce-based Content-Security-Policy (`OLYM_CSP_ENABLED`, `OLYM_CSP_REPORT_ONLY`) plus
+  `nosniff`, `Referrer-Policy` and frame protection. Livewire 3's bundled Alpine needs `'unsafe-eval'`; inline scripts need the nonce.
+  Turn the CSP off for `npm run dev` (the Vite dev server is not in the policy).
+- Every AI feature has per-user per-minute, per-user daily-cost and global daily-cost caps (`config/ai.php`), and a user
+  runs one call per feature at a time; unpriced models count at `AI_FALLBACK_PRICE_*`. Uploaded PDFs are page-size checked
+  and rendered under a memory cap (`prlimit`).
+- Teams made by the login-page generator have AI turned off and are limited to one per network per day.
 - Containers run as a non-root user with `APP_DEBUG=false`; the database port is not published.
 
 ## Known issues
@@ -218,6 +254,6 @@ app/Support/       Permissions catalogue, audit, results (ranking, medals, expor
                    test-account provisioning, tournament simulation
 app/Console/       olym:provision, olym:expire-test-accounts, olym:simulate
 app/Livewire/      Interactive components (translation editor, polls, help chat, ...)
-docs/              architecture.md, test-accounts.md
+docs/              architecture.md, test-accounts.md, clips.md (demo shot list); media/ holds the clips
 docker/            nginx config, entrypoint, PHP settings
 ```

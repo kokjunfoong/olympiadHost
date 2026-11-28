@@ -10,7 +10,9 @@ into any GitHub issue/PR comment box and paste the resulting `https://github.com
 README in place of the file link.
 
 Setup before recording: `DEMO_SEED=true docker compose up -d --build` (or `php artisan olym:simulate --countries=4
---students=5 --fresh` locally), log in as `host@demo.test` / `password` unless the clip says otherwise. For AI clips
+--students=5 --fresh` locally) for a full tournament; the host and delegation logins are printed at the end
+(`docker compose logs app`). Clips 3 and 4 use the fixed `DemoSeeder` users (`php artisan db:seed --class=DemoSeeder`
+on a fresh database: `host@demo.test`, `readonly@demo.test`, `grader.usa10@demo.test`, `leader.usa11@demo.test`, password `password`). For AI clips
 set a real provider key, or `AI_FAKE_TRANSPORT=true` (local only) for canned replies.
 
 | # | File | What to show |
@@ -18,8 +20,8 @@ set a real provider key, or `AI_FAKE_TRANSPORT=true` (local only) for canned rep
 | 1 | `01-overview.gif` | Hero clip, ~20 s. Log in as host → dashboard → click through Sections, Translations, Voting, Results in the top nav. Slow mouse, pause ~1 s per page. |
 | 2 | `02-team-generator.gif` | Logged out on `/login` (with `OLYM_TEAM_GENERATOR=true`): pick a country, press **Generate team accounts**, show the credentials panel, press **Copy all**, log in as the new leader. |
 | 3 | `03-permissions.gif` | As host: `/users` → open a user → grant `grader` on one delegation only → log in as that user in a private window and show the translate button is missing / a translate URL gives 403. |
-| 4 | `04-read-only.gif` | Log in as `readonly@demo.test` / `password`: browse freely, try to post a comment or vote → refused. |
-| 5 | `05-ai-translation.gif` | Translation editor (as a leader): pick the translation and critique models in the two pickers → press the AI button → the draft and its critique appear → edit the text and save. |
+| 4 | `04-read-only.gif` | Log in as `readonly@demo.test` / `password` (DemoSeeder): browse freely, try to post a comment or vote → refused. |
+| 5 | `05-ai-translation.gif` | Translation editor (as a leader): pick the translation and critique models in the two pickers → **Generate AI Translation** → the draft and its critique appear → edit the text and save. |
 | 6 | `06-model-compare.gif` | Same editor: open **Compare models**, choose 2–3 models, run, adopt one output. |
 | 7 | `07-help-chat.gif` | Click the chat button top right, pick a model, ask "How do I finalise a translation?", show the answer with its links; hover two ℹ️ info icons on the page. |
 | 8 | `08-guided-tour.gif` | First login of a fresh user (or bump `OLYM_TOUR_VERSION`): step through 3–4 tour steps. |
