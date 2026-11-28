@@ -26,8 +26,8 @@ covered by 600 Pest tests and a whole-tournament simulation that drives the real
   students stay hidden until the results are published (the same rule as the results page, CSV and PDF).
 - **PDF papers**: original and translated papers per section, generated with dompdf, with an admin-designed
   header and footer.
-- **Per-delegation permissions and read-only login**: eleven permissions (`view`, `translate`, `comment`, `vote`,
-  `grade`, `set-questions`, `manage-polls`, `manage-exam`, `manage-users`, `author`, `manage-students`) are grouped into bundles and granted to a
+- **Per-delegation permissions and read-only login**: twelve permissions (`view`, `translate`, `comment`, `vote`,
+  `grade`, `set-questions`, `manage-polls`, `manage-exam`, `manage-users`, `author`, `manage-students`, `review`) are grouped into bundles and granted to a
   user on one delegation or on all of them. Actions that are not about one delegation are **global-only** (route
   middleware `can.global`): managing users, grants, AI settings and the audit log (`manage-users`), creating and deleting delegations (`manage-exam`), and editing the paper header and
   footer. An account with nothing beyond `view` is read-only, and the server refuses its writes (HTTP and Livewire)
@@ -48,6 +48,10 @@ covered by 600 Pest tests and a whole-tournament simulation that drives the real
   are rebuilt into one PDF with all metadata (EXIF, GPS, camera, thumbnails) stripped and the EXIF orientation applied as
   page rotation; file types are checked by magic bytes, and size, page and pixel limits apply (`config/submissions.php`).
   Every upload is kept as a new **version**; the newest one for a student and section is the sheet that is graded.
+- **Review step**: after a grader submits a section's marks, a **reviewer** (the `reviewer` bundle, granted per delegation;
+  shown as "Reviewer — organising team, not part of the delegation") approves them or sends them back with a required reason,
+  which unlocks the marks for the grader and shows the reason. Only approved marks can be moderated by the host. A reviewer can
+  read the delegation's marks and sheets but not grade, translate or vote. Demo login `reviewer.usa10`; team generator accounts include one.
 - **Tournament rules and marking**: each marked section moves per delegation through `open`, `submitted` and `moderated`.
   Examiners edit only while open, the host (`manage-exam`) can still edit a submitted section, and a moderated one is locked
   for everyone until the host unlocks it with a stated reason. Marks are capped at each question's `max_marks`. A translation
@@ -63,7 +67,7 @@ covered by 600 Pest tests and a whole-tournament simulation that drives the real
 - **Test-account provisioning**: visitors can ask for a temporary account; `olym:provision` creates a delegation and
   accounts with the requested permissions, limits requests per requester and per day, and a scheduled job expires them
   (see [docs/test-accounts.md](docs/test-accounts.md)). With `OLYM_TEAM_GENERATOR=true` the login page also offers
-  "Generate team accounts": a guest picks a country and gets a new delegation with a leader, a grader and a translator
+  "Generate team accounts": a guest picks a country and gets a new delegation with a leader, a grader, a translator and a reviewer
   (credentials shown once, AI features off, no expiry, one team per network per day), with an optional recovery
   email that receives the accounts' password reset links.
 - **Tournament simulation**: `olym:simulate` runs a complete tournament (delegations, students, translations, voting,
@@ -90,6 +94,7 @@ covered by 600 Pest tests and a whole-tournament simulation that drives the real
 | AI comment grouping | [10-comments-grouping](docs/media/10-comments-grouping.gif) |
 | Answer-sheet upload and AI reading | [11-answer-reading](docs/media/11-answer-reading.gif) |
 | Marking and moderation | [12-moderation](docs/media/12-moderation.gif) |
+| Review step: approve or send back | [20-review](docs/media/20-review.gif) |
 | Results, medals and export | [13-results](docs/media/13-results.gif) |
 | AI adapters, allowlist and usage | [14-ai-admin](docs/media/14-ai-admin.gif) |
 | Audit log | [15-audit-log](docs/media/15-audit-log.gif) |
@@ -103,7 +108,7 @@ covered by 600 Pest tests and a whole-tournament simulation that drives the real
 
 Try it locally in one command: `DEMO_SEED=true docker compose up -d --build`, then open <http://localhost:8088>
 and sign in with a fixed login (password `password`), by username or email: `host`, `admin`, `readonly`,
-`leader.usa11`, `grader.usa10` or `translator.usa10` (emails `<username>@demo.test`). `DEMO_SEED=true` runs
+`leader.usa11`, `grader.usa10`, `translator.usa10` or `reviewer.usa10` (emails `<username>@demo.test`). `DEMO_SEED=true` runs
 `php artisan olym:demo --fresh --force`: a simulated tournament (Malaysia, France, USA-10, USA-11, 5 students each),
 those logins, and the examples of the **Showcase** page, where a login lands: one card per feature with a
 **Try it** link into a live example (a poll that never closes, a draft translation, a question with comments, an
@@ -277,7 +282,7 @@ pcov coverage, and an optional coverage upload when a `CODECOV_TOKEN` secret exi
   and rendered under a memory cap (`prlimit`).
 - Teams made by the login-page generator have AI turned off and are limited to one per network per day. Their
   passwords are shown once; **Download .txt** builds the file in the browser, so no server copy exists.
-- The generator takes an optional **recovery email**, stored on all three accounts (refused at the test-account
+- The generator takes an optional **recovery email**, stored on all four accounts (refused at the test-account
   domain). Their own `@demo.test` addresses are not mailboxes, so **Forgot password** (by email or username) sends
   their reset link to the recovery email; without one nothing is sent and the host resets the password. The answer is
   always the same generic message, limited to 5 requests a minute per IP plus one link per account a minute. The host

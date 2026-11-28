@@ -172,6 +172,7 @@ test('moderation moves, results publication and medal rules are recorded in one 
     $base = [$w->d1->id, $section->id];
 
     $this->post(route('moderation.submit', $base))->assertRedirect();
+    $this->post(route('moderation.approve', $base))->assertRedirect();
     $this->post(route('moderation.moderate', $base))->assertRedirect();
     $this->post(route('moderation.unlock', $base), ['reason' => 'typo'])->assertRedirect();
     expect(MarkModeration::stateOf($w->d1->id, $section->id))->toBe('open');

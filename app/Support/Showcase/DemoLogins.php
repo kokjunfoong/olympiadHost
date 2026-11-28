@@ -33,6 +33,7 @@ final class DemoLogins
         'leader.usa11@demo.test' => ['USA-11 Leader', 'leader', 'USA-11'],
         'grader.usa10@demo.test' => ['USA-10 Grader', 'grader', 'USA-10'],
         'translator.usa10@demo.test' => ['USA-10 Translator', 'translator', 'USA-10'],
+        'reviewer.usa10@demo.test' => ['USA-10 Reviewer', 'reviewer', 'USA-10'],
     ];
 
     /**
@@ -63,7 +64,7 @@ final class DemoLogins
                     $user->grantRole($grant, $delegation);
                 }
             }
-            $rows[] = [$username, $email, self::PASSWORD, ($grant instanceof Role ? strtolower($grant->name) : $grant).' on '.($code ?? 'every delegation')];
+            $rows[] = [$username, $email, self::PASSWORD, ($grant instanceof Role ? strtolower($grant->name) : \App\Support\Permissions::label($grant)).' on '.($code ?? 'every delegation')];
         }
 
         return $rows;

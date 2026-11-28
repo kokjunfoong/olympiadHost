@@ -25,7 +25,7 @@
                 <tbody>
                     @forelse ($grants as $grant)
                         <tr>
-                            <td class="px-4 py-2">{{ $grant->name }}@if ($grant->kind === 'permission') (permission) <x-help key="users.permission_grant" />@endif</td>
+                            <td class="px-4 py-2">{{ $grant->kind === 'role' ? \App\Support\Permissions::label($grant->name) : $grant->name }}@if ($grant->kind === 'permission') (permission) <x-help key="users.permission_grant" />@endif</td>
                             <td class="px-4 py-2">{{ $grant->team_id == \App\Support\Permissions::GLOBAL_TEAM ? 'All delegations' : ($delegations[$grant->team_id]->code ?? '#' . $grant->team_id) }}</td>
                             <td class="px-4 py-2">
                                 @if ($grant->kind === 'role')
@@ -51,7 +51,7 @@
                     <label for="role" class="block text-gray-700 text-sm font-bold mb-2">Role</label> <x-help key="users.grants_role" />
                     <select name="role" id="role" class="form-select rounded-md shadow-sm">
                         @foreach ($bundles as $name => $perms)
-                            <option value="{{ $name }}">{{ $name }} ({{ implode(', ', $perms) }})</option>
+                            <option value="{{ $name }}">{{ \App\Support\Permissions::label($name) }} ({{ implode(', ', $perms) }})</option>
                         @endforeach
                     </select>
                 </div>

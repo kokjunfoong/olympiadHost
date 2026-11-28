@@ -156,7 +156,7 @@ it('gives generated and provisioned accounts their address before @ as username'
     $single = app(TestAccountProvisioner::class)->provision('FRA', 'view', null);
 
     expect($team['delegation'])->toBe('NZL-11')
-        ->and(array_column($team['accounts'], 'username'))->toBe(['nzl-11-leader', 'nzl-11-grader', 'nzl-11-translator'])
+        ->and(array_column($team['accounts'], 'username'))->toBe(['nzl-11-leader', 'nzl-11-grader', 'nzl-11-translator', 'nzl-11-reviewer'])
         ->and($single['accounts'][0]['username'])->toBe(strtolower($single['delegation']))
         ->and(User::where('username', 'nzl-11-grader')->value('email'))->toBe($team['accounts'][1]['email']);
 });
@@ -166,7 +166,7 @@ it('sets the fixed demo usernames and derives the seeder ones', function () {
     (new DemoSeeder)->run();
     $rows = DemoLogins::ensure();
 
-    expect(array_column($rows, 0))->toBe(['host', 'admin', 'readonly', 'leader.usa11', 'grader.usa10', 'translator.usa10'])
+    expect(array_column($rows, 0))->toBe(['host', 'admin', 'readonly', 'leader.usa11', 'grader.usa10', 'translator.usa10', 'reviewer.usa10'])
         ->and(User::where('email', 'full.usa10@demo.test')->value('username'))->toBe('full.usa10');
     loginAs('host')->assertHasNoErrors();
 });
@@ -189,9 +189,10 @@ it('shows usernames and a download of the same plain text in the generator panel
         ->toContain('data-copy="'.e($text).'"')
         ->and($text)->toStartWith(config('app.name')."\nLog in at: ".route('login')."\nCountry: NZL\nDelegation: $code\nGenerated: ")
         ->toEndWith("\n\nAI features are off for these accounts.\nNo recovery email: if you lose these, ask the host.\n")
-        ->and($passwords[1])->toHaveCount(3)
-        ->and(substr_count($text, 'Username: '))->toBe(3)
-        ->and(substr_count($text, 'Role: '))->toBe(3);
+        ->and($passwords[1])->toHaveCount(4)
+        ->and(substr_count($text, 'Username: '))->toBe(4)
+        ->and(substr_count($text, 'Role: '))->toBe(4)
+        ->and($text)->toContain('Role: Reviewer — organising team, not part of the delegation');
     foreach ($users as $user) {
         expect($html)->toContain('data-copy="'.e($user->username).'"')
             ->and($text)->toContain("Username: {$user->username}\nEmail: {$user->email}\nPassword: ");

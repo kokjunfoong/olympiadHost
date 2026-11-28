@@ -55,7 +55,7 @@ Failure: `{"error":"message","code":2}` with the same exit code. The password ap
 Off by default; set `OLYM_TEAM_GENERATOR=true` for a demo. A guest picks a country from the `olym.provision.countries` list (checked again on the server) and presses the button. `TestAccountProvisioner::generateTeam()` then creates, under the same lock and numbering as `olym:provision` (next free number for that country, taken addresses skipped):
 
 - one delegation, for example `USA-12`, with its translation;
-- three accounts `usa-12-leader@…`, `usa-12-grader@…`, `usa-12-translator@…` holding the `leader`, `grader` and `translator` bundles on that delegation only.
+- four accounts `usa-12-leader@…`, `usa-12-grader@…`, `usa-12-translator@…`, `usa-12-reviewer@…` holding the `leader`, `grader`, `translator` and `reviewer` bundles on that delegation only.
 
 The emails, passwords, country, delegation code and login link are shown once in that response and never stored or sent back by Livewire. Generated teams have no expiry (`expires_at` stays null), so `olym:expire-test-accounts` keeps them. Their users have `users.ai_disabled` set: every AI feature is hidden and refused for them (`App\Ai\AiAccess`, checked by `AiClient::available()`, before every AI call and in `FeatureLimits::guarded()`).
 

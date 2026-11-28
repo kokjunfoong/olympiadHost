@@ -16,6 +16,8 @@ final class TestAccountPolicy
         'translator' => 'Read and write translations.',
         'grader' => 'Read and enter marks.',
         'voter' => 'Read and vote in polls.',
+        'reviewer' => Permissions::LABELS['reviewer'].': read the marks, approve them or send them back.',
+        'review' => 'Approve submitted marks or send them back.',
         'participant' => 'Read, comment and vote.',
         'examiner' => 'Translate, comment, vote and grade.',
         'leader' => 'The usual delegation leader: translate, comment, vote and grade (and write own sections on the demo).',

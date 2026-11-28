@@ -57,7 +57,7 @@ function aiEverywhere(): FakeAiClient
     return $fake;
 }
 
-it('creates one delegation with a leader, a grader and a translator, AI off, no expiry, shown once', function () {
+it('creates one delegation with a leader, a grader, a translator and a reviewer, AI off, no expiry, shown once', function () {
     Delegation::create(['name' => 'x', 'tag' => 'FRA', 'number' => 10]);
     $page = generate('FRA')->assertHasNoErrors()
         ->assertSee('Copy these now: they will not be shown again.')
@@ -68,13 +68,13 @@ it('creates one delegation with a leader, a grader and a translator, AI off, no 
     $row = TestAccountRequest::sole();
     $delegation = Delegation::where('code', 'FRA-11')->sole();
     $users = User::whereIn('id', $row->user_ids)->orderBy('id')->get();
-    expect($users)->toHaveCount(3)
+    expect($users)->toHaveCount(4)
         ->and($row->requester)->toBeNull()
         ->and($row->ip_hash)->toHaveLength(64)->not->toContain('127.0.0.1')
         ->and($delegation->expires_at)->toBeNull()
         ->and($row->expires_at)->toBeNull();
 
-    foreach (['leader', 'grader', 'translator'] as $i => $bundle) {
+    foreach (['leader', 'grader', 'translator', 'reviewer'] as $i => $bundle) {
         $user = $users[$i];
         expect($user->email)->toBe("fra-11-$bundle@demo.test")
             ->and($user->ai_disabled)->toBeTrue()
@@ -86,7 +86,10 @@ it('creates one delegation with a leader, a grader and a translator, AI off, no 
         ->and($users[1]->hasPermissionIn('grade', $delegation))->toBeTrue()
         ->and($users[1]->hasPermissionIn('translate', $delegation))->toBeFalse()
         ->and($users[2]->hasPermissionIn('translate', $delegation))->toBeTrue()
-        ->and($users[2]->hasPermissionIn('grade', $delegation))->toBeFalse();
+        ->and($users[2]->hasPermissionIn('grade', $delegation))->toBeFalse()
+        ->and($users[3]->hasPermissionIn('review', $delegation))->toBeTrue()
+        ->and($users[3]->hasPermissionIn('grade', $delegation))->toBeFalse()
+        ->and($users[3]->hasPermissionIn('translate', $delegation))->toBeFalse();
 
     // The passwords live only in that one response: not in the snapshot, the DB request row or a later render.
     $password = (fn () => $this->generated)->call($page->instance())['accounts'][0]['password'];
@@ -180,7 +183,7 @@ it('never expires a generated team, while provisioned accounts still do', functi
     $this->assertAuthenticatedAs($users[0]);
 
     $this->artisan('olym:expire-test-accounts')->assertExitCode(0);
-    expect(User::whereIn('id', $users->pluck('id'))->count())->toBe(3)
+    expect(User::whereIn('id', $users->pluck('id'))->count())->toBe(4)
         ->and(Delegation::find($delegation->id))->not->toBeNull()
         ->and(Translation::where('delegation_id', $delegation->id)->count())->toBe(1)
         ->and($users[0]->fresh()->permissionMap())->toHaveKey($delegation->id)

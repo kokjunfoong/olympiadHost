@@ -49,6 +49,9 @@ final class ShowcaseCards
         $reading = self::firstGradable($user, ShowcaseItem::targets('reading'), fn (Submission $s) => $s->student?->delegation_id);
         $moderation = self::firstGradable($user, ShowcaseItem::targets('moderation'), fn (MarkModeration $m) => $m->delegation_id, 'manage-exam');
 
+        $reviewable = ShowcaseItem::targets('moderation')->filter(fn (MarkModeration $m) => $m->delegation_id && $user->hasPermissionIn('review', $m->delegation_id));
+        $review = $reviewable->first(fn (MarkModeration $m) => $user->isMemberOf($m->delegation_id)) ?? $reviewable->first();
+
         return [
             match (true) {
                 ! $can('vote') && ! $global('manage-polls') => self::locked('voting', 'check', __('Live voting'), __('Delegations vote on a poll and the result updates live.'), 'vote'),
@@ -90,6 +93,14 @@ final class ShowcaseCards
                     'href' => route('moderation.show', ['delegation_id' => $moderation->delegation_id, 'section_id' => $moderation->section_id]),
                 ]),
             },
+            match (true) {
+                ! $can('review') => self::locked('review', 'check', __('Review step'), __('A reviewer approves submitted marks or sends them back with a reason; only approved marks reach host moderation.'), 'review'),
+                $review === null => self::missing('review', 'check', __('Review step'), __('A reviewer approves submitted marks or sends them back with a reason; only approved marks reach host moderation.'), $host),
+                default => self::card('review', 'check', __('Review step'), __('A reviewer approves submitted marks or sends them back with a reason; only approved marks reach host moderation.'), 'link', [
+                    'href' => route('moderation.show', ['delegation_id' => $review->delegation_id, 'section_id' => $review->section_id]),
+                    'note' => __(\App\Support\Permissions::LABELS['reviewer']),
+                ]),
+            },
             self::card('results', 'trophy', __('Results'), __('Rankings, medals and the CSV or PDF export.'), 'link', [
                 'href' => route('results.index'), 'extra' => [['label' => __('CSV export'), 'href' => route('results.csv')]],
             ]),
@@ -106,7 +117,7 @@ final class ShowcaseCards
             $host
                 ? self::card('users', 'users', __('Users and permissions'), __('Create accounts and grant bundles per delegation.'), 'link', ['href' => route('users.index')])
                 : self::locked('users', 'users', __('Users and permissions'), __('Create accounts and grant bundles per delegation.'), 'manage-users'),
-            self::card('team_generator', 'sparkles', __('Team generator'), __('A guest generates a test delegation with a leader, a grader and a translator.'), 'info', [
+            self::card('team_generator', 'sparkles', __('Team generator'), __('A guest generates a test delegation with a leader, a grader, a translator and a reviewer.'), 'info', [
                 'note' => config('olym.team_generator.enabled')
                     ? __('It is on the login page: sign out to try it.')
                     : __('It is on the login page when OLYM_TEAM_GENERATOR=true; sign out to try it.'),

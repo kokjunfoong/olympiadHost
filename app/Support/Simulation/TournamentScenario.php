@@ -71,7 +71,7 @@ final class TournamentScenario
 
     public User $observer;
 
-    /** @var list<array{name:string,tag:string,number:?int,language:string,code:string,model:?Delegation,leader:?User,examiner:?User,translation:?Translation,students:list<Student>}> */
+    /** @var list<array{name:string,tag:string,number:?int,language:string,code:string,model:?Delegation,leader:?User,examiner:?User,reviewer:?User,translation:?Translation,students:list<Student>}> */
     public array $delegations = [];
 
     /** @var array<int,array<int,float>> student id => question id => expected mark */
@@ -112,14 +112,14 @@ final class TournamentScenario
         foreach (array_slice($countryList, 0, $countries) as [$name, $tag, $number, $language]) {
             $this->delegations[] = compact('name', 'tag', 'number', 'language') + [
                 'code' => $tag.($number ? "-$number" : ''), 'model' => null, 'leader' => null,
-                'examiner' => null, 'translation' => null, 'students' => [],
+                'examiner' => null, 'reviewer' => null, 'translation' => null, 'students' => [],
             ];
         }
     }
 
     public function run(): self
     {
-        foreach (['setup', 'content', 'delegationsAndPeople', 'comments', 'polls', 'translations', 'finalTranslations', 'submissions', 'grading', 'answerReading', 'markLocking', 'leaderAuthoring', 'studentProfiles', 'results', 'auditTrail'] as $phase) {
+        foreach (['setup', 'content', 'delegationsAndPeople', 'comments', 'polls', 'translations', 'finalTranslations', 'submissions', 'grading', 'answerReading', 'review', 'markLocking', 'leaderAuthoring', 'studentProfiles', 'results', 'auditTrail'] as $phase) {
             if ($phase !== 'answerReading' || $this->ocr) {
                 $this->$phase();
             }
@@ -178,6 +178,8 @@ final class TournamentScenario
                 ?? throw new SimulationFailure("Delegation {$d['code']} was not created; it may already exist (use --fresh).");
             $d['leader'] = $this->makeUser("Leader {$d['code']}", 3, $d['code']);
             $d['examiner'] = $this->makeUser("Examiner {$d['code']}", 4, $d['code']);
+            $d['reviewer'] = $this->makeUser("Reviewer {$d['code']}", null, null);
+            $c->send("host makes the reviewer of {$d['code']}", $this->host, 'POST', "/users/{$d['reviewer']->id}/grants", ['role' => 'reviewer', 'delegation_id' => $d['model']->id], expect: 302);
         }
         unset($d);
 
@@ -739,6 +741,53 @@ final class TournamentScenario
     }
 
     /**
+     * The review step on section 2 of every delegation: submit, a reviewer sends it back with a reason, resubmit,
+     * the reviewer approves, the host moderates, then unlocks so the later phases see it open again.
+     * A reviewer may read but not grade, and only its own delegation's reviewer may act.
+     */
+    public function review(): void
+    {
+        $c = $this->c;
+        $section = $this->sections[2];
+        $question = $this->questions[2][1];
+
+        foreach ($this->delegations as $di => $d) {
+            $did = $d['model']->id;
+            $other = $this->delegations[($di + 1) % $this->countries];
+            $url = fn (string $action) => "/moderation/$did/{$section->id}/$action";
+            $state = fn () => MarkModeration::stateOf($did, $section->id);
+
+            $c->send("{$d['code']} examiner submits section 2", $d['examiner'], 'POST', $url('submit'), expect: 302);
+            $c->send("{$d['code']} reviewer reads the submitted marks", $d['reviewer'], 'GET', "/moderation/$did/{$section->id}");
+            $c->send("{$d['code']} reviewer cannot grade", $d['reviewer'], 'POST', $url('save'), ['students' => [$d['students'][0]->id], 'marks' => [$d['students'][0]->id => [$question->id => 1]]], expect: 403);
+            $c->send("{$d['code']} reviewer cannot submit", $d['reviewer'], 'POST', $url('submit'), expect: 403);
+            $c->send("{$d['code']} reviewer cannot moderate", $d['reviewer'], 'POST', $url('moderate'), expect: 403);
+            $c->send("{$d['code']} examiner cannot approve", $d['examiner'], 'POST', $url('approve'), expect: 403);
+            $c->send("{$other['code']} reviewer cannot approve {$d['code']}", $other['reviewer'], 'POST', $url('approve'), expect: 403);
+            $c->send("{$other['code']} reviewer cannot read {$d['code']} marks", $other['reviewer'], 'GET', "/moderation/$did/{$section->id}", expect: 403);
+            $c->send("host cannot moderate unapproved {$d['code']} marks", $this->host, 'POST', $url('moderate'), expect: 302);
+            $this->must(session('error') !== null && $state() === 'submitted', "{$d['code']} unapproved marks were moderated");
+
+            $c->send("{$d['code']} reviewer sends back without a reason", $d['reviewer'], 'POST', $url('send-back'), [], expect: 302, allowErrors: true);
+            $this->must($state() === 'submitted', "{$d['code']} marks were sent back without a reason");
+            $c->send("{$d['code']} reviewer sends back with a reason", $d['reviewer'], 'POST', $url('send-back'), ['reason' => 'question 1 looks too low'], expect: 302);
+            $this->must($state() === 'open', "{$d['code']} marks are not open after sending back");
+            $page = $c->send("{$d['code']} examiner sees the reason", $d['examiner'], 'GET', "/moderation/$did/{$section->id}")->getContent();
+            $this->must(str_contains($page, 'question 1 looks too low') && str_contains($page, 'Save Marks'), "{$d['code']} the send-back reason or the unlocked form is missing");
+
+            $c->send("{$d['code']} examiner resubmits", $d['examiner'], 'POST', $url('submit'), expect: 302);
+            $c->send("{$d['code']} reviewer approves", $d['reviewer'], 'POST', $url('approve'), expect: 302);
+            $this->must(MarkModeration::reviewOf($did, $section->id)->review_status === 'approved', "{$d['code']} marks are not approved");
+            $c->send("host moderates approved {$d['code']} marks", $this->host, 'POST', $url('moderate'), expect: 302);
+            $this->must($state() === 'moderated', "{$d['code']} approved marks were not moderated");
+            $c->send("host unlocks {$d['code']} section 2 again", $this->host, 'POST', $url('unlock'), ['reason' => 'review check done'], expect: 302);
+            $this->must($state() === 'open', "{$d['code']} section 2 is not open again");
+            $actions = AuditEvent::where('delegation_id', $did)->where('subject_id', (string) $section->id)->whereIn('action', ['moderation.review', 'moderation.state'])->orderBy('id')->get()->map(fn ($e) => $e->action.':'.($e->after['review'] ?? $e->after['state']))->all();
+            $this->must($actions === ['moderation.state:submitted', 'moderation.review:sent_back', 'moderation.state:submitted', 'moderation.review:approved', 'moderation.state:moderated', 'moderation.state:open'], "{$d['code']} review audit is wrong: ".implode(', ', $actions));
+        }
+    }
+
+    /**
      * Marks go open -> submitted -> moderated. Examiners are locked out from submission on, the host from moderation on,
      * until the host unlocks with a reason; tampered values and every refusal must leave the marks untouched.
      */
@@ -791,6 +840,7 @@ final class TournamentScenario
             $this->expectedMarks[$spare->id][$this->questions[1][1]->id] = 0.5;
 
             $c->send("{$d['code']} leader cannot finalise", $d['leader'], 'POST', "/moderation/$did/{$section->id}/moderate", expect: 403);
+            $c->send("{$d['code']} reviewer approves section 1", $d['reviewer'], 'POST', "/moderation/$did/{$section->id}/approve", expect: 302);
             $c->send("host finalises {$d['code']} section 1", $this->host, 'POST', "/moderation/$did/{$section->id}/moderate", expect: 302);
             $this->must(MarkModeration::stateOf($did, $section->id) === 'moderated', 'marks are not moderated');
 
@@ -811,6 +861,7 @@ final class TournamentScenario
             $save("{$d['code']} examiner corrects after the unlock", $d['examiner'], [$capped->id => 9.5]);
             $this->expectedMarks[$student->id][$capped->id] = 9.5;
             $c->send("{$d['code']} examiner submits again", $d['examiner'], 'POST', "/moderation/$did/{$section->id}/submit", expect: 302);
+            $c->send("{$d['code']} reviewer approves again", $d['reviewer'], 'POST', "/moderation/$did/{$section->id}/approve", expect: 302);
             $c->send("host finalises {$d['code']} again", $this->host, 'POST', "/moderation/$did/{$section->id}/moderate", expect: 302);
 
             $events = AuditEvent::where('action', 'moderation.state')->where('delegation_id', $did)->where('subject_id', (string) $section->id)->orderBy('id')->get();

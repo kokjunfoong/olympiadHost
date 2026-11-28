@@ -183,7 +183,7 @@ new #[Layout('layouts.guest')] class extends Component
                     <p id="team-recovery-hint" class="mt-1 mb-0">{{ $recoveryHint }}</p>
                 </div>
             @else
-                <p class="mt-1">{{ __('Creates a new test delegation with a leader, a grader and a translator account. AI features are off for them.') }}</p>
+                <p class="mt-1">{{ __('Creates a new test delegation with a leader, a grader, a translator and a reviewer account. AI features are off for them.') }}</p>
                 <form wire:submit="generateTeam" class="mt-2">
                     <div>
                         <x-input-label for="team-country">{{ __('Country') }} <x-help key="login.team_country" /></x-input-label>

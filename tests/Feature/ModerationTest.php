@@ -175,6 +175,8 @@ test('moderated marks are locked for everyone until the host unlocks them with a
     modPost($this, $host, 'moderation.moderate', $this->delegation, $this->section)->assertSessionHas('error');
     modPost($this, $examiner, 'moderation.submit', $this->delegation, $this->section);
     modPost($this, $examiner, 'moderation.moderate', $this->delegation, $this->section)->assertForbidden();
+    modPost($this, $host, 'moderation.moderate', $this->delegation, $this->section)->assertSessionHas('error');
+    modPost($this, $host, 'moderation.approve', $this->delegation, $this->section);
     modPost($this, $host, 'moderation.moderate', $this->delegation, $this->section)->assertSessionHas('success');
 
     foreach ([$examiner, $host] as $user) {
@@ -222,7 +224,10 @@ test('the moderation page shows the state and hides the form once locked', funct
     $this->actingAs($examiner)->get($show)->assertSee('Status: Open')->assertSee('Submit for moderation')->assertSee('Save Marks');
     modPost($this, $examiner, 'moderation.submit', $this->delegation, $this->section);
     $this->actingAs($examiner)->get($show)->assertSee('Status: Submitted')->assertDontSee('Save Marks')->assertDontSee('Submit for moderation');
-    $this->actingAs($host)->get($show)->assertSee('Finalise and lock')->assertSee('Unlock')->assertSee('Save Marks');
+    $this->actingAs($host)->get($show)->assertSee('Unlock')->assertSee('Save Marks');
+    $this->actingAs($host)->get($show)->assertSee('Awaiting review')->assertDontSee('Finalise and lock')->assertSee('Approve marks');
+    modPost($this, $host, 'moderation.approve', $this->delegation, $this->section);
+    $this->actingAs($host)->get($show)->assertSee('Finalise and lock');
     modPost($this, $host, 'moderation.moderate', $this->delegation, $this->section);
     $this->actingAs($host)->get($show)->assertSee('Status: Moderated')->assertDontSee('Save Marks')->assertSee('Moderation history');
 });

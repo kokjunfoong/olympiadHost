@@ -51,7 +51,7 @@ it('stores the lower-cased recovery email on all three generated accounts and sh
         ->assertDontSee('No recovery email');
 
     $users = recoveryTeamUsers();
-    expect($users)->toHaveCount(3)
+    expect($users)->toHaveCount(4)
         ->and($users->pluck('recovery_email')->unique()->all())->toBe(['jane.doe@example.com'])
         ->and($users->every(fn ($u) => str_ends_with($u->email, '@demo.test')))->toBeTrue();
 

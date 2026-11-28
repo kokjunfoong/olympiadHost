@@ -57,9 +57,10 @@ class ModerationController extends Controller
 
         $state = MarkModeration::stateOf($delegationId, $sectionId);
         $canEdit = auth()->user()->can('grade', $delegation) && MarkModeration::allowsEdit($state, auth()->user(), $delegationId);
-        $events = \App\Models\AuditEvent::where('action', 'moderation.state')->where('delegation_id', $delegationId)->where('subject_id', (string) $sectionId)->latest('id')->limit(10)->get();
+        $review = MarkModeration::reviewOf($delegationId, $sectionId);
+        $events = \App\Models\AuditEvent::whereIn('action', ['moderation.state', 'moderation.review'])->where('delegation_id', $delegationId)->where('subject_id', (string) $sectionId)->latest('id')->limit(10)->get();
 
-        return view('moderation.show', compact('delegation', 'section', 'students', 'questions', 'sheets', 'state', 'canEdit', 'events'));
+        return view('moderation.show', compact('delegation', 'section', 'students', 'questions', 'sheets', 'state', 'canEdit', 'events', 'review'));
     }
 
     /** Marks come in half points: the grading sheets and the form step are 0.5. */
@@ -109,6 +110,9 @@ class ModerationController extends Controller
         DB::transaction(function () use ($delegationId, $sectionId, $user, $students, $validatedData, $reading) {
             $state = MarkModeration::lock($delegationId, $sectionId)->state;
             abort_unless(MarkModeration::allowsEdit($state, $user, $delegationId), 403, "The marks of this section are $state and cannot be changed.");
+            if ($state === MarkModeration::SUBMITTED) {
+                MarkModeration::where('delegation_id', $delegationId)->where('section_id', $sectionId)->update(['review_status' => null, 'review_reason' => null]);
+            }
 
             foreach ($students as $studentId) {
                 foreach ($validatedData['marks'][$studentId] ?? [] as $questionId => $marks) {
@@ -164,8 +168,33 @@ class ModerationController extends Controller
         return $this->transition($delegationId, $sectionId, [MarkModeration::OPEN], MarkModeration::SUBMITTED, $request->user(), null, 'Marks submitted for moderation.');
     }
 
+    public function approve(Request $request, $delegationId, $sectionId)
+    {
+        return $this->review($delegationId, $sectionId, true, $request->user(), null, 'Marks approved for moderation.');
+    }
+
+    public function sendBack(Request $request, $delegationId, $sectionId)
+    {
+        $reason = $request->validate(['reason' => 'required|string|min:3|max:250'])['reason'];
+
+        return $this->review($delegationId, $sectionId, false, $request->user(), $reason, 'Marks sent back to the grader.');
+    }
+
+    private function review($delegationId, $sectionId, bool $approve, $user, ?string $reason, string $success)
+    {
+        abort_unless(Section::whereKey($sectionId)->exists() && Delegation::whereKey($delegationId)->exists(), 404);
+        $error = MarkModeration::review($delegationId, $sectionId, $approve, $user, $reason);
+
+        return redirect()->route('moderation.show', [$delegationId, $sectionId])->with($error ? 'error' : 'success', $error ?? $success);
+    }
+
     public function moderate(Request $request, $delegationId, $sectionId)
     {
+        $row = MarkModeration::reviewOf($delegationId, $sectionId);
+        if ($row?->state === MarkModeration::SUBMITTED && $row->review_status !== MarkModeration::APPROVED) {
+            return redirect()->route('moderation.show', [$delegationId, $sectionId])->with('error', 'The marks must be approved by a reviewer before they can be moderated.');
+        }
+
         return $this->transition($delegationId, $sectionId, [MarkModeration::SUBMITTED], MarkModeration::MODERATED, $request->user(), null, 'Marks moderated and locked.');
     }
 

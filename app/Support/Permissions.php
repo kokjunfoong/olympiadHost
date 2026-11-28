@@ -29,6 +29,13 @@ final class Permissions
         'author',
         // Add and edit the profiles of the delegation's own students.
         'manage-students',
+        // Approve or send back a delegation's submitted marks before the host moderates them.
+        'review',
+    ];
+
+    /** Shown wherever a bundle name is listed to people. */
+    public const LABELS = [
+        'reviewer' => 'Reviewer — organising team, not part of the delegation',
     ];
 
     public const BUNDLES = [
@@ -36,6 +43,7 @@ final class Permissions
         'translator' => ['view', 'translate'],
         'grader' => ['view', 'grade'],
         'voter' => ['view', 'vote'],
+        'reviewer' => ['view', 'review'],
         'participant' => ['view', 'comment', 'vote'],
         'examiner' => ['view', 'translate', 'comment', 'vote', 'grade'],
         'leader' => ['view', 'translate', 'comment', 'vote', 'grade', 'author', 'manage-students'],
@@ -43,6 +51,11 @@ final class Permissions
         'admin' => ['view', 'translate', 'comment', 'vote', 'grade', 'set-questions', 'manage-polls', 'manage-exam', 'manage-students'],
         'host' => self::ALL,
     ];
+
+    public static function label(string $bundle): string
+    {
+        return self::LABELS[$bundle] ?? $bundle;
+    }
 
     /** Bundles the legacy role_id sync owns; it replaces only these. */
     public const LEGACY_BUNDLES = ['host', 'admin', 'leader', 'examiner', 'participant'];

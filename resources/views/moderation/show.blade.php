@@ -16,6 +16,25 @@
                     @if (! $canEdit && $state !== 'open')
                         <span class="text-sm text-gray-600">Marks are locked.</span>
                     @endif
+                    @if ($state === 'open' && ($review?->review_status === 'sent_back'))
+                        <span class="text-sm text-red-700" data-review-reason>Sent back by the reviewer: {{ $review->review_reason }}</span>
+                    @endif
+                    @if ($state === 'submitted')
+                        <span class="text-sm text-gray-600" data-review-state>{{ $review?->review_status === 'approved' ? 'Approved by the reviewer, ready for moderation.' : 'Awaiting review.' }}</span>
+                    @endif
+                    @can('review', $delegation)
+                        @if ($state === 'submitted' && $review?->review_status !== 'approved')
+                            <form method="POST" action="{{ route('moderation.approve', [$delegation->id, $section->id]) }}">
+                                @csrf
+                                <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">Approve marks</button>
+                            </form>
+                            <form method="POST" action="{{ route('moderation.sendBack', [$delegation->id, $section->id]) }}" class="flex items-center gap-2">
+                                @csrf
+                                <input type="text" name="reason" required minlength="3" maxlength="250" placeholder="Reason for sending back" class="form-input">
+                                <button type="submit" class="bg-red-500 hover:bg-red-700 text-black font-bold py-2 px-4 rounded">Send back</button>
+                            </form>
+                        @endif
+                    @endcan
                     @can('grade', $delegation)
                         @if ($state === 'open')
                             <form method="POST" action="{{ route('moderation.submit', [$delegation->id, $section->id]) }}" data-confirm="Submit these marks for moderation? You will not be able to change them afterwards.">
@@ -24,7 +43,7 @@
                             </form>
                         @endif
                         @if (auth()->user()->hasPermissionIn('manage-exam', $delegation))
-                            @if ($state === 'submitted')
+                            @if ($state === 'submitted' && $review?->review_status === 'approved')
                                 <form method="POST" action="{{ route('moderation.moderate', [$delegation->id, $section->id]) }}">
                                     @csrf
                                     <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">Finalise and lock</button> <x-help key="moderation.finalise" />
@@ -133,7 +152,7 @@
                     <h3 class="mt-6 font-semibold">Moderation history <x-help key="moderation.history" /></h3>
                     <ul class="text-sm text-gray-700">
                         @foreach ($events as $event)
-                            <li>{{ $event->created_at }}: {{ $event->actor_name ?? 'a removed user' }} moved the marks from {{ $event->before['state'] }} to {{ $event->after['state'] }}@if ($event->reason) ({{ $event->reason }})@endif</li>
+                            <li>{{ $event->created_at }}: {{ $event->actor_name ?? 'a removed user' }} @if ($event->action === 'moderation.review'){{ $event->after['review'] === 'approved' ? 'approved the marks' : 'sent the marks back' }}@else moved the marks from {{ $event->before['state'] }} to {{ $event->after['state'] }}@endif @if ($event->reason) ({{ $event->reason }})@endif</li>
                         @endforeach
                     </ul>
                 @endif

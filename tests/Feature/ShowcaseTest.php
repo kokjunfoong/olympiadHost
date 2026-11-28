@@ -118,11 +118,12 @@ it('links or greys each card by what the role can do', function (string $email, 
     }
     expect($cards['team_generator']['state'])->toBe('info')->and($cards['simulation']['code'])->toContain('olym:simulate');
 })->with([
-    'host' => ['host@demo.test', ['voting', 'translation', 'ai_translation', 'model_compare', 'help_chat', 'tour', 'comments', 'answer_reading', 'moderation', 'results', 'ai_admin', 'audit', 'users'], []],
-    'leader' => ['leader.usa11@demo.test', ['voting', 'translation', 'ai_translation', 'model_compare', 'help_chat', 'tour', 'comments', 'answer_reading', 'moderation', 'results', 'audit'], ['ai_admin', 'users']],
-    'grader' => ['grader.usa10@demo.test', ['help_chat', 'tour', 'answer_reading', 'moderation', 'results'], ['audit', 'voting', 'translation', 'ai_translation', 'model_compare', 'comments', 'ai_admin', 'users']],
-    'translator' => ['translator.usa10@demo.test', ['translation', 'ai_translation', 'model_compare', 'tour', 'results'], ['audit', 'voting', 'comments', 'answer_reading', 'moderation', 'ai_admin', 'users']],
-    'read-only' => ['readonly@demo.test', ['tour', 'results'], ['audit', 'voting', 'translation', 'ai_translation', 'model_compare', 'comments', 'answer_reading', 'moderation', 'ai_admin', 'users']],
+    'host' => ['host@demo.test', ['voting', 'translation', 'ai_translation', 'model_compare', 'help_chat', 'tour', 'comments', 'answer_reading', 'moderation', 'review', 'results', 'ai_admin', 'audit', 'users'], []],
+    'leader' => ['leader.usa11@demo.test', ['voting', 'translation', 'ai_translation', 'model_compare', 'help_chat', 'tour', 'comments', 'answer_reading', 'moderation', 'results', 'audit'], ['ai_admin', 'users', 'review']],
+    'grader' => ['grader.usa10@demo.test', ['help_chat', 'tour', 'answer_reading', 'moderation', 'results'], ['audit', 'voting', 'translation', 'ai_translation', 'model_compare', 'comments', 'ai_admin', 'users', 'review']],
+    'reviewer' => ['reviewer.usa10@demo.test', ['review', 'tour', 'results'], ['audit', 'voting', 'translation', 'ai_translation', 'model_compare', 'comments', 'answer_reading', 'ai_admin', 'users']],
+    'translator' => ['translator.usa10@demo.test', ['translation', 'ai_translation', 'model_compare', 'tour', 'results'], ['audit', 'voting', 'comments', 'answer_reading', 'moderation', 'ai_admin', 'users', 'review']],
+    'read-only' => ['readonly@demo.test', ['tour', 'results'], ['audit', 'voting', 'translation', 'ai_translation', 'model_compare', 'comments', 'answer_reading', 'moderation', 'ai_admin', 'users', 'review']],
 ]);
 
 it('opens every Try it link with 200 for every role', function () {

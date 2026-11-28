@@ -25,7 +25,7 @@ final class TestAccountProvisioner
     public const EXIT_IP_LIMIT = 5;
 
     /** The accounts of a generated team: email suffix => bundle. */
-    public const TEAM = ['leader' => 'leader', 'grader' => 'grader', 'translator' => 'translator'];
+    public const TEAM = ['leader' => 'leader', 'grader' => 'grader', 'translator' => 'translator', 'reviewer' => 'reviewer'];
 
     /**
      * @return array{delegation: string, accounts: array<int, array{username: string, email: string, password: string, roles: string[]}>, expires_at: string, login_url: string}
@@ -46,8 +46,8 @@ final class TestAccountProvisioner
     }
 
     /**
-     * The login-page team generator: one new delegation of $country with a leader, a grader and a
-     * translator account, all with AI features off and no expiry (owner decision: generated teams are
+     * The login-page team generator: one new delegation of $country with a leader, a grader, a
+     * translator and a reviewer account, all with AI features off and no expiry (owner decision: generated teams are
      * kept, so olym:expire-test-accounts and LogoutExpiredTestAccount leave them alone).
      * $ip is hashed with the app key before it is stored. $recoveryEmail (optional) is stored on all
      * three accounts; their password reset links go there (see User::passwordResetAddress()).
@@ -140,7 +140,7 @@ final class TestAccountProvisioner
                 'email' => $email, 'delegation' => $delegation->code, 'roles' => $roles, 'expires_at' => $expires?->toIso8601String(), 'requester' => $requester,
             ] + ($generated ? ['origin' => 'team_generator'] : []));
 
-            $out[] = ['username' => $username, 'email' => $email, 'password' => $password, 'roles' => $roles];
+            $out[] = ['username' => $username, 'email' => $email, 'password' => $password, 'roles' => array_map([Permissions::class, 'label'], $roles)];
             $userIds[] = $user->id;
             $allRoles = array_merge($allRoles, $roles);
         }

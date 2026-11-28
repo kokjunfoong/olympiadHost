@@ -89,9 +89,9 @@ return [
     ],
 
     'moderation' => [
-        'state' => 'Marks of a delegation in one section are open (examiners edit), submitted (waiting for the host, examiners locked out) or moderated (final, locked for everyone).',
+        'state' => 'Marks of a delegation in one section are open (examiners edit), submitted (waiting for the reviewer and then the host, examiners locked out) or moderated (final, locked for everyone).',
         'submit' => 'Hands the marks of this delegation and section to the host for moderation. After this the examiners cannot change them. Needs the grade permission on the delegation.',
-        'finalise' => 'Finalises the submitted marks and locks them for everyone until the host unlocks them. Needs the manage-exam permission.',
+        'finalise' => 'Finalises the submitted marks, once a reviewer has approved them, and locks them for everyone until the host unlocks them. Needs the manage-exam permission.',
         'unlock' => 'Reopens submitted or moderated marks for the examiners. A reason is required and is kept in the history. Needs the manage-exam permission.',
         'history' => 'Who submitted, finalised or unlocked these marks and when, with the reason given for an unlock.',
         'delegation_list' => 'Only delegations you can view are listed. Pick one to see its sections and enter marks.',
@@ -219,6 +219,7 @@ return [
         'comments' => 'Opens a question with example comments. Commenting needs the comment permission; grouping the comments with AI needs manage-polls.',
         'answer_reading' => 'Opens the marks page of a section whose answer sheet waits to be read by AI. Needs the grade permission on that delegation.',
         'moderation' => 'Opens marks that a delegation has submitted and that wait for the host to moderate. Needs grade on that delegation, or manage-exam.',
+        'review' => 'Opens marks that a delegation has submitted and that wait for the reviewer (organising team, not part of the delegation) to approve them or send them back with a reason. Needs the review permission.',
         'results' => 'Opens the results board; CSV export downloads the same table. Unpublished results are visible to the host only.',
         'ai_admin' => 'Opens the AI adapter settings (providers and models per feature) and the usage and cost log. Needs manage-users.',
         'audit' => 'Opens the audit log of every change (manage-users), or for a delegation leader the changes to their own delegation.',
@@ -235,7 +236,7 @@ return [
 
     'login' => [
         'request_test_account' => 'To get a temporary test account, email the address shown with your country code and the bundles or permissions you want from the lists. The account belongs to a new test delegation and expires after the number of days stated. Bundles and permissions that include set-questions, manage-exam or manage-users are not offered by default.',
-        'team_generator' => 'Creates a new test delegation for the country you choose, with three accounts: a leader, a grader and a translator. The emails and passwords are shown once, right after you generate them, so copy them before leaving the page. The accounts cannot use the AI features, and one team can be generated per network per day.',
+        'team_generator' => 'Creates a new test delegation for the country you choose, with four accounts: a leader, a grader, a translator and a reviewer (organising team, not part of the delegation). The emails and passwords are shown once, right after you generate them, so copy them before leaving the page. The accounts cannot use the AI features, and one team can be generated per network per day.',
         'team_country' => 'The country of the new test delegation, as an ISO 3166-1 alpha-3 code such as USA. The delegation gets the next free number for that country, for example USA-12.',
         'team_recovery_email' => 'Optional. Password reset links for these accounts go to this address, because their own addresses are not real mailboxes. Leave it empty and a lost password can only be reset by the host.',
     ],
