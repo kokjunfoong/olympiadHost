@@ -15,7 +15,7 @@
                     <a class="text-blue-600" href="{{ route('ai.usage', ['chosen' => 1]) }}">Only calls with a user-picked model</a>
                 @endif
             </div>
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
+            <div class="bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto">
                 <h3 class="font-semibold mb-2">Totals</h3>
                 <table class="min-w-full divide-y divide-gray-200 text-sm">
                     <thead><tr class="text-left text-xs uppercase text-gray-500">
@@ -42,7 +42,7 @@
                 </table>
             </div>
 
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
+            <div class="bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto">
                 <h3 class="font-semibold mb-2">Recent calls</h3>
                 <table class="min-w-full divide-y divide-gray-200 text-sm">
                     <thead><tr class="text-left text-xs uppercase text-gray-500">

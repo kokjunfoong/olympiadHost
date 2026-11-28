@@ -6,7 +6,7 @@
     </x-slot>
 
     <!-- Table -->
-    <table class="table" style="background-color: white; color: black; width: 100%; border-collapse: collapse;">
+    <div class="overflow-x-auto px-4 py-4 sm:px-6 lg:px-8"><table class="table" style="background-color: white; color: black; width: 100%; border-collapse: collapse;">
         <thead>
             <tr>
                 <th style="background-color: #f8f9fa; color: black; padding: 8px; border: 1px solid #dee2e6;">Exam</th>
@@ -38,7 +38,7 @@
                 </tr>
             @endforeach
         </tbody>
-    </table>
+    </table></div>
 
 
     <!-- Upload PDF button -->

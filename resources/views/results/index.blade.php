@@ -98,7 +98,7 @@
                 <p class="text-sm text-gray-600" data-medal-cutoffs>Medals for ranks up to: gold {{ $board['medals']['cutoffs']['gold'] }}, silver {{ $board['medals']['cutoffs']['silver'] }}, bronze {{ $board['medals']['cutoffs']['bronze'] }} (of {{ $board['ranked'] }} ranked students).</p>
             @endif
 
-            <div class="bg-white shadow-sm sm:rounded-lg p-4">
+            <div class="bg-white shadow-sm sm:rounded-lg p-4 overflow-x-auto">
                 <h3 class="font-semibold mb-2">Delegations <x-help key="results.summary" /></h3>
                 <table class="table-auto w-full" data-results-summary>
                     <thead><tr><th class="border px-4 py-2">Delegation</th><th class="border px-4 py-2">Students</th><th class="border px-4 py-2">With marks</th><th class="border px-4 py-2">Average</th><th class="border px-4 py-2">Best</th></tr></thead>
