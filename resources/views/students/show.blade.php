@@ -13,7 +13,7 @@
                 <dt class="font-semibold">{{ __('students.country') }}</dt><dd>{{ $student->country ?? '-' }}</dd>
                 <dt class="font-semibold">{{ __('students.delegation') }}</dt><dd>{{ $student->delegation->label }}</dd>
             </dl>
-            <p class="text-xs text-gray-500 mt-4 dark:text-gray-400">{{ __('students.demo_site_use_made_up') }}</p>
+            <p class="text-xs text-gray-600 mt-4 dark:text-gray-400">{{ __('students.demo_site_use_made_up') }}</p>
             <div class="mt-4">
                 <a href="{{ route('students.index') }}" class="text-blue-600 underline dark:text-blue-400">{{ __('students.back_to_the_list') }}</a>
                 @if($canEdit)

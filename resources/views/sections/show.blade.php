@@ -31,8 +31,8 @@
                                     <td class="px-6 py-4 whitespace-nowrap">
                                     @if ($canAuthor)
                                         <a href="{{ route('questions.editor', ['question' => $question->id]) }}"
-                                            class="inline-block rounded-md bg-indigo-500 hover:bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors"
-                                            data-hover-bg="#4f46e5">{{ __('sections.edit_question') }}</a> <x-help key="questions.edit_question" /><br><br>
+                                            class="inline-block rounded-md bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-sm font-semibold text-white transition-colors"
+                                            data-hover-bg="#4338ca">{{ __('sections.edit_question') }}</a> <x-help key="questions.edit_question" /><br><br>
                                         <form method="POST"
                                             action="{{ route('questions.destroy', ['question' => $question->id]) }}">
                                             @csrf
@@ -45,8 +45,8 @@
 
                                     @unless ($canAuthor)
                                     <a href="{{ route('questions.editor', ['question' => $question->id]) }}"
-                                        class="inline-block rounded-md bg-indigo-500 hover:bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors"
-                                            data-hover-bg="#4f46e5">{{ __('sections.view_question') }}</a> <x-help key="questions.view_question" /><br>
+                                        class="inline-block rounded-md bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-sm font-semibold text-white transition-colors"
+                                            data-hover-bg="#4338ca">{{ __('sections.view_question') }}</a> <x-help key="questions.view_question" /><br>
                                     @endunless
                                     </td>
                                 </tr>
@@ -63,7 +63,7 @@
             @if ($canAuthor)
             <div class="mt-6">
                 <a href="{{ route('questions.create', ['section' => $section->id]) }}"
-                    class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg">{{ __('sections.create_new_question') }}</a> <x-help key="questions.create_question" />
+                    class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg">{{ __('sections.create_new_question') }}</a> <x-help key="questions.create_question" />
             </div>
             <form method="POST" action="{{ route('sections.update', $section) }}" class="mt-6 max-w-lg">
                 @csrf

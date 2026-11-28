@@ -6,7 +6,7 @@
         <div class="min-w-max">
             @foreach ($rows as $row)
                 @if ($row['type'] === 'skip')
-                    <div class="px-3 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 select-none">… {{ $row['text'] }} unchanged {{ \Illuminate\Support\Str::plural('line', $row['text']) }}</div>
+                    <div class="px-3 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 select-none">… {{ $row['text'] }} unchanged {{ \Illuminate\Support\Str::plural('line', $row['text']) }}</div>
                 @else
                     @php($add = $row['type'] === 'add')
                     @php($del = $row['type'] === 'del')

@@ -250,6 +250,16 @@ composer lint         # pint --test, whole tree
 composer format       # pint
 ```
 
+Dev notes:
+
+- `tests/Feature/QueryCountTest.php` renders the main pages as host on a small and a doubled tournament and fails if a
+  page's query count grows (an N+1); the counter is `tests/Support/QueryCounter.php`.
+- Accessibility: with the app running (default `http://127.0.0.1:8077`, accounts from `olym:demo`),
+  `node scripts/a11y-check.cjs [--base URL] [--all] [--json]` runs axe-core in headless Chromium (1280px, light) on the
+  main pages as `host` and `leader.usa11` plus `/login`. It needs `npm i` (axe-core, playwright-core) and a Chromium
+  (found under `~/.cache/ms-playwright`, or set `A11Y_CHROME`). Exit code 1 when serious/critical violations remain; the
+  only known one is a CKEditor toolbar button (third-party).
+
 CI (`.github/workflows/ci.yml`) runs on every push and pull request with PHP 8.4: Larastan, Pint, the test suite with
 pcov coverage, and an optional coverage upload when a `CODECOV_TOKEN` secret exists.
 

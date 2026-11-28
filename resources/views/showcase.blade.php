@@ -62,7 +62,7 @@
                 @foreach ($cards as $card)
                     @php $dim = in_array($card['state'], ['locked', 'missing'], true); @endphp
                     <li data-card="{{ $card['id'] }}" data-state="{{ $card['state'] }}"
-                        @class(['flex flex-col rounded-lg border p-4 shadow-sm', 'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800' => ! $dim, 'border-dashed border-gray-300 bg-gray-50 opacity-70 dark:border-gray-600 dark:bg-gray-900' => $dim])>
+                        @class(['flex flex-col rounded-lg border p-4 shadow-sm', 'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800' => ! $dim, 'border-dashed border-gray-300 bg-gray-50 opacity-90 dark:border-gray-600 dark:bg-gray-900' => $dim])>
                         <div class="flex items-start gap-3">
                             <span @class(['flex h-10 w-10 shrink-0 items-center justify-center rounded-full', 'bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300' => ! $dim, 'bg-gray-200 text-gray-400 dark:bg-gray-700' => $dim])>
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-6 w-6" aria-hidden="true">
@@ -87,7 +87,7 @@
                                     <button type="button" class="{{ $button }}" data-try-action="{{ $card['action'] }}" {{ $card['action'] === 'help-chat' ? 'data-open-help-chat' : 'data-restart-tour' }}>{{ __('showcase.try_it') }}</button>
                                     @break
                                 @case('locked')
-                                    <span class="inline-flex items-center gap-1 text-gray-500 dark:text-gray-400" data-needs>
+                                    <span class="inline-flex items-center gap-1 text-gray-600 dark:text-gray-400" data-needs>
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4" aria-hidden="true"><path fill-rule="evenodd" d="M10 1a4.5 4.5 0 0 0-4.5 4.5V9H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5V5.5A4.5 4.5 0 0 0 10 1Zm3 8V5.5a3 3 0 1 0-6 0V9h6Z" clip-rule="evenodd" /></svg>
                                         {{ $card['needs'] }}
                                     </span>

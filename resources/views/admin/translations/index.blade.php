@@ -46,11 +46,11 @@
                                         @csrf
                                         <input type="hidden" name="locale" value="{{ $locale }}">
                                         <input type="hidden" name="key" value="{{ $row['key'] }}">
-                                        <textarea name="value" rows="2" maxlength="4000" lang="{{ str_replace('_', '-', $locale) }}" class="form-input w-full flex-1 text-sm">{{ $row['current'] }}</textarea>
+                                        <textarea name="value" aria-label="{{ $row['key'] }}" rows="2" maxlength="4000" lang="{{ str_replace('_', '-', $locale) }}" class="form-input w-full flex-1 text-sm">{{ $row['current'] }}</textarea>
                                         <button type="submit" class="btn btn-primary">{{ __('localization.save') }}</button>
                                     </form>
                                     @if ($row['overridden'])<span class="text-xs text-indigo-600 dark:text-indigo-300">{{ __('localization.edited') }}</span>@endif
-                                    @if ($row['missing'])<span class="text-xs text-amber-600 dark:text-amber-300">{{ __('localization.not_translated') }}</span>@endif
+                                    @if ($row['missing'])<span class="text-xs text-amber-700 dark:text-amber-300">{{ __('localization.not_translated') }}</span>@endif
                                 </td>
                             </tr>
                         @empty

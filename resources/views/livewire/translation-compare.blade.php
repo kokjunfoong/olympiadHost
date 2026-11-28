@@ -1,6 +1,6 @@
 <div class="space-y-3 rounded-lg bg-gray-700 p-4 text-gray-100" x-data="{ open: {{ $columns ? 'true' : 'false' }} }">
     <button type="button" @click="open = ! open" :aria-expanded="open.toString()" aria-controls="compare-panel"
-        class="inline-flex items-center gap-2 rounded-full bg-indigo-500 px-4 py-2 font-bold text-white hover:bg-indigo-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+        class="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-2 font-bold text-white hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
         {{ __('translation.compare_models') }}
     </button>
     <x-help key="translation.compare" />

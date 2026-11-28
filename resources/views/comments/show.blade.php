@@ -79,7 +79,7 @@
         <div class="flex w-full items-center justify-end gap-2 p-4">
             @can('comment')
             <button data-href="{{ route('comments.create', ['question_id' => $question->id]) }}"
-                class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
                 {{ __('comments.add_new_comment') }}
             </button> <x-help key="comments.add_comment" />
             @endcan

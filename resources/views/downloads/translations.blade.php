@@ -46,7 +46,7 @@
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             <!-- Buttons for actions -->
                                             <a href="{{ route('downloads.sectionsTranslated', ['translationId' => $translation->id]) }}"
-                                                class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg">{{ __('common.view_sections') }}</a> <x-help key="downloads.translated" />
+                                                class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg">{{ __('common.view_sections') }}</a> <x-help key="downloads.translated" />
                                         </td>
                                     </tr>
                                 @endforeach

@@ -36,8 +36,8 @@
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <!-- Buttons for actions -->
                                         <button data-href="/sections/{{ $section->id }}"
-                                            class="inline-block rounded-md bg-indigo-500 hover:bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors"
-                                            data-hover-bg="#4f46e5">
+                                            class="inline-block rounded-md bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-sm font-semibold text-white transition-colors"
+                                            data-hover-bg="#4338ca">
                                             {{ __('common.view') }}
                                         </button> <x-help key="dashboard.view_section" />
                                         <br>
