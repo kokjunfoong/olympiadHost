@@ -1,6 +1,6 @@
 <div x-data="{ open: new URLSearchParams(location.search).has('help-chat') }" @open-help-chat.window="open = true" @keydown.escape.window="open = false" class="flex items-center">
     <button type="button" @click="open = true" aria-label="{{ __('ai.help_chat') }}" :aria-expanded="open.toString()"
-        class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+        class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
         <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path fill-rule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.84 8.84 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7z" clip-rule="evenodd" />
         </svg>
