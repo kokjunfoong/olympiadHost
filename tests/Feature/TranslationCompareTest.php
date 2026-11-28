@@ -181,7 +181,7 @@ test('the daily cost caps refuse a comparison and stop one in progress', functio
     expect($fake->calls)->toBe([]);
 });
 
-test('model output is escaped on the page', function () {
+test('model output is sanitised on the page', function () {
     [$qt, $leader] = compareSetup();
     $this->app->instance(AiClient::class, new FakeAiClient(['translation' => '<script>alert(1)</script><img src=x onerror=alert(2)>']));
 
@@ -189,7 +189,7 @@ test('model output is escaped on the page', function () {
         ->set('selected', ['openai|gpt-4o-mini', 'openai|gpt-4o'])->call('start');
     $html = compareRun($c)->html();
 
-    expect($html)->toContain('&lt;script&gt;alert(1)&lt;/script&gt;')->not->toContain('<script>alert(1)')->not->toContain('<img src=x');
+    expect($html)->not->toContain('<script>alert(1)')->not->toContain('onerror');
 });
 
 test('a failing model shows as failed and the others still finish', function () {
