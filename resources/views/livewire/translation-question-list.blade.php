@@ -64,7 +64,7 @@
                                 {{ __('translation.delete_translation') }}
                             </button> <x-help key="translation.delete_translation" />
                         @else
-                            <button class="text-green-600 hover:text-green-900"
+                            <button class="text-green-700 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300"
                                 wire:click="createTranslation({{ $question->id }})">
                                 {{ __('translation.create_new_translation') }}
                             </button> <x-help key="translation.start_translation" />

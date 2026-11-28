@@ -9,9 +9,9 @@
 
 
 
-    <div class="flex">
+    <div class="flex flex-wrap">
         <!-- Split layout -->
-        <div class="w-3/4 p-4">
+        <div class="w-full md:w-3/4 p-4">
 
             <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">{{ __('common.footer') }}</h3>
             <!-- Text editor -->
@@ -24,7 +24,7 @@
 
             <form action="{{ route('footer.upload-image') }}" method="POST" enctype="multipart/form-data">
                 @csrf
-                <label class="block mb-2 font-semibold">{{ __('common.upload_footer_image_logo') }}</label>
+                <label class="block mb-2 font-semibold text-gray-800 dark:text-gray-200">{{ __('common.upload_footer_image_logo') }}</label>
                 <input type="file" name="image" accept="image/*"
                     class="border rounded p-2 mb-4">
 
@@ -35,7 +35,7 @@
 
             @if ($footer && $footer->image_path)
                 <div class="mt-4">
-                    <label class="font-semibold">{{ __('common.current_image') }}</label><br>
+                    <label class="font-semibold text-gray-800 dark:text-gray-200">{{ __('common.current_image') }}</label><br>
                     <img src="{{ asset('storage/' . $footer->image_path) }}" alt="{{ __('pdf.footer_image_alt') }}" class="mt-2 w-32 h-auto rounded border">
                 </div>
             @endif
@@ -62,7 +62,7 @@
             </script>
         </div>
 
-        <div class="w-3/4 p-4">
+        <div class="w-full md:w-3/4 p-4">
             @if (!empty($footer->pdf_path))
                 <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">{{ __('common.footer_preview') }}</h3>
 

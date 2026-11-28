@@ -16,6 +16,15 @@
 
         <!-- Split layout -->
         <div class="w-full md:w-3/4 p-4">
+            @unless ($canAuthor)
+                <h3 class="text-lg font-semibold mb-2 text-gray-800 dark:text-gray-200">{{ __('questions.title') }}</h3>
+                <p class="mb-4 text-gray-800 dark:text-gray-200">{{ $question->title }}</p>
+                @if ($question->max_marks !== null)
+                    <p class="mb-4 text-sm text-gray-800 dark:text-gray-200">{{ __('questions.maximum_marks') }}: {{ $question->max_marks }}</p>
+                @endif
+                <h3 class="text-lg font-semibold mb-2 text-gray-800 dark:text-gray-200">{{ __('questions.content') }}</h3>
+                <div class="prose max-w-none mb-4 text-gray-800 dark:text-gray-200 [&_img]:max-w-full">{!! \App\Support\RichText::clean($question->content) !!}</div>
+            @else
             <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">{{ __('questions.title') }}</h3>
             <form action="{{ route('questions.updateTitle', ['question' => $question->id]) }}" method="POST">
                 @csrf
@@ -79,6 +88,7 @@
                         console.error(error);
                     });
             </script>
+            @endunless
         </div>
 
         <div class="w-full md:w-3/4 md:ml-auto p-4">

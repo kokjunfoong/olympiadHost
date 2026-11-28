@@ -14,7 +14,7 @@
                 <span class="font-semibold" data-results-status>{{ $board['published'] ? __('results.status_published') : __('results.status_not_published') }}</span>
                 <x-help key="results.visibility" />
                 @if ($board['provisional'])
-                    <span class="text-sm text-amber-700">{{ __('results.provisional') }} <x-help key="results.provisional" /></span>
+                    <span class="text-sm text-amber-700 dark:text-amber-400">{{ __('results.provisional') }} <x-help key="results.provisional" /></span>
                 @endif
                 @if (! $board['full'])
                     <span class="text-sm text-gray-600 dark:text-gray-300">{{ __('results.showing_your_own_delegation_and') }}</span>
@@ -77,7 +77,7 @@
                                             <span class="text-xs text-gray-500 dark:text-gray-400">{{ __('results.provisional_2') }}</span>
                                         @endif
                                         @if ($cell['shown'] && $cell['state'] !== 'moderated')
-                                            <span class="text-xs text-amber-700">({{ __('results.state_'.$cell['state']) }})</span>
+                                            <span class="text-xs text-amber-700 dark:text-amber-400">({{ __('results.state_'.$cell['state']) }})</span>
                                         @endif
                                     </td>
                                 @endforeach
@@ -122,7 +122,7 @@
                         <form method="POST" action="{{ route('results.publish') }}" class="flex flex-wrap items-center gap-2">
                             @csrf
                             @if (count($pending))
-                                <span class="text-sm text-amber-700">{{ __('results.pairs_not_moderated', ['count' => count($pending)]) }}</span>
+                                <span class="text-sm text-amber-700 dark:text-amber-400">{{ __('results.pairs_not_moderated', ['count' => count($pending)]) }}</span>
                                 <input type="text" name="reason" maxlength="250" placeholder="{{ __('results.override_reason') }}" class="form-input">
                             @endif
                             <x-button variant="success" type="submit">{{ __('results.publish_results') }}</x-button> <x-help key="results.publish" />

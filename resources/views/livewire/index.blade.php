@@ -28,7 +28,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $section->description }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <!-- Buttons for actions -->
-                                        <a href="{{ route('sections.show', $section) }}" class="text-indigo-600 hover:text-indigo-900">{{ __('common.view_questions') }}</a>
+                                        <a href="{{ route('sections.show', $section) }}" class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300">{{ __('common.view_questions') }}</a>
                                         @if ($section->canBeAuthoredBy(auth()->user()))
                                             <form action="{{ route('sections.delete', $section) }}" method="POST" class="inline"
                                                 data-confirm="{{ __('common.confirm_delete_section') }}">

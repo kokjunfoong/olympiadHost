@@ -30,7 +30,7 @@
             <td class="px-6 py-4 whitespace-nowrap">{{ $section->description }}</td>
             <td class="px-6 py-4 whitespace-nowrap">
                 <!-- Buttons for actions -->
-                <button class="text-indigo-600 hover:text-indigo-900" data-href="/comments/{{ $section->id }}">
+                <button class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300" data-href="/comments/{{ $section->id }}">
     {{ __('comments.view_questions') }}
 </button> <x-help key="comments.view_questions" />
             </td>

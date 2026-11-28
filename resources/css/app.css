@@ -46,6 +46,12 @@
     .dark\:text-gray-600 { color: rgb(156 163 175) !important; }
     .alert { color: rgb(229 231 235); }
     .btn-secondary { color: #fff; }
+    .table > :not(caption) > * > *, .table th, .table td, .table tr { border-color: rgb(75 85 99); }
+    table.table, .table-bordered { border-color: rgb(75 85 99); }
+    .border:not([class*="border-red"]):not([class*="border-transparent"]):not([class*="border-indigo"]) { border-color: rgb(75 85 99) !important; }
+    th.dark\:text-gray-400 { color: rgb(209 213 219); }
+    a:not([class]), a.link, .table a:not(.btn) { color: rgb(129 140 248); }
+    a:not([class]):hover, .table a:not(.btn):hover { color: rgb(165 180 252); }
 }
 
 .ck.ck-editor__editable, .ck-content { color: rgb(17 24 39); background-color: #fff; }

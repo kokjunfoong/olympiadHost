@@ -106,3 +106,30 @@ it('refuses every leader write when the demo flag is off, and the host keeps ful
     $this->actingAs($fx['host'])->post(route('sections.store'), ['title' => 'Official 2', 'description' => 'D'])->assertRedirect();
     expect($own->fresh()->title)->toBe('Host edit')->and(Section::where('title', 'Official 2')->value('owner_delegation_id'))->toBeNull();
 });
+
+it('shows the question editor read-only to a leader on a host question and editable on their own', function () {
+    $fx = authoringFixtures();
+    $own = Section::create(['title' => 'Own practice', 'description' => 'x', 'owner_delegation_id' => $fx['usa']->id]);
+    $ownQ = Question::create(['section_id' => $own->id, 'title' => 'Own Q']);
+    $fx['officialQ']->update(['content' => '<p>Official body</p>']);
+
+    $this->actingAs($fx['leader'])->get(route('questions.editor', $fx['officialQ']))
+        ->assertOk()->assertSee('Official body', false)
+        ->assertDontSee('name="title"', false)->assertDontSee('id="editor"', false);
+    $this->actingAs($fx['leader'])->get(route('questions.editor', $ownQ))
+        ->assertOk()->assertSee('name="title"', false)->assertSee('id="editor"', false);
+});
+
+it('drops images whose src was removed and country names follow the locale', function () {
+    expect(\App\Support\RichText::clean('<p>a</p><img src="https://evil.test/x.png" alt="x"><img src="/storage/uploads/a.png">'))
+        ->not->toContain('evil')->toContain('/storage/uploads/a.png')->and(substr_count(\App\Support\RichText::clean('<img src="http://e.test/a"><img>'), '<img'))->toBe(0);
+
+    if (! class_exists(\Locale::class)) {
+        $this->markTestSkipped('intl missing');
+    }
+    $d = Delegation::factory()->create(['name' => 'Germany', 'country_code' => 'DE', 'code' => 'DE-1']);
+    app()->setLocale('fr');
+    expect($d->label)->toBe('Allemagne (DE-1)');
+    $none = Delegation::factory()->create(['name' => 'Plain', 'country_code' => 'ZZZ', 'code' => 'P-1']);
+    expect($none->label)->toBe('Plain (P-1)');
+});

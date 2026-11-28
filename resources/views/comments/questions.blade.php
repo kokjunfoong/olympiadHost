@@ -30,7 +30,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $question->description }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <a href="{{ route('comment.show', ['question' => $question->id]) }}"
-                                            class="text-indigo-600 hover:text-indigo-900">{{ __('comments.view_comments') }}</a> <x-help key="comments.view_comments" />
+                                            class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300">{{ __('comments.view_comments') }}</a> <x-help key="comments.view_comments" />
                                     </td>
                                 </tr>
                             @empty

@@ -21,7 +21,10 @@ final class RichText
             return '';
         }
 
-        return self::sanitizer()->sanitize($html);
+        $clean = self::sanitizer()->sanitize($html);
+
+        // An image whose src was dropped would render as a broken box.
+        return preg_replace('/<img(?![^>]*\ssrc=)[^>]*>/i', '', $clean) ?? $clean;
     }
 
     private static function sanitizer(): HtmlSanitizer

@@ -33,7 +33,7 @@
                                         @method('DELETE')
                                         <input type="hidden" name="role" value="{{ $grant->name }}">
                                         <input type="hidden" name="team_id" value="{{ $grant->team_id }}">
-                                        <button type="submit" class="text-red-600 hover:text-red-900">{{ __('admin.remove') }}</button> <x-help key="users.remove_grant" />
+                                        <button type="submit" class="text-red-700 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300">{{ __('admin.remove') }}</button> <x-help key="users.remove_grant" />
                                     </form>
                                 @endif
                             </td>

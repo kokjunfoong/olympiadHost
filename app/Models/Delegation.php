@@ -22,7 +22,22 @@ class Delegation extends Model
 
     protected function label(): Attribute
     {
-        return Attribute::get(fn () => $this->code ? $this->name.' ('.$this->code.')' : $this->name);
+        return Attribute::get(function () {
+            $name = $this->countryName() ?? $this->name;
+
+            return $this->code ? $name.' ('.$this->code.')' : $name;
+        });
+    }
+
+    private function countryName(): ?string
+    {
+        $code = strtoupper((string) $this->country_code);
+        if ($code === '' || ! class_exists(\Locale::class)) {
+            return null;
+        }
+        $name = \Locale::getDisplayRegion('-'.$code, app()->getLocale());
+
+        return $name !== '' && strtoupper($name) !== $code ? $name : null;
     }
 
     protected static function booted(): void
