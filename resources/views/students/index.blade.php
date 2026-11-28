@@ -9,6 +9,21 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            @if($delegations->isNotEmpty())
+            <form method="GET" action="{{ route('students.index') }}" class="mb-4 flex items-center gap-2">
+                <label for="delegation-filter" class="text-sm text-gray-700 dark:text-gray-300">Delegation</label>
+                <select id="delegation-filter" name="delegation" class="rounded border-gray-300 text-sm">
+                    <option value="">All delegations</option>
+                    @foreach($delegations as $d)
+                    <option value="{{ $d->id }}" @selected($filter === $d->id)>{{ $d->name }}</option>
+                    @endforeach
+                </select>
+                <button type="submit" class="bg-gray-200 hover:bg-gray-300 text-sm py-1 px-3 rounded">Filter</button>
+            </form>
+            @endif
+            @if($students->isEmpty())
+            <p class="text-gray-600 dark:text-gray-400 mb-4">No students in your delegation yet.</p>
+            @endif
             <!-- Students Table -->
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-200">

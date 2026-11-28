@@ -13,14 +13,19 @@ class StudentController extends Controller
 
     public function index(Request $request)
     {
+        $scope = StudentAccess::listDelegationIds($request->user());
+        $filter = $request->integer('delegation') ?: null;
+        $delegations = $scope === null ? \App\Models\Delegation::orderBy('name')->get(['id', 'name']) : collect();
         $students = Student::with('delegation')
+            ->when($scope !== null, fn ($q) => $q->whereIn('delegation_id', $scope))
+            ->when($scope === null && $filter, fn ($q) => $q->where('delegation_id', $filter))
             ->orderBy('delegation_id')
             ->orderBy('serialNo')
             ->get();
         $visible = StudentAccess::visibleDelegationIds($request->user());
         $manageable = StudentAccess::manageableDelegationIds($request->user());
 
-        return view('students.index', compact('students', 'visible', 'manageable'));
+        return view('students.index', compact('students', 'visible', 'manageable', 'delegations', 'filter'));
     }
 
     public function create(Request $request)

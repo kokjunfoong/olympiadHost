@@ -37,6 +37,23 @@ final class StudentAccess
         return $ids === null || in_array($delegationId, $ids, true);
     }
 
+    /**
+     * Delegations whose students appear on this user's list: their own delegations;
+     * null (every delegation, with a filter) for the host.
+     */
+    public static function listDelegationIds(User $user): ?array
+    {
+        if ($user->isGloballyGranted('manage-exam')) {
+            return null;
+        }
+
+        return array_values(array_map('intval', array_keys(array_filter(
+            $user->permissionMap(),
+            fn ($perms, $team) => $team !== Permissions::GLOBAL_TEAM && ! empty($perms),
+            ARRAY_FILTER_USE_BOTH,
+        ))));
+    }
+
     /** @return list<int> */
     public static function visibleDelegationIds(User $user): array
     {

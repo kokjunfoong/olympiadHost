@@ -273,8 +273,8 @@ final class TournamentScenario
             }
             $other = $this->delegations[($di + 1) % $this->countries];
             $list = $c->send("leader {$d['code']} opens the students list", $d['leader'], 'GET', '/students')->getContent();
-            $this->must(str_contains($list, $d['students'][0]->name) && str_contains($list, $other['students'][0]->serialNo), "{$d['code']} leader does not see its own students and the others' serials");
-            $this->must(! str_contains($list, $other['students'][0]->name) , "{$d['code']} leader sees {$other['code']}'s student names before publishing");
+            $this->must(str_contains($list, $d['students'][0]->name) && str_contains($list, $d['students'][0]->serialNo), "{$d['code']} leader does not see its own students");
+            $this->must(! str_contains($list, $other['students'][0]->name) && ! str_contains($list, $other['students'][0]->serialNo), "{$d['code']} leader's students list shows {$other['code']}'s students");
             $c->send("leader {$d['code']} opens its student's profile", $d['leader'], 'GET', "/students/{$d['students'][0]->id}");
             $c->send("leader {$d['code']} edits its student's school", $d['leader'], 'PUT', "/students/{$d['students'][0]->id}", ['name' => $d['students'][0]->name, 'age' => 16, 'school' => 'Edited School'], expect: 302);
             $c->send("leader {$d['code']} gets 404 for {$other['code']}'s profile", $d['leader'], 'GET', "/students/{$other['students'][0]->id}", expect: 404);
@@ -283,6 +283,12 @@ final class TournamentScenario
             $this->must(! Student::where('name', 'Too Young')->exists(), 'a student with an invalid age was saved');
         }
         $c->send('host reads a student profile', $this->host, 'GET', "/students/{$this->delegations[1]['students'][0]->id}");
+        $first = $this->delegations[0];
+        $second = $this->delegations[1];
+        $all = $c->send('host lists every delegation\'s students', $this->host, 'GET', '/students')->getContent();
+        $this->must(str_contains($all, $first['students'][0]->serialNo) && str_contains($all, $second['students'][0]->serialNo), 'host students list misses a delegation');
+        $one = $c->send("host filters the students list to {$first['code']}", $this->host, 'GET', '/students?delegation='.$first['model']->id)->getContent();
+        $this->must(str_contains($one, $first['students'][0]->serialNo) && ! str_contains($one, $second['students'][0]->serialNo), 'host delegation filter does not filter');
     }
 
     /** Names in the results page, CSV and PDF follow the publication state: own delegation always, others after publishing. */
@@ -301,7 +307,7 @@ final class TournamentScenario
             }
             $c->send("leader {$d['code']} reads the results pdf $when publishing", $d['leader'], 'GET', '/results/export.pdf');
             $list = $c->send("leader {$d['code']} reads the students list $when publishing", $d['leader'], 'GET', '/students')->getContent();
-            $this->must(str_contains($list, $otherName) === $published, "{$d['code']} students list $when publishing ".($published ? 'hides' : 'shows')." {$other['code']}'s names");
+            $this->must(str_contains($list, $ownName) && ! str_contains($list, $otherName), "{$d['code']} students list $when publishing is not scoped to its own delegation");
         }
     }
 

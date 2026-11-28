@@ -67,13 +67,15 @@ it('shows the profile to the host and own delegation only before publishing, and
     $this->actingAs($w->host)->get(route('students.show', $w->s2))->assertOk()->assertSee('Bob Beta');
     $this->actingAs($w->lead1)->get(route('students.show', $w->s2))->assertNotFound();
     $list = $this->actingAs($w->lead1)->get(route('students.index'))->assertOk();
-    $list->assertSee('Alice Alpha')->assertSee($w->s2->serialNo)->assertDontSee('Bob Beta')->assertDontSee('Beta High');
+    $list->assertSee('Alice Alpha')->assertDontSee($w->s2->serialNo)->assertDontSee('Bob Beta');
+    $this->actingAs($w->host)->get(route('students.index'))->assertSee('Alice Alpha')->assertSee('Bob Beta');
+    $this->actingAs($w->host)->get(route('students.index', ['delegation' => $w->s2->delegation_id]))->assertSee('Bob Beta')->assertDontSee('Alice Alpha');
 
     Audit::record(ResultsPublication::PUBLISH, 'results', null, null, [], ['published' => true], null, $w->host);
     expect(ResultsPublication::isPublished())->toBeTrue();
 
     $this->actingAs($w->lead1)->get(route('students.show', $w->s2))->assertOk()->assertSee('Bob Beta');
-    $this->actingAs($w->lead1)->get(route('students.index'))->assertSee('Bob Beta')->assertSee('Beta High');
+    $this->actingAs($w->lead1)->get(route('students.index'))->assertSee('Alice Alpha')->assertDontSee('Bob Beta');
 });
 
 it('hides other delegations\' names in the results page, csv and pdf until published', function () {
