@@ -69,39 +69,16 @@ class PDFController extends Controller
         $header = Addition::where('type', 'header')->first();
         $footer = Addition::where('type', 'footer')->first();
 
-        // Character-based pagination
-        $maxCharsPerPage = 3000;
-        $currentCharCount = 0;
-        $pages = [];
-        $currentPageQuestions = [];
-
-        foreach ($section->questions as $question) {
-            $questionLength = strlen(strip_tags($question->content));
-
-            if ($currentCharCount + $questionLength > $maxCharsPerPage) {
-                $pages[] = view('pdf_layouts.untranslated-section-page', [
-                    'section' => $section,
-                    'questions' => collect($currentPageQuestions),
-                ])->render();
-
-                $currentCharCount = 0;
-                $currentPageQuestions = [];
-            }
-
-            $currentPageQuestions[] = $question;
-            $currentCharCount += $questionLength;
-        }
-
-        if (! empty($currentPageQuestions)) {
-            $pages[] = view('pdf_layouts.untranslated-section-page', [
-                'section' => $section,
-                'questions' => collect($currentPageQuestions),
-            ])->render();
-        }
+        $items = $section->questions->map(fn ($question) => [
+            'title' => $question->title,
+            'content' => $question->content,
+            'long' => false,
+        ]);
 
         $pdf = Pdf::loadView('pdf_layouts.untranslated-section-wrapper', [
-            'pages' => $pages,
-            'header' => $header, // Pass the full object now
+            'section' => $section,
+            'items' => $items,
+            'header' => $header,
             'footer' => $footer?->content ?? '',
         ]);
 
@@ -127,40 +104,16 @@ class PDFController extends Controller
         $header = Addition::where('type', 'header')->first();
         $footer = Addition::where('type', 'footer')->first();
 
-        // Character-based pagination
-        $maxCharsPerPage = 3000;
-        $currentCharCount = 0;
-        $pages = [];
-        $currentPageQuestions = [];
-
-        foreach ($questionTranslations as $questionTranslation) {
-            $question = $questionTranslation->question;
-            $questionLength = strlen(strip_tags($questionTranslation->content));
-
-            if ($currentCharCount + $questionLength > $maxCharsPerPage) {
-                $pages[] = view('pdf_layouts.translated-section-page', [
-                    'section' => $section,
-                    'questions' => collect($currentPageQuestions),
-                ])->render();
-
-                $currentCharCount = 0;
-                $currentPageQuestions = [];
-            }
-
-            $currentPageQuestions[] = $questionTranslation;
-            $currentCharCount += $questionLength;
-        }
-
-        if (! empty($currentPageQuestions)) {
-            $pages[] = view('pdf_layouts.translated-section-page', [
-                'section' => $section,
-                'questions' => collect($currentPageQuestions),
-            ])->render();
-        }
+        $items = $questionTranslations->map(fn ($questionTranslation) => [
+            'title' => $questionTranslation->question->title,
+            'content' => $questionTranslation->content,
+            'long' => false,
+        ]);
 
         $pdf = Pdf::loadView('pdf_layouts.translated-section-wrapper', [
-            'pages' => $pages,
-            'header' => $header, // Pass the full object now
+            'section' => $section,
+            'items' => $items,
+            'header' => $header,
             'footer' => $footer?->content ?? '',
             'final' => $final,
         ]);

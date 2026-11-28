@@ -27,6 +27,18 @@ final class RichText
         return preg_replace('/<img(?![^>]*\ssrc=)[^>]*>/i', '', $clean) ?? $clean;
     }
 
+    /** Sanitised HTML with uploaded-image URLs turned into file paths, which dompdf cannot load from a root-relative URL. */
+    public static function forPdf(?string $html): string
+    {
+        $prefix = ltrim(UploadedImageSrcSanitizer::PREFIX, '/');
+
+        return preg_replace_callback(
+            '#(<img\b[^>]*?\ssrc=")/'.preg_quote($prefix, '#').'#i',
+            fn ($m) => $m[1].public_path($prefix),
+            self::clean($html)
+        ) ?? '';
+    }
+
     private static function sanitizer(): HtmlSanitizer
     {
         return self::$sanitizer ??= new HtmlSanitizer(

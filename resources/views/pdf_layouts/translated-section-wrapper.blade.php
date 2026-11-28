@@ -90,8 +90,13 @@
             margin: 5px 0 10px 0;
         }
 
-        .page-break {
-            page-break-after: always;
+        .question-block {
+            page-break-inside: avoid;
+            margin-bottom: 20px;
+        }
+
+        .question-block.long {
+            page-break-inside: auto;
         }
     </style>
 </head>
@@ -122,11 +127,13 @@
     @if (! empty($final))
         <div style="font-weight: bold; border: 2px solid #000; display: inline-block; padding: 2px 8px;">{{ __('pdf.final') }}</div>
     @endif
-    @foreach ($pages as $page)
-        {!! $page !!}
-        @if (!$loop->last)
-            <div class="page-break"></div>
-        @endif
+    @foreach ($items as $item)
+        @include('pdf_layouts.question-block', [
+            'sectionTitle' => $loop->first ? __('pdf.section_title', ['title' => $section->title]) : null,
+            'title' => $item['title'],
+            'content' => $item['content'],
+            'long' => $item['long'],
+        ])
     @endforeach
 </div>
 

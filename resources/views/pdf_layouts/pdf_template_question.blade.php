@@ -55,7 +55,7 @@
     @endif
     <div class="question-title">{{ $title }}</div>
     {!! \App\Support\RichText::clean($question->image ?? null) !!}
-    {!! \App\Support\RichText::clean($question->content) !!}
+    {!! \App\Support\RichText::forPdf($question->content) !!}
 </body>
 
 </html>
