@@ -31,4 +31,6 @@ return [
     'student_created_successfully' => '¡Estudiante creado correctamente!',
     'student_deleted_successfully' => '¡Estudiante eliminado correctamente!',
     'edit_serial' => 'Editar :serial',
+    'age_range' => 'Edad (10-25)',
+    'country_hint' => 'País (3 letras, p. ej. MYS; vacío = el de la delegación)',
 ];

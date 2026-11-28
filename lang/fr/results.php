@@ -48,4 +48,13 @@ return [
     'err_pending_pairs' => 'Il reste :count paires délégation et section non modérées. Modérez-les ou confirmez la dérogation avec un motif.',
     'status_published' => 'Publiés',
     'status_not_published' => 'Non publiés',
+    'state_open' => 'ouvert',
+    'state_submitted' => 'soumis',
+    'state_moderated' => 'modéré',
+    'state_approved' => 'approuvé',
+    'state_sent_back' => 'renvoyé',
+    'medal_gold' => 'or',
+    'medal_silver' => 'argent',
+    'medal_bronze' => 'bronze',
+    'medal_honourable_mention' => 'mention honorable',
 ];

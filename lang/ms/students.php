@@ -31,4 +31,6 @@ return [
     'student_created_successfully' => 'Pelajar berjaya dicipta!',
     'student_deleted_successfully' => 'Pelajar berjaya dipadam!',
     'edit_serial' => 'Edit :serial',
+    'age_range' => 'Umur (10-25)',
+    'country_hint' => 'Negara (3 huruf, cth. MYS; kosong = negara delegasi)',
 ];

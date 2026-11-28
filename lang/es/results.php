@@ -48,4 +48,13 @@ return [
     'err_pending_pairs' => 'Hay :count pares de delegación y sección sin moderar. Modérelos o confirme la excepción con un motivo.',
     'status_published' => 'Publicados',
     'status_not_published' => 'No publicados',
+    'state_open' => 'abierto',
+    'state_submitted' => 'enviado',
+    'state_moderated' => 'moderado',
+    'state_approved' => 'aprobado',
+    'state_sent_back' => 'devuelto',
+    'medal_gold' => 'oro',
+    'medal_silver' => 'plata',
+    'medal_bronze' => 'bronce',
+    'medal_honourable_mention' => 'mención honorífica',
 ];

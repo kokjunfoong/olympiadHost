@@ -48,4 +48,13 @@ return [
     'err_pending_pairs' => 'Sebanyak :count pasangan delegasi dan bahagian belum dimoderasi. Moderasikannya, atau sahkan pengatasan dengan satu sebab.',
     'status_published' => 'Diterbitkan',
     'status_not_published' => 'Belum diterbitkan',
+    'state_open' => 'terbuka',
+    'state_submitted' => 'dihantar',
+    'state_moderated' => 'dimoderasi',
+    'state_approved' => 'diluluskan',
+    'state_sent_back' => 'dikembalikan',
+    'medal_gold' => 'emas',
+    'medal_silver' => 'perak',
+    'medal_bronze' => 'gangsa',
+    'medal_honourable_mention' => 'sebutan penghormatan',
 ];

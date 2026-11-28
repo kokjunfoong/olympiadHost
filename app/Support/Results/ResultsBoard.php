@@ -114,7 +114,7 @@ final class ResultsBoard
             'provisional' => ! $published || collect($rows)->contains('provisional', true),
             'sections' => $sections->map(fn ($s) => ['id' => (int) $s->id, 'title' => $s->title])->all(),
             'scored' => $scored,
-            'delegations' => Delegation::whereIn('id', $visible)->orderBy('name')->pluck('name', 'id')->all(),
+            'delegations' => Delegation::whereIn('id', $visible)->orderBy('name')->get()->mapWithKeys(fn ($d) => [$d->id => $d->label])->all(),
             'rows' => self::sorted($rows, $options['sort'] ?? 'rank', $options['dir'] ?? 'asc'),
             'summary' => self::summary($rows),
             'ranked' => count($ranked),

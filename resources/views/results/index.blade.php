@@ -49,46 +49,46 @@
                 <table class="table-auto w-full" data-results-table>
                     <thead>
                         <tr>
-                            <th class="border px-4 py-2"><a href="{{ $sortLink('rank') }}">{{ __('results.rank') }}</a> <x-help key="results.rank" /></th>
-                            <th class="border px-4 py-2"><a href="{{ $sortLink('name') }}">{{ __('results.student') }}</a></th>
-                            <th class="border px-4 py-2"><a href="{{ $sortLink('delegation') }}">{{ __('results.delegation') }}</a></th>
+                            <th class="border px-4 py-2 border-gray-200 dark:border-gray-600"><a href="{{ $sortLink('rank') }}">{{ __('results.rank') }}</a> <x-help key="results.rank" /></th>
+                            <th class="border px-4 py-2 border-gray-200 dark:border-gray-600"><a href="{{ $sortLink('name') }}">{{ __('results.student') }}</a></th>
+                            <th class="border px-4 py-2 border-gray-200 dark:border-gray-600"><a href="{{ $sortLink('delegation') }}">{{ __('results.delegation') }}</a></th>
                             @foreach ($scoredSections as $s)
-                                <th class="border px-4 py-2">{{ $s['title'] }}</th>
+                                <th class="border px-4 py-2 border-gray-200 dark:border-gray-600">{{ $s['title'] }}</th>
                             @endforeach
-                            <th class="border px-4 py-2"><a href="{{ $sortLink('total') }}">{{ __('results.total') }}</a></th>
-                            <th class="border px-4 py-2"><a href="{{ $sortLink('percent') }}">%</a> <x-help key="results.percent" /></th>
+                            <th class="border px-4 py-2 border-gray-200 dark:border-gray-600"><a href="{{ $sortLink('total') }}">{{ __('results.total') }}</a></th>
+                            <th class="border px-4 py-2 border-gray-200 dark:border-gray-600"><a href="{{ $sortLink('percent') }}">%</a> <x-help key="results.percent" /></th>
                             @if ($board['medals']['enabled'])
-                                <th class="border px-4 py-2">{{ __('results.medal') }} <x-help key="results.medal_column" /></th>
+                                <th class="border px-4 py-2 border-gray-200 dark:border-gray-600">{{ __('results.medal') }} <x-help key="results.medal_column" /></th>
                             @endif
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($board['rows'] as $r)
                             <tr data-student="{{ $r['serial'] }}">
-                                <td class="border px-4 py-2" data-rank>{{ $r['rank'] }}</td>
-                                <td class="border px-4 py-2">{{ $r['name'] }} <span class="text-xs text-gray-500 dark:text-gray-400">{{ $r['serial'] }}</span></td>
-                                <td class="border px-4 py-2">{{ $r['delegation'] }}</td>
+                                <td class="border px-4 py-2 border-gray-200 dark:border-gray-600" data-rank>{{ $r['rank'] }}</td>
+                                <td class="border px-4 py-2 border-gray-200 dark:border-gray-600">{{ $r['name'] }} <span class="text-xs text-gray-500 dark:text-gray-400">{{ $r['serial'] }}</span></td>
+                                <td class="border px-4 py-2 border-gray-200 dark:border-gray-600">{{ $r['delegation'] }}</td>
                                 @foreach ($scoredSections as $s)
                                     @php $cell = $r['sections'][$s['id']]; @endphp
-                                    <td class="border px-4 py-2">
+                                    <td class="border px-4 py-2 border-gray-200 dark:border-gray-600">
                                         @if ($cell['shown'])
                                             {{ $fmt($cell['marks']) }}
                                         @else
                                             <span class="text-xs text-gray-500 dark:text-gray-400">{{ __('results.provisional_2') }}</span>
                                         @endif
                                         @if ($cell['shown'] && $cell['state'] !== 'moderated')
-                                            <span class="text-xs text-amber-700">({{ $cell['state'] }})</span>
+                                            <span class="text-xs text-amber-700">({{ __('results.state_'.$cell['state']) }})</span>
                                         @endif
                                     </td>
                                 @endforeach
-                                <td class="border px-4 py-2" data-total>{{ $fmt($r['total']) }}</td>
-                                <td class="border px-4 py-2">{{ $r['percent'] === null ? '' : $fmt($r['percent']) }}</td>
+                                <td class="border px-4 py-2 border-gray-200 dark:border-gray-600" data-total>{{ $fmt($r['total']) }}</td>
+                                <td class="border px-4 py-2 border-gray-200 dark:border-gray-600">{{ $r['percent'] === null ? '' : $fmt($r['percent']) }}</td>
                                 @if ($board['medals']['enabled'])
-                                    <td class="border px-4 py-2">{{ $r['medal'] }}</td>
+                                    <td class="border px-4 py-2 border-gray-200 dark:border-gray-600">{{ $r['medal'] ? __('results.medal_'.str_replace(' ', '_', $r['medal'])) : '' }}</td>
                                 @endif
                             </tr>
                         @empty
-                            <tr><td colspan="{{ 5 + $scoredSections->count() }}" class="border px-4 py-2 text-center text-gray-500 dark:text-gray-400">{{ __('results.no_students_to_show') }}</td></tr>
+                            <tr><td colspan="{{ 5 + $scoredSections->count() }}" class="border px-4 py-2 border-gray-200 dark:border-gray-600 text-center text-gray-500 dark:text-gray-400">{{ __('results.no_students_to_show') }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -101,15 +101,15 @@
             <div class="bg-white shadow-sm sm:rounded-lg p-4 overflow-x-auto dark:bg-gray-800 dark:text-gray-200">
                 <h3 class="font-semibold mb-2">{{ __('results.delegations') }} <x-help key="results.summary" /></h3>
                 <table class="table-auto w-full" data-results-summary>
-                    <thead><tr><th class="border px-4 py-2">{{ __('results.delegation') }}</th><th class="border px-4 py-2">{{ __('results.students') }}</th><th class="border px-4 py-2">{{ __('results.with_marks') }}</th><th class="border px-4 py-2">{{ __('results.average') }}</th><th class="border px-4 py-2">{{ __('results.best') }}</th></tr></thead>
+                    <thead><tr><th class="border px-4 py-2 border-gray-200 dark:border-gray-600">{{ __('results.delegation') }}</th><th class="border px-4 py-2 border-gray-200 dark:border-gray-600">{{ __('results.students') }}</th><th class="border px-4 py-2 border-gray-200 dark:border-gray-600">{{ __('results.with_marks') }}</th><th class="border px-4 py-2 border-gray-200 dark:border-gray-600">{{ __('results.average') }}</th><th class="border px-4 py-2 border-gray-200 dark:border-gray-600">{{ __('results.best') }}</th></tr></thead>
                     <tbody>
                         @foreach ($board['summary'] as $d)
                             <tr>
-                                <td class="border px-4 py-2">{{ $d['delegation'] }}</td>
-                                <td class="border px-4 py-2">{{ $d['students'] }}</td>
-                                <td class="border px-4 py-2">{{ $d['ranked'] }}</td>
-                                <td class="border px-4 py-2">{{ $fmt($d['average']) }}</td>
-                                <td class="border px-4 py-2">{{ $fmt($d['best']) }}</td>
+                                <td class="border px-4 py-2 border-gray-200 dark:border-gray-600">{{ $d['delegation'] }}</td>
+                                <td class="border px-4 py-2 border-gray-200 dark:border-gray-600">{{ $d['students'] }}</td>
+                                <td class="border px-4 py-2 border-gray-200 dark:border-gray-600">{{ $d['ranked'] }}</td>
+                                <td class="border px-4 py-2 border-gray-200 dark:border-gray-600">{{ $fmt($d['average']) }}</td>
+                                <td class="border px-4 py-2 border-gray-200 dark:border-gray-600">{{ $fmt($d['best']) }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -139,7 +139,7 @@
                         @csrf
                         <label class="flex items-center gap-1"><input type="checkbox" name="enabled" value="1" @checked($board['medals']['rules']['enabled'])> {{ __('results.medals') }} <x-help key="results.medals" /></label>
                         @foreach (['gold', 'silver', 'bronze'] as $tier)
-                            <label>{{ ucfirst($tier) }} %<input type="number" step="0.1" min="0" max="100" name="{{ $tier }}" value="{{ $board['medals']['rules'][$tier] }}" class="form-input w-24"></label>
+                            <label>{{ ucfirst(__('results.medal_'.$tier)) }} %<input type="number" step="0.1" min="0" max="100" name="{{ $tier }}" value="{{ $board['medals']['rules'][$tier] }}" class="form-input w-24"></label>
                         @endforeach
                         <label class="flex items-center gap-1"><input type="checkbox" name="honourable_mention" value="1" @checked($board['medals']['rules']['honourable_mention'])> {{ __('results.honourable_mention') }}</label>
                         <button type="submit" class="btn btn-primary">{{ __('results.save_medal_rules') }}</button>

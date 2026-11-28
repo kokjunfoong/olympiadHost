@@ -43,4 +43,13 @@ return [
     'err_pending_pairs' => ':count delegation and section pairs are not moderated yet. Moderate them, or confirm the override with a reason.',
     'status_published' => 'Published',
     'status_not_published' => 'Not published',
+    'state_open' => 'open',
+    'state_submitted' => 'submitted',
+    'state_moderated' => 'moderated',
+    'state_approved' => 'approved',
+    'state_sent_back' => 'sent back',
+    'medal_gold' => 'gold',
+    'medal_silver' => 'silver',
+    'medal_bronze' => 'bronze',
+    'medal_honourable_mention' => 'honourable mention',
 ];

@@ -31,4 +31,6 @@ return [
     'student_created_successfully' => '学生已创建！',
     'student_deleted_successfully' => '学生已删除！',
     'edit_serial' => '编辑 :serial',
+    'age_range' => '年龄(10-25)',
+    'country_hint' => '国家(3个字母,如 MYS;留空则使用代表团的国家)',
 ];

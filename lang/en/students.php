@@ -26,4 +26,6 @@ return [
     'student_created_successfully' => 'Student created successfully!',
     'student_deleted_successfully' => 'Student deleted successfully!',
     'edit_serial' => 'Edit :serial',
+    'age_range' => 'Age (10-25)',
+    'country_hint' => 'Country (3 letters, e.g. MYS; blank = the delegation\'s)',
 ];

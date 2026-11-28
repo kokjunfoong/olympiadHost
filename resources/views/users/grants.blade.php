@@ -45,19 +45,19 @@
             </table>
 </div>
 
-            <form action="{{ route('users.grants.store', $user) }}" method="POST" class="flex gap-4 items-end">
+            <form action="{{ route('users.grants.store', $user) }}" method="POST" class="flex flex-col gap-4 sm:flex-row sm:items-end">
                 @csrf
-                <div>
+                <div class="w-full sm:w-auto">
                     <label for="role" class="block text-gray-700 text-sm font-bold mb-2 dark:text-gray-300">{{ __('admin.role') }}</label> <x-help key="users.grants_role" />
-                    <select name="role" id="role" class="form-select rounded-md shadow-sm">
+                    <select name="role" id="role" class="form-select w-full rounded-md shadow-sm sm:w-auto">
                         @foreach ($bundles as $name => $perms)
                             <option value="{{ $name }}">{{ \App\Support\Permissions::label($name) }} ({{ implode(', ', $perms) }})</option>
                         @endforeach
                     </select>
                 </div>
-                <div>
+                <div class="w-full sm:w-auto">
                     <label for="delegation_id" class="block text-gray-700 text-sm font-bold mb-2 dark:text-gray-300">{{ __('admin.delegation') }}</label> <x-help key="users.grants_delegation" />
-                    <select name="delegation_id" id="delegation_id" class="form-select rounded-md shadow-sm">
+                    <select name="delegation_id" id="delegation_id" class="form-select w-full rounded-md shadow-sm sm:w-auto">
                         <option value="">{{ __('admin.all_delegations') }}</option>
                         @foreach ($delegations as $delegation)
                             <option value="{{ $delegation->id }}">{{ $delegation->code }} ({{ $delegation->name }})</option>

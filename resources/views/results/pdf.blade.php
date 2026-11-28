@@ -31,7 +31,7 @@
                 <tr>
                     <td>{{ $r['rank'] }}</td><td>{{ $r['name'] }} ({{ $r['serial'] }})</td><td>{{ $r['delegation'] }}</td>
                     @foreach ($scoredSections as $s)<td>{{ $fmt($r['sections'][$s['id']]['marks']) }}</td>@endforeach
-                    <td>{{ $fmt($r['total']) }}</td><td>{{ $fmt($r['percent']) }}</td>@if ($board['medals']['enabled'])<td>{{ $r['medal'] }}</td>@endif
+                    <td>{{ $fmt($r['total']) }}</td><td>{{ $fmt($r['percent']) }}</td>@if ($board['medals']['enabled'])<td>{{ $r['medal'] ? __('results.medal_'.str_replace(' ', '_', $r['medal'])) : '' }}</td>@endif
                 </tr>
             @endforeach
         </tbody>

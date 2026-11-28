@@ -32,7 +32,7 @@
                                 <tr>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ __('common.original_sections') }}
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-black">{{ __('common.untranslated') }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-gray-900 dark:text-gray-200">{{ __('common.untranslated') }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <!-- Buttons for actions -->
                                         <x-button variant="primary" href="{{ route('downloads.sectionsUntranslated') }}">{{ __('common.view_sections') }}</x-button> <x-help key="downloads.untranslated" />
@@ -42,11 +42,11 @@
                                     <tr>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $translation->delegation->label }}
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-black">{{ $translation->language }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-gray-900 dark:text-gray-200">{{ $translation->language }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             <!-- Buttons for actions -->
                                             <a href="{{ route('downloads.sectionsTranslated', ['translationId' => $translation->id]) }}"
-                                                class="bg-blue-500 hover:bg-blue-600 text-black font-semibold py-2 px-4 rounded-lg">{{ __('common.view_sections') }}</a> <x-help key="downloads.translated" />
+                                                class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg">{{ __('common.view_sections') }}</a> <x-help key="downloads.translated" />
                                         </td>
                                     </tr>
                                 @endforeach

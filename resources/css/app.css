@@ -6,6 +6,7 @@
 
 /* Bootstrap ships !important utilities and light component colours that beat Tailwind's dark: variants. */
 @media (prefers-color-scheme: dark) {
+    :root { --bs-border-color: rgb(75 85 99); }
     .bg-white { background-color: rgb(31 41 55) !important; }
     .bg-white.dark\:bg-gray-900 { background-color: rgb(17 24 39) !important; }
     .bg-white.dark\:bg-gray-700 { background-color: rgb(55 65 81) !important; }
@@ -46,3 +47,5 @@
     .alert { color: rgb(229 231 235); }
     .btn-secondary { color: #fff; }
 }
+
+.ck.ck-editor__editable, .ck-content { color: rgb(17 24 39); background-color: #fff; }

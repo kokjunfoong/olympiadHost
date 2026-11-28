@@ -359,3 +359,22 @@ test('results pages need a signed-in user with view', function () {
     $this->get(route('results.index'))->assertRedirect();
     $this->actingAs(User::factory()->withoutRole()->create())->get(route('results.index'))->assertForbidden();
 });
+
+test('the delegation filter shows the label with its code', function () {
+    $w = resultsWorld();
+    ($w->add)($w->d1, 'Mine', ['a1' => 3]);
+
+    $filter = ResultsBoard::build(resultsHost())['delegations'];
+
+    expect($filter[$w->d1->id])->toBe($w->d1->label)->and($filter[$w->d1->id])->toContain('('.$w->d1->code.')');
+    $this->actingAs(resultsHost())->get(route('results.index'))->assertOk()->assertSee($w->d1->label);
+});
+
+test('moderation states on the results page are translated', function () {
+    $w = resultsWorld();
+    ($w->add)($w->d1, 'Mine', ['a1' => 3]);
+
+    $host = resultsHost();
+    $host->forceFill(['locale' => 'fr'])->save();
+    $this->actingAs($host)->get(route('results.index'))->assertOk()->assertSee('(ouvert)')->assertDontSee('(open)');
+});

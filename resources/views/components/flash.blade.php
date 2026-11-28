@@ -1,4 +1,5 @@
-@if (session()->has('success') || session()->has('error') || $errors->any())
+@php($showErrors = $errors->any() && ! request()->routeIs('student.create', 'student.store', 'students.edit', 'students.update'))
+@if (session()->has('success') || session()->has('error') || $showErrors)
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 mt-4 space-y-2" data-flash>
         @if (session('success'))
             <div class="bg-green-50 border border-green-400 text-green-800 dark:bg-green-950 dark:border-green-700 dark:text-green-200 px-4 py-3 rounded" role="status">
@@ -12,7 +13,7 @@
                 <span class="block sm:inline">{{ session('error') }}</span>
             </div>
         @endif
-        @if ($errors->any())
+        @if ($showErrors)
             <div class="bg-red-50 border border-red-400 text-red-800 dark:bg-red-950 dark:border-red-700 dark:text-red-200 px-4 py-3 rounded" role="alert">
                 <ul class="list-disc ps-5">
                     @foreach ($errors->all() as $message)

@@ -48,4 +48,13 @@ return [
     'err_pending_pairs' => '有 :count 个代表团与科目组合尚未完成协调。请先完成协调,或填写理由确认强制发布。',
     'status_published' => '已公布',
     'status_not_published' => '未公布',
+    'state_open' => '未提交',
+    'state_submitted' => '已提交',
+    'state_moderated' => '已审核',
+    'state_approved' => '已批准',
+    'state_sent_back' => '已退回',
+    'medal_gold' => '金牌',
+    'medal_silver' => '银牌',
+    'medal_bronze' => '铜牌',
+    'medal_honourable_mention' => '优秀奖',
 ];
