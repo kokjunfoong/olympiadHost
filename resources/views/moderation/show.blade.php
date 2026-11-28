@@ -100,7 +100,7 @@
                                         <td class="border px-4 py-2">
                                             <!-- Display the current marks for this student-question combination -->
                                             <input type="number" name="marks[{{ $student->id }}][{{ $question->id }}]"
-                                                value="{{ old('marks.'.$student->id.'.'.$question->id, $student->getMarksForQuestion($student->id, $question->id) ?? 0) }}"
+                                                value="{{ old('marks.'.$student->id.'.'.$question->id, $marks[$student->id.'.'.$question->id] ?? 0) }}"
                                                 step="0.5" min="0" max="{{ $question->max_marks !== null ? $question->max_marks + 0 : \App\Http\Controllers\ModerationController::MAX_UNCAPPED }}"
                                                 @disabled(! $canEdit)
                                                 @error('marks.'.$student->id.'.'.$question->id) aria-invalid="true" @enderror
@@ -109,7 +109,7 @@
                                         </td>
 
                                         @php
-                                        $totalMarks += $student->getMarksForQuestion($student->id, $question->id);
+                                        $totalMarks += $marks[$student->id.'.'.$question->id] ?? 0;
                                         @endphp
 
                                     @endforeach

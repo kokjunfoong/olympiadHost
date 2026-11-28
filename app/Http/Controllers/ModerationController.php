@@ -58,12 +58,15 @@ class ModerationController extends Controller
         $sheets = Submission::where('section_id', $sectionId)->whereIn('student_id', $students->pluck('id'))
             ->latest('id')->get()->unique('student_id')->keyBy('student_id');
 
+        $marks = Mark::whereIn('student_id', $students->pluck('id'))->whereIn('question_id', $questions->pluck('id'))
+            ->get()->mapWithKeys(fn ($m) => [$m->student_id.'.'.$m->question_id => $m->marks]);
+
         $state = MarkModeration::stateOf($delegationId, $sectionId);
         $canEdit = auth()->user()->can('grade', $delegation) && MarkModeration::allowsEdit($state, auth()->user(), $delegationId);
         $review = MarkModeration::reviewOf($delegationId, $sectionId);
         $events = AuditEvent::whereIn('action', ['moderation.state', 'moderation.review'])->where('delegation_id', $delegationId)->where('subject_id', (string) $sectionId)->latest('id')->limit(10)->get();
 
-        return view('moderation.show', compact('delegation', 'section', 'students', 'questions', 'sheets', 'state', 'canEdit', 'events', 'review'));
+        return view('moderation.show', compact('delegation', 'section', 'students', 'questions', 'sheets', 'marks', 'state', 'canEdit', 'events', 'review'));
     }
 
     /** Marks come in half points: the grading sheets and the form step are 0.5. */
