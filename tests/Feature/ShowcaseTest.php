@@ -200,3 +200,23 @@ it('has exactly one help text per card', function () {
 
     expect(array_diff(array_keys(trans('help.showcase')), ['page']))->toEqualCanonicalizing($ids);
 });
+
+it('shows only the features the account can open on the What I can do tab', function () {
+    showcaseWorld();
+    $grader = demoUser('grader.usa10@demo.test');
+    $usable = collect(ShowcaseCards::for($grader->fresh()))->whereIn('state', ['link', 'action'])->pluck('id')->all();
+
+    $mine = $this->actingAs($grader->fresh())->get('/showcase?tab=mine')->assertOk()->getContent();
+    preg_match_all('/data-card="([^"]+)" data-state="([^"]+)"/', $mine, $m);
+    expect($m[1])->toBe($usable)
+        ->and(array_values(array_unique($m[2])))->each->toBeIn(['link', 'action']);
+    expect($mine)->toContain('aria-current="page"')->not->toContain('data-needs')->not->toContain('data-card="ai_admin"')
+        ->toContain('What I can do <span')->toContain('>'.count($usable).'</span>');
+
+    $all = $this->actingAs($grader->fresh())->get('/showcase')->assertOk()->getContent();
+    expect(substr_count($all, 'data-card='))->toBe(count(ShowcaseCards::for($grader->fresh())))
+        ->and($all)->toContain('data-needs');
+    // An unknown tab value falls back to all features.
+    expect(substr_count($this->actingAs($grader->fresh())->get('/showcase?tab=x')->getContent(), 'data-card='))->toBe(substr_count($all, 'data-card='));
+});
+

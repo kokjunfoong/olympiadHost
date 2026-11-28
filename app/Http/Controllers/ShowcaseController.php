@@ -9,6 +9,15 @@ class ShowcaseController extends Controller
 {
     public function index(Request $request)
     {
-        return view('showcase', ['cards' => ShowcaseCards::for($request->user())]);
+        $all = ShowcaseCards::for($request->user());
+        // "mine": only the features this account can open right now (a link or an in-page action).
+        $mine = array_values(array_filter($all, fn ($c) => in_array($c['state'], ['link', 'action'], true)));
+        $tab = $request->query('tab') === 'mine' ? 'mine' : 'all';
+
+        return view('showcase', [
+            'cards' => $tab === 'mine' ? $mine : $all,
+            'tab' => $tab,
+            'counts' => ['all' => count($all), 'mine' => count($mine)],
+        ]);
     }
 }

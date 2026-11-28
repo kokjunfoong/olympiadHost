@@ -27,7 +27,23 @@
 
     <div class="py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <p class="mb-6 text-sm text-gray-600 dark:text-gray-400">{{ __('Every feature of the site, each with a live example to try.') }}</p>
+            @php
+                $tabs = ['all' => __('All features'), 'mine' => __('What I can do')];
+            @endphp
+            <nav class="mb-4 flex gap-2 border-b border-gray-200 dark:border-gray-700" aria-label="{{ __('Showcase views') }}" data-showcase-tabs>
+                @foreach ($tabs as $key => $label)
+                    <a href="{{ route('showcase', $key === 'mine' ? ['tab' => 'mine'] : []) }}"
+                        @if ($tab === $key) aria-current="page" @endif
+                        @class(['-mb-px border-b-2 px-3 py-2 text-sm font-medium no-underline', 'border-indigo-600 text-indigo-700 dark:text-indigo-300' => $tab === $key, 'border-transparent text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200' => $tab !== $key])
+                        data-tab="{{ $key }}">{{ $label }} <span class="ms-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700 dark:bg-gray-700 dark:text-gray-200">{{ $counts[$key] }}</span></a>
+                @endforeach
+            </nav>
+            <p class="mb-6 text-sm text-gray-600 dark:text-gray-400">
+                {{ $tab === 'mine' ? __('Only what your account can open right now; switch to All features to see the rest and what each one needs.') : __('Every feature of the site, each with a live example to try.') }}
+            </p>
+            @if ($cards === [])
+                <p class="text-sm text-gray-600 dark:text-gray-400" data-showcase-empty>{{ __('Your account cannot open any feature yet. Ask the host for access.') }}</p>
+            @endif
             <ul class="mb-0 list-none ps-0 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-showcase>
                 @foreach ($cards as $card)
                     @php $dim = in_array($card['state'], ['locked', 'missing'], true); @endphp
