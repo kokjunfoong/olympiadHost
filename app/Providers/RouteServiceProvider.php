@@ -19,6 +19,12 @@ class RouteServiceProvider extends ServiceProvider
      */
     public const HOME = '/dashboard';
 
+    /** Where a login, sign-up or verified email lands: the Showcase page, or the dashboard with OLYM_LANDING=dashboard. */
+    public static function home(): string
+    {
+        return config('olym.landing') === 'dashboard' ? self::HOME : '/showcase';
+    }
+
     /**
      * Define your route model bindings, pattern filters, and other route configuration.
      */

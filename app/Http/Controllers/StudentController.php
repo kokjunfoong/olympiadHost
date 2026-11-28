@@ -42,7 +42,8 @@ class StudentController extends Controller
         $delegation = Delegation::findOrFail($validatedData['delegation_id']);
 
         // Generate the serial number prefix from the delegation tag
-        $serialNoPrefix = $delegation->tag;
+        // A numbered delegation (USA-10, USA-11) shares its tag with the others, so its code keeps serials unique.
+        $serialNoPrefix = $delegation->number ? $delegation->code.'-' : $delegation->tag;
 
         // Find the highest existing serial number for this delegation
         $lastSerialNo = Student::where('delegation_id', $delegation->id)

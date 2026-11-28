@@ -53,7 +53,7 @@
                 </form>
 
                 @if (! $isFinal && app(\App\Ai\Contracts\AiClient::class)->available('translation'))
-                <form method="POST" action="{{ route('AItranslation', ['questionTranslationId' => $questionTranslation->id]) }}" class="flex flex-wrap items-center gap-3 mb-2">
+                <form id="ai-translate" method="POST" action="{{ route('AItranslation', ['questionTranslationId' => $questionTranslation->id]) }}" class="flex flex-wrap items-center gap-3 mb-2">
                     @csrf
                     <x-ai-model-picker feature="translation" name="translation_choice" label-class="text-gray-100" />
                     <x-ai-model-picker feature="critique" name="critique_choice" label-class="text-gray-100" />
@@ -64,7 +64,9 @@
                 </form>
                 @endif
                 @if (! $isFinal && app(\App\Ai\Contracts\AiClient::class)->available('translation') && auth()->user()->can('translate', $questionTranslation->translation->delegation))
-                    <livewire:translation-compare :question-translation-id="$questionTranslation->id" />
+                    <div id="model-compare">
+                        <livewire:translation-compare :question-translation-id="$questionTranslation->id" />
+                    </div>
                 @endif
                 <form method="POST" action="{{ route('translationPDF', ['questionTranslationId' => $questionTranslation->id]) }}" class="inline">
                     @csrf

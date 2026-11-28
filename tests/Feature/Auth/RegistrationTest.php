@@ -24,7 +24,7 @@ test('new users can register', function () {
 
     $component->call('register');
 
-    $component->assertRedirect(RouteServiceProvider::HOME);
+    $component->assertRedirect(RouteServiceProvider::home());
 
     $this->assertAuthenticated();
 });

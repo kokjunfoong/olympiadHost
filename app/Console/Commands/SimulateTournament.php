@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Http\Middleware\VerifyCsrfToken;
 use App\Support\Simulation\SimClient;
 use App\Support\Simulation\SimulationFailure;
 use App\Support\Simulation\TournamentScenario;
@@ -36,18 +35,7 @@ class SimulateTournament extends Command
             Artisan::call('migrate:fresh', ['--force' => true]);
         }
 
-        // The run writes hundreds of requests worth of PDFs and fake sessions; keep sessions in memory and AI faked.
-        ini_set('memory_limit', '1G');
-        config(['session.driver' => 'array']);
-        app()->instance(VerifyCsrfToken::class, new class(app(), app('encrypter')) extends VerifyCsrfToken
-        {
-            public function handle($request, \Closure $next)
-            {
-                return $next($request);
-            }
-        });
-
-        $client = SimClient::make(app());
+        $client = SimClient::forConsole(app());
         $scenario = new TournamentScenario($client, (int) $this->option('countries'), (int) $this->option('students'), ocr: (bool) $this->option('ocr'));
         $started = microtime(true);
 

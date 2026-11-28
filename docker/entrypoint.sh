@@ -31,7 +31,7 @@ if [ "$OLYM_INIT" = "true" ]; then
     rm -f storage/app/.ready
     php artisan migrate --force
     if [ "$DEMO_SEED" = "true" ]; then
-        php artisan olym:simulate --countries="${DEMO_COUNTRIES:-4}" --students="${DEMO_STUDENTS:-5}" --fresh --force
+        php artisan olym:demo --students="${DEMO_STUDENTS:-5}" --fresh --force
     fi
     php artisan config:cache
     php artisan view:cache

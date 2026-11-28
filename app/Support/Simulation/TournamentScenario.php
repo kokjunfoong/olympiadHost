@@ -97,10 +97,13 @@ final class TournamentScenario
         public int $sectionCount = 3,
         public int $questionsPer = 3,
         public bool $ocr = false,
+        array $countryList = [],
     ) {
+        // olym:demo passes its own list (rows shaped like COUNTRIES) so its fixed logins find their delegations.
+        $countryList = $countryList ?: self::COUNTRIES;
         $this->run = strtolower(substr(md5(uniqid('', true)), 0, 5));
-        throw_if($countries < 2 || $countries > count(self::COUNTRIES), SimulationFailure::class, 'countries must be 2-'.count(self::COUNTRIES));
-        foreach (array_slice(self::COUNTRIES, 0, $countries) as [$name, $tag, $number, $language]) {
+        throw_if($countries < 2 || $countries > count($countryList), SimulationFailure::class, 'countries must be 2-'.count($countryList));
+        foreach (array_slice($countryList, 0, $countries) as [$name, $tag, $number, $language]) {
             $this->delegations[] = compact('name', 'tag', 'number', 'language') + [
                 'code' => $tag.($number ? "-$number" : ''), 'model' => null, 'leader' => null,
                 'examiner' => null, 'translation' => null, 'students' => [],

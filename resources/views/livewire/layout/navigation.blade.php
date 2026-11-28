@@ -26,6 +26,9 @@ new class extends Component {
                 </div>
 
                 <div class="hidden lg:-my-px lg:ms-8 lg:flex lg:gap-x-6 xl:gap-x-8">
+                    <x-nav-link data-tour="nav-showcase" :href="route('showcase')" :active="request()->routeIs('showcase')" wire:navigate>
+                        {{ __('Showcase') }}
+                    </x-nav-link>
                     <x-nav-link data-tour="nav-dashboard" :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
                         {{ __('Dashboard') }}
                     </x-nav-link>
@@ -118,6 +121,9 @@ new class extends Component {
 
     <div :class="{ 'block': open, 'hidden': !open }" class="hidden lg:hidden">
         <div class="pt-2 pb-3 space-y-1">
+                <x-responsive-nav-link data-tour="nav-showcase" :href="route('showcase')" :active="request()->routeIs('showcase')" wire:navigate>
+                    {{ __('Showcase') }}
+                </x-responsive-nav-link>
                 <x-responsive-nav-link data-tour="nav-dashboard" :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
                     {{ __('Dashboard') }}
                 </x-responsive-nav-link>

@@ -9,15 +9,16 @@ playback either (a) also save a `.gif` with the same name (≤ 8 MB, 10–12 fps
 into any GitHub issue/PR comment box and paste the resulting `https://github.com/user-attachments/...` URL into the
 README in place of the file link.
 
-Setup before recording: `DEMO_SEED=true docker compose up -d --build` (or `php artisan olym:simulate --countries=4
---students=5 --fresh` locally) for a full tournament; the host and delegation logins are printed at the end
-(`docker compose logs app`). Clips 3 and 4 use the fixed `DemoSeeder` users (`php artisan db:seed --class=DemoSeeder`
-on a fresh database: `host@demo.test`, `readonly@demo.test`, `grader.usa10@demo.test`, `leader.usa11@demo.test`, password `password`). For AI clips
+Setup before recording: `DEMO_SEED=true docker compose up -d --build` (or `php artisan olym:demo --fresh` locally)
+for a full tournament plus the Showcase examples. The fixed logins always exist and are printed at the end
+(`docker compose logs app`): `host@demo.test`, `admin@demo.test`, `readonly@demo.test`, `leader.usa11@demo.test`,
+`grader.usa10@demo.test`, `translator.usa10@demo.test`, password `password`. Every login lands on the Showcase page,
+whose **Try it** links open each example directly. For AI clips
 set a real provider key, or `AI_FAKE_TRANSPORT=true` (local only) for canned replies.
 
 | # | File | What to show |
 |---|------|--------------|
-| 1 | `01-overview.gif` | Hero clip, ~20 s. Log in as host → dashboard → click through Sections, Translations, Voting, Results in the top nav. Slow mouse, pause ~1 s per page. |
+| 1 | `01-overview.gif` | Hero clip, ~20 s. Log in as `host@demo.test` → lands on the Showcase page (pause on the cards) → click through Sections, Translations, Voting, Results in the top nav. Slow mouse, pause ~1 s per page. |
 | 2 | `02-team-generator.gif` | Logged out on `/login` (with `OLYM_TEAM_GENERATOR=true`): pick a country, press **Generate team accounts**, show the credentials panel, press **Copy all**, log in as the new leader. |
 | 3 | `03-permissions.gif` | As host: `/users` → open a user → grant `grader` on one delegation only → log in as that user in a private window and show the translate button is missing / a translate URL gives 403. |
 | 4 | `04-read-only.gif` | Log in as `readonly@demo.test` / `password` (DemoSeeder): browse freely, try to post a comment or vote → refused. |

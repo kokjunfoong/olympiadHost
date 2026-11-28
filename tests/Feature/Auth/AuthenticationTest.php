@@ -23,7 +23,7 @@ test('users can authenticate using the login screen', function () {
 
     $component
         ->assertHasNoErrors()
-        ->assertRedirect(RouteServiceProvider::HOME);
+        ->assertRedirect(RouteServiceProvider::home());
 
     $this->assertAuthenticated();
 });

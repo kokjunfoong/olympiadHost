@@ -36,7 +36,8 @@ test('every help key used in a view has a text', function () {
 test('no help text is unused', function () {
     $texts = array_keys(Arr::dot(trans('help', [], 'en')));
     $unused = array_diff($texts, array_keys(helpKeysUsedInViews()));
-    $unused = array_filter($unused, fn ($key) => ! str_starts_with($key, 'tour.'));
+    // Tour steps and Showcase cards build their keys from ids; ShowcaseTest checks every card has one.
+    $unused = array_filter($unused, fn ($key) => ! str_starts_with($key, 'tour.') && ! (str_starts_with($key, 'showcase.') && $key !== 'showcase.page'));
 
     expect(array_values($unused))->toBe([]);
 });

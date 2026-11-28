@@ -46,6 +46,15 @@ document.addEventListener('click', (event) => {
         });
         return;
     }
+    // data-open-help-chat opens the help chat panel; data-restart-tour restarts the guided tour.
+    if (event.target.closest('[data-open-help-chat]')) {
+        window.dispatchEvent(new CustomEvent('open-help-chat'));
+        return;
+    }
+    if (event.target.closest('[data-restart-tour]')) {
+        window.dispatchEvent(new CustomEvent('tour-restart'));
+        return;
+    }
     // data-href="/path" on a button navigates there.
     const link = event.target.closest('[data-href]');
     if (link) {

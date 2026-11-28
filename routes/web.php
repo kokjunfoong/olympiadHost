@@ -15,6 +15,7 @@ use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\QuestionsController;
 use App\Http\Controllers\ModerationController;
 use App\Http\Controllers\ResultsController;
+use App\Http\Controllers\ShowcaseController;
 use App\Http\Controllers\ImageUploadController;
 use App\Http\Controllers\SubmissionsController;
 use App\Http\Controllers\AnswerReadingController;
@@ -63,6 +64,9 @@ Route::get('/questions/{question}/editor', [QuestionsController::class, 'editor'
 Route::get('/questions/{question}/logs', [QuestionsController::class, 'showLogs'])->name('questions.logs');
 
 
+
+// The landing page after login (config olym.landing): feature cards with links into live examples.
+Route::get('showcase', [ShowcaseController::class, 'index'])->name('showcase');
 
 // Define the dashboard route
 Route::get('dashboard', [SectionController::class, 'dashboard'])

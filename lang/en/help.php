@@ -206,6 +206,25 @@ return [
         'model_picker' => 'Choose which approved AI model answers this request. The host decides which models are offered; the first one is the default.',
     ],
 
+    'showcase' => [
+        'page' => 'Each card is one feature of the site. Try it opens a live example; a greyed card names the permission it needs, which the host can grant. The examples are set up by php artisan olym:demo.',
+        'voting' => 'Opens an example poll that never closes. Voting needs the vote permission on a delegation; one vote counts per delegation.',
+        'translation' => 'Opens the showcase question\'s draft translation for your delegation (the host gets the first delegation). Needs the translate permission.',
+        'ai_translation' => 'Opens the same draft at the AI controls: generate a translation and a critique. Needs translate, AI enabled for your account and an AI provider set up by the host.',
+        'model_compare' => 'Opens the same draft at the model compare panel, which runs two approved AI models side by side. Needs translate and AI enabled.',
+        'help_chat' => 'Opens the help chat panel. It is shown when an AI provider is set up for the help chat and AI is enabled for your account.',
+        'tour' => 'Restarts the first-login tour from its first step. It shows only the pages your grants open.',
+        'comments' => 'Opens a question with example comments. Commenting needs the comment permission; grouping the comments with AI needs manage-polls.',
+        'answer_reading' => 'Opens the marks page of a section whose answer sheet waits to be read by AI. Needs the grade permission on that delegation.',
+        'moderation' => 'Opens marks that a delegation has submitted and that wait for the host to moderate. Needs grade on that delegation, or manage-exam.',
+        'results' => 'Opens the results board; CSV export downloads the same table. Unpublished results are visible to the host only.',
+        'ai_admin' => 'Opens the AI adapter settings (providers and models per feature) and the usage and cost log. Needs manage-users.',
+        'audit' => 'Opens the audit log of every change (manage-users), or for a delegation leader the changes to their own delegation.',
+        'users' => 'Opens the user list, where accounts are created and given grants per delegation. Needs manage-users.',
+        'team_generator' => 'The login page can generate a test delegation with three accounts for a guest; it is switched on with OLYM_TEAM_GENERATOR=true.',
+        'simulation' => 'Copy this command and run it on the server to play a whole tournament through the real routes. It wipes the database.',
+    ],
+
     'help_chat' => [
         'panel' => 'Ask in your own words how to do something on this site. It answers from the site help texts and your own permissions, and it cannot change anything for you.',
         'model' => 'Which approved AI model answers your questions. The host chooses which models are offered.',

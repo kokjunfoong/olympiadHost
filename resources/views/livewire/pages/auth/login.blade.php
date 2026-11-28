@@ -24,7 +24,7 @@ new #[Layout('layouts.guest')] class extends Component
 
         Session::regenerate();
 
-        $this->redirectIntended(default: RouteServiceProvider::HOME, navigate: true);
+        $this->redirectIntended(default: RouteServiceProvider::home(), navigate: true);
     }
 
     public string $teamCountry = '';

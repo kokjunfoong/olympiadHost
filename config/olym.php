@@ -4,6 +4,9 @@ return [
     // Bump it to show the first-login tour again to everyone, e.g. after new features.
     'tour_version' => (int) env('OLYM_TOUR_VERSION', 1),
 
+    // Where a login lands: "showcase" (feature cards with live examples) or "dashboard".
+    'landing' => env('OLYM_LANDING', 'showcase') === 'dashboard' ? 'dashboard' : 'showcase',
+
     // Self sign-up at /register. Off by default: accounts come from the host or olym:provision.
     'registration_open' => (bool) env('OLYM_REGISTRATION_OPEN', false),
 

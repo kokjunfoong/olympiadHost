@@ -2,6 +2,7 @@
 
 namespace App\Support\Simulation;
 
+use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\User;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Foundation\Testing\Concerns\MakesHttpRequests;
@@ -30,6 +31,25 @@ final class SimClient
     public static function make(Application $app): self
     {
         return new self($app);
+    }
+
+    /**
+     * A client for an artisan run (olym:simulate, olym:demo): the run writes hundreds of
+     * requests worth of PDFs and fake sessions, so sessions stay in memory and CSRF is off.
+     */
+    public static function forConsole(Application $app): self
+    {
+        ini_set('memory_limit', '1G');
+        config(['session.driver' => 'array']);
+        $app->instance(VerifyCsrfToken::class, new class($app, $app['encrypter']) extends VerifyCsrfToken
+        {
+            public function handle($request, \Closure $next)
+            {
+                return $next($request);
+            }
+        });
+
+        return self::make($app);
     }
 
     public function as(User $user): void

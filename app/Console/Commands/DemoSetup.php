@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\Delegation;
+use App\Support\Showcase\DemoLogins;
+use App\Support\Showcase\ShowcaseSetup;
+use App\Support\Simulation\SimClient;
+use App\Support\Simulation\SimulationFailure;
+use App\Support\Simulation\TournamentScenario;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Artisan;
+
+class DemoSetup extends Command
+{
+    protected $signature = 'olym:demo
+        {--fresh : Run migrate:fresh first (wipes the database)}
+        {--force : Allow running when APP_ENV=production, and skip the --fresh question}
+        {--students=5 : Students per delegation in the demo tournament (2 or more)}';
+
+    protected $description = 'Set up a ready-to-record demo: a simulated tournament, fixed logins and the Showcase examples';
+
+    public function handle(): int
+    {
+        if (app()->environment('production') && ! $this->option('force')) {
+            $this->error('Refusing to run in production without --force.');
+
+            return self::FAILURE;
+        }
+
+        if ($this->option('fresh')) {
+            if (! $this->option('force') && ! $this->confirm('migrate:fresh will wipe the database '.config('database.default').'. Continue?')) {
+                return self::FAILURE;
+            }
+            Artisan::call('migrate:fresh', ['--force' => true]);
+        }
+
+        // Only an empty database gets the tournament; on one with delegations a second run
+        // would clash with them, so only the missing logins and examples are added.
+        if (Delegation::doesntExist()) {
+            $this->info('Simulating the demo tournament...');
+            $scenario = new TournamentScenario(SimClient::forConsole(app()), count(DemoLogins::COUNTRIES), max(2, (int) $this->option('students')), countryList: DemoLogins::COUNTRIES);
+            try {
+                $scenario->run();
+            } catch (SimulationFailure $e) {
+                $this->error($e->getMessage());
+
+                return self::FAILURE;
+            }
+        } else {
+            $this->line('The database already has delegations; adding only what is missing.');
+        }
+
+        $logins = DemoLogins::ensure();
+        $created = ShowcaseSetup::ensure(DemoLogins::host());
+
+        $this->line($created === [] ? 'Showcase examples: all present.' : 'Showcase examples created: '.implode(', ', $created).'.');
+        $this->table(['Login', 'Password', 'Access'], $logins);
+
+        return self::SUCCESS;
+    }
+}

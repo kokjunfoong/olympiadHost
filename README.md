@@ -97,9 +97,13 @@ covered by 600 Pest tests and a whole-tournament simulation that drives the real
 | ![](docs/media/shot-dashboard.png) | ![](docs/media/shot-translation.png) | ![](docs/media/shot-results.png) | ![](docs/media/shot-ai-admin.png) |
 
 Try it locally in one command: `DEMO_SEED=true docker compose up -d --build`, then open <http://localhost:8088>
-and sign in with the host login printed by `docker compose logs app` (the simulation creates it). The smaller
-`DemoSeeder` (see Quick start) has fixed logins: `host@demo.test`, `readonly@demo.test`, `leader.usa11@demo.test`, ...,
-all with password `password`.
+and sign in with a fixed login (password `password`): `host@demo.test`, `admin@demo.test`, `readonly@demo.test`,
+`leader.usa11@demo.test`, `grader.usa10@demo.test` or `translator.usa10@demo.test`. `DEMO_SEED=true` runs
+`php artisan olym:demo --fresh --force`: a simulated tournament (Malaysia, France, USA-10, USA-11, 5 students each),
+those logins, and the examples of the **Showcase** page, where a login lands: one card per feature with a
+**Try it** link into a live example (a poll that never closes, a draft translation, a question with comments, an
+answer sheet to read, marks waiting for moderation). Cards the account cannot use are greyed with the permission
+they need. `OLYM_LANDING=dashboard` lands on the dashboard instead.
 
 ## Architecture
 
@@ -144,7 +148,7 @@ DEMO_SEED=true docker compose up -d --build
 ```
 
 Open <http://localhost:8088> (set `WEB_PORT` to change it). The `app` container waits for the database, runs
-`php artisan migrate --force` and, when `DEMO_SEED=true`, `olym:simulate --fresh --force`; the host login is printed
+`php artisan migrate --force` and, when `DEMO_SEED=true`, `olym:demo --fresh --force`; the fixed logins are printed
 in the `app` container log (`docker compose logs app`). Services: `web` (nginx), `app` (PHP-FPM 8.4, non-root),
 `db` (MySQL 8.4, not published), `reverb` (websocket server, reached through nginx on the same host and port as the site) and `scheduler` (runs `schedule:run` every minute, which expires test accounts).
 Live voting works out of the box: `BROADCAST_CONNECTION=reverb`, the `REVERB_*` credentials default to local placeholders
@@ -172,7 +176,9 @@ php artisan serve
 Demo data:
 
 ```bash
-php artisan db:seed --class=DemoSeeder      # host@demo.test, admin@demo.test, ... password "password"
+php artisan olym:demo --fresh               # wipes the database: tournament + fixed logins + Showcase examples
+php artisan olym:demo                       # on an existing database: re-creates only missing logins and examples
+php artisan db:seed --class=DemoSeeder      # smaller hand-made sample: host@demo.test, ... password "password"
 php artisan olym:simulate --countries=4 --students=5 --fresh   # wipes the database
 ```
 
