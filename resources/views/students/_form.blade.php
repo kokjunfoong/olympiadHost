@@ -4,7 +4,7 @@
     <select id="delegation_id" name="delegation_id" class="form-select w-full @error('delegation_id') border-red-500 @enderror" required @disabled($student)>
         @unless($student)<option value="">{{ __('students.select_a_delegation') }}</option>@endunless
         @foreach($delegations as $delegation)
-            <option value="{{ $delegation->id }}" @selected(old('delegation_id', $student?->delegation_id ?? ($delegations->count() === 1 ? $delegation->id : null)) == $delegation->id)>{{ $delegation->name }}</option>
+            <option value="{{ $delegation->id }}" @selected(old('delegation_id', $student?->delegation_id ?? ($delegations->count() === 1 ? $delegation->id : null)) == $delegation->id)>{{ $delegation->label }}</option>
         @endforeach
     </select>
     @error('delegation_id')<p class="text-red-500 text-xs italic mt-1">{{ $message }}</p>@enderror

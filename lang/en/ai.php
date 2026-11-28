@@ -2,6 +2,12 @@
 
 return [
     'warning' => 'DO NOT ENTER ANY PERSONAL OR SENSITIVE DATA. Text you send to the AI features goes to third-party AI providers, which may store it or use it for training.',
+    'warning_translated' => 'DO NOT ENTER ANY PERSONAL OR SENSITIVE DATA. Text you send to the AI features goes to third-party AI providers, which may store it or use it for training.',
+    'feature_translation' => 'Draft translation',
+    'feature_critique' => 'Translation critique',
+    'feature_comment_grouping' => 'Comment grouping',
+    'feature_help_chat' => 'Help chat',
+    'feature_answer_reading' => 'Answer sheet reading',
     'ai_settings' => 'AI Settings',
     'providers' => 'Providers',
     'api_keys_are_set_in' => 'API keys are set in the server .env file, never here.',

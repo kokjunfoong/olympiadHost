@@ -3,3 +3,46 @@
 @tailwind utilities;
 
 @import '~bootstrap/dist/css/bootstrap.min.css';
+
+/* Bootstrap ships !important utilities and light component colours that beat Tailwind's dark: variants. */
+@media (prefers-color-scheme: dark) {
+    .bg-white { background-color: rgb(31 41 55) !important; }
+    .bg-white.dark\:bg-gray-900 { background-color: rgb(17 24 39) !important; }
+    .bg-white.dark\:bg-gray-700 { background-color: rgb(55 65 81) !important; }
+    .bg-white.dark\:bg-gray-800 { background-color: rgb(31 41 55) !important; }
+    .bg-light { background-color: rgb(31 41 55) !important; }
+    .text-dark, .text-body { color: rgb(229 231 235) !important; }
+    .text-muted { color: rgb(156 163 175) !important; }
+    .table {
+        --bs-table-color: rgb(229 231 235);
+        --bs-table-bg: transparent;
+        --bs-table-border-color: rgb(55 65 81);
+        --bs-table-striped-bg: rgb(255 255 255 / 0.04);
+        --bs-table-striped-color: rgb(229 231 235);
+        --bs-table-hover-bg: rgb(255 255 255 / 0.07);
+        --bs-table-hover-color: rgb(243 244 246);
+        color: rgb(229 231 235);
+        border-color: rgb(55 65 81);
+    }
+    .card {
+        --bs-card-bg: rgb(31 41 55);
+        --bs-card-color: rgb(229 231 235);
+        --bs-card-border-color: rgb(55 65 81);
+        --bs-card-cap-bg: rgb(55 65 81);
+        --bs-card-cap-color: rgb(229 231 235);
+    }
+    .form-control, .form-select {
+        background-color: rgb(17 24 39);
+        color: rgb(243 244 246);
+        border-color: rgb(75 85 99);
+    }
+    .form-input, .form-textarea, .form-select, .form-multiselect,
+    input[type=text], input[type=email], input[type=password], input[type=number], input[type=search], input[type=url], input[type=date], textarea, select {
+        background-color: rgb(17 24 39) !important;
+        color: rgb(243 244 246) !important;
+        border-color: rgb(75 85 99);
+    }
+    .dark\:text-gray-600 { color: rgb(156 163 175) !important; }
+    .alert { color: rgb(229 231 235); }
+    .btn-secondary { color: #fff; }
+}

@@ -7,6 +7,12 @@
 
 return [
     'warning' => 'DO NOT ENTER ANY PERSONAL OR SENSITIVE DATA. Text you send to the AI features goes to third-party AI providers, which may store it or use it for training.',
+    'warning_translated' => '请勿输入任何个人或敏感数据。您发送给 AI 功能的文本会传送给第三方 AI 提供商,对方可能会存储这些文本或将其用于训练。',
+    'feature_translation' => '草稿翻译',
+    'feature_critique' => '翻译评审',
+    'feature_comment_grouping' => '评论分组',
+    'feature_help_chat' => '帮助聊天',
+    'feature_answer_reading' => '答题卡识别',
     'ai_settings' => 'AI 设置',
     'providers' => '提供商',
     'api_keys_are_set_in' => 'API 密钥在服务器的 .env 文件中设置，绝不在此处。',

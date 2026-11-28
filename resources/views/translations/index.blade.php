@@ -32,7 +32,7 @@
                             @php($visibleTranslations = $translations)
                             @forelse ($visibleTranslations as $translation)
                                 <tr>
-                                    <td class="px-6 py-4 whitespace-nowrap">{{ $translation->delegation->name }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">{{ $translation->delegation->label }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $translation->language }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-black">
                                         <!-- Buttons for actions -->

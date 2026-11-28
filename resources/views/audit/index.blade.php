@@ -29,24 +29,24 @@
             </form>
 
             <div class="bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto dark:bg-gray-800 dark:text-gray-200">
-                <table class="min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
-                    <thead><tr class="text-left text-xs uppercase text-gray-500 dark:text-gray-400">
+                <table class="block min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700 sm:table">
+                    <thead class="hidden sm:table-header-group"><tr class="text-left text-xs uppercase text-gray-500 dark:text-gray-400">
                         <th class="px-3 py-2">{{ __('audit.when') }}</th><th class="px-3 py-2">{{ __('audit.who') }}</th><th class="px-3 py-2">{{ __('audit.action') }}</th>
                         <th class="px-3 py-2">{{ __('audit.subject') }}</th><th class="px-3 py-2">{{ __('audit.delegation') }}</th>
                         <th class="px-3 py-2">{{ __('audit.change') }}</th><th class="px-3 py-2">{{ __('audit.reason') }}</th>
                         @unless ($mine)<th class="px-3 py-2">{{ __('audit.ip') }}</th>@endunless
                     </tr></thead>
-                    <tbody>
+                    <tbody class="block sm:table-row-group">
                         @forelse ($events as $e)
-                            <tr class="align-top">
-                                <td class="px-3 py-2 whitespace-nowrap">{{ $e->created_at }}</td>
-                                <td class="px-3 py-2">{{ $e->actor_name ?? 'system' }}@if ($e->actor_id && ! $mine) <span class="text-xs text-gray-500 dark:text-gray-400">#{{ $e->actor_id }}</span>@endif</td>
-                                <td class="px-3 py-2">{{ $e->action }}</td>
-                                <td class="px-3 py-2">{{ $e->subject_type }}{{ $e->subject_id !== null ? ' '.$e->subject_id : '' }}</td>
-                                <td class="px-3 py-2">{{ $e->delegation?->code ?? '-' }}</td>
-                                <td class="px-3 py-2 min-w-[16rem]">@if ($e->before || $e->after)<x-diff :html="false" :context="1" :old="$e->before ? json_encode($e->before, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : ''" :new="$e->after ? json_encode($e->after, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : ''" />@else-@endif</td>
-                                <td class="px-3 py-2">{{ $e->reason }}</td>
-                                @unless ($mine)<td class="px-3 py-2">{{ $e->ip }}</td>@endunless
+                            <tr class="block border-b border-gray-200 py-2 align-top dark:border-gray-700 sm:table-row sm:border-0 sm:py-0">
+                                <td data-label="{{ __('audit.when') }}" class="block sm:table-cell px-3 py-1 sm:py-2 whitespace-nowrap before:content-[attr(data-label)] before:block before:text-xs before:uppercase before:text-gray-500 dark:before:text-gray-400 sm:before:hidden">{{ $e->created_at }}</td>
+                                <td data-label="{{ __('audit.who') }}" class="block sm:table-cell px-3 py-1 sm:py-2 before:content-[attr(data-label)] before:block before:text-xs before:uppercase before:text-gray-500 dark:before:text-gray-400 sm:before:hidden">{{ $e->actor_name ?? 'system' }}@if ($e->actor_id && ! $mine) <span class="text-xs text-gray-500 dark:text-gray-400">#{{ $e->actor_id }}</span>@endif</td>
+                                <td data-label="{{ __('audit.action') }}" class="block sm:table-cell px-3 py-1 sm:py-2 before:content-[attr(data-label)] before:block before:text-xs before:uppercase before:text-gray-500 dark:before:text-gray-400 sm:before:hidden">{{ $e->action }}</td>
+                                <td data-label="{{ __('audit.subject') }}" class="block sm:table-cell px-3 py-1 sm:py-2 before:content-[attr(data-label)] before:block before:text-xs before:uppercase before:text-gray-500 dark:before:text-gray-400 sm:before:hidden">{{ $e->subject_type }}{{ $e->subject_id !== null ? ' '.$e->subject_id : '' }}</td>
+                                <td data-label="{{ __('audit.delegation') }}" class="block sm:table-cell px-3 py-1 sm:py-2 before:content-[attr(data-label)] before:block before:text-xs before:uppercase before:text-gray-500 dark:before:text-gray-400 sm:before:hidden">{{ $e->delegation?->code ?? '-' }}</td>
+                                <td data-label="{{ __('audit.change') }}" class="block sm:table-cell px-3 py-1 sm:py-2 sm:min-w-[16rem] before:content-[attr(data-label)] before:block before:text-xs before:uppercase before:text-gray-500 dark:before:text-gray-400 sm:before:hidden">@if ($e->before || $e->after)<x-diff :html="false" :context="1" :old="$e->before ? json_encode($e->before, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : ''" :new="$e->after ? json_encode($e->after, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : ''" />@else-@endif</td>
+                                <td data-label="{{ __('audit.reason') }}" class="block sm:table-cell px-3 py-1 sm:py-2 before:content-[attr(data-label)] before:block before:text-xs before:uppercase before:text-gray-500 dark:before:text-gray-400 sm:before:hidden">{{ $e->reason }}</td>
+                                @unless ($mine)<td data-label="{{ __('audit.ip') }}" class="block sm:table-cell px-3 py-1 sm:py-2 before:content-[attr(data-label)] before:block before:text-xs before:uppercase before:text-gray-500 dark:before:text-gray-400 sm:before:hidden">{{ $e->ip }}</td>@endunless
                             </tr>
                         @empty
                             <tr><td class="px-3 py-4 text-gray-500 dark:text-gray-400" colspan="8">{{ __('audit.no_events_match') }}</td></tr>

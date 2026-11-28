@@ -7,6 +7,12 @@
 
 return [
     'warning' => 'DO NOT ENTER ANY PERSONAL OR SENSITIVE DATA. Text you send to the AI features goes to third-party AI providers, which may store it or use it for training.',
+    'warning_translated' => 'NO INTRODUZCA NINGÚN DATO PERSONAL NI CONFIDENCIAL. El texto que envíe a las funciones de IA se envía a proveedores de IA externos, que pueden almacenarlo o usarlo para entrenamiento.',
+    'feature_translation' => 'Borrador de traducción',
+    'feature_critique' => 'Revisión de traducción',
+    'feature_comment_grouping' => 'Agrupación de comentarios',
+    'feature_help_chat' => 'Chat de ayuda',
+    'feature_answer_reading' => 'Lectura de hojas de respuestas',
     'ai_settings' => 'Ajustes de IA',
     'providers' => 'Proveedores',
     'api_keys_are_set_in' => 'Las claves de API se definen en el archivo .env del servidor, nunca aquí.',

@@ -114,3 +114,14 @@ test('answer reading warns only when the read control is shown', function () {
     $examiner->forceFill(['ai_disabled' => true])->save();
     $this->actingAs($examiner->fresh())->get($url)->assertOk()->assertDontSee('data-ai-warning', false);
 });
+
+test('the warning keeps the English sentence and adds a translation under other locales', function () {
+    app()->setLocale('fr');
+    $html = \Illuminate\Support\Facades\Blade::render('<x-ai-warning />');
+    expect($html)->toContain(AI_WARNING)
+        ->and($html)->toContain(e(__('ai.warning_translated')))
+        ->and(__('ai.warning_translated'))->not->toBe(AI_WARNING);
+
+    app()->setLocale('en');
+    expect(substr_count(\Illuminate\Support\Facades\Blade::render('<x-ai-warning />'), 'data-ai-warning-translated'))->toBe(0);
+});

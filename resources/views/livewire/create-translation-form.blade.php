@@ -25,7 +25,7 @@
                 class="form-select bg-gray-700 text-gray-300 rounded-md shadow-sm mt-1 w-full" required>
                 <option value="">{{ __('common.select_delegation') }}</option>
                 @foreach ($delegations as $delegation)
-                    <option value={{ $delegation->id }}>{{ $delegation->name }}</option>
+                    <option value={{ $delegation->id }}>{{ $delegation->label }}</option>
                 @endforeach
             </select>
         </div>

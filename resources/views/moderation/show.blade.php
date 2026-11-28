@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <x-page-header :title="__('common.heading_moderation_for', ['delegation' => $delegation->name, 'section' => $section->title])" />
+        <x-page-header :title="__('common.heading_moderation_for', ['delegation' => $delegation->label, 'section' => $section->title])" />
     </x-slot>
 
     <div class="py-12">
@@ -28,7 +28,7 @@
                             </form>
                             <form method="POST" action="{{ route('moderation.sendBack', [$delegation->id, $section->id]) }}" class="flex items-center gap-2">
                                 @csrf
-                                <input type="text" name="reason" required minlength="3" maxlength="250" placeholder="{{ __('moderation.reason_for_sending_back') }}" class="form-input">
+                                <input type="text" name="reason" required minlength="3" maxlength="250" placeholder="{{ __('moderation.reason_for_sending_back') }}" class="form-input min-w-0 flex-1">
                                 <x-button variant="danger" type="submit">{{ __('moderation.send_back') }}</x-button>
                             </form>
                         @endif
@@ -61,10 +61,10 @@
                 @if ($canRead)
                     <x-ai-warning />
                     {{-- One form for every row's "Read answer sheet" button; each button sets its own action. --}}
-                    <form id="read-sheet" method="POST" action="#" class="mb-4 flex items-center gap-4">
+                    <form id="read-sheet" method="POST" action="#" class="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                         @csrf
                         <x-ai-model-picker feature="answer_reading" name="choice" />
-                        <span class="text-sm text-gray-600 dark:text-gray-300">{{ __('moderation.ai_reads_note') }} <x-help key="moderation.read_sheet_intro" /></span>
+                        <span class="min-w-0 text-sm text-gray-600 dark:text-gray-300">{{ __('moderation.ai_reads_note') }} <x-help key="moderation.read_sheet_intro" /></span>
                     </form>
                 @endif
                 <form
@@ -104,7 +104,7 @@
                                                 step="0.5" min="0"
                                                 @if ($question->max_marks !== null) max="{{ $question->max_marks + 0 }}" @endif
                                                 @disabled(! $canEdit)
-                                                class="form-input w-full">
+                                                class="form-input w-full min-w-[4.5rem]">
                                         </td>
 
                                         @php

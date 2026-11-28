@@ -258,7 +258,7 @@ test('the host page paginates and keeps the filters in the page links', function
 
     $this->actingAs($this->host)->get('/admin/audit?action=marks')->assertOk()->assertSee('page=2', false)->assertSee('action=marks', false);
     $html = $this->actingAs($this->host)->get('/admin/audit?action=marks&page=2')->getContent();
-    expect(substr_count($html, '<td class="px-3 py-2 whitespace-nowrap">'))->toBe(5);
+    expect(substr_count($html, 'data-label="'.__('audit.when').'"'))->toBe(5);
 });
 
 test('hostile filter values are refused or matched literally', function () {

@@ -7,6 +7,12 @@
 
 return [
     'warning' => 'DO NOT ENTER ANY PERSONAL OR SENSITIVE DATA. Text you send to the AI features goes to third-party AI providers, which may store it or use it for training.',
+    'warning_translated' => 'JANGAN MASUKKAN SEBARANG DATA PERIBADI ATAU SENSITIF. Teks yang anda hantar kepada ciri AI akan dihantar kepada penyedia AI pihak ketiga, yang mungkin menyimpannya atau menggunakannya untuk latihan.',
+    'feature_translation' => 'Draf terjemahan',
+    'feature_critique' => 'Kritikan terjemahan',
+    'feature_comment_grouping' => 'Pengumpulan komen',
+    'feature_help_chat' => 'Sembang bantuan',
+    'feature_answer_reading' => 'Pembacaan helaian jawapan',
     'ai_settings' => 'Tetapan AI',
     'providers' => 'Penyedia',
     'api_keys_are_set_in' => 'Kunci API ditetapkan dalam fail .env pelayan, bukan di sini.',

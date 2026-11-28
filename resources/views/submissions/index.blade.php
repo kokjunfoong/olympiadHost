@@ -21,7 +21,7 @@
                             @foreach ($submissions as $submission)
                                 <tr>
                                     <td class="px-4 py-3">{{ $submission->section->title }}</td>
-                                    <td class="px-4 py-3">{{ $submission->student->delegation->name }}</td>
+                                    <td class="px-4 py-3">{{ $submission->student->delegation->label }}</td>
                                     <td class="px-4 py-3">{{ $submission->student->serialNo }}</td>
                                     <td class="px-4 py-3 whitespace-nowrap">{{ $submission->created_at->format('Y-m-d H:i') }}@unless ($submission->isCurrent()) <span class="text-xs text-gray-500 dark:text-gray-400">{{ __('common.replaced') }}</span>@endunless</td>
                                     <td class="px-4 py-3">{{ $submission->uploader?->name ?? '-' }}</td>

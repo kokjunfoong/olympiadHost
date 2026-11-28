@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
@@ -17,6 +18,11 @@ class Delegation extends Model
         'number',
         'code',
     ];
+
+    protected function label(): Attribute
+    {
+        return Attribute::get(fn () => $this->code ? $this->name.' ('.$this->code.')' : $this->name);
+    }
 
     protected static function booted(): void
     {

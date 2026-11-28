@@ -240,11 +240,11 @@ test('the mobile menu and the chat button render outside the desktop-only link g
     $dom = new DOMDocument;
     @$dom->loadHTML($html, LIBXML_NOERROR);
     $xp = new DOMXPath($dom);
-    $inside = fn (string $q) => $xp->query("//nav//div[contains(concat(' ', normalize-space(@class), ' '), ' hidden ') and contains(@class, 'lg:flex')]$q")->length;
+    $inside = fn (string $q) => $xp->query("//nav//div[contains(concat(' ', normalize-space(@class), ' '), ' hidden ') and contains(@class, 'xl:flex')]$q")->length;
 
     expect($xp->query('//nav//button[@aria-label="Menu"]')->length)->toBe(1);
     expect($inside('//button[@aria-label="Menu"]'))->toBe(0);
     expect($inside('//button[@aria-label="Help chat"]'))->toBe(0);
     expect($xp->query('//nav//button[@aria-label="Help chat"]')->length)->toBe(1);
-    expect($html)->toContain('Log Out')->and($html)->toContain('lg:hidden');
+    expect($html)->toContain('Log Out')->and($html)->toContain('xl:hidden');
 });

@@ -86,3 +86,11 @@ test('zh_CN PDFs use the bundled CJK font and other locales keep DejaVu', functi
     $response = $this->actingAs($this->host->fresh())->get(route('results.pdf'))->assertSuccessful();
     expect($response->headers->get('content-type'))->toContain('pdf');
 });
+
+test('a delegation label carries its code so same-named delegations differ', function () {
+    $a = Delegation::factory()->create(['name' => 'United States', 'code' => 'USA-10']);
+    $b = Delegation::factory()->create(['name' => 'United States', 'code' => 'USA-11']);
+
+    expect($a->label)->toBe('United States (USA-10)')
+        ->and($b->label)->not->toBe($a->label);
+});

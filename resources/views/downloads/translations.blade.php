@@ -40,7 +40,7 @@
                                 </tr>
                                 @foreach ($translations as $translation)
                                     <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap">{{ $translation->delegation->name }}
+                                        <td class="px-6 py-4 whitespace-nowrap">{{ $translation->delegation->label }}
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-black">{{ $translation->language }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">

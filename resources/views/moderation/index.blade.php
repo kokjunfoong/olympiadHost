@@ -17,7 +17,7 @@
                     <tbody>
                         @forelse ($delegations->filter(fn ($d) => Auth::user()->can('view', $d)) as $delegation)
                                 <tr>
-                                    <td class="border px-4 py-2">{{ $delegation->name }}</td>
+                                    <td class="border px-4 py-2">{{ $delegation->label }}</td>
                                     <td class="border px-4 py-2">
                                         <a href="{{ route('moderation.sections', $delegation->id) }}"
                                             class="btn btn-primary">{{ __('moderation.view') }}</a>

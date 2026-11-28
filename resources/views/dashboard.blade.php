@@ -102,7 +102,7 @@
                         <tbody>
                             @forelse ($translationStatus as $t)
                                 <tr>
-                                    <td class="px-6 py-2">{{ $t->delegation?->name }}</td>
+                                    <td class="px-6 py-2">{{ $t->delegation?->label }}</td>
                                     <td class="px-6 py-2">{{ $t->language }}</td>
                                     <td class="px-6 py-2" data-final="{{ $t->finalisations_count }}">{{ $t->finalisations_count }} / {{ $sections->count() }}@if ($sections->count() > 0 && $t->finalisations_count >= $sections->count()) {{ __('common.final_marker') }}@endif</td>
                                 </tr>

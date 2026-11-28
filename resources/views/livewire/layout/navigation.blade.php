@@ -25,7 +25,7 @@ new class extends Component {
                     </a>
                 </div>
 
-                <div class="hidden lg:-my-px lg:ms-8 lg:flex lg:gap-x-6 xl:gap-x-8">
+                <div class="hidden xl:-my-px xl:ms-8 xl:flex xl:gap-x-5 2xl:gap-x-8">
                     <x-nav-link data-tour="nav-showcase" :href="route('showcase')" :active="request()->routeIs('showcase')" wire:navigate>
                         {{ __('nav.showcase') }}
                     </x-nav-link>
@@ -63,7 +63,7 @@ new class extends Component {
                     </div>
                 @endif
 
-                <div class="hidden lg:flex lg:items-center">
+                <div class="hidden xl:flex xl:items-center">
                     <x-dropdown align="right" width="48">
                         <x-slot name="trigger">
                             <button data-tour="profile"
@@ -104,7 +104,7 @@ new class extends Component {
                     </x-dropdown>
                 </div>
 
-                <div class="-me-2 flex items-center lg:hidden">
+                <div class="-me-2 flex items-center xl:hidden">
                     <button data-tour="menu" @click="open = ! open" aria-label="{{ __('nav.menu') }}" :aria-expanded="open.toString()"
                         class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 dark:text-gray-500 hover:text-gray-500 dark:hover:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900 focus:outline-none focus:bg-gray-100 dark:focus:bg-gray-900 focus:text-gray-500 dark:focus:text-gray-400 transition duration-150 ease-in-out">
                         <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
@@ -121,7 +121,7 @@ new class extends Component {
         </div>
     </div>
 
-    <div :class="{ 'block': open, 'hidden': !open }" class="hidden lg:hidden">
+    <div :class="{ 'block': open, 'hidden': !open }" class="hidden xl:hidden">
         <div class="pt-2 pb-3 space-y-1">
                 <x-responsive-nav-link data-tour="nav-showcase" :href="route('showcase')" :active="request()->routeIs('showcase')" wire:navigate>
                     {{ __('nav.showcase') }}

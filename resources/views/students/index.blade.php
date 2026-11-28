@@ -8,12 +8,12 @@
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             @if($delegations->isNotEmpty())
-            <form method="GET" action="{{ route('students.index') }}" class="mb-4 flex items-center gap-2">
+            <form method="GET" action="{{ route('students.index') }}" class="mb-4 flex flex-wrap items-center gap-2 px-4 sm:px-0">
                 <label for="delegation-filter" class="text-sm text-gray-700 dark:text-gray-300">{{ __('students.delegation') }}</label>
                 <select id="delegation-filter" name="delegation" class="rounded border-gray-300 text-sm dark:border-gray-600">
                     <option value="">{{ __('students.all_delegations') }}</option>
                     @foreach($delegations as $d)
-                    <option value="{{ $d->id }}" @selected($filter === $d->id)>{{ $d->name }}</option>
+                    <option value="{{ $d->id }}" @selected($filter === $d->id)>{{ $d->label }}</option>
                     @endforeach
                 </select>
                 <x-button variant="secondary" type="submit">{{ __('students.filter') }}</x-button>
@@ -24,8 +24,8 @@
             @endif
             <!-- Students Table -->
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                    <thead class="bg-gray-50 dark:bg-gray-700">
+                <table class="block min-w-full divide-y divide-gray-200 dark:divide-gray-700 sm:table">
+                    <thead class="hidden bg-gray-50 dark:bg-gray-700 sm:table-header-group">
                         <tr>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">{{ __('students.delegation') }}</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">{{ __('students.serial_number_2') }} <x-help key="students.serial" /></th>
@@ -36,17 +36,17 @@
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">{{ __('students.actions') }}</th>
                         </tr>
                     </thead>
-                    <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-800 dark:divide-gray-700 dark:text-gray-200">
+                    <tbody class="block bg-white sm:table-row-group divide-y divide-gray-200 dark:bg-gray-800 dark:divide-gray-700 dark:text-gray-200">
                         @foreach($students as $student)
                         @php($seen = in_array((int) $student->delegation_id, $visible, true))
-                        <tr>
-                            <td class="px-6 py-4 whitespace-nowrap">{{ $student->delegation->name }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">{{ $student->serialNo }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">@if($seen)<a href="{{ route('students.show', $student) }}" class="text-blue-600 underline dark:text-blue-400">{{ $student->name ?? '-' }}</a>@else - @endif</td>
-                            <td class="px-6 py-4 whitespace-nowrap">{{ $seen ? ($student->age ?? '-') : '-' }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">{{ $seen ? ($student->school ?? '-') : '-' }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">{{ $seen ? ($student->country ?? '-') : '-' }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">
+                        <tr class="block py-2 sm:table-row sm:py-0">
+                            <td data-label="{{ __('students.delegation') }}" class="block px-6 py-2 sm:table-cell sm:py-4 sm:whitespace-nowrap before:content-[attr(data-label)] before:block before:text-xs before:uppercase before:text-gray-500 dark:before:text-gray-400 sm:before:hidden">{{ $student->delegation->label }}</td>
+                            <td data-label="{{ __('students.serial_number_2') }}" class="block px-6 py-2 sm:table-cell sm:py-4 sm:whitespace-nowrap before:content-[attr(data-label)] before:block before:text-xs before:uppercase before:text-gray-500 dark:before:text-gray-400 sm:before:hidden">{{ $student->serialNo }}</td>
+                            <td data-label="{{ __('students.name') }}" class="block px-6 py-2 sm:table-cell sm:py-4 sm:whitespace-nowrap before:content-[attr(data-label)] before:block before:text-xs before:uppercase before:text-gray-500 dark:before:text-gray-400 sm:before:hidden">@if($seen)<a href="{{ route('students.show', $student) }}" class="text-blue-600 underline dark:text-blue-400">{{ $student->name ?? '-' }}</a>@else - @endif</td>
+                            <td data-label="{{ __('students.age') }}" class="block px-6 py-2 sm:table-cell sm:py-4 sm:whitespace-nowrap before:content-[attr(data-label)] before:block before:text-xs before:uppercase before:text-gray-500 dark:before:text-gray-400 sm:before:hidden">{{ $seen ? ($student->age ?? '-') : '-' }}</td>
+                            <td data-label="{{ __('students.school') }}" class="block px-6 py-2 sm:table-cell sm:py-4 sm:whitespace-nowrap before:content-[attr(data-label)] before:block before:text-xs before:uppercase before:text-gray-500 dark:before:text-gray-400 sm:before:hidden">{{ $seen ? ($student->school ?? '-') : '-' }}</td>
+                            <td data-label="{{ __('students.country') }}" class="block px-6 py-2 sm:table-cell sm:py-4 sm:whitespace-nowrap before:content-[attr(data-label)] before:block before:text-xs before:uppercase before:text-gray-500 dark:before:text-gray-400 sm:before:hidden">{{ $seen ? ($student->country ?? '-') : '-' }}</td>
+                            <td class="block px-6 py-2 sm:table-cell sm:py-4 sm:whitespace-nowrap">
                                 @if($manageable === null || in_array((int) $student->delegation_id, $manageable, true))
                                 <a href="{{ route('students.edit', $student) }}" class="text-blue-600 underline mr-2 dark:text-blue-400">{{ __('students.edit') }}</a>
                                 @endif
