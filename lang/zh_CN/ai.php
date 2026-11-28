@@ -66,4 +66,11 @@ return [
     'approved_models_saved' => '已批准模型已保存。',
     'model_added' => '模型已添加。',
     'model_removed' => '模型已移除。',
+    'feature_model_label' => ':feature 模型',
+    'fallback_model_required' => '请选择备用模型,或将备用提供商设为无。',
+    'unknown_model' => '未知模型 [:key]。',
+    'model_no_vision' => '[:key] 不能读取图像,因此无法用于此功能。',
+    'default_must_be_ticked' => '默认值必须是已勾选的模型之一。',
+    'model_already_listed' => '该模型已在列表中。',
+    'give_both_prices' => '请同时填写两个价格,或都不填。',
 ];

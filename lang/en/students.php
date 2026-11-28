@@ -25,4 +25,5 @@ return [
     'student_updated_successfully' => 'Student updated successfully!',
     'student_created_successfully' => 'Student created successfully!',
     'student_deleted_successfully' => 'Student deleted successfully!',
+    'edit_serial' => 'Edit :serial',
 ];

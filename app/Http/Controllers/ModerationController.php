@@ -93,7 +93,7 @@ class ModerationController extends Controller
         foreach ($students as $studentId) {
             foreach ($validatedData['marks'][$studentId] ?? [] as $questionId => $mark) {
                 if (! $maxOf->has((int) $questionId)) {
-                    return redirect()->back()->withErrors(['marks' => "Question $questionId is not part of this section."]);
+                    return redirect()->back()->withErrors(['marks' => __('moderation.question_not_in_section', ['id' => $questionId])]);
                 }
                 if ($mark === null) {
                     continue;
@@ -112,7 +112,7 @@ class ModerationController extends Controller
         $reading = $this->readingFor($validatedData['reading_id'] ?? null, $sectionId, $students);
         DB::transaction(function () use ($delegationId, $sectionId, $user, $students, $validatedData, $reading) {
             $state = MarkModeration::lock($delegationId, $sectionId)->state;
-            abort_unless(MarkModeration::allowsEdit($state, $user, $delegationId), 403, "The marks of this section are $state and cannot be changed.");
+            abort_unless(MarkModeration::allowsEdit($state, $user, $delegationId), 403, __('moderation.marks_cannot_change', ['state' => __('moderation.state_'.$state)]));
             if ($state === MarkModeration::SUBMITTED) {
                 MarkModeration::where('delegation_id', $delegationId)->where('section_id', $sectionId)->update(['review_status' => null, 'review_reason' => null]);
             }
@@ -168,19 +168,19 @@ class ModerationController extends Controller
 
     public function submit(Request $request, $delegationId, $sectionId)
     {
-        return $this->transition($delegationId, $sectionId, [MarkModeration::OPEN], MarkModeration::SUBMITTED, $request->user(), null, 'Marks submitted for moderation.');
+        return $this->transition($delegationId, $sectionId, [MarkModeration::OPEN], MarkModeration::SUBMITTED, $request->user(), null, __('moderation.marks_submitted'));
     }
 
     public function approve(Request $request, $delegationId, $sectionId)
     {
-        return $this->review($delegationId, $sectionId, true, $request->user(), null, 'Marks approved for moderation.');
+        return $this->review($delegationId, $sectionId, true, $request->user(), null, __('moderation.marks_approved'));
     }
 
     public function sendBack(Request $request, $delegationId, $sectionId)
     {
         $reason = $request->validate(['reason' => 'required|string|min:3|max:250'])['reason'];
 
-        return $this->review($delegationId, $sectionId, false, $request->user(), $reason, 'Marks sent back to the grader.');
+        return $this->review($delegationId, $sectionId, false, $request->user(), $reason, __('moderation.marks_sent_back'));
     }
 
     private function review($delegationId, $sectionId, bool $approve, $user, ?string $reason, string $success)
@@ -198,14 +198,14 @@ class ModerationController extends Controller
             return redirect()->route('moderation.show', [$delegationId, $sectionId])->with('error', __('moderation.the_marks_must_be_approved'));
         }
 
-        return $this->transition($delegationId, $sectionId, [MarkModeration::SUBMITTED], MarkModeration::MODERATED, $request->user(), null, 'Marks moderated and locked.');
+        return $this->transition($delegationId, $sectionId, [MarkModeration::SUBMITTED], MarkModeration::MODERATED, $request->user(), null, __('moderation.marks_moderated'));
     }
 
     public function unlock(Request $request, $delegationId, $sectionId)
     {
         $reason = $request->validate(['reason' => 'required|string|min:3|max:250'])['reason'];
 
-        return $this->transition($delegationId, $sectionId, [MarkModeration::SUBMITTED, MarkModeration::MODERATED], MarkModeration::OPEN, $request->user(), $reason, 'Marks unlocked.');
+        return $this->transition($delegationId, $sectionId, [MarkModeration::SUBMITTED, MarkModeration::MODERATED], MarkModeration::OPEN, $request->user(), $reason, __('moderation.marks_unlocked'));
     }
 
     private function transition($delegationId, $sectionId, array $from, string $to, $user, ?string $reason, string $success)

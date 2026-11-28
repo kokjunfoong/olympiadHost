@@ -46,7 +46,7 @@ class ResultsController extends Controller
         $data = $request->validate(['reason' => 'nullable|string|max:250']);
         $error = ResultsPublication::publish($request->user(), $data['reason'] ?? null);
 
-        return redirect()->route('results.index')->with($error ? 'error' : 'success', $error ?? 'The results are published.');
+        return redirect()->route('results.index')->with($error ? 'error' : 'success', $error ?? __('results.published_ok'));
     }
 
     public function unpublish(Request $request)
@@ -54,7 +54,7 @@ class ResultsController extends Controller
         $data = $request->validate(['reason' => 'required|string|min:3|max:250']);
         $error = ResultsPublication::unpublish($request->user(), $data['reason']);
 
-        return redirect()->route('results.index')->with($error ? 'error' : 'success', $error ?? 'The results are hidden again.');
+        return redirect()->route('results.index')->with($error ? 'error' : 'success', $error ?? __('results.hidden_again'));
     }
 
     public function medals(Request $request)
@@ -67,7 +67,7 @@ class ResultsController extends Controller
             'honourable_mention' => 'sometimes|boolean',
         ]);
         if ($data['gold'] + $data['silver'] + $data['bronze'] > 100) {
-            return back()->withErrors(['gold' => 'The three shares together cannot be more than 100 percent.'])->withInput();
+            return back()->withErrors(['gold' => __('results.shares_over_100')])->withInput();
         }
         $before = MedalRules::get();
         $after = [

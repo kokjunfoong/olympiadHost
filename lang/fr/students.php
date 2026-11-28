@@ -30,4 +30,5 @@ return [
     'student_updated_successfully' => 'Élève mis à jour avec succès !',
     'student_created_successfully' => 'Élève créé avec succès !',
     'student_deleted_successfully' => 'Élève supprimé avec succès !',
+    'edit_serial' => 'Modifier :serial',
 ];

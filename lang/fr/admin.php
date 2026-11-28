@@ -41,4 +41,6 @@ return [
     'user_deleted_successfully' => 'Utilisateur supprimé avec succès !',
     'grant_added' => 'Droit ajouté.',
     'grant_removed' => 'Droit retiré.',
+    'username_hint' => '3 à 50 caractères : a-z, 0-9, point, tiret bas, tiret ; pas de @. Sert à se connecter à la place de l\'e-mail.',
+    'username_placeholder' => 'Vide : la partie de l\'e-mail avant @',
 ];

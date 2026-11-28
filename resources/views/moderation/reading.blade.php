@@ -10,7 +10,7 @@
             <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-6">
                 <p class="text-sm text-gray-600 mb-4">
                     Read by {{ $reading->provider }} / {{ $reading->model }} on {{ $reading->created_at }}.
-                    These are suggestions only: check each against the sheet. Nothing is saved until you press Save marks.
+                    {{ __('moderation.suggestions_only') }}
                 </p>
 
                 <form action="{{ route('moderation.saveMarks', ['delegation_id' => $delegation->id, 'section_id' => $section->id]) }}" method="POST">
@@ -34,7 +34,7 @@
                                 <tr>
                                     <td class="border px-4 py-2 align-top">
                                         {{ $question->title }}
-                                        @if ($question->max_marks !== null)<div class="text-xs text-gray-500">max {{ $question->max_marks + 0 }}</div>@endif
+                                        @if ($question->max_marks !== null)<div class="text-xs text-gray-500">{{ __('moderation.max_plain', ['max' => $question->max_marks + 0]) }}</div>@endif
                                     </td>
                                     <td class="border px-4 py-2 align-top">
                                         @if ($s)

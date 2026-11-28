@@ -79,7 +79,7 @@
             </form>
             @endif
             @if ($section->owner_delegation_id)
-                <p class="mt-4 text-sm text-gray-500">Written by {{ $section->ownerDelegation?->name }} for its own practice; only that delegation and the host see it.</p>
+                <p class="mt-4 text-sm text-gray-500">{{ __('sections.written_by', ['name' => $section->ownerDelegation?->name]) }}</p>
             @endif
         </div>
     </div>

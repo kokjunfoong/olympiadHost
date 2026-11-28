@@ -44,7 +44,7 @@ class EnsureSectionAccess
             $allowed = $section
                 ? $section->canBeAuthoredBy($user)
                 : ($user && ($user->isGloballyGranted('set-questions') || Section::authoringDelegationFor($user) !== null));
-            abort_unless($allowed, 403, 'You can only edit your own delegation\'s sections.');
+            abort_unless($allowed, 403, __('common.own_sections_only'));
         }
 
         return $next($request);

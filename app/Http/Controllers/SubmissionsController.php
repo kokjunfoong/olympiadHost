@@ -59,7 +59,7 @@ class SubmissionsController extends Controller
         $uploads = $request->file('files') ?: [$request->file('file')];
         $total = array_sum(array_map(fn ($f) => $f->getSize(), $uploads));
         if ($total > (int) config('submissions.max_total_kb') * 1024) {
-            return back()->withErrors(['files' => 'The files together are larger than '.round(config('submissions.max_total_kb') / 1024).' MB.'])->withInput();
+            return back()->withErrors(['files' => __('submissions.files_too_large', ['mb' => round(config('submissions.max_total_kb') / 1024)])])->withInput();
         }
 
         try {
@@ -84,7 +84,7 @@ class SubmissionsController extends Controller
 
             return false;
         });
-        abort_if($locked, 403, 'The marks for this delegation and section are locked, so no sheet can be uploaded.');
+        abort_if($locked, 403, __('submissions.marks_locked_no_upload'));
 
         return redirect()->route('submissions.index')->with('success', __('common.answer_sheet_uploaded'));
     }
@@ -97,7 +97,7 @@ class SubmissionsController extends Controller
         $student = Student::findOrFail($submission->student_id);
         abort_unless(auth()->user()->can('view', $student->delegation_id), 403);
         if (! $disk->exists($submission->file)) {
-            return abort(404, 'File not found.');
+            return abort(404, __('common.file_not_found'));
         }
         $section = Section::findOrFail($submission->section_id);
 

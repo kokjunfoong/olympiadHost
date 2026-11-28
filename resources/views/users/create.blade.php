@@ -37,8 +37,8 @@
                         <label for="username" class="block text-gray-700 text-sm font-bold mb-2">{{ __('admin.username_optional') }}</label>
                         <input type="text" name="username" id="username" maxlength="50" autocapitalize="none" spellcheck="false"
                             class="form-control rounded-md shadow-sm mt-1 w-full" value="{{ old('username') }}"
-                            placeholder="Blank: the part of the email before @" />
-                        <p class="mt-1 text-xs text-gray-500">3-50 characters: a-z, 0-9, dot, underscore, dash; no @. Used to log in instead of the email.</p>
+                            placeholder="{{ __('admin.username_placeholder') }}" />
+                        <p class="mt-1 text-xs text-gray-500">{{ __('admin.username_hint') }}</p>
                     </div>
                     <div class="mb-4">
                         <label for="password" class="block text-gray-700 text-sm font-bold mb-2">{{ __('admin.password') }}</label> <x-help key="users.password" />

@@ -36,4 +36,11 @@ return [
     'override_reason' => 'Sebab penggantian',
     'reason' => 'Sebab',
     'medal_rules_saved' => 'Peraturan pingat disimpan.',
+    'medal_cutoffs' => 'Pingat untuk kedudukan sehingga: emas :gold, perak :silver, gangsa :bronze (daripada :ranked pelajar disusun).',
+    'pairs_not_moderated' => ':count pasangan delegasi dan bahagian belum dimoderasi.',
+    'history_published' => ':time: diterbitkan oleh :actor',
+    'history_unpublished' => ':time: dinyahterbitkan oleh :actor',
+    'published_ok' => 'Keputusan telah diterbitkan.',
+    'hidden_again' => 'Keputusan disembunyikan semula.',
+    'shares_over_100' => 'Ketiga-tiga bahagian bersama tidak boleh melebihi 100 peratus.',
 ];

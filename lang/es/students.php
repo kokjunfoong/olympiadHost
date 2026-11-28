@@ -30,4 +30,5 @@ return [
     'student_updated_successfully' => '¡Estudiante actualizado correctamente!',
     'student_created_successfully' => '¡Estudiante creado correctamente!',
     'student_deleted_successfully' => '¡Estudiante eliminado correctamente!',
+    'edit_serial' => 'Editar :serial',
 ];

@@ -66,4 +66,11 @@ return [
     'approved_models_saved' => 'Model diluluskan disimpan.',
     'model_added' => 'Model ditambah.',
     'model_removed' => 'Model dibuang.',
+    'feature_model_label' => 'Model :feature',
+    'fallback_model_required' => 'Pilih model sandaran atau tetapkan penyedia sandaran kepada tiada.',
+    'unknown_model' => 'Model tidak dikenali [:key].',
+    'model_no_vision' => '[:key] tidak membaca imej, jadi tidak boleh digunakan untuk ciri ini.',
+    'default_must_be_ticked' => 'Lalai mestilah salah satu model yang ditandakan.',
+    'model_already_listed' => 'Model itu sudah disenaraikan.',
+    'give_both_prices' => 'Berikan kedua-dua harga atau tiada langsung.',
 ];

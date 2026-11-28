@@ -36,4 +36,6 @@ return [
     'user_deleted_successfully' => 'User deleted successfully!',
     'grant_added' => 'Grant added.',
     'grant_removed' => 'Grant removed.',
+    'username_hint' => '3-50 characters: a-z, 0-9, dot, underscore, dash; no @. Used to log in instead of the email.',
+    'username_placeholder' => 'Blank: the part of the email before @',
 ];

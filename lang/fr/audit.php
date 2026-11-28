@@ -19,4 +19,9 @@ return [
     'reason' => 'Motif',
     'ip' => 'IP',
     'no_events_match' => 'Aucun événement ne correspond.',
+    'trail_of_your_delegation' => 'Journal d\'audit de votre délégation',
+    'trail' => 'Journal d\'audit',
+    'all_of_mine' => 'Toutes les miennes',
+    'all' => 'Toutes',
+    'only_leader_sees_trail' => 'Seul le chef d\'une délégation voit le journal d\'audit de la délégation.',
 ];

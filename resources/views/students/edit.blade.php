@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl leading-tight">Edit {{ $student->serialNo }}</h2>
+        <h2 class="text-gray-800 dark:text-gray-200 font-semibold text-xl leading-tight">{{ __('students.edit_serial', ['serial' => $student->serialNo]) }}</h2>
     </x-slot>
 
     <div class="py-12">

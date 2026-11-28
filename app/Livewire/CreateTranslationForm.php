@@ -29,8 +29,8 @@ class CreateTranslationForm extends Component
             'language' => 'required|string',
             'delegationId' => '',
         ], [
-            'delegationId.required' => 'The delegation field is required.',
-            'delegationId.exists' => 'The selected delegation is invalid.',
+            'delegationId.required' => __('translation.delegation_required'),
+            'delegationId.exists' => __('translation.delegation_invalid'),
         ]);
 
         // Create a new translation and associate it with the delegation

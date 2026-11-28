@@ -19,4 +19,9 @@ return [
     'reason' => 'Motivo',
     'ip' => 'IP',
     'no_events_match' => 'Ningún evento coincide.',
+    'trail_of_your_delegation' => 'Registro de auditoría de tu delegación',
+    'trail' => 'Registro de auditoría',
+    'all_of_mine' => 'Todas las mías',
+    'all' => 'Todas',
+    'only_leader_sees_trail' => 'Solo el líder de una delegación ve el registro de auditoría de la delegación.',
 ];

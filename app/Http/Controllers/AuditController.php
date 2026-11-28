@@ -36,7 +36,7 @@ class AuditController extends Controller
     public function mine(Request $request)
     {
         $own = $request->user()->leaderDelegationIds();
-        abort_if($own === [], 403, 'Only a delegation leader sees the delegation audit trail.');
+        abort_if($own === [], 403, __('audit.only_leader_sees_trail'));
 
         $f = $request->validate([
             'action' => ['nullable', 'string', 'max:60', 'regex:/^[a-z0-9._-]+$/'],

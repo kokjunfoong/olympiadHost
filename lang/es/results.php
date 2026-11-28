@@ -36,4 +36,11 @@ return [
     'override_reason' => 'Motivo de la anulación',
     'reason' => 'Motivo',
     'medal_rules_saved' => 'Reglas de medallas guardadas.',
+    'medal_cutoffs' => 'Medallas hasta los puestos: oro :gold, plata :silver, bronce :bronze (de :ranked estudiantes clasificados).',
+    'pairs_not_moderated' => 'Aún no se han moderado :count pares de delegación y sección.',
+    'history_published' => ':time: publicado por :actor',
+    'history_unpublished' => ':time: despublicado por :actor',
+    'published_ok' => 'Los resultados están publicados.',
+    'hidden_again' => 'Los resultados vuelven a estar ocultos.',
+    'shares_over_100' => 'Las tres proporciones juntas no pueden superar el 100 por ciento.',
 ];

@@ -42,15 +42,15 @@ class AiAdapterController extends Controller
         foreach ($allowed as $key) {
             [$provider, $model] = array_pad(explode('|', $key, 2), 2, '');
             if (! $this->catalog->has($provider, $model)) {
-                throw ValidationException::withMessages(['allowed' => "Unknown model [$key]."]);
+                throw ValidationException::withMessages(['allowed' => __('ai.unknown_model', ['key' => $key])]);
             }
             if ($this->settings->needsVision($feature) && ! $this->catalog->isVision($provider, $model)) {
-                throw ValidationException::withMessages(['allowed' => "[$key] does not read images, so it cannot be used for this feature."]);
+                throw ValidationException::withMessages(['allowed' => __('ai.model_no_vision', ['key' => $key])]);
             }
             $pairs[$key] = [$provider, $model];
         }
         if ($default !== null && $default !== '' && ! isset($pairs[$default])) {
-            throw ValidationException::withMessages(['default' => 'The default must be one of the ticked models.']);
+            throw ValidationException::withMessages(['default' => __('ai.default_must_be_ticked')]);
         }
 
         DB::transaction(function () use ($feature, $pairs, $default) {
@@ -76,10 +76,10 @@ class AiAdapterController extends Controller
         ]);
 
         if ($this->catalog->has($data['provider'], $data['model'])) {
-            return back()->withErrors(['model' => 'That model is already listed.'])->withInput();
+            return back()->withErrors(['model' => __('ai.model_already_listed')])->withInput();
         }
         if (($data['input_price'] ?? null) === null xor ($data['output_price'] ?? null) === null) {
-            return back()->withErrors(['input_price' => 'Give both prices or neither.'])->withInput();
+            return back()->withErrors(['input_price' => __('ai.give_both_prices')])->withInput();
         }
 
         DB::transaction(function () use ($data, $request) {

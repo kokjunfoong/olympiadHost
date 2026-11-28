@@ -36,7 +36,7 @@
 
             <!-- Comparisons and Suggestions -->
             <div class="bg-gray-800 p-4 rounded-lg shadow-md mt-6">
-                <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-2">Comparisons & Suggestions <x-help key="translation.critique" /></h3>
+                <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-2">{{ __('translation.comparisons_suggestions') }} <x-help key="translation.critique" /></h3>
                 <div class="bg-black text-white p-2 rounded" style="white-space: pre-wrap;">
                     {!! nl2br(e($comparisons)) !!}
                 </div>

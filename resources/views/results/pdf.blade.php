@@ -15,14 +15,14 @@
     </style>
 </head>
 <body>
-    <h2>Results</h2>
-    <p class="note">{{ $board['published'] ? 'Published results.' : 'Not published.' }}{{ $board['provisional'] ? ' Provisional: marks may still change.' : '' }}{{ $board['full'] ? '' : ' Own delegation and moderated sections only.' }}</p>
+    <h2>{{ __('results.results') }}</h2>
+    <p class="note">{{ implode(' ', array_filter([$board['published'] ? __('pdf.published_results') : __('pdf.not_published'), $board['provisional'] ? __('pdf.provisional_note') : '', $board['full'] ? '' : __('pdf.own_delegation_only')])) }}</p>
     <table>
         <thead>
             <tr>
-                <th>Rank</th><th>Student</th><th>Delegation</th>
+                <th>{{ __('results.rank') }}</th><th>{{ __('results.student') }}</th><th>{{ __('results.delegation') }}</th>
                 @foreach ($scoredSections as $s)<th>{{ $s['title'] }}</th>@endforeach
-                <th>Total</th><th>%</th>@if ($board['medals']['enabled'])<th>Medal</th>@endif
+                <th>{{ __('results.total') }}</th><th>%</th>@if ($board['medals']['enabled'])<th>{{ __('results.medal') }}</th>@endif
             </tr>
         </thead>
         <tbody>
@@ -35,9 +35,9 @@
             @endforeach
         </tbody>
     </table>
-    <h3>Delegations</h3>
+    <h3>{{ __('results.delegations') }}</h3>
     <table>
-        <thead><tr><th>Delegation</th><th>Students</th><th>With marks</th><th>Average</th><th>Best</th></tr></thead>
+        <thead><tr><th>{{ __('results.delegation') }}</th><th>{{ __('results.students') }}</th><th>{{ __('results.with_marks') }}</th><th>{{ __('results.average') }}</th><th>{{ __('results.best') }}</th></tr></thead>
         <tbody>
             @foreach ($board['summary'] as $d)
                 <tr><td>{{ $d['delegation'] }}</td><td>{{ $d['students'] }}</td><td>{{ $d['ranked'] }}</td><td>{{ $fmt($d['average']) }}</td><td>{{ $fmt($d['best']) }}</td></tr>

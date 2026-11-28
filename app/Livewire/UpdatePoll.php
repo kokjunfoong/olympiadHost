@@ -42,7 +42,7 @@ class UpdatePoll extends Component
 
     public function submitForm()
     {
-        abort_unless(Auth::user()?->isGloballyGranted('manage-polls'), 403, 'Polls are tournament-wide: this needs manage-polls on every delegation.');
+        abort_unless(Auth::user()?->isGloballyGranted('manage-polls'), 403, __('voting.polls_tournament_wide'));
         // Validation rules
         $rules = [
             'title'       => 'required|string|max:255',
@@ -85,7 +85,7 @@ class UpdatePoll extends Component
         LivePolls::votes($this->poll);
 
         // Redirect or show message
-        session()->flash('success', 'Poll updated successfully.');
+        session()->flash('success', __('voting.poll_updated'));
         return redirect()->route('voting.index');
     }
 

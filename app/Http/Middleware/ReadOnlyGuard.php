@@ -26,7 +26,7 @@ class ReadOnlyGuard
         if ($user && ! $request->isMethodSafe() && $user->isReadOnly()
             && ! in_array($request->route()?->getName(), self::ALLOWED_ROUTES, true)
             && ! in_array($request->path(), self::ALLOWED_PATHS, true)) {
-            abort(403, 'This account is read-only.');
+            abort(403, __('common.account_read_only'));
         }
 
         return $next($request);

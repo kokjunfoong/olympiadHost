@@ -22,7 +22,7 @@ class LoginComponent extends Component
             return redirect()->to('/dashboard');
         } else {
             // Authentication failed
-            session()->flash('error', 'Invalid email or password.');
+            session()->flash('error', __('common.invalid_email_or_password'));
         }
     }
 

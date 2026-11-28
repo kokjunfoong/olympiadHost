@@ -31,4 +31,11 @@ return [
     'override_reason' => 'Override reason',
     'reason' => 'Reason',
     'medal_rules_saved' => 'Medal rules saved.',
+    'medal_cutoffs' => 'Medals for ranks up to: gold :gold, silver :silver, bronze :bronze (of :ranked ranked students).',
+    'pairs_not_moderated' => ':count delegation and section pairs are not moderated yet.',
+    'history_published' => ':time: published by :actor',
+    'history_unpublished' => ':time: unpublished by :actor',
+    'published_ok' => 'The results are published.',
+    'hidden_again' => 'The results are hidden again.',
+    'shares_over_100' => 'The three shares together cannot be more than 100 percent.',
 ];

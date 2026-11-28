@@ -36,4 +36,11 @@ return [
     'override_reason' => '覆盖原因',
     'reason' => '原因',
     'medal_rules_saved' => '奖牌规则已保存。',
+    'medal_cutoffs' => '奖牌名次上限:金牌 :gold,银牌 :silver,铜牌 :bronze(共 :ranked 名已排名学生)。',
+    'pairs_not_moderated' => ':count 个代表团与部分的组合尚未审核。',
+    'history_published' => ':time:由 :actor 发布',
+    'history_unpublished' => ':time:由 :actor 取消发布',
+    'published_ok' => '成绩已发布。',
+    'hidden_again' => '成绩已再次隐藏。',
+    'shares_over_100' => '三项比例之和不能超过 100%。',
 ];

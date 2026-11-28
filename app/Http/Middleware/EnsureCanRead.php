@@ -15,7 +15,7 @@ class EnsureCanRead
     public function handle(Request $request, Closure $next): Response
     {
         if ($request->isMethodSafe() && $request->user()?->cannot('view')) {
-            abort(403, 'This account has no read access.');
+            abort(403, __('common.account_no_read_access'));
         }
 
         return $next($request);

@@ -66,4 +66,11 @@ return [
     'approved_models_saved' => 'Modelos aprobados guardados.',
     'model_added' => 'Modelo añadido.',
     'model_removed' => 'Modelo retirado.',
+    'feature_model_label' => 'Modelo de :feature',
+    'fallback_model_required' => 'Elige un modelo de respaldo o pon el proveedor de respaldo en ninguno.',
+    'unknown_model' => 'Modelo desconocido [:key].',
+    'model_no_vision' => '[:key] no lee imágenes, así que no se puede usar para esta función.',
+    'default_must_be_ticked' => 'El predeterminado debe ser uno de los modelos marcados.',
+    'model_already_listed' => 'Ese modelo ya está en la lista.',
+    'give_both_prices' => 'Indica los dos precios o ninguno.',
 ];

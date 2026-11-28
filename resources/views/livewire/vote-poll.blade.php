@@ -24,9 +24,9 @@
                     @if ($delegationId)
                         <p class="mb-3 text-sm text-gray-600">
                             @if ($ownVote)
-                                Your delegation has voted: {{ $ownVote->option->name }}@if ($ownVote->user) (cast by {{ $ownVote->user->name }})@endif.
+                                {{ __('voting.your_delegation_voted', ['option' => $ownVote->option->name]) }}@if ($ownVote->user) {{ __('voting.cast_by', ['name' => $ownVote->user->name]) }}@endif.
                             @else
-                                Your delegation has not voted yet.
+                                {{ __('voting.not_voted_yet') }}
                             @endif
                             <x-help key="voting.delegation_vote" />
                         </p>

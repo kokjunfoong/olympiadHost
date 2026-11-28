@@ -66,4 +66,11 @@ return [
     'approved_models_saved' => 'Modèles approuvés enregistrés.',
     'model_added' => 'Modèle ajouté.',
     'model_removed' => 'Modèle retiré.',
+    'feature_model_label' => 'Modèle :feature',
+    'fallback_model_required' => 'Choisissez un modèle de secours ou réglez le fournisseur de secours sur aucun.',
+    'unknown_model' => 'Modèle inconnu [:key].',
+    'model_no_vision' => '[:key] ne lit pas les images, il ne peut donc pas servir pour cette fonction.',
+    'default_must_be_ticked' => 'La valeur par défaut doit être l\'un des modèles cochés.',
+    'model_already_listed' => 'Ce modèle figure déjà dans la liste.',
+    'give_both_prices' => 'Indiquez les deux prix ou aucun.',
 ];

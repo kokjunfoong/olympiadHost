@@ -21,4 +21,5 @@ return [
     'section_created_only_your_delegation' => 'Section créée : seuls votre délégation et l\'hôte peuvent la voir.',
     'section_created_successfully' => 'Section créée avec succès !',
     'section_updated' => 'Section mise à jour.',
+    'written_by' => 'Rédigé par :name pour son propre entraînement ; seuls cette délégation et l\'organisateur le voient.',
 ];

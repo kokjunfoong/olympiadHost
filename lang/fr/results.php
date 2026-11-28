@@ -36,4 +36,11 @@ return [
     'override_reason' => 'Motif de la dérogation',
     'reason' => 'Motif',
     'medal_rules_saved' => 'Règles de médailles enregistrées.',
+    'medal_cutoffs' => 'Médailles jusqu\'aux rangs : or :gold, argent :silver, bronze :bronze (sur :ranked élèves classés).',
+    'pairs_not_moderated' => ':count couples délégation et section ne sont pas encore modérés.',
+    'history_published' => ':time : publié par :actor',
+    'history_unpublished' => ':time : dépublié par :actor',
+    'published_ok' => 'Les résultats sont publiés.',
+    'hidden_again' => 'Les résultats sont de nouveau masqués.',
+    'shares_over_100' => 'Les trois parts réunies ne peuvent pas dépasser 100 pour cent.',
 ];

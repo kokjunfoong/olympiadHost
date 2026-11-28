@@ -30,4 +30,5 @@ return [
     'student_updated_successfully' => '学生已更新！',
     'student_created_successfully' => '学生已创建！',
     'student_deleted_successfully' => '学生已删除！',
+    'edit_serial' => '编辑 :serial',
 ];

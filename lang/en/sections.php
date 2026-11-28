@@ -16,4 +16,5 @@ return [
     'section_created_only_your_delegation' => 'Section created: only your delegation and the host can see it.',
     'section_created_successfully' => 'Section created successfully!',
     'section_updated' => 'Section updated.',
+    'written_by' => 'Written by :name for its own practice; only that delegation and the host see it.',
 ];

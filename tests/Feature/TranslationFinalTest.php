@@ -138,7 +138,7 @@ test('stored pdfs are marked final, and reopening drops them', function () {
 
     $path = \Illuminate\Support\Facades\Storage::disk('private_pdfs')->path($this->qt->fresh()->file_path);
     expect(is_file($path))->toBeTrue()
-        ->and(str_contains(File::get(resource_path('views/pdf_layouts/pdf_template_question.blade.php')), 'FINAL'))->toBeTrue();
+        ->and(str_contains(File::get(resource_path('views/pdf_layouts/pdf_template_question.blade.php')), 'pdf.final'))->toBeTrue();
 
     $view = view('pdf_layouts/pdf_template_question', ['question' => $this->qt, 'title' => 'T', 'final' => true])->render();
     $draft = view('pdf_layouts/pdf_template_question', ['question' => $this->qt, 'title' => 'T', 'final' => false])->render();

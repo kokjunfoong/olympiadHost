@@ -30,11 +30,11 @@ class CheckTranslationDelegation
         }
 
         if (! $translation) {
-            abort(404, 'Translation not found');
+            abort(404, __('translation.translation_not_found'));
         }
 
         if (! $translation->delegation || $request->user()?->cannot($ability, $translation->delegation)) {
-            abort(403, 'Unauthorized access to this translation');
+            abort(403, __('translation.unauthorized_translation'));
         }
 
         return $next($request);

@@ -21,4 +21,5 @@ return [
     'section_created_only_your_delegation' => 'Bahagian dicipta: hanya delegasi anda dan hos dapat melihatnya.',
     'section_created_successfully' => 'Bahagian berjaya dicipta!',
     'section_updated' => 'Bahagian dikemas kini.',
+    'written_by' => 'Ditulis oleh :name untuk latihannya sendiri; hanya delegasi itu dan hos yang melihatnya.',
 ];

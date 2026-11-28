@@ -95,7 +95,7 @@
             </div>
 
             @if ($board['medals']['enabled'])
-                <p class="text-sm text-gray-600" data-medal-cutoffs>Medals for ranks up to: gold {{ $board['medals']['cutoffs']['gold'] }}, silver {{ $board['medals']['cutoffs']['silver'] }}, bronze {{ $board['medals']['cutoffs']['bronze'] }} (of {{ $board['ranked'] }} ranked students).</p>
+                <p class="text-sm text-gray-600" data-medal-cutoffs>{{ __('results.medal_cutoffs', ['gold' => $board['medals']['cutoffs']['gold'], 'silver' => $board['medals']['cutoffs']['silver'], 'bronze' => $board['medals']['cutoffs']['bronze'], 'ranked' => $board['ranked']]) }}</p>
             @endif
 
             <div class="bg-white shadow-sm sm:rounded-lg p-4 overflow-x-auto">
@@ -122,7 +122,7 @@
                         <form method="POST" action="{{ route('results.publish') }}" class="flex flex-wrap items-center gap-2">
                             @csrf
                             @if (count($pending))
-                                <span class="text-sm text-amber-700">{{ count($pending) }} delegation and section pairs are not moderated yet.</span>
+                                <span class="text-sm text-amber-700">{{ __('results.pairs_not_moderated', ['count' => count($pending)]) }}</span>
                                 <input type="text" name="reason" maxlength="250" placeholder="{{ __('results.override_reason') }}" class="form-input">
                             @endif
                             <button type="submit" class="bg-green-500 hover:bg-green-700 text-black font-bold py-2 px-4 rounded">{{ __('results.publish_results') }}</button> <x-help key="results.publish" />
@@ -150,7 +150,7 @@
                             <h3 class="font-semibold">{{ __('results.history') }} <x-help key="results.history" /></h3>
                             <ul class="text-sm text-gray-700">
                                 @foreach ($events as $e)
-                                    <li>{{ $e->created_at }}: {{ $e->action === 'results.publish' ? 'published' : 'unpublished' }} by {{ $e->actor_name ?? 'a removed user' }}@if ($e->reason) ({{ $e->reason }})@endif</li>
+                                    <li>{{ __($e->action === 'results.publish' ? 'results.history_published' : 'results.history_unpublished', ['time' => $e->created_at, 'actor' => $e->actor_name ?? __('common.a_removed_user')]) }}@if ($e->reason) ({{ $e->reason }})@endif</li>
                                 @endforeach
                             </ul>
                         </div>

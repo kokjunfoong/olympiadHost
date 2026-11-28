@@ -12,12 +12,12 @@
                     $canRead = $canEdit && app(\App\Ai\Contracts\AiClient::class)->available('answer_reading');
                 @endphp
                 <div class="mb-4 flex flex-wrap items-center gap-4">
-                    <span class="font-semibold">Status: {{ ucfirst($state) }}</span> <x-help key="moderation.state" />
+                    <span class="font-semibold">{{ __('moderation.status_line', ['state' => __('moderation.state_'.$state)]) }}</span> <x-help key="moderation.state" />
                     @if (! $canEdit && $state !== 'open')
                         <span class="text-sm text-gray-600">{{ __('moderation.marks_are_locked') }}</span>
                     @endif
                     @if ($state === 'open' && ($review?->review_status === 'sent_back'))
-                        <span class="text-sm text-red-700" data-review-reason>Sent back by the reviewer: {{ $review->review_reason }}</span>
+                        <span class="text-sm text-red-700" data-review-reason>{{ __('moderation.sent_back_by_reviewer', ['reason' => $review->review_reason]) }}</span>
                     @endif
                     @if ($state === 'submitted')
                         <span class="text-sm text-gray-600" data-review-state>{{ $review?->review_status === 'approved' ? 'Approved by the reviewer, ready for moderation.' : 'Awaiting review.' }}</span>
@@ -66,7 +66,7 @@
                     <form id="read-sheet" method="POST" action="#" class="mb-4 flex items-center gap-4">
                         @csrf
                         <x-ai-model-picker feature="answer_reading" name="choice" />
-                        <span class="text-sm text-gray-600">AI reads a student's scanned sheet and suggests marks; nothing is saved until you submit them. <x-help key="moderation.read_sheet_intro" /></span>
+                        <span class="text-sm text-gray-600">{{ __('moderation.ai_reads_note') }} <x-help key="moderation.read_sheet_intro" /></span>
                     </form>
                 @endif
                 <form
@@ -79,7 +79,7 @@
                             <tr>
                                 <th class="border px-4 py-2">{{ __('moderation.serial_number') }} <x-help key="moderation.serial" /></th>
                                 @foreach ($questions as $question)
-                                    <th class="border px-4 py-2">{{ $question->title }}@if ($question->max_marks !== null) <span class="text-xs text-gray-500">(max {{ $question->max_marks + 0 }})</span>@endif <x-help key="moderation.question_marks" /></th>
+                                    <th class="border px-4 py-2">{{ $question->title }}@if ($question->max_marks !== null) <span class="text-xs text-gray-500">{{ __('moderation.max_in_brackets', ['max' => $question->max_marks + 0]) }}</span>@endif <x-help key="moderation.question_marks" /></th>
                                 @endforeach
                                 <th class="border px-4 py-2">{{ __('moderation.total_marks') }} <x-help key="moderation.total" /></th>
                                 @if ($canRead)
@@ -152,7 +152,7 @@
                     <h3 class="mt-6 font-semibold">{{ __('moderation.moderation_history') }} <x-help key="moderation.history" /></h3>
                     <ul class="text-sm text-gray-700">
                         @foreach ($events as $event)
-                            <li>{{ $event->created_at }}: {{ $event->actor_name ?? 'a removed user' }} @if ($event->action === 'moderation.review'){{ $event->after['review'] === 'approved' ? 'approved the marks' : 'sent the marks back' }}@else moved the marks from {{ $event->before['state'] }} to {{ $event->after['state'] }}@endif @if ($event->reason) ({{ $event->reason }})@endif</li>
+                            <li>{{ $event->created_at }}: {{ $event->actor_name ?? __('common.a_removed_user') }} @if ($event->action === 'moderation.review'){{ $event->after['review'] === 'approved' ? __('moderation.event_approved') : __('moderation.event_sent_back') }}@else {{ __('moderation.event_moved', ['from' => __('moderation.state_'.$event->before['state']), 'to' => __('moderation.state_'.$event->after['state'])]) }}@endif @if ($event->reason) ({{ $event->reason }})@endif</li>
                         @endforeach
                     </ul>
                 @endif

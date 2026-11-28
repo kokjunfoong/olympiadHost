@@ -22,7 +22,7 @@ class LogoutExpiredTestAccount
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            $message = 'Your test account has expired.';
+            $message = __('common.test_account_expired');
             if ($request->expectsJson() || $request->hasHeader('X-Livewire')) {
                 abort(401, $message);
             }

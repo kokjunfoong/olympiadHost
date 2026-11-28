@@ -85,7 +85,7 @@ class VotingController extends Controller
         // Delete the poll
         $poll->delete();
 
-        return redirect()->route('voting.index')->with('success', 'Poll('.$poll->title.') deleted successfully.');
+        return redirect()->route('voting.index')->with('success', __('voting.poll_deleted', ['title' => $poll->title]));
     }
 
     public function create()
@@ -117,7 +117,7 @@ class VotingController extends Controller
         return $this->changeVote($optionId, function (Option $option, int $delegationId, int $userId) {
             $current = Vote::where('poll_id', $option->poll_id)->where('delegation_id', $delegationId)->lockForUpdate()->first();
             if ($current?->option_id === $option->id) {
-                return 'Your delegation has already voted for this option!';
+                return __('voting.already_voted_option');
             }
             if ($current) {
                 $from = $current->option_id;
@@ -132,8 +132,8 @@ class VotingController extends Controller
                 'user_id' => $userId, 'created_at' => now(), 'updated_at' => now(),
             ]);
 
-            return $inserted ? ['vote.cast', null, ['option_id' => $option->id]] : 'Your delegation has already voted in this poll!';
-        }, 'Your delegation\'s vote has been recorded!');
+            return $inserted ? ['vote.cast', null, ['option_id' => $option->id]] : __('voting.already_voted_poll');
+        }, __('voting.vote_recorded'));
     }
 
     public function unvote($optionId)
@@ -141,8 +141,8 @@ class VotingController extends Controller
         return $this->changeVote($optionId, function (Option $option, int $delegationId) {
             $deleted = Vote::where('poll_id', $option->poll_id)->where('delegation_id', $delegationId)->where('option_id', $option->id)->delete();
 
-            return $deleted ? ['vote.withdraw', ['option_id' => $option->id], null] : 'Your delegation has not voted for this option!';
-        }, 'Your delegation\'s vote has been removed!');
+            return $deleted ? ['vote.withdraw', ['option_id' => $option->id], null] : __('voting.not_voted_option');
+        }, __('voting.vote_removed'));
     }
 
     /** $change returns an error string, or [audit action, before, after] when it changed the vote. */
@@ -155,14 +155,14 @@ class VotingController extends Controller
         $result = DB::transaction(function () use ($optionId, $change, $delegationId, $user, &$poll) {
             $option = Option::find($optionId);
             if (! $option) {
-                return 'Option not found!';
+                return __('voting.option_not_found');
             }
             $poll = $option->poll;
             if (! $poll->isOpen()) {
-                return 'This poll is not open for voting.';
+                return __('voting.poll_not_open');
             }
             if (! $delegationId || ! Delegation::whereKey($delegationId)->exists()) {
-                return 'Only a member of a delegation can vote; the host has no vote.';
+                return __('voting.only_member_votes');
             }
 
             $outcome = $change($option, $delegationId, $user->id);

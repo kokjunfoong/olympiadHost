@@ -19,4 +19,9 @@ return [
     'reason' => 'Sebab',
     'ip' => 'IP',
     'no_events_match' => 'Tiada peristiwa sepadan.',
+    'trail_of_your_delegation' => 'Jejak audit delegasi anda',
+    'trail' => 'Jejak audit',
+    'all_of_mine' => 'Semua milik saya',
+    'all' => 'Semua',
+    'only_leader_sees_trail' => 'Hanya ketua delegasi boleh melihat jejak audit delegasi.',
 ];

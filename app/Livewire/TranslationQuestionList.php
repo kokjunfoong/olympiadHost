@@ -59,7 +59,7 @@ class TranslationQuestionList extends Component
     {
         $this->authorize('translate', $this->translation->delegation);
         $this->assertQuestionInSection($questionId);
-        abort_if($this->translation->isFinal($this->section->id), 403, 'This translation is final; reopen it to change it.');
+        abort_if($this->translation->isFinal($this->section->id), 403, __('translation.final_reopen_to_change'));
         // Logic to create a new translation for the given question
         $translation = new QuestionTranslation;
         $translation->question_id = $questionId;
@@ -79,7 +79,7 @@ class TranslationQuestionList extends Component
     {
         $this->authorize('translate', $this->translation->delegation);
         $this->assertQuestionInSection($questionId);
-        abort_if($this->translation->isFinal($this->section->id), 403, 'This translation is final; reopen it to change it.');
+        abort_if($this->translation->isFinal($this->section->id), 403, __('translation.final_reopen_to_change'));
         // Find the question translation to delete
         $translation = QuestionTranslation::where('question_id', $questionId)
             ->where('translation_id', $this->translation->id)

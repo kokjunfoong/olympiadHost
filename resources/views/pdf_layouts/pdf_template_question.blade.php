@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Question PDF</title>
+    <title>{{ __('pdf.question_pdf') }}</title>
     <style>
         body {
             font-family: 'DejaVu Sans', Arial, sans-serif;
@@ -50,7 +50,7 @@
 
 <body>
     @if (! empty($final))
-        <div style="font-weight: bold; border: 2px solid #000; display: inline-block; padding: 2px 8px; margin-bottom: 8px;">FINAL</div>
+        <div style="font-weight: bold; border: 2px solid #000; display: inline-block; padding: 2px 8px; margin-bottom: 8px;">{{ __('pdf.final') }}</div>
     @endif
     <div class="question-title">{{ $title }}</div>
     {!! \App\Support\RichText::clean($question->image ?? null) !!}

@@ -21,4 +21,5 @@ return [
     'section_created_only_your_delegation' => 'Sección creada: solo su delegación y el anfitrión pueden verla.',
     'section_created_successfully' => '¡Sección creada correctamente!',
     'section_updated' => 'Sección actualizada.',
+    'written_by' => 'Escrito por :name para su propia práctica; solo esa delegación y el anfitrión lo ven.',
 ];

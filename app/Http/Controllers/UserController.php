@@ -68,7 +68,7 @@ class UserController extends Controller
         });
 
         // Redirect or return response
-        return redirect()->route('users.create')->with('success', 'User ('.$validatedData['name'].', username '.$validatedData['username'].') created successfully!');
+        return redirect()->route('users.create')->with('success', __('common.user_created', ['name' => $validatedData['name'], 'username' => $validatedData['username']]));
     }
 
     public function destroy(User $user)
@@ -98,7 +98,7 @@ class UserController extends Controller
 
         $code = strtoupper($validatedData['tag']).(isset($validatedData['number']) ? '-'.$validatedData['number'] : '');
         if (Delegation::where('code', $code)->exists()) {
-            return back()->withInput()->withErrors(['number' => "Delegation $code already exists."]);
+            return back()->withInput()->withErrors(['number' => __('common.delegation_exists', ['code' => $code])]);
         }
 
         DB::transaction(function () use ($validatedData, $code) {
@@ -113,7 +113,7 @@ class UserController extends Controller
         });
 
         // Redirect or return response
-        return redirect()->route('delegations.create')->with('success', 'Delegation ('.$validatedData['name'].') created successfully!');
+        return redirect()->route('delegations.create')->with('success', __('common.delegation_created', ['name' => $validatedData['name']]));
     }
 
     public function destroyDelegation(Delegation $delegation)

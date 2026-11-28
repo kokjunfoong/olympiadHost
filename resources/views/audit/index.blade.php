@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            @if ($mine) Audit trail of your delegation <x-help key="audit.mine" /> @else Audit trail <x-help key="audit.index" /> @endif
+            @if ($mine) {{ __('audit.trail_of_your_delegation') }} <x-help key="audit.mine" /> @else {{ __('audit.trail') }} <x-help key="audit.index" /> @endif
         </h2>
     </x-slot>
 
@@ -17,7 +17,7 @@
                 </label>
                 <label>{{ __('audit.delegation') }}
                     <select name="delegation" class="form-select block">
-                        <option value="">{{ $mine ? 'All of mine' : 'All' }}</option>
+                        <option value="">{{ $mine ? __('audit.all_of_mine') : __('audit.all') }}</option>
                         @foreach ($delegations as $d)
                             <option value="{{ $d->id }}" @selected((string) ($filters['delegation'] ?? '') === (string) $d->id)>{{ $d->code }}</option>
                         @endforeach

@@ -61,4 +61,11 @@ return [
     'approved_models_saved' => 'Approved models saved.',
     'model_added' => 'Model added.',
     'model_removed' => 'Model removed.',
+    'feature_model_label' => ':feature model',
+    'fallback_model_required' => 'Choose a fallback model or set the fallback provider to none.',
+    'unknown_model' => 'Unknown model [:key].',
+    'model_no_vision' => '[:key] does not read images, so it cannot be used for this feature.',
+    'default_must_be_ticked' => 'The default must be one of the ticked models.',
+    'model_already_listed' => 'That model is already listed.',
+    'give_both_prices' => 'Give both prices or neither.',
 ];

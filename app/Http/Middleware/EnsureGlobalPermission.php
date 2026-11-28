@@ -15,7 +15,7 @@ class EnsureGlobalPermission
     public function handle(Request $request, Closure $next, string ...$permissions): Response
     {
         $user = $request->user();
-        abort_unless($user && collect($permissions)->contains(fn ($p) => $user->isGloballyGranted($p)), 403, 'This action needs the permission on every delegation.');
+        abort_unless($user && collect($permissions)->contains(fn ($p) => $user->isGloballyGranted($p)), 403, __('common.global_permission_needed'));
 
         return $next($request);
     }

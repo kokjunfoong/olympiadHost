@@ -41,4 +41,6 @@ return [
     'user_deleted_successfully' => '¡Usuario eliminado correctamente!',
     'grant_added' => 'Permiso añadido.',
     'grant_removed' => 'Permiso retirado.',
+    'username_hint' => '3-50 caracteres: a-z, 0-9, punto, guion bajo, guion; sin @. Se usa para iniciar sesión en lugar del correo.',
+    'username_placeholder' => 'En blanco: la parte del correo antes de @',
 ];

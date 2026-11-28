@@ -46,7 +46,7 @@ class AiAdminController extends Controller
         $data['fallback_model'] = $data['fallback_provider'] === 'none' ? '' : (string) ($data['fallback_model'] ?? '');
 
         if ($data['fallback_provider'] !== 'none' && $data['fallback_model'] === '') {
-            return back()->withErrors(['fallback_model' => 'Choose a fallback model or set the fallback provider to none.'])->withInput();
+            return back()->withErrors(['fallback_model' => __('ai.fallback_model_required')])->withInput();
         }
 
         DB::transaction(function () use ($feature, $data) {

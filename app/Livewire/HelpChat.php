@@ -64,7 +64,7 @@ class HelpChat extends Component
                 $reply = $ai->text(self::FEATURE, $prompt->system($user, $this->page), $prompt->userMessage($history, $text), $choice)->text;
             });
         } catch (AiException) {
-            $this->notice = 'The help assistant could not answer just now. Please try again later.';
+            $this->notice = __('common.help_unavailable');
 
             return;
         }

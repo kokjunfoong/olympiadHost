@@ -60,7 +60,7 @@ class TranslationCompare extends Component
         $this->columns = [];
 
         if ($qt->isFinal()) {
-            $this->notice = 'This translation is final; reopen it to change it.';
+            $this->notice = __('translation.final_reopen_to_change');
 
             return;
         }
@@ -72,7 +72,7 @@ class TranslationCompare extends Component
 
         $keys = array_values(array_unique(array_filter($this->selected, 'is_string')));
         if (count($keys) !== count($this->selected) || count($keys) < CompareLimits::minModels() || count($keys) > CompareLimits::maxModels()) {
-            $this->notice = 'Pick between '.CompareLimits::minModels().' and '.CompareLimits::maxModels().' different models to compare.';
+            $this->notice = __('translation.pick_between_models', ['min' => CompareLimits::minModels(), 'max' => CompareLimits::maxModels()]);
 
             return;
         }
@@ -118,7 +118,7 @@ class TranslationCompare extends Component
         $skip = null;
         $choice = null;
         if ($qt->isFinal()) {
-            $skip = 'This translation is final; reopen it to change it.';
+            $skip = __('translation.final_reopen_to_change');
         } else {
             try {
                 $choice = $allowlist->resolve('translation', $key);
@@ -160,7 +160,7 @@ class TranslationCompare extends Component
                 'in' => $result->inputTokens,
                 'out' => $result->outputTokens,
                 'cost' => Pricing::cost($result->provider, $result->model, $result->inputTokens, $result->outputTokens),
-                'note' => $result->provider.'|'.$result->model === $key ? null : "Answered by {$result->provider} / {$result->model} because this model did not respond.",
+                'note' => $result->provider.'|'.$result->model === $key ? null : __('translation.answered_by', ['provider' => $result->provider, 'model' => $result->model]),
             ]);
         } catch (AiException) {
             $this->columns[$i]['status'] = 'failed';
@@ -190,13 +190,13 @@ class TranslationCompare extends Component
         $qt = $this->qt();
         $column = $this->columns[$index] ?? null;
         if ($qt->isFinal() || $column === null || $column['status'] !== 'done') {
-            $this->notice = $qt->isFinal() ? 'This translation is final; reopen it to change it.' : 'That model gave no output to use.';
+            $this->notice = $qt->isFinal() ? __('translation.final_reopen_to_change') : __('translation.model_no_output');
 
             return;
         }
 
         $this->dispatch('compare-use', text: \App\Support\RichText::clean($column['text']));
-        $this->notice = 'Loaded into the editor. It is not saved until you press Save Translation.';
+        $this->notice = __('translation.loaded_into_editor');
     }
 
     public function render()

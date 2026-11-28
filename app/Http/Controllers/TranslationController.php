@@ -26,7 +26,7 @@ class TranslationController extends Controller
     {
         $questionTranslation = QuestionTranslation::findOrFail($questionTranslationId);
         if ($questionTranslation->isFinal()) {
-            return $this->aiBack($questionTranslation, 'This translation is final; reopen it to change it.');
+            return $this->aiBack($questionTranslation, __('translation.final_reopen_to_change'));
         }
 
         // Fetch the question and translation
@@ -63,7 +63,7 @@ class TranslationController extends Controller
             return $this->aiBack($questionTranslation, $refusal);
         }
 
-        $comparisons = 'Critique is not available.';
+        $comparisons = __('translation.critique_unavailable');
         if ($this->ai->available('critique')) {
             try {
                 [$system, $prompt] = Prompts::critique($originalContent, $originalTranslation, $newTranslation);
@@ -74,7 +74,7 @@ class TranslationController extends Controller
                     $comparisons = $refusal.' The translation above is still usable.';
                 }
             } catch (AiException) {
-                $comparisons = 'Critique failed; the translation above is still usable.';
+                $comparisons = __('translation.critique_failed');
             }
         }
 
@@ -173,7 +173,7 @@ class TranslationController extends Controller
     {
         // Find Question Translation
         $questionTranslation = QuestionTranslation::findOrFail($QuestionTranslationId);
-        abort_if($questionTranslation->isFinal(), 403, 'This translation is final; reopen it to change it.');
+        abort_if($questionTranslation->isFinal(), 403, __('translation.final_reopen_to_change'));
 
         // Retrieve the content from the request
         $content = $request->validate(['content' => 'nullable|string'])['content'] ?? '';
@@ -200,7 +200,7 @@ class TranslationController extends Controller
             TranslationPdf::refreshSection($translation, $section->id);
         }
 
-        return $this->backToSections($translation, $sectionId, 'Translation marked final.');
+        return $this->backToSections($translation, $sectionId, __('translation.marked_final'));
     }
 
     /** The host, or the delegation's leader, may reopen: examiners and translators may not. */
@@ -208,7 +208,7 @@ class TranslationController extends Controller
     {
         $translation = Translation::findOrFail($translationId);
         $user = $request->user();
-        abort_unless($user->isGloballyGranted('manage-exam') || $user->hasBundleOn('leader', $translation->delegation_id), 403, 'Only the host or the delegation leader can reopen a final translation.');
+        abort_unless($user->isGloballyGranted('manage-exam') || $user->hasBundleOn('leader', $translation->delegation_id), 403, __('translation.only_host_or_leader_reopen'));
 
         $sections = $sectionId ? [Section::findOrFail($sectionId)] : Section::forDelegation($translation->delegation_id)->get()->all();
         foreach ($sections as $section) {
@@ -218,7 +218,7 @@ class TranslationController extends Controller
             TranslationPdf::forget($translation, $section->id);
         }
 
-        return $this->backToSections($translation, $sectionId, 'Translation reopened.');
+        return $this->backToSections($translation, $sectionId, __('translation.reopened'));
     }
 
     private function backToSections(Translation $translation, $sectionId, string $message)

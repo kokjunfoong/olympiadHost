@@ -72,7 +72,7 @@ class AnswerReadingController extends Controller
                 $result = $this->ai->vision(ReadingLimits::FEATURE, ReadingPrompt::SYSTEM, ReadingPrompt::user($questions), $images, $choice);
             } catch (AiException $e) {
                 AnswerReading::create($audit + ['status' => AnswerReading::FAILED, 'error' => mb_substr($e->getMessage(), 0, 250)]);
-                $error = 'The AI could not read the sheet right now. No marks were changed; please try again later.';
+                $error = __('moderation.ai_could_not_read');
             }
         });
         if ($refusal ?? $error) {
@@ -120,7 +120,7 @@ class AnswerReadingController extends Controller
     {
         $state = MarkModeration::stateOf($delegationId, $sectionId);
 
-        return MarkModeration::allowsEdit($state, $user, $delegationId) ? null : "The marks of this section are $state; sheet reading is closed.";
+        return MarkModeration::allowsEdit($state, $user, $delegationId) ? null : __('moderation.sheet_reading_closed', ['state' => __('moderation.state_'.$state)]);
     }
 
     /** The submission must be of this section and of a student of this delegation (grade was checked on it). */

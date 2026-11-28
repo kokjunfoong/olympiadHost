@@ -21,4 +21,5 @@ return [
     'section_created_only_your_delegation' => '分区已创建：仅您的代表团和主办方可见。',
     'section_created_successfully' => '分区已创建！',
     'section_updated' => '分区已更新。',
+    'written_by' => '由 :name 为自身练习而编写;只有该代表团和主办方可见。',
 ];

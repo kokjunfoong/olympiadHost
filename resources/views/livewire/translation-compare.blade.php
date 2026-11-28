@@ -12,7 +12,7 @@
         @else
             <form wire:submit="start" class="space-y-2">
                 <fieldset class="space-y-1">
-                    <legend class="text-sm">Pick 2 to {{ $max }} models <x-help key="translation.compare_models" /></legend>
+                    <legend class="text-sm">{{ __('translation.pick_models', ['max' => $max]) }} <x-help key="translation.compare_models" /></legend>
                     @foreach ($allowed as $row)
                         <label class="flex items-center gap-2 text-sm">
                             <input type="checkbox" wire:model="selected" value="{{ $row->provider.'|'.$row->model }}" class="rounded">
@@ -35,9 +35,9 @@
             @if ($columns)
                 <p class="text-sm">
                     @if ($queue !== [])
-                        Running model {{ count(array_filter($columns, fn ($c) => $c['status'] !== 'waiting')) + 1 }} of {{ count($columns) }}. This page stays usable while it runs.
+                        {{ __('translation.running_model', ['n' => count(array_filter($columns, fn ($c) => $c['status'] !== 'waiting')) + 1, 'total' => count($columns)]) }}
                     @else
-                        Comparison finished.
+                        {{ __('translation.comparison_finished') }}
                     @endif
                 </p>
                 <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -50,9 +50,9 @@
                                 @elseif ($c['status'] === 'failed')
                                     <dd>{{ __('translation.failed') }}</dd>
                                 @elseif ($c['status'] === 'done')
-                                    <dd>Time: {{ number_format($c['ms'] / 1000, 1) }} s</dd>
-                                    <dd>Tokens: {{ $c['in'] }} in / {{ $c['out'] }} out</dd>
-                                    <dd>Cost: {{ $c['cost'] === null ? 'not priced' : '$'.number_format($c['cost'], 4) }}</dd>
+                                    <dd>{{ __('translation.compare_time', ['seconds' => number_format($c['ms'] / 1000, 1)]) }}</dd>
+                                    <dd>{{ __('translation.compare_tokens', ['in' => $c['in'], 'out' => $c['out']]) }}</dd>
+                                    <dd>{{ __('translation.compare_cost', ['cost' => $c['cost'] === null ? __('translation.not_priced') : '$'.number_format($c['cost'], 4)]) }}</dd>
                                 @endif
                                 @if ($queue !== [] && $c['status'] === 'waiting' && ($queue[0] ?? null) === $c['key'])
                                     <dd class="text-yellow-300">{{ __('translation.running_now') }}</dd>

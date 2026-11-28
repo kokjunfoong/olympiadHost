@@ -30,4 +30,5 @@ return [
     'student_updated_successfully' => 'Pelajar berjaya dikemas kini!',
     'student_created_successfully' => 'Pelajar berjaya dicipta!',
     'student_deleted_successfully' => 'Pelajar berjaya dipadam!',
+    'edit_serial' => 'Edit :serial',
 ];
