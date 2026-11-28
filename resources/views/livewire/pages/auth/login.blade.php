@@ -3,6 +3,7 @@
 use App\Livewire\Forms\LoginForm;
 use App\Providers\RouteServiceProvider;
 use App\Support\ProvisionException;
+use App\Support\RecoveryEmail;
 use App\Support\TestAccountProvisioner;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
@@ -28,6 +29,9 @@ new #[Layout('layouts.guest')] class extends Component
     }
 
     public string $teamCountry = '';
+
+    // Optional; password reset links for the generated accounts go there.
+    public string $teamRecoveryEmail = '';
 
     // Honeypot: hidden from people, filled in by naive bots.
     public string $website = '';
@@ -58,10 +62,14 @@ new #[Layout('layouts.guest')] class extends Component
             return;
         }
 
-        $this->validate(['teamCountry' => ['required', 'string', 'in:'.implode(',', (array) config('olym.provision.countries'))]], [], ['teamCountry' => __('country')]);
+        $this->teamRecoveryEmail = (string) RecoveryEmail::normalize($this->teamRecoveryEmail);
+        $this->validate([
+            'teamCountry' => ['required', 'string', 'in:'.implode(',', (array) config('olym.provision.countries'))],
+            'teamRecoveryEmail' => RecoveryEmail::rules(),
+        ], [], ['teamCountry' => __('country'), 'teamRecoveryEmail' => __('recovery email')]);
 
         try {
-            $this->generated = $provisioner->generateTeam($this->teamCountry, $ip) + ['country' => $this->teamCountry];
+            $this->generated = $provisioner->generateTeam($this->teamCountry, $ip, $this->teamRecoveryEmail) + ['country' => $this->teamCountry];
         } catch (ProvisionException $e) {
             $this->teamNotice = in_array($e->getCode(), [TestAccountProvisioner::EXIT_IP_LIMIT, TestAccountProvisioner::EXIT_DAILY_CAP], true)
                 ? $e->getMessage()
@@ -130,15 +138,23 @@ new #[Layout('layouts.guest')] class extends Component
                         <dt>{{ __('Country') }}</dt><dd class="m-0 min-w-0 break-all"><code>{{ $generated['country'] }}</code></dd>
                         <dt>{{ __('Delegation') }}</dt><dd class="m-0 min-w-0 break-all"><code>{{ $generated['delegation'] }}</code></dd>
                         <dt>{{ __('Log in at') }}</dt><dd class="m-0 min-w-0 break-all"><a class="underline" href="{{ $generated['login_url'] }}">{{ $generated['login_url'] }}</a></dd>
+                        @if ($generated['recovery_email'] ?? null)
+                            <dt>{{ __('Recovery email') }}</dt><dd class="m-0 min-w-0 break-all"><code>{{ $generated['recovery_email'] }}</code></dd>
+                        @endif
                     </dl>
                     @php
+                        $recoveryHint = ($generated['recovery_email'] ?? null)
+                            ? __('Forgot password? Use the link on the login page; the reset link goes to the recovery email.')
+                            : __('No recovery email: if you lose these, ask the host.');
                         // The one plain-text block behind both "Copy all" and "Download .txt"; built here,
                         // never stored or served again, so the passwords stay shown-once.
-                        $copyAll = config('app.name')."\n".__('Log in at').': '.$generated['login_url']."\n".__('Country').': '.$generated['country']."\n".__('Delegation').': '.$generated['delegation']."\n".__('Generated').': '.now()->format('Y-m-d H:i T');
+                        $copyAll = config('app.name')."\n".__('Log in at').': '.$generated['login_url']."\n".__('Country').': '.$generated['country']."\n".__('Delegation').': '.$generated['delegation']
+                            .(($generated['recovery_email'] ?? null) ? "\n".__('Recovery email').': '.$generated['recovery_email'] : '')
+                            ."\n".__('Generated').': '.now()->format('Y-m-d H:i T');
                         foreach ($generated['accounts'] as $account) {
                             $copyAll .= "\n\n".__('Role').': '.implode(', ', $account['roles'])."\n".__('Username').': '.$account['username']."\n".__('Email').': '.$account['email']."\n".__('Password').': '.$account['password'];
                         }
-                        $copyAll .= "\n\n".__('AI features are off for these accounts.')."\n";
+                        $copyAll .= "\n\n".__('AI features are off for these accounts.')."\n".$recoveryHint."\n";
                     @endphp
                     <ul class="mt-3 space-y-2 ps-0 mb-0 list-none">
                         @foreach ($generated['accounts'] as $account)
@@ -164,6 +180,7 @@ new #[Layout('layouts.guest')] class extends Component
                         <button type="button" id="download-credentials" data-download-text="team-credentials-text" data-filename="olymproject-{{ $generated['delegation'] }}-accounts.txt" class="inline-flex items-center rounded-md border border-gray-300 dark:border-gray-600 px-3 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">{{ __('Download .txt') }}</button>
                     </div>
                     <p class="mt-2">{{ __('AI features are turned off for these accounts.') }}</p>
+                    <p id="team-recovery-hint" class="mt-1 mb-0">{{ $recoveryHint }}</p>
                 </div>
             @else
                 <p class="mt-1">{{ __('Creates a new test delegation with a leader, a grader and a translator account. AI features are off for them.') }}</p>
@@ -177,6 +194,11 @@ new #[Layout('layouts.guest')] class extends Component
                             @endforeach
                         </select>
                         <x-input-error :messages="$errors->get('teamCountry')" class="mt-2" />
+                    </div>
+                    <div class="mt-3">
+                        <x-input-label for="team-recovery-email">{{ __('Recovery email (optional)') }} <x-help key="login.team_recovery_email" /></x-input-label>
+                        <x-text-input wire:model="teamRecoveryEmail" id="team-recovery-email" class="block mt-1 w-full" type="email" name="team_recovery_email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" />
+                        <x-input-error :messages="$errors->get('teamRecoveryEmail')" class="mt-2" />
                     </div>
                     <div class="hidden" aria-hidden="true">
                         <label for="team-website">Website</label>

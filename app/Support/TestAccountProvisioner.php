@@ -49,23 +49,25 @@ final class TestAccountProvisioner
      * The login-page team generator: one new delegation of $country with a leader, a grader and a
      * translator account, all with AI features off and no expiry (owner decision: generated teams are
      * kept, so olym:expire-test-accounts and LogoutExpiredTestAccount leave them alone).
-     * $ip is hashed with the app key before it is stored.
+     * $ip is hashed with the app key before it is stored. $recoveryEmail (optional) is stored on all
+     * three accounts; their password reset links go there (see User::passwordResetAddress()).
      *
-     * @return array{delegation: string, accounts: array<int, array{username: string, email: string, password: string, roles: string[]}>, expires_at: null, login_url: string}
+     * @return array{delegation: string, accounts: array<int, array{username: string, email: string, password: string, roles: string[]}>, expires_at: null, login_url: string, recovery_email: ?string}
      *
      * @throws ProvisionException
      */
-    public function generateTeam(string $country, string $ip): array
+    public function generateTeam(string $country, string $ip, ?string $recoveryEmail = null): array
     {
         try {
             $country = TestAccountPolicy::country($country);
+            $recoveryEmail = RecoveryEmail::parse($recoveryEmail);
         } catch (\InvalidArgumentException $e) {
             throw new ProvisionException($e->getMessage(), self::EXIT_INVALID);
         }
         $accounts = array_map(fn (string $bundle) => ['bundles' => [$bundle], 'permissions' => []], self::TEAM);
         $ipHash = hash_hmac('sha256', $ip, (string) config('app.key'));
 
-        return $this->locked(fn () => $this->create($country, $accounts, null, $ipHash, true));
+        return $this->locked(fn () => $this->create($country, $accounts, null, $ipHash, true, $recoveryEmail));
     }
 
     private function locked(\Closure $create): array
@@ -86,7 +88,7 @@ final class TestAccountProvisioner
     }
 
     /** @param  array<string, array{bundles: string[], permissions: string[]}>  $accounts  email suffix ('' = none) => grants */
-    private function create(string $country, array $accounts, ?string $requester, ?string $ipHash, bool $generated): array
+    private function create(string $country, array $accounts, ?string $requester, ?string $ipHash, bool $generated, ?string $recoveryEmail = null): array
     {
         $this->enforceLimits($requester, $ipHash);
 
@@ -122,7 +124,7 @@ final class TestAccountProvisioner
             // The username is the address before "@" (nzl-10-leader); anyEmailTaken() made sure it is free.
             $username = Str::before($email, '@');
             $user = User::create(['name' => $name, 'username' => $username, 'email' => $email, 'password' => $password]);
-            $user->forceFill(['expires_at' => $expires, 'ai_disabled' => $generated])->save();
+            $user->forceFill(['expires_at' => $expires, 'ai_disabled' => $generated, 'recovery_email' => $recoveryEmail])->save();
 
             foreach ($parsed['bundles'] as $bundle) {
                 $user->grantRole($bundle, $delegation);
@@ -158,7 +160,7 @@ final class TestAccountProvisioner
             'accounts' => $out,
             'expires_at' => $expires?->toIso8601String(),
             'login_url' => route('login'),
-        ];
+        ] + ($generated ? ['recovery_email' => $recoveryEmail] : []);
     }
 
     private function accountEmail(string $code, string $suffix = ''): string

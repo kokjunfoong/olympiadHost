@@ -61,7 +61,8 @@ covered by 600 Pest tests and a whole-tournament simulation that drives the real
   accounts with the requested permissions, limits requests per requester and per day, and a scheduled job expires them
   (see [docs/test-accounts.md](docs/test-accounts.md)). With `OLYM_TEAM_GENERATOR=true` the login page also offers
   "Generate team accounts": a guest picks a country and gets a new delegation with a leader, a grader and a translator
-  (credentials shown once, AI features off, no expiry, one team per network per day).
+  (credentials shown once, AI features off, no expiry, one team per network per day), with an optional recovery
+  email that receives the accounts' password reset links.
 - **Tournament simulation**: `olym:simulate` runs a complete tournament (delegations, students, translations, voting,
   marking, optionally answer reading with a fake AI) through the real HTTP routes and checks that no request returns
   5xx, that permission refusals hold and that totals add up. `--ocr` adds the answer-sheet reading phase with a fake AI;
@@ -251,6 +252,13 @@ pcov coverage, and an optional coverage upload when a `CODECOV_TOKEN` secret exi
   and rendered under a memory cap (`prlimit`).
 - Teams made by the login-page generator have AI turned off and are limited to one per network per day. Their
   passwords are shown once; **Download .txt** builds the file in the browser, so no server copy exists.
+- The generator takes an optional **recovery email**, stored on all three accounts (refused at the test-account
+  domain). Their own `@demo.test` addresses are not mailboxes, so **Forgot password** (by email or username) sends
+  their reset link to the recovery email; without one nothing is sent and the host resets the password. The answer is
+  always the same generic message, limited to 5 requests a minute per IP plus one link per account a minute. The host
+  sees the address only masked (`j***@gmail.com`) on Manage Users. Real reset mails need SMTP settings (`MAIL_MAILER=smtp`,
+  `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`); with `MAIL_MAILER=log` the mail
+  and its link are written to `storage/logs/laravel.log`.
 - The login field takes an email or a username. Usernames are 3-50 characters of `a-z 0-9 . _ -`, never contain
   `@`, are unique regardless of case, and default to the part of the email before `@`.
 - Containers run as a non-root user with `APP_DEBUG=false`; the database port is not published.

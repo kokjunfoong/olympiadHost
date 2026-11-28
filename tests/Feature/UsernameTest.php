@@ -188,7 +188,7 @@ it('shows usernames and a download of the same plain text in the generator panel
         ->toContain('data-filename="olymproject-'.$code.'-accounts.txt"')
         ->toContain('data-copy="'.e($text).'"')
         ->and($text)->toStartWith(config('app.name')."\nLog in at: ".route('login')."\nCountry: NZL\nDelegation: $code\nGenerated: ")
-        ->toEndWith("\n\nAI features are off for these accounts.\n")
+        ->toEndWith("\n\nAI features are off for these accounts.\nNo recovery email: if you lose these, ask the host.\n")
         ->and($passwords[1])->toHaveCount(3)
         ->and(substr_count($text, 'Username: '))->toBe(3)
         ->and(substr_count($text, 'Role: '))->toBe(3);
@@ -199,7 +199,7 @@ it('shows usernames and a download of the same plain text in the generator panel
     // Only those lines: no ids, hashes or expiry in the file.
     $lines = array_filter(explode("\n", $text), fn ($l) => $l !== '');
     expect(array_values(array_filter($lines, fn ($l) => ! preg_match('/^(Log in at|Country|Delegation|Generated|Role|Username|Email|Password): /', $l))))
-        ->toBe([config('app.name'), 'AI features are off for these accounts.']);
+        ->toBe([config('app.name'), 'AI features are off for these accounts.', 'No recovery email: if you lose these, ask the host.']);
 
     loginAs($users[0]->username, $passwords[1][0])->assertHasNoErrors();
     $this->assertAuthenticatedAs($users[0]);

@@ -142,6 +142,7 @@ return [
 
     'users' => [
         'team' => 'The delegation code written on the account, such as USA. The permissions that really apply come from the grants, not from this field alone.',
+        'recovery_email' => 'Where password reset links for a generated team account go, shown masked. Only the guest who generated the team sets it; a dash means none, so a lost password must be reset by you.',
         'role' => 'The legacy role of the account (Admin, Leader or Examiner). It creates matching grants automatically; extra access is given on the Grants page.',
         'grants' => 'Opens the page where you give or remove permission bundles for this user, per delegation or for all. Needs the manage-users permission.',
         'delete_user' => 'Deletes the user account after a confirmation. Needs the manage-users permission.',
@@ -235,6 +236,7 @@ return [
         'request_test_account' => 'To get a temporary test account, email the address shown with your country code and the bundles or permissions you want from the lists. The account belongs to a new test delegation and expires after the number of days stated. Bundles and permissions that include set-questions, manage-exam or manage-users are not offered by default.',
         'team_generator' => 'Creates a new test delegation for the country you choose, with three accounts: a leader, a grader and a translator. The emails and passwords are shown once, right after you generate them, so copy them before leaving the page. The accounts cannot use the AI features, and one team can be generated per network per day.',
         'team_country' => 'The country of the new test delegation, as an ISO 3166-1 alpha-3 code such as USA. The delegation gets the next free number for that country, for example USA-12.',
+        'team_recovery_email' => 'Optional. Password reset links for these accounts go to this address, because their own addresses are not real mailboxes. Leave it empty and a lost password can only be reset by the host.',
     ],
 
     /*

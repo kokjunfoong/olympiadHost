@@ -1,54 +1,66 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.guest')] class extends Component
 {
+    /** An email address or a username; as on the login form, "@" means email. */
     public string $email = '';
 
     /**
-     * Send a password reset link to the provided email address.
+     * Send a password reset link for the account named by email or username. The answer is the
+     * same whether or not the account exists or has a reachable address: no account enumeration.
      */
     public function sendPasswordResetLink(): void
     {
         $this->validate([
-            'email' => ['required', 'string', 'email'],
-        ]);
+            'email' => ['required', 'string', 'max:255'],
+        ], [], ['email' => __('email or username')]);
 
-        // We will send the password reset link to this user. Once we have attempted
-        // to send the link, we will examine the response then see the message we
-        // need to show to the user. Finally, we'll send out a proper response.
-        $status = Password::sendResetLink(
-            $this->only('email')
-        );
-
-        if ($status != Password::RESET_LINK_SENT) {
-            $this->addError('email', __($status));
+        $key = 'forgot-password:'.sha1((string) request()->ip());
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            $this->addError('email', __('Too many attempts. Please wait a minute and try again.'));
 
             return;
+        }
+        RateLimiter::hit($key, 60);
+
+        $login = Str::lower(trim($this->email));
+        $column = str_contains($login, '@') ? 'email' : 'username';
+        $user = User::whereRaw("lower($column) = ?", [$login])
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->first();
+
+        // No reachable address (a generated account without a recovery email): send nothing, say the same.
+        // The broker's own throttle (one link per account per minute) still applies; its answer is ignored.
+        if ($user && $user->passwordResetAddress() !== null) {
+            Password::sendResetLink(['email' => $user->email]);
         }
 
         $this->reset('email');
 
-        session()->flash('status', __($status));
+        session()->flash('status', __('If that account exists and has a reachable email, a reset link has been sent.'));
     }
 }; ?>
 
 <div>
     <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
+        {{ __('Forgot your password? Enter your email or username and we will email a password reset link to the address on the account (for generated team accounts, their recovery email).') }}
     </div>
 
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
     <form wire:submit="sendPasswordResetLink">
-        <!-- Email Address -->
+        <!-- Email or username -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="email" name="email" required autofocus />
+            <x-input-label for="email" :value="__('Email or username')" />
+            <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="text" name="email" required autofocus autocomplete="username" autocapitalize="none" spellcheck="false" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 

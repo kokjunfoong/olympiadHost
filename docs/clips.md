@@ -22,7 +22,7 @@ after ~800 ms (`AI_FAKE_DELAY_MS`). The usage page of clip 14 then has rows too.
 | # | File | What to show |
 |---|------|--------------|
 | 1 | `01-overview.gif` | Hero clip, ~20 s. Log in as `host` → lands on the Showcase page (pause on the cards) → click through Sections, Translations, Voting, Results in the top nav. Slow mouse, pause ~1 s per page. |
-| 2 | `02-team-generator.gif` | Logged out on `/login` (with `OLYM_TEAM_GENERATOR=true`): pick a country, press **Generate team accounts**, show the credentials panel (username, email, password per account), press **Download .txt** and open the saved file, then log in as the new leader with its username. |
+| 2 | `02-team-generator.gif` | Logged out on `/login` (with `OLYM_TEAM_GENERATOR=true`): pick a country, type a recovery email, press **Generate team accounts**, show the credentials panel (username, email, password per account, the recovery email line), press **Download .txt** and open the saved file, then log in as the new leader with its username. |
 | 3 | `03-permissions.gif` | As host: `/users` → open a user → grant `grader` on one delegation only → log in as that user in a private window and show the translate button is missing / a translate URL gives 403. |
 | 4 | `04-read-only.gif` | Log in as `readonly` / `password` (DemoSeeder): browse freely, try to post a comment or vote → refused. |
 | 5 | `05-ai-translation.gif` | Translation editor (as a leader): pick the translation and critique models in the two pickers → **Generate AI Translation** → the draft and its critique appear → edit the text and save. |

@@ -5,7 +5,10 @@ namespace App\Models;
 use App\Enums\Role;
 use App\Models\Concerns\HasDelegationGrants;
 use App\Support\Audit;
+use App\Support\RecoveryEmail;
 use App\Support\Username;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Notifications\Notification;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -58,6 +61,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'recovery_email',
     ];
 
     /**
@@ -71,6 +75,26 @@ class User extends Authenticatable
         'tour_completed_at' => 'datetime',
         'ai_disabled' => 'boolean',
     ];
+
+    /**
+     * Where a password reset link for this account goes: the recovery email when set, else the
+     * account's own address unless that is at the test-account domain (not a real mailbox), else
+     * nowhere. The link itself always names the account's own email, so the reset finds the account.
+     */
+    public function passwordResetAddress(): ?string
+    {
+        if (filled($this->recovery_email)) {
+            return (string) $this->recovery_email;
+        }
+
+        return filled($this->email) && ! RecoveryEmail::inTestDomain((string) $this->email) ? (string) $this->email : null;
+    }
+
+    /** Password resets follow passwordResetAddress(); every other mail goes to the account's email. */
+    public function routeNotificationForMail(?Notification $notification = null): ?string
+    {
+        return $notification instanceof ResetPassword ? $this->passwordResetAddress() : $this->email;
+    }
 
     public function needsTour(): bool
     {
