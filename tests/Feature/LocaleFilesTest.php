@@ -46,3 +46,24 @@ it('lists a lang directory for every configured locale', function () {
         expect(is_dir(base_path("lang/$l")))->toBeTrue();
     }
 });
+
+it('translates the interface instead of copying English', function (string $locale) {
+    $properNouns = ['OlymProject', 'Olym', 'Groq', 'OpenAI', 'OpenRouter', 'Mistral', 'Gemini', 'Anthropic', 'Claude', 'Cloudflare', 'LaTeX', 'Markdown', 'CSV', 'PDF', 'JPG', 'PNG', 'CKEditor', 'Livewire', 'Laravel', 'ISO 3166-1 alpha-3'];
+    $en = langGroups('en');
+    $other = langGroups($locale);
+    $checked = 0;
+    $same = [];
+    foreach ($en as $k => $v) {
+        $v = trim((string) $v);
+        if ($k === 'ai.warning' || mb_strlen($v) <= 3 || in_array($v, $properNouns, true)) {
+            continue;
+        }
+        $checked++;
+        if (trim((string) ($other[$k] ?? '')) === $v) {
+            $same[] = $k;
+        }
+    }
+
+    expect($checked)->toBeGreaterThan(100)
+        ->and(count($same) / $checked)->toBeLessThanOrEqual(0.05, "$locale copies English in ".count($same)." of $checked values: ".implode(', ', array_slice($same, 0, 25)));
+})->with(['zh_CN', 'ms', 'es', 'fr']);
