@@ -34,3 +34,18 @@ test('auth forms post with a csrf token', function (string $url, string $action)
     'forgot' => ['/forgot-password', 'sendPasswordResetLink'],
     'reset' => ['/reset-password/abc', 'resetPassword'],
 ]);
+
+it('rejects upload paths that climb out of the upload folder, plain or percent-encoded', function (string $src) {
+    expect(\App\Support\UploadedImageSrcSanitizer::isAllowed($src))->toBeFalse();
+})->with([
+    '/storage/uploads/../../logout',
+    '/storage/uploads/%2e%2e/%2e%2e/logout',
+    '/storage/uploads/%2E%2E/x.png',
+    '/storage/uploads/.%2e/x.png',
+    '/storage/uploads/%252e%252e/x.png',
+    '/storage/uploads/a/..',
+]);
+
+it('still keeps a normal upload path', function () {
+    expect(\App\Support\UploadedImageSrcSanitizer::isAllowed('/storage/uploads/abc123.png'))->toBeTrue();
+});

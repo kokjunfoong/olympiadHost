@@ -11,19 +11,6 @@ use Livewire\Component;
  */
 class Tour extends Component
 {
-    public bool $autostart = false;
-
-    public function mount(): void
-    {
-        $user = auth()->user();
-        $this->autostart = $user !== null && $user->needsTour() && TourSteps::for($user) !== [];
-        if ($this->autostart) {
-            // Shown once: a reload, a locale switch or closing the tab counts as dismissing it.
-            // The user can still start it again from the menu (restart()).
-            $this->complete();
-        }
-    }
-
     public function complete(): void
     {
         $user = auth()->user() ?? abort(403);
@@ -44,7 +31,7 @@ class Tour extends Component
         $steps = $user ? TourSteps::for($user) : [];
         return view('livewire.tour', [
             'steps' => $steps,
-            'autostart' => $this->autostart,
+            'autostart' => $steps !== [] && $user->needsTour(),
         ]);
     }
 }

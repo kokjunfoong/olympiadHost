@@ -56,7 +56,12 @@ final class UploadedImageSrcSanitizer implements AttributeSanitizerInterface
 
         $path = $parts['path'] ?? '';
 
-        return str_starts_with($path, self::PREFIX) && ! str_contains($path, '/../') && ! str_contains($path, '/./');
+        // Browsers resolve dot segments, also percent-encoded ones (%2e%2e), before requesting.
+        $decoded = strtolower(rawurldecode($path));
+
+        return str_starts_with($path, self::PREFIX)
+            && ! preg_match('#/\.\.?(/|$)#', $decoded)
+            && ! str_contains($decoded, '%2e');
     }
 
     /** @param array<string, mixed> $p */

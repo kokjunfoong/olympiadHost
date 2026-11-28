@@ -9,7 +9,7 @@
                 marked: null,
                 init() {
                     if (@js($autostart)) {
-                        this.i = 0;
+                        this.i = Math.min(Number(sessionStorage.getItem('olym-tour-step') || 0), this.steps.length - 1);
                         this.show();
                     }
                     window.addEventListener('resize', () => this.open && this.place());
@@ -86,6 +86,7 @@
             <div x-show="open" x-cloak style="display: none;" :style="pos" role="dialog" aria-modal="false"
                 aria-labelledby="tour-title" aria-describedby="tour-body"
                 class="fixed z-[60] max-w-[calc(100vw-1rem)] rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-800 shadow-xl dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
+                <button type="button" @click="finish()" aria-label="{{ __('nav.skip_tour') }}" class="absolute right-2 top-2 rounded px-1.5 text-lg leading-none text-gray-500 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-gray-400">&times;</button>
                 <p class="text-xs text-gray-500 dark:text-gray-400" aria-live="polite">
                     {{ __('nav.step') }} <span x-text="i + 1"></span> {{ __('nav.of') }} <span x-text="steps.length"></span>
                 </p>
