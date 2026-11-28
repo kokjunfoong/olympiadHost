@@ -103,7 +103,7 @@ test('moderation show returns 404 for an unknown delegation', function () {
 });
 
 test('students index lists students', function () {
-    $this->actingAs(pageUserWithRole(4))->get(route('students.index'))->assertOk()->assertSee('Ada Student');
+    $this->actingAs(User::factory()->create(['role_id' => 4, 'team' => 'Freedonia']))->get(route('students.index'))->assertOk()->assertSee('Ada Student');
 });
 
 test('submissions index renders with a submission', function () {

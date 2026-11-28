@@ -55,6 +55,12 @@ final class TournamentScenario
         ['Egypt', 'EGY', null, 'Arabic'],
     ];
 
+    private const FIRST_NAMES = ['Mei', 'Hugo', 'Aiko', 'Noah', 'Lena', 'Tomas', 'Priya', 'Omar', 'Chloe', 'Kenji', 'Sara', 'Luca', 'Amina', 'Diego', 'Yuki', 'Ivan'];
+
+    private const LAST_NAMES = ['Tan', 'Martin', 'Sato', 'Brown', 'Weber', 'Silva', 'Patel', 'Mwangi', 'Rossi', 'Lopez', 'Haddad', 'Novak', 'Lim', 'Dubois', 'Ito', 'Clark'];
+
+    private const SCHOOLS = ['Hillcrest High School', 'Riverside College', 'Northgate Academy', 'Lakeview Secondary School', 'Maple Grove High School'];
+
     public const PASSWORD = 'simulation-pass-1';
 
     public const AI_TEXT = '<p>AI translated text</p>';
@@ -180,7 +186,7 @@ final class TournamentScenario
 
         foreach ($this->delegations as $di => &$d) {
             for ($s = 1; $s <= $this->studentsPer; $s++) {
-                $c->send("admin registers student $s of {$d['code']}", $this->admin, 'POST', '/students', ['delegation_id' => $d['model']->id, 'name' => "Student {$d['code']} $s"], expect: 302);
+                $c->send("admin registers student $s of {$d['code']}", $this->admin, 'POST', '/students', ['delegation_id' => $d['model']->id] + $this->profile($di, $s), expect: 302);
             }
             $d['students'] = Student::where('delegation_id', $d['model']->id)->orderBy('serialNo')->get()->all();
             if (count($d['students']) !== $this->studentsPer) {
@@ -200,6 +206,18 @@ final class TournamentScenario
         if (Student::where('name', 'Ghost')->exists() || Delegation::where('name', 'Rogue')->exists()) {
             throw new SimulationFailure('A refused write left data behind.');
         }
+    }
+
+    /** A made-up, unique-per-delegation student profile; the name carries the run so a search cannot hit real people. */
+    private function profile(int $di, int $s): array
+    {
+        $n = $di * 7 + $s;
+
+        return [
+            'name' => self::FIRST_NAMES[$n % count(self::FIRST_NAMES)].' '.self::LAST_NAMES[($n * 3 + $di) % count(self::LAST_NAMES)]." $s",
+            'age' => 15 + $n % 5,
+            'school' => self::SCHOOLS[$n % count(self::SCHOOLS)],
+        ];
     }
 
     public function comments(): void

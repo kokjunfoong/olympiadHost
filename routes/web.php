@@ -220,9 +220,15 @@ Route::get('/submissionsf', [SubmissionsController::class, 'index'])->name('mode
 
 //Students
 Route::get('/students', [StudentController::class, 'index'])->name('students.index');
-Route::middleware(['can.global:manage-exam'])->group(function () {
+// Adding and editing a student: the host, or the leader of that student's delegation (checked in the controller).
+Route::middleware(['can:manage-students'])->group(function () {
     Route::get('/students/create', [StudentController::class, 'create'])->name('student.create');
     Route::post('/students', [StudentController::class, 'store'])->name('student.store');
+    Route::get('/students/{student}/edit', [StudentController::class, 'edit'])->name('students.edit');
+    Route::put('/students/{student}', [StudentController::class, 'update'])->name('students.update');
+});
+Route::get('/students/{student}', [StudentController::class, 'show'])->name('students.show')->middleware('auth');
+Route::middleware(['can.global:manage-exam'])->group(function () {
     Route::delete('/students/{student}', [StudentController::class, 'destroy'])->name('students.destroy');
 });
 

@@ -106,9 +106,8 @@ class DemoSeeder extends Seeder
 
         foreach ($delegations as $delegation) {
             foreach (range(1, 3) as $n) {
-                $student = Student::create([
+                $student = Student::factory()->create([
                     'delegation_id' => $delegation->id,
-                    'name' => "{$delegation->tag} Student $n",
                     'serialNo' => "{$delegation->tag}-$n",
                 ]);
                 foreach ($questions as $i => $question) {

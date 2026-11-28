@@ -29,6 +29,7 @@ final class TestAccountPolicy
         'set-questions' => 'Write the exam questions.',
         'manage-exam' => 'Control exam settings.',
         'manage-users' => 'Administer user accounts.',
+        'manage-students' => 'Add and edit the profiles of the delegation\'s own students.',
         'author' => 'Write the delegation\'s own practice sections and questions (demo flag olym.demo.leader_authoring).',
     ];
 

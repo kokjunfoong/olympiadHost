@@ -4,30 +4,71 @@ namespace App\Http\Controllers;
 
 use App\Models\Delegation;
 use App\Models\Student;
+use App\Support\Students\StudentAccess;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
 
-    public function index()
+    public function index(Request $request)
     {
-        // Fetch all students with their associated delegation, ordered by delegation and serial number
         $students = Student::with('delegation')
-            ->orderBy('delegation_id')   // Order by delegation_id to sort by delegation
-            ->orderBy('serialNo')        // Then order by serialNo
+            ->orderBy('delegation_id')
+            ->orderBy('serialNo')
             ->get();
+        $visible = StudentAccess::visibleDelegationIds($request->user());
+        $manageable = StudentAccess::manageableDelegationIds($request->user());
 
-        // Pass students to the view
-        return view('students.index', compact('students'));
+        return view('students.index', compact('students', 'visible', 'manageable'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        // Fetch all delegations
-        $delegations = Delegation::all();
+        $delegations = StudentAccess::delegationsFor($request->user());
+        abort_if($delegations->isEmpty() && StudentAccess::manageableDelegationIds($request->user()) !== null, 403);
 
-        // Pass delegations to the view
         return view('students.create', compact('delegations'));
+    }
+
+    public function show(Request $request, Student $student)
+    {
+        abort_unless(StudentAccess::canSee($request->user(), $student), 404);
+        $student->load('delegation');
+        $canEdit = StudentAccess::canManage($request->user(), (int) $student->delegation_id);
+
+        return view('students.show', compact('student', 'canEdit'));
+    }
+
+    public function edit(Request $request, Student $student)
+    {
+        abort_unless(StudentAccess::canManage($request->user(), (int) $student->delegation_id), 403);
+
+        return view('students.edit', ['student' => $student, 'delegations' => collect([$student->delegation])]);
+    }
+
+    public function update(Request $request, Student $student)
+    {
+        abort_unless(StudentAccess::canManage($request->user(), (int) $student->delegation_id), 403);
+        $student->update($this->profile($request));
+
+        return redirect()->route('students.show', $student)->with('success', 'Student updated successfully!');
+    }
+
+    private function profile(Request $request, ?Delegation $delegation = null): array
+    {
+        $request->merge(['country' => strtoupper(trim((string) $request->input('country')))]);
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'age' => 'nullable|integer|min:10|max:25',
+            'school' => 'nullable|string|max:120',
+            'country' => ['nullable', 'string', 'size:3', Rule::in((array) config('olym.provision.countries'))],
+        ]);
+        $delegation ??= Delegation::find($request->route('student')?->delegation_id);
+        $data['country'] = $data['country'] ?: $delegation?->country_code;
+        $data['school'] = $data['school'] ?? null;
+
+        return $data;
     }
 
     public function store(Request $request)
@@ -35,11 +76,12 @@ class StudentController extends Controller
         // Validate the request data
         $validatedData = $request->validate([
             'delegation_id' => 'required|exists:delegations,id', // Ensure delegation_id exists in the delegations table
-            'name' => 'required|string|max:255',
         ]);
 
         // Fetch the delegation
         $delegation = Delegation::findOrFail($validatedData['delegation_id']);
+        abort_unless(StudentAccess::canManage($request->user(), (int) $delegation->id), 403);
+        $profile = $this->profile($request, $delegation);
 
         // Generate the serial number prefix from the delegation tag
         // A numbered delegation (USA-10, USA-11) shares its tag with the others, so its code keeps serials unique.
@@ -63,8 +105,7 @@ class StudentController extends Controller
         $serialNo = sprintf('%s%03d', $serialNoPrefix, $nextNumber);
 
         // Create the new student
-        Student::create([
-            'name' => $validatedData['name'],
+        Student::create($profile + [
             'serialNo' => $serialNo,
             'delegation_id' => $validatedData['delegation_id'],
         ]);

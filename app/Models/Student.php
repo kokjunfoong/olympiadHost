@@ -20,6 +20,9 @@ class Student extends Model
      */
     protected $fillable = [
         'name',
+        'age',
+        'school',
+        'country',
         'delegation_id',
         'serialNo',
     ];

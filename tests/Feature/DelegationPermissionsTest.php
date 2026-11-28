@@ -59,7 +59,8 @@ const WRITE_ROUTES = [
     'sections.store' => [['set-questions'], 'global'],
     'sections.update' => [['set-questions'], 'global'],
     'sections.delete' => [['set-questions'], 'global'],
-    'student.store' => [['manage-exam'], 'global'],
+    'student.store' => [['manage-students', 'manage-exam'], false],
+    'students.update' => [['manage-students', 'manage-exam'], false],
     'students.destroy' => [['manage-exam'], 'global'],
     'submissions.store' => [['grade', 'manage-exam'], false],
     'submissions.destroy' => [['manage-exam'], 'global'],
@@ -82,6 +83,9 @@ const WRITE_ROUTES = [
     'voting.store' => [['manage-polls'], 'global'],
     'voting.destroy' => [['manage-polls'], 'global'],
 ];
+
+/** Routes whose middleware only needs the permission on some delegation; the controller checks the student's own delegation (StudentProfileTest). */
+const CONTROLLER_CHECKED = ['student.store', 'students.update'];
 
 /** Shared livewire endpoints: checked per action (AppServiceProvider), not per route. */
 const LIVEWIRE_ROUTES = ['default.livewire.update', 'livewire.upload-file'];
@@ -164,6 +168,9 @@ test('a user holding only one permission on USA-10 passes only the matching rout
     $user->grantPermission($permission, $fx[10]['delegation']);
 
     foreach (WRITE_ROUTES as $name => [$abilities, $scoped]) {
+        if (in_array($name, CONTROLLER_CHECKED, true)) {
+            continue;
+        }
         $allowed = in_array($permission, $abilities, true);
         // Roll back each route's writes so a delete cannot hide the next route's fixtures.
         DB::beginTransaction();
@@ -219,7 +226,7 @@ test('the read pages of tournament-wide admin follow the same global rule', func
     $global = User::factory()->withoutRole()->create();
     $global->grantRole('admin');
 
-    foreach (['delegations.index', 'delegations.create', 'student.create', 'translation.create'] as $name) {
+    foreach (['delegations.index', 'delegations.create', 'translation.create'] as $name) {
         $this->actingAs($single)->get(route($name))->assertForbidden();
     }
     $this->actingAs($single)->post(route('header.generate-pdf'))->assertForbidden();
