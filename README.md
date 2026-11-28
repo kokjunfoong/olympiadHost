@@ -106,6 +106,11 @@ those logins, and the examples of the **Showcase** page, where a login lands: on
 answer sheet to read, marks waiting for moderation). Cards the account cannot use are greyed with the permission
 they need. `OLYM_LANDING=dashboard` lands on the dashboard instead.
 
+Set `OLYM_LEADER_AUTHORING=true` for the demo: delegation leaders (`leader.usa11`) then write their own practice
+sections and questions (dashboard **Create New Section**, Showcase card **Write your own questions**). Those are seen
+only by that delegation and the host, never count in results and stay out of other delegations' translation,
+moderation, comment and download lists; official (host) sections stay host-only to edit. Off by default.
+
 Record the AI features without provider keys: set `AI_FAKE_TRANSPORT=true` (only honoured with `APP_ENV=local`)
 and run `php artisan olym:demo --fresh`. Every AI feature (translation and critique, model compare, help chat,
 comment grouping, answer reading) then answers with a canned, clearly-sample reply built from the real question,

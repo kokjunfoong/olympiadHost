@@ -70,6 +70,11 @@ final class ShowcaseCards
                 default => self::card('comments', 'comment', __('Comments'), __('Leaders comment on a question; the host groups the comments with AI.'), 'link', ['href' => route('comment.show', $question)]),
             },
             match (true) {
+                ! \App\Models\Section::authoringEnabled() => self::card('leader_authoring', 'document', __('Write your own questions'), __('Leaders write practice sections and questions that only their delegation and the host see.'), 'locked', ['needs' => __('Turned off on this site (OLYM_LEADER_AUTHORING).')]),
+                \App\Models\Section::authoringDelegationFor($user) === null => self::locked('leader_authoring', 'document', __('Write your own questions'), __('Leaders write practice sections and questions that only their delegation and the host see.'), 'author'),
+                default => self::card('leader_authoring', 'document', __('Write your own questions'), __('Leaders write practice sections and questions that only their delegation and the host see.'), 'link', ['href' => route('create'), 'extra' => [['label' => __('Your sections'), 'href' => route('dashboard')]]]),
+            },
+            match (true) {
                 ! $can('grade') => self::locked('answer_reading', 'document', __('AI answer reading'), __('AI reads a scanned answer sheet and suggests marks to review.'), 'grade'),
                 $aiOff => self::card('answer_reading', 'document', __('AI answer reading'), __('AI reads a scanned answer sheet and suggests marks to review.'), 'locked', ['needs' => __('AI is turned off for this account.')]),
                 $reading === null => self::missing('answer_reading', 'document', __('AI answer reading'), __('AI reads a scanned answer sheet and suggests marks to review.'), $host),

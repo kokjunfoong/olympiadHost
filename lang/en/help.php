@@ -215,6 +215,7 @@ return [
         'model_compare' => 'Opens the same draft at the model compare panel, which runs two approved AI models side by side. Needs translate and AI enabled.',
         'help_chat' => 'Opens the help chat panel. It is shown when an AI provider is set up for the help chat and AI is enabled for your account.',
         'tour' => 'Restarts the first-login tour from its first step. It shows only the pages your grants open.',
+        'leader_authoring' => 'Opens the new-section form. A leader\'s sections and questions are seen only by their delegation and the host, and never count in results. Needs the demo setting OLYM_LEADER_AUTHORING=true and the author permission (in the leader bundle).',
         'comments' => 'Opens a question with example comments. Commenting needs the comment permission; grouping the comments with AI needs manage-polls.',
         'answer_reading' => 'Opens the marks page of a section whose answer sheet waits to be read by AI. Needs the grade permission on that delegation.',
         'moderation' => 'Opens marks that a delegation has submitted and that wait for the host to moderate. Needs grade on that delegation, or manage-exam.',
