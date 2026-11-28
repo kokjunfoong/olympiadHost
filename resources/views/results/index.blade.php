@@ -9,7 +9,7 @@
     </x-slot>
 
     <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <div class="bg-white shadow-sm sm:rounded-lg p-4 flex flex-wrap items-center gap-4 dark:bg-gray-800 dark:text-gray-200">
                 <span class="font-semibold" data-results-status>{{ $board['published'] ? __('results.status_published') : __('results.status_not_published') }}</span>
                 <x-help key="results.visibility" />

@@ -6,7 +6,7 @@
     </x-slot>
 
     <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <form method="GET" action="{{ route($mine ? 'audit.mine' : 'audit.index') }}" class="bg-white shadow-sm sm:rounded-lg p-4 flex flex-wrap items-end gap-4 text-sm dark:bg-gray-800 dark:text-gray-200">
                 @unless ($mine)
                     <label>{{ __('audit.actor_id') }} <x-help key="audit.filter_actor" /><input type="number" min="1" name="actor" value="{{ $filters['actor'] ?? '' }}" class="form-input w-24 block"></label>

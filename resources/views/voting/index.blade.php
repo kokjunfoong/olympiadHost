@@ -5,7 +5,7 @@
 
     @php($canManage = auth()->user()->isGloballyGranted('manage-polls'))
     <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             @foreach ([['voting.live_polls', $livePolls], ['voting.draft_polls', $draftPolls], ['voting.closed_polls', $closedPolls]] as [$heading, $polls])
                 <x-card>
                     <h3 class="font-semibold text-xl text-gray-800 dark:text-gray-200 mb-4">{{ __($heading) }}</h3>

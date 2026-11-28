@@ -4,7 +4,7 @@
     </x-slot>
 
     <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 text-gray-800 dark:text-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-gray-800 dark:text-gray-200">
             <dl class="grid grid-cols-2 gap-2 max-w-lg">
                 <dt class="font-semibold">{{ __('students.serial_number') }}</dt><dd>{{ $student->serialNo }}</dd>
                 <dt class="font-semibold">{{ __('students.name') }}</dt><dd>{{ $student->name ?? '-' }}</dd>

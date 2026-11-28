@@ -4,7 +4,7 @@
     </x-slot>
 
     <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             @if (session('success'))<div class="bg-green-100 p-3 rounded dark:bg-green-900 dark:text-gray-100">{{ session('success') }}</div>@endif
             @if ($errors->any())
                 <div class="bg-red-100 p-3 rounded dark:bg-red-900 dark:text-gray-100"><ul>@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>

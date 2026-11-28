@@ -1,6 +1,6 @@
 @php($showErrors = $errors->any() && ! request()->routeIs('student.create', 'student.store', 'students.edit', 'students.update', 'create', 'questions.create', 'questions.editor', 'sections.show', 'comments.create', 'comment.show', 'users.create', 'users.grants', 'delegations.create', 'submissions.upload', 'additions.headerEditor', 'additions.footerEditor', 'moderation.show', 'profile', 'translation.create', 'createPoll', 'voting.edit'))
 @if (session()->has('success') || session()->has('error') || $showErrors)
-    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 mt-4 space-y-2" data-flash>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 space-y-2" data-flash>
         @if (session('success'))
             <div class="bg-green-50 border border-green-400 text-green-800 dark:bg-green-950 dark:border-green-700 dark:text-green-200 px-4 py-3 rounded" role="status">
                 <strong class="font-bold">{{ __('common.success') }}</strong>

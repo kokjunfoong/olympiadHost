@@ -4,7 +4,7 @@
     </x-slot>
 
     <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-6 dark:bg-gray-800 dark:text-gray-200">
                 <p class="text-sm text-gray-600 mb-4 dark:text-gray-300">
                     {{ __('moderation.read_by', ['provider' => $reading->provider, 'model' => $reading->model, 'when' => $reading->created_at]) }}

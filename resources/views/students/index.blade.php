@@ -6,7 +6,7 @@
     </x-slot>
 
     <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             @if($delegations->isNotEmpty())
             <form method="GET" action="{{ route('students.index') }}" class="mb-4 flex flex-wrap items-center gap-2 px-4 sm:px-0">
                 <label for="delegation-filter" class="text-sm text-gray-700 dark:text-gray-300">{{ __('students.delegation') }}</label>

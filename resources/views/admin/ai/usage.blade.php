@@ -4,7 +4,7 @@
     </x-slot>
 
     <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <div class="text-sm">
                 @if ($chosenOnly)
                     {{ __('ai.showing_chosen_only') }} <a class="text-blue-600 dark:text-blue-400" href="{{ route('ai.usage') }}">{{ __('ai.show_all') }}</a>

@@ -11,7 +11,7 @@
         <h2 class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">
             {{ __('common.sections') }}
         </h2>
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Display Sections Table -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg dark:bg-gray-800 dark:text-gray-200">
                 <div class="p-6 bg-white border-b border-gray-200 overflow-x-auto dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200">

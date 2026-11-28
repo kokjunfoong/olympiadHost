@@ -7,7 +7,7 @@
         <h2 class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">
             {{ __('common.select_language') }}
          <x-help key="downloads.select_language" /></h2>
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Display Translations Table -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg dark:bg-gray-800 dark:text-gray-200">
                 @if ($translations->count() > 0)
