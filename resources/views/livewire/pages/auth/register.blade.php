@@ -54,7 +54,8 @@ new #[Layout('layouts.guest')] class extends Component
 }; ?>
 
 <div>
-    <form wire:submit="register">
+    <form method="POST" wire:submit="register">
+        @csrf
         <!-- Name -->
         <div>
             <x-input-label for="name" :value="__('auth.name')" />

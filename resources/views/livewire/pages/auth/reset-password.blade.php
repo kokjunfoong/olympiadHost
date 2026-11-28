@@ -70,7 +70,8 @@ new #[Layout('layouts.guest')] class extends Component
 }; ?>
 
 <div>
-    <form wire:submit="resetPassword">
+    <form method="POST" wire:submit="resetPassword">
+        @csrf
         <!-- Email Address -->
         <div>
             <x-input-label for="email" :value="__('auth.email')" />

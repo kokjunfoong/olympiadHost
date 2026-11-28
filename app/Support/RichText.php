@@ -7,8 +7,9 @@ use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
 /**
  * Allowlist sanitiser for the HTML that CKEditor produces (comments, translations,
- * questions, header/footer). Keeps formatting, lists, tables, links and images;
- * drops scripts, event handlers, styles and javascript: URLs.
+ * questions, header/footer). Keeps formatting, lists, tables, links and images
+ * from this app's upload folder; drops scripts, event handlers, styles,
+ * javascript: URLs and images from any other source.
  */
 final class RichText
 {
@@ -31,7 +32,8 @@ final class RichText
                 ->allowRelativeLinks()
                 ->allowRelativeMedias()
                 ->allowLinkSchemes(['http', 'https', 'mailto'])
-                ->allowMediaSchemes(['http', 'https', 'data'])
+                ->allowMediaSchemes(['http', 'https'])
+                ->withAttributeSanitizer(new UploadedImageSrcSanitizer)
                 ->allowAttribute('class', '*')
                 // No ids from user HTML, so a comment cannot clobber an element the page scripts look up.
                 ->dropAttribute('id', '*')

@@ -87,7 +87,8 @@ new #[Layout('layouts.guest')] class extends Component
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form wire:submit="login">
+    <form method="POST" wire:submit="login">
+        @csrf
         <!-- Email or username -->
         <div>
             <x-input-label for="login" :value="__('auth.email_or_username')" />
@@ -184,7 +185,8 @@ new #[Layout('layouts.guest')] class extends Component
                 </div>
             @else
                 <p class="mt-1">{{ __('auth.creates_a_new_test_delegation') }}</p>
-                <form wire:submit="generateTeam" class="mt-2">
+                <form method="POST" wire:submit="generateTeam" class="mt-2">
+        @csrf
                     <div>
                         <x-input-label for="team-country">{{ __('auth.country') }} <x-help key="login.team_country" /></x-input-label>
                         <select wire:model="teamCountry" id="team-country" name="team_country" required class="block mt-1 w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 rounded-md shadow-sm">
