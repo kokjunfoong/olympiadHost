@@ -39,6 +39,7 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\LogoutExpiredTestAccount::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            \App\Http\Middleware\EnsureSectionAccess::class,
             \App\Http\Middleware\ReadOnlyGuard::class,
         ],
 
@@ -69,6 +70,7 @@ class Kernel extends HttpKernel
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'can.global' => \App\Http\Middleware\EnsureGlobalPermission::class,
+        'section.author' => \App\Http\Middleware\EnsureSectionAccess::class.':author',
         'can.read' => \App\Http\Middleware\EnsureCanRead::class,
         'check.translation.delegation' => \App\Http\Middleware\CheckTranslationDelegation::class,
     ];

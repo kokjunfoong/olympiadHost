@@ -193,7 +193,7 @@ class TranslationController extends Controller
     public function finalise(Request $request, $translationId, $sectionId = null)
     {
         $translation = Translation::findOrFail($translationId);
-        $sections = $sectionId ? [Section::findOrFail($sectionId)] : Section::all()->all();
+        $sections = $sectionId ? [Section::findOrFail($sectionId)] : Section::forDelegation($translation->delegation_id)->get()->all();
 
         foreach ($sections as $section) {
             if ($translation->finalise($section->id, $request->user())) {
@@ -212,7 +212,7 @@ class TranslationController extends Controller
         $user = $request->user();
         abort_unless($user->isGloballyGranted('manage-exam') || $user->hasBundleOn('leader', $translation->delegation_id), 403, 'Only the host or the delegation leader can reopen a final translation.');
 
-        $sections = $sectionId ? [Section::findOrFail($sectionId)] : Section::all()->all();
+        $sections = $sectionId ? [Section::findOrFail($sectionId)] : Section::forDelegation($translation->delegation_id)->get()->all();
         foreach ($sections as $section) {
             if ($translation->reopen($section->id)) {
                 Audit::record('translation.reopen', 'translation', $translation->id, $translation->delegation_id, ['final' => true], ['final' => false, 'section_id' => $section->id], $request->string('reason')->limit(250)->toString() ?: null);

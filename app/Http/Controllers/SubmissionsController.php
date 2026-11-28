@@ -30,7 +30,7 @@ class SubmissionsController extends Controller
     public function upload()
     {
         $user = auth()->user();
-        $sections = Section::all();
+        $sections = Section::visibleTo(auth()->user())->get();
         $students = Student::with('delegation')->get()->filter(fn (Student $s) => $this->mayUploadFor($user, $s))->values();
 
         return view('submissions.upload', compact('sections', 'students'));

@@ -31,7 +31,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $question->title }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $question->description }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                    @can('set-questions')
+                                    @if ($canAuthor)
                                         <a href="{{ route('questions.editor', ['question' => $question->id]) }}"
                                             style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                             data-hover-bg="#4f46e5">Edit Question</a> <x-help key="questions.edit_question" /><br><br>
@@ -43,13 +43,13 @@
                                             style="background-color: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                             data-hover-bg="#d32f2f">Delete</button> <x-help key="questions.delete_question" />
                                         </form>
-                                    @endcan
+                                    @endif
 
-                                    @cannot('set-questions')
+                                    @unless ($canAuthor)
                                     <a href="{{ route('questions.editor', ['question' => $question->id]) }}"
                                         style="background-color: #6366f1; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
                                             data-hover-bg="#4f46e5">View Question</a> <x-help key="questions.view_question" /><br>
-                                    @endcannot
+                                    @endunless
                                     </td>
                                 </tr>
 
@@ -63,11 +63,26 @@
                     </table>
                 </div>
             </div>
+            @if ($canAuthor)
             <div class="mt-6">
                 <a href="{{ route('questions.create', ['section' => $section->id]) }}"
                     class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg">Create New
                     Question</a> <x-help key="questions.create_question" />
             </div>
+            <form method="POST" action="{{ route('sections.update', $section) }}" class="mt-6 max-w-lg">
+                @csrf
+                @method('PUT')
+                <h3 class="text-lg font-semibold mb-2 text-gray-800 dark:text-gray-200">Edit section</h3>
+                <label for="section-title" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Title</label>
+                <input id="section-title" type="text" name="title" value="{{ old('title', $section->title) }}" required maxlength="255" class="form-input w-full mb-2">
+                <label for="section-description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Description</label>
+                <textarea id="section-description" name="description" rows="3" required class="form-textarea w-full mb-2">{{ old('description', $section->description) }}</textarea>
+                <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg">Save section</button>
+            </form>
+            @endif
+            @if ($section->owner_delegation_id)
+                <p class="mt-4 text-sm text-gray-500">Written by {{ $section->ownerDelegation?->name }} for its own practice; only that delegation and the host see it.</p>
+            @endif
         </div>
     </div>
 </x-app-layout>

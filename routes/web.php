@@ -48,7 +48,8 @@ Route::get('/sections/{section}', [SectionController::class, 'show'])->name('sec
 //Questions
 
 // Group routes requiring authentication and verification
-Route::middleware(['auth', 'verified', 'can.global:set-questions'])->group(function () {
+// The host writes every section; with olym.demo.leader_authoring a leader writes their own delegation's.
+Route::middleware(['auth', 'verified', 'section.author'])->group(function () {
     // Questions routes
     Route::get('/questions/create/{section}', [QuestionsController::class, 'create'])->name('questions.create');
     Route::post('/questions', [QuestionsController::class, 'store'])->name('questions.store');
@@ -74,9 +75,10 @@ Route::get('dashboard', [SectionController::class, 'dashboard'])
     ->name('dashboard');
 
 //Sections Route
-Route::middleware(['can.global:set-questions'])->group(function () {
+Route::middleware(['auth', 'section.author'])->group(function () {
     Route::get('/create', [SectionController::class, 'create'])->name('create');
     Route::post('/sections', [SectionController::class, 'store'])->name('sections.store');
+    Route::put('/sections/{section}', [SectionController::class, 'update'])->name('sections.update');
     Route::delete('/sections/{section}', [SectionController::class, 'delete'])->name('sections.delete');
 });
 
@@ -240,6 +242,11 @@ Route::get('/pdfs/{filename}', function ($filename) {
     }
     $folder = strtok(substr($filePath, strlen($base) + 1), DIRECTORY_SEPARATOR);
     abort_unless(in_array($folder, ['questions', 'additions'], true), 404, 'File not found.');
+    // A question PDF of a delegation's own section is for that delegation and the host only.
+    if ($folder === 'questions' && preg_match('/^question_(\d+)\.pdf$/', basename($filePath), $m)) {
+        $section = \App\Models\Question::find((int) $m[1])?->section;
+        abort_if($section && ! $section->isVisibleTo(auth()->user()), 404, 'File not found.');
+    }
 
     return response()->file($filePath);
 })->where('filename', '.*');

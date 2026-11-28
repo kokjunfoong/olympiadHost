@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Section;
 use App\Models\Translation;
+use App\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
 
@@ -12,13 +13,13 @@ class SectionController extends Controller
 
     public function index()
     {
-        $sections = Section::all();
+        $sections = Section::visibleTo(auth()->user())->get();
         return view('livewire.index', compact('sections'));
     }
 
     public function dashboard()
     {
-        $sections = Section::all();
+        $sections = Section::visibleTo(auth()->user())->get();
         $translationStatus = auth()->user()->can('manage-exam')
             ? Translation::with('delegation')->withCount('finalisations')->orderBy('delegation_id')->orderBy('language')->get()
             : collect();
@@ -29,9 +30,10 @@ class SectionController extends Controller
     public function show(Section $section)
     {
         // Load the questions related to the section
-        $questions = $section->questions()->orderBy('created_at', 'asc')->get();;
+        $questions = $section->questions()->orderBy('created_at', 'asc')->get();
+        $canAuthor = $section->canBeAuthoredBy(auth()->user());
 
-        return view('sections.show', compact('section', 'questions'));
+        return view('sections.show', compact('section', 'questions', 'canAuthor'));
     }
 
     public function create()
@@ -54,6 +56,7 @@ class SectionController extends Controller
 
         // Delete the section itself
         $section->delete();
+        Audit::record('section.delete', 'section', $section->id, $section->owner_delegation_id, ['title' => $section->title]);
 
         return redirect()->route('dashboard')->with('success', 'Section deleted successfully!');
     }
@@ -66,13 +69,33 @@ class SectionController extends Controller
             'description' => 'required|string',
         ]);
 
-        // Create the new section
-        Section::create([
+        // The host writes the official exam; a leader (demo flag) writes for their own delegation.
+        $owner = $request->user()->isGloballyGranted('set-questions') ? null : Section::authoringDelegationFor($request->user());
+        $section = Section::create([
             'title' => $validatedData['title'],
             'description' => $validatedData['description'],
+            'owner_delegation_id' => $owner,
         ]);
+        Audit::record('section.create', 'section', $section->id, $owner, null, ['title' => $section->title]);
+
+        if ($owner !== null) {
+            return redirect()->route('sections.show', $section)->with('success', 'Section created: only your delegation and the host can see it.');
+        }
 
         // Redirect back to the section creation page with a success message
         return redirect()->route('dashboard')->with('success', 'Section created successfully!');
+    }
+
+    public function update(Request $request, Section $section)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'required|string|max:5000',
+        ]);
+        $before = $section->only(['title', 'description']);
+        $section->update($validated);
+        Audit::record('section.update', 'section', $section->id, $section->owner_delegation_id, $before, $section->only(['title', 'description']));
+
+        return redirect()->route('sections.show', $section)->with('success', 'Section updated.');
     }
 }

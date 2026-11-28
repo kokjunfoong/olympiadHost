@@ -57,6 +57,7 @@ const WRITE_ROUTES = [
     'questions.destroy' => [['set-questions'], 'global'],
     'questions.updateTitle' => [['set-questions'], 'global'],
     'sections.store' => [['set-questions'], 'global'],
+    'sections.update' => [['set-questions'], 'global'],
     'sections.delete' => [['set-questions'], 'global'],
     'student.store' => [['manage-exam'], 'global'],
     'students.destroy' => [['manage-exam'], 'global'],
@@ -147,9 +148,10 @@ test('every write route is in the matrix and declares a permission check', funct
         }
         $names[] = $name;
         $checks = array_filter($route->gatherMiddleware(), fn ($m) => is_string($m)
-            && (str_starts_with($m, 'can:') || str_starts_with($m, 'can.global:') || str_starts_with($m, 'check.translation.delegation:')));
+            && (str_starts_with($m, 'can:') || str_starts_with($m, 'can.global:') || str_starts_with($m, 'check.translation.delegation:') || $m === 'section.author'));
         expect($checks)->not->toBeEmpty("$name has no permission middleware");
-        $isGlobal = (bool) array_filter($checks, fn ($m) => str_starts_with($m, 'can.global:'));
+        // section.author is can.global:set-questions plus, with the demo flag, the section's own leader.
+        $isGlobal = (bool) array_filter($checks, fn ($m) => str_starts_with($m, 'can.global:') || $m === 'section.author');
         expect($isGlobal)->toBe((WRITE_ROUTES[$name][1] ?? null) === 'global', "$name: matrix kind and middleware disagree");
     }
 

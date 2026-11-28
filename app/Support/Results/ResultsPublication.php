@@ -27,7 +27,7 @@ final class ResultsPublication
     public static function pending(): array
     {
         $states = MarkModeration::all()->mapWithKeys(fn ($m) => [$m->delegation_id.'-'.$m->section_id => $m->state]);
-        $sections = Section::orderBy('id')->get(['id', 'title']);
+        $sections = Section::official()->orderBy('id')->get(['id', 'title']);
         $pending = [];
         foreach (Delegation::orderBy('id')->get(['id', 'name']) as $d) {
             foreach ($sections as $s) {

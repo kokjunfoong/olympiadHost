@@ -7,6 +7,7 @@ use App\Models\Question;
 use App\Models\QuestionLog;
 use App\Models\QuestionTranslation;
 use App\Models\Section;
+use App\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
 
@@ -45,6 +46,7 @@ class QuestionsController extends Controller
             'original_content' => null, // There's no original content for a new question
             'updated_content' => null, // Store the entire question as updated content
         ]);
+        Audit::record('question.create', 'question', $question->id, Section::whereKey($question->section_id)->value('owner_delegation_id'), null, ['title' => $question->title, 'section_id' => (int) $question->section_id]);
 
         // Redirect back to the section's questions page with a success message
         return redirect()->route('sections.show', ['section' => $validatedData['section_id']])
@@ -61,6 +63,7 @@ class QuestionsController extends Controller
 
         // Delete the question
         $question->delete();
+        Audit::record('question.delete', 'question', $question->id, $question->section?->owner_delegation_id, ['title' => $question->title, 'section_id' => (int) $question->section_id]);
 
         QuestionLog::create([
             'user_id' => auth()->id(), // Get the current authenticated user's ID
@@ -77,7 +80,9 @@ class QuestionsController extends Controller
     public function editor(Question $question)
     {
         // Pass the question to the view
-        return View::make('questions.editor', compact('question'));
+        $canAuthor = (bool) $question->section?->canBeAuthoredBy(auth()->user());
+
+        return View::make('questions.editor', compact('question', 'canAuthor'));
     }
 
     public function updateTitle(Request $request, Question $question)
@@ -88,10 +93,12 @@ class QuestionsController extends Controller
             'max_marks' => 'nullable|numeric|min:0|max:9999',
         ]);
 
+        $before = ['title' => $question->title, 'max_marks' => $question->max_marks];
         $question->update([
             'title' => $validatedData['title'],
             'max_marks' => $validatedData['max_marks'] ?? null,
         ]);
+        Audit::record('question.update', 'question', $question->id, $question->section?->owner_delegation_id, $before, ['title' => $question->title, 'max_marks' => $question->max_marks]);
 
         // Redirect back to the editor page with a success message
         return redirect()->back()->with('success', 'Question title updated successfully!');
@@ -121,6 +128,7 @@ class QuestionsController extends Controller
             'original_content' => $originalContent, // Store the original content of the question
             'updated_content' => $content, // Store the updated content of the question
         ]);
+        Audit::record('question.update', 'question', $question->id, $question->section?->owner_delegation_id, null, ['content' => 'changed']);
 
         return redirect()->back()->with('success', 'Content updated successfully');
     }

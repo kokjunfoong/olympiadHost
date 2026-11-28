@@ -42,12 +42,12 @@
 
                 <div class="flex justify-start">
 
-                    @can('set-questions')
+                    @if ($canAuthor)
                     <button type="submit"
                         class="btn btn-primary font-bold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">
                         Update Title
                     </button> <x-help key="questions.update_title" />
-                @endcan
+                @endif
 <br>
                 </div>
             </form>
@@ -56,14 +56,14 @@
             <form action="{{ route('questions.save-content', ['questionId' => $question->id]) }}" method="POST">
                 @csrf
                 <textarea name="content" id="editor">{{ $question->content }}</textarea>
-                @can('set-questions')
+                @if ($canAuthor)
                     <button type="submit"
                     class= "btn btn-primary font-bold py-2 px-4 rounded-full focus:outline-none focus:shadow-outline">Save
                     Content</button> <x-help key="questions.save_content" />
-                @endcan
+                @endif
 
             </form><br>
-            @if (auth()->user()->isGloballyGranted('set-questions'))
+            @if ($canAuthor)
             <form method="POST" action="{{ route('questions.generate-pdf', ['id' => $question->id]) }}" class="inline"
                 data-confirm="Are you sure you want to generate the PDF?">
                 @csrf

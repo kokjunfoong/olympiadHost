@@ -22,7 +22,7 @@ class TranslationSections extends Component
     public function loadSections()
     {
         // Load all sections
-        $this->sections = Section::all();
+        $this->sections = Section::forDelegation($this->translation->delegation_id)->visibleTo(auth()->user())->get();
     }
 
     public function render()

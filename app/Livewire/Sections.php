@@ -12,7 +12,7 @@ class Sections extends Component
     public function mount()
     {
         // Retrieve sections data from the database
-        $this->sections = Section::all();
+        $this->sections = Section::visibleTo(auth()->user())->get();
     }
 
     public function render()

@@ -91,7 +91,7 @@ class CommentsController extends Controller
 
     public function index()
     {
-        $sections = Section::all();
+        $sections = Section::visibleTo(auth()->user())->get();
         return view('comments.sections', ['sections' => $sections]);
     }
 

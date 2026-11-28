@@ -10,14 +10,14 @@ class DownloadController extends Controller
     public function sectionsTranslated($translationId)
     {
         $translation = Translation::findOrFail($translationId);
-        $sections = Section::all();
+        $sections = Section::forDelegation($translation->delegation_id)->visibleTo(auth()->user())->get();
 
         return view('downloads.sections', compact('sections', 'translation'));
     }
 
     public function sectionsUntranslated()
     {
-        $sections = Section::all();
+        $sections = Section::visibleTo(auth()->user())->get();
 
         return view('downloads.sectionsUntranslated', compact('sections'));
     }

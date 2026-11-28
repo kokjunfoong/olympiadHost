@@ -48,7 +48,7 @@ final class ResultsBoard
         $filterDelegation = $options['delegation'] ?? null;
         abort_if($filterDelegation !== null && ! in_array((int) $filterDelegation, $visible, true), 403, 'You cannot see the results of that delegation.');
         $filterSection = $options['section'] ?? null;
-        $sections = Section::orderBy('id')->get(['id', 'title']);
+        $sections = Section::official()->orderBy('id')->get(['id', 'title']);
         abort_if($filterSection !== null && ! $sections->contains('id', (int) $filterSection), 404);
         $scored = $filterSection !== null ? [(int) $filterSection] : $sections->pluck('id')->map(fn ($i) => (int) $i)->all();
 

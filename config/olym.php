@@ -10,6 +10,12 @@ return [
     // Self sign-up at /register. Off by default: accounts come from the host or olym:provision.
     'registration_open' => (bool) env('OLYM_REGISTRATION_OPEN', false),
 
+    'demo' => [
+        // Delegation leaders may write their own sections and questions, seen only by their
+        // delegation and the host. Off by default; set it true for the demo site.
+        'leader_authoring' => (bool) env('OLYM_LEADER_AUTHORING', false),
+    ],
+
     // Shown on the login page; the note is hidden while this is empty.
     'request_email' => env('OLYM_REQUEST_EMAIL'),
     'demo_readonly_email' => env('OLYM_DEMO_READONLY_EMAIL'),

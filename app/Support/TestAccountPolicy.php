@@ -18,7 +18,7 @@ final class TestAccountPolicy
         'voter' => 'Read and vote in polls.',
         'participant' => 'Read, comment and vote.',
         'examiner' => 'Translate, comment, vote and grade.',
-        'leader' => 'The usual delegation leader: translate, comment, vote and grade.',
+        'leader' => 'The usual delegation leader: translate, comment, vote and grade (and write own sections on the demo).',
         'delegation-full' => 'Everything a leader can do, plus manage polls.',
         'view' => 'See questions, translations and results.',
         'translate' => 'Write and submit translations.',
@@ -29,6 +29,7 @@ final class TestAccountPolicy
         'set-questions' => 'Write the exam questions.',
         'manage-exam' => 'Control exam settings.',
         'manage-users' => 'Administer user accounts.',
+        'author' => 'Write the delegation\'s own practice sections and questions (demo flag olym.demo.leader_authoring).',
     ];
 
     /** @return string[] */

@@ -25,6 +25,8 @@ final class Permissions
         'manage-polls',
         'manage-exam',
         'manage-users',
+        // Write the delegation's own sections and questions; only counts while olym.demo.leader_authoring is on.
+        'author',
     ];
 
     public const BUNDLES = [
@@ -34,7 +36,7 @@ final class Permissions
         'voter' => ['view', 'vote'],
         'participant' => ['view', 'comment', 'vote'],
         'examiner' => ['view', 'translate', 'comment', 'vote', 'grade'],
-        'leader' => ['view', 'translate', 'comment', 'vote', 'grade'],
+        'leader' => ['view', 'translate', 'comment', 'vote', 'grade', 'author'],
         'delegation-full' => ['view', 'translate', 'comment', 'vote', 'grade', 'manage-polls'],
         'admin' => ['view', 'translate', 'comment', 'vote', 'grade', 'set-questions', 'manage-polls', 'manage-exam'],
         'host' => self::ALL,

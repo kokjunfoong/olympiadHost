@@ -69,13 +69,13 @@
             </div>
 
             <!-- Button to Create New Section -->
-            @can('manage-exam')
+            @if (auth()->user()->can('manage-exam') || \App\Models\Section::authoringDelegationFor(auth()->user()) !== null)
                 <div class="mt-6">
                     <a href="{{ route('create') }}"
                         class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">Create New
                         Section</a> <x-help key="dashboard.create_section" />
                 </div>
-            @endcan
+            @endif
 
             <!-- Button to Edit Header -->
             @can('manage-exam')

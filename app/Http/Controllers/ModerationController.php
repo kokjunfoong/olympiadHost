@@ -32,8 +32,8 @@ class ModerationController extends Controller
         // Fetch the delegation
         $delegation = Delegation::findOrFail($delegationId);
 
-        // Fetch sections related to the delegation
-        $sections = Section::all();
+        // The official sections plus the ones this delegation wrote itself
+        $sections = Section::forDelegation($delegation->id)->visibleTo(auth()->user())->get();
 
         // Pass delegation and sections to the view
         return view('moderation.sections', compact('delegation', 'sections'));
