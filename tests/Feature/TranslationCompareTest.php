@@ -211,3 +211,16 @@ test('the editor offers the comparison only to a translator of a draft with two 
     $qt->translation->finalise($qt->question->section_id, $leader);
     $this->actingAs($leader)->get(route('question-translation.editor', $qt->id))->assertOk()->assertDontSee('Compare models');
 });
+
+test('compare columns render the model html sanitised, not as raw tags', function () {
+    [$qt, $leader] = compareSetup();
+    $this->app->instance(AiClient::class, new FakeAiClient(['translation' => '<p>Bonjour <strong>monde</strong></p><img src=x onerror=alert(1)>']));
+
+    $c = Livewire::actingAs($leader)->test(TranslationCompare::class, ['questionTranslationId' => $qt->id])
+        ->set('selected', ['openai|gpt-4o-mini', 'openai|gpt-4o'])->call('start');
+    $html = compareRun($c)->html();
+
+    expect($html)->toContain('<strong>monde</strong>')
+        ->not->toContain('&lt;p&gt;Bonjour')
+        ->not->toContain('onerror');
+});

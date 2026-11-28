@@ -61,7 +61,7 @@
                                 <p class="mb-2 text-xs text-yellow-300">{{ $c['note'] }}</p>
                             @endif
                             @if ($c['status'] === 'done')
-                                <div class="mb-2 max-h-64 flex-1 overflow-y-auto whitespace-pre-wrap break-words rounded bg-black p-2 text-sm">{{ $c['text'] }}</div>
+                                <div class="mb-2 max-h-64 flex-1 overflow-y-auto whitespace-pre-wrap break-words rounded bg-black p-2 text-sm [&_p]:mb-1">{!! \App\Support\RichText::clean($c['text']) !!}</div>
                                 <button type="button" wire:click="use({{ $i }})"
                                     class="self-start rounded-full bg-green-500 px-3 py-1 text-sm font-bold text-black hover:bg-green-600">
                                     Use this one
