@@ -95,7 +95,7 @@ const LIVEWIRE_ROUTES = ['default.livewire.update', 'livewire.upload-file'];
 function writeRoutes(): array
 {
     return collect(Route::getRoutes()->getRoutes())
-        ->reject(fn ($r) => array_diff($r->methods(), ['GET', 'HEAD']) === [])
+        ->reject(fn ($r) => array_diff($r->methods(), ['GET', 'HEAD']) === [] || $r->getName() === 'locale.update')
         ->all();
 }
 

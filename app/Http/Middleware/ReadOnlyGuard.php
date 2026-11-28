@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
 class ReadOnlyGuard
 {
     /** Livewire 3 names its update route 'default.livewire.update'; older versions 'livewire.update'. */
-    public const ALLOWED_ROUTES = ['logout', 'livewire.update', 'default.livewire.update'];
+    public const ALLOWED_ROUTES = ['logout', 'locale.update', 'livewire.update', 'default.livewire.update'];
 
     /** Subscribing to a live channel writes nothing; the channel callback decides who may listen. */
     public const ALLOWED_PATHS = ['broadcasting/auth'];

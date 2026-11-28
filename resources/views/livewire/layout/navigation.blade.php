@@ -83,6 +83,8 @@ new class extends Component {
                         </x-slot>
 
                         <x-slot name="content">
+                            <div class="px-4 py-2"><x-locale-picker /></div>
+
                             <x-dropdown-link :href="route('profile')" wire:navigate>
                                 {{ __('nav.profile') }}
                             </x-dropdown-link>
@@ -158,6 +160,8 @@ new class extends Component {
             </div>
 
             <div class="mt-3 space-y-1">
+                <div class="px-4 py-2"><x-locale-picker /></div>
+
                 <x-responsive-nav-link :href="route('profile')" wire:navigate>
                     {{ __('nav.profile') }}
                 </x-responsive-nav-link>
