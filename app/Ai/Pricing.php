@@ -9,7 +9,9 @@ final class Pricing
 {
     public static function cost(string $provider, string $model, int $in, int $out): ?float
     {
-        $price = config("ai.prices.$provider.$model");
+        // config() splits on dots, and model ids contain dots, so the price is read off the provider array.
+        $listed = config('ai.prices.'.$provider);
+        $price = is_array($listed) ? ($listed[$model] ?? null) : null;
         if (! $price && ($c = AiCustomModel::where(['provider' => $provider, 'model' => $model])->first()) && $c->input_price !== null && $c->output_price !== null) {
             $price = [$c->input_price, $c->output_price];
         }

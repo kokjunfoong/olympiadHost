@@ -11,6 +11,9 @@ return [
         'anthropic' => 'Anthropic',
         'gemini' => 'Google Gemini',
         'ollama' => 'Ollama (local)',
+        'groq' => 'Groq',
+        'openrouter' => 'OpenRouter',
+        'mistral' => 'Mistral',
     ],
 
     // Local development only: answer every call with canned text instead of calling a provider (ignored outside APP_ENV=local or testing; olym:demo then seeds the models).
@@ -165,6 +168,18 @@ return [
             'gemini-2.5-pro' => ['name' => 'Gemini 2.5 Pro', 'note' => 'Strongest Gemini; 1M context', 'vision' => true],
         ],
         'ollama' => [],
+        'groq' => [
+            'llama-3.3-70b-versatile' => ['name' => 'Llama 3.3 70B', 'note' => 'free tier, rate limited', 'vision' => false],
+            'meta-llama/llama-4-scout-17b-16e-instruct' => ['name' => 'Llama 4 Scout', 'note' => 'free tier, rate limited', 'vision' => true],
+            'openai/gpt-oss-120b' => ['name' => 'GPT-OSS 120B', 'note' => 'free tier, rate limited', 'vision' => false],
+        ],
+        'openrouter' => [
+            'meta-llama/llama-3.3-70b-instruct:free' => ['name' => 'Llama 3.3 70B Instruct', 'note' => 'free tier, rate limited', 'vision' => false],
+            'google/gemma-3-27b-it:free' => ['name' => 'Gemma 3 27B', 'note' => 'free tier, rate limited', 'vision' => true],
+        ],
+        'mistral' => [
+            'mistral-small-latest' => ['name' => 'Mistral Small', 'note' => 'free tier, rate limited', 'vision' => true],
+        ],
     ],
 
     // USD per million tokens: [input, output]. Unlisted models log no cost.
@@ -182,5 +197,17 @@ return [
             'gemini-2.5-pro' => [1.25, 10.00],
         ],
         'ollama' => [],
+        'groq' => [
+            'llama-3.3-70b-versatile' => [0, 0],
+            'meta-llama/llama-4-scout-17b-16e-instruct' => [0, 0],
+            'openai/gpt-oss-120b' => [0, 0],
+        ],
+        'openrouter' => [
+            'meta-llama/llama-3.3-70b-instruct:free' => [0, 0],
+            'google/gemma-3-27b-it:free' => [0, 0],
+        ],
+        'mistral' => [
+            'mistral-small-latest' => [0, 0],
+        ],
     ],
 ];

@@ -53,6 +53,7 @@
                 </form>
 
                 @if (! $isFinal && app(\App\Ai\Contracts\AiClient::class)->available('translation'))
+                <x-ai-warning />
                 <form id="ai-translate" method="POST" action="{{ route('AItranslation', ['questionTranslationId' => $questionTranslation->id]) }}" class="flex flex-wrap items-center gap-3 mb-2">
                     @csrf
                     <x-ai-model-picker feature="translation" name="translation_choice" label-class="text-gray-100" />

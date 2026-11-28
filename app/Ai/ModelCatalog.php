@@ -60,7 +60,9 @@ final class ModelCatalog
 
     private function row(string $provider, string $model, string $name, string $note, bool $custom, ?array $price = null, bool $vision = false): array
     {
-        $price ??= config("ai.prices.$provider.$model") ?? [null, null];
+        // config() splits on dots, and model ids contain dots, so the price is read off the provider array.
+        $listed = config('ai.prices.'.$provider);
+        $price ??= (is_array($listed) ? ($listed[$model] ?? null) : null) ?? [null, null];
 
         return ['id' => $model, 'name' => $name, 'note' => $note, 'input' => $price[0], 'output' => $price[1], 'custom' => $custom, 'vision' => $vision];
     }

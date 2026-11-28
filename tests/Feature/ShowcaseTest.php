@@ -61,6 +61,24 @@ function generatedLeader(): User
     return User::whereIn('id', TestAccountRequest::latest('id')->first()->user_ids)->orderBy('id')->firstOrFail();
 }
 
+it('shows one no-personal-data warning when an AI card can be used', function () {
+    $sentence = 'DO NOT ENTER ANY PERSONAL OR SENSITIVE DATA. Text you send to the AI features goes to third-party AI providers, which may store it or use it for training.';
+    $host = showcaseWorld();
+
+    $html = $this->actingAs($host)->get('/showcase')->assertOk()->assertSee($sentence, false)->getContent();
+    expect(substr_count($html, 'data-showcase-ai-warning'))->toBe(1);
+    $banner = strpos($html, 'data-showcase-ai-warning');
+    $cards = strpos($html, 'data-showcase>');
+    expect($banner)->toBeInt()->and($cards)->toBeInt()->and($banner)->toBeLessThan($cards);
+
+    $host->forceFill(['ai_disabled' => true])->save();
+    $this->actingAs($host->fresh())->get('/showcase')->assertOk()->assertDontSee('data-ai-warning', false);
+
+    $host->forceFill(['ai_disabled' => false])->save();
+    app()->instance(AiClient::class, new FakeAiClient([]));
+    $this->actingAs($host->fresh())->get('/showcase')->assertOk()->assertDontSee('data-showcase-ai-warning', false)->assertDontSee('data-ai-warning', false);
+});
+
 it('lands on the showcase after login, or on the dashboard with OLYM_LANDING=dashboard', function (string $landing, string $path) {
     config(['olym.landing' => $landing]);
     $user = User::factory()->create();

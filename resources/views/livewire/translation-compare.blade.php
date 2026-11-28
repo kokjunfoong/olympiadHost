@@ -6,6 +6,7 @@
     <x-help key="translation.compare" />
 
     <div id="compare-panel" x-show="open" x-cloak style="display: none;" class="space-y-3">
+        <x-ai-warning />
         @if ($allowed->count() < 2)
             <p class="text-sm">Comparing needs at least two approved translation models. Ask the host to approve more on the AI adapters page.</p>
         @else

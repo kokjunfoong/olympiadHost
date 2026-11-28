@@ -42,6 +42,7 @@
                 </div>
                 @error('reason')<p class="mb-2 text-sm text-red-600">{{ $message }}</p>@enderror
                 @if ($canRead)
+                    <x-ai-warning />
                     {{-- One form for every row's "Read answer sheet" button; each button sets its own action. --}}
                     <form id="read-sheet" method="POST" action="#" class="mb-4 flex items-center gap-4">
                         @csrf
