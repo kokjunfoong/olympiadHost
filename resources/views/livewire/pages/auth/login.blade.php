@@ -122,14 +122,14 @@ new #[Layout('layouts.guest')] class extends Component
 
     @if (config('olym.team_generator.enabled'))
         <div id="team-generator" class="mt-6 p-4 text-sm text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-900 rounded-md">
-            <h2 class="font-semibold">{{ __('Generate team accounts') }}<x-help key="login.team_generator" /></h2>
+            <h2 class="text-base font-semibold leading-snug mb-0">{{ __('Generate team accounts') }}<x-help key="login.team_generator" /></h2>
             @if ($generated)
                 <div id="team-credentials" role="status" class="mt-2">
                     <p class="font-semibold text-red-700 dark:text-red-400">{{ __('Copy these now: they will not be shown again.') }}</p>
-                    <dl class="mt-2 grid grid-cols-[auto,1fr] gap-x-3 gap-y-1">
-                        <dt>{{ __('Country') }}</dt><dd><code>{{ $generated['country'] }}</code></dd>
-                        <dt>{{ __('Delegation') }}</dt><dd><code>{{ $generated['delegation'] }}</code></dd>
-                        <dt>{{ __('Log in at') }}</dt><dd><a class="underline" href="{{ $generated['login_url'] }}">{{ $generated['login_url'] }}</a></dd>
+                    <dl class="mt-2 mb-0 grid grid-cols-[auto,1fr] gap-x-3 gap-y-1">
+                        <dt>{{ __('Country') }}</dt><dd class="m-0 min-w-0 break-all"><code>{{ $generated['country'] }}</code></dd>
+                        <dt>{{ __('Delegation') }}</dt><dd class="m-0 min-w-0 break-all"><code>{{ $generated['delegation'] }}</code></dd>
+                        <dt>{{ __('Log in at') }}</dt><dd class="m-0 min-w-0 break-all"><a class="underline" href="{{ $generated['login_url'] }}">{{ $generated['login_url'] }}</a></dd>
                     </dl>
                     @php
                         $copyAll = __('Country').': '.$generated['country']."\n".__('Delegation').': '.$generated['delegation']."\n".__('Log in at').': '.$generated['login_url'];
@@ -137,16 +137,18 @@ new #[Layout('layouts.guest')] class extends Component
                             $copyAll .= "\n\n".implode(', ', $account['roles'])."\n".__('Email').': '.$account['email']."\n".__('Password').': '.$account['password'];
                         }
                     @endphp
-                    <ul class="mt-3 space-y-2">
+                    <ul class="mt-3 space-y-2 ps-0 mb-0 list-none">
                         @foreach ($generated['accounts'] as $account)
                             <li class="rounded-md bg-white dark:bg-gray-800 p-3 shadow-sm">
-                                <p class="font-semibold capitalize">{{ implode(', ', $account['roles']) }}</p>
-                                <dl class="mt-1 space-y-1">
+                                <p class="mb-0 font-semibold capitalize">{{ implode(', ', $account['roles']) }}</p>
+                                <dl class="mt-1 mb-0 space-y-2">
                                     @foreach ([__('Email') => $account['email'], __('Password') => $account['password']] as $label => $value)
-                                        <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                            <dt class="w-20 shrink-0 text-gray-500 dark:text-gray-400">{{ $label }}</dt>
-                                            <dd class="min-w-0 flex-1"><code class="select-all break-all">{{ $value }}</code></dd>
-                                            <button type="button" data-copy="{{ $value }}" data-copied="{{ __('Copied') }}" aria-label="{{ __('Copy') }}: {{ $label }}" class="shrink-0 rounded border border-gray-300 dark:border-gray-600 px-2 py-0.5 text-xs font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">{{ __('Copy') }}</button>
+                                        <div>
+                                            <dt class="text-xs text-gray-500 dark:text-gray-400">{{ $label }}</dt>
+                                            <dd class="m-0 flex items-center gap-2">
+                                                <code class="min-w-0 flex-1 select-all break-all">{{ $value }}</code>
+                                                <button type="button" data-copy="{{ $value }}" data-copied="{{ __('Copied') }}" aria-label="{{ __('Copy') }}: {{ $label }}" class="shrink-0 rounded border border-gray-300 dark:border-gray-600 px-2 py-0.5 text-xs font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">{{ __('Copy') }}</button>
+                                            </dd>
                                         </div>
                                     @endforeach
                                 </dl>
@@ -184,7 +186,7 @@ new #[Layout('layouts.guest')] class extends Component
 
     @if (filled(config('olym.request_email')))
         <div id="request-test-account" class="mt-6 p-4 text-sm text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-900 rounded-md">
-            <h2 class="font-semibold">{{ __('Request Test Account') }} <x-help key="login.request_test_account" /></h2>
+            <h2 class="text-base font-semibold leading-snug mb-0">{{ __('Request Test Account') }} <x-help key="login.request_test_account" /></h2>
             <p class="mt-1">
                 {{ __('Email :email with the country (for example USA) and the permissions you want from the list below. You get a temporary account for a new test delegation, valid for :days days.', ['email' => config('olym.request_email'), 'days' => config('olym.provision.ttl_days')]) }}
             </p>
