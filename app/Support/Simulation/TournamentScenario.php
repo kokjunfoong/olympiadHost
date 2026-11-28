@@ -119,7 +119,7 @@ final class TournamentScenario
 
     public function run(): self
     {
-        foreach (['setup', 'content', 'delegationsAndPeople', 'comments', 'polls', 'translations', 'finalTranslations', 'submissions', 'grading', 'answerReading', 'markLocking', 'results', 'auditTrail'] as $phase) {
+        foreach (['setup', 'content', 'delegationsAndPeople', 'comments', 'polls', 'translations', 'finalTranslations', 'submissions', 'grading', 'answerReading', 'markLocking', 'leaderAuthoring', 'studentProfiles', 'results', 'auditTrail'] as $phase) {
             if ($phase !== 'answerReading' || $this->ocr) {
                 $this->$phase();
             }
@@ -218,6 +218,91 @@ final class TournamentScenario
             'age' => 15 + $n % 5,
             'school' => self::SCHOOLS[$n % count(self::SCHOOLS)],
         ];
+    }
+
+    /**
+     * With the demo flag on, a leader writes a section and question for their own delegation
+     * through the real routes; another delegation cannot reach or list it and the results ignore it.
+     */
+    public function leaderAuthoring(): void
+    {
+        $c = $this->c;
+        $was = config('olym.demo.leader_authoring');
+        config(['olym.demo.leader_authoring' => true]);
+
+        try {
+            $mine = $this->delegations[0];
+            $theirs = $this->delegations[1];
+            $title = "Practice {$mine['code']} {$this->run}";
+
+            $c->send('leader opens the section form', $mine['leader'], 'GET', '/create');
+            $c->send('leader writes its own section', $mine['leader'], 'POST', '/sections', ['title' => $title, 'description' => 'Warm-up problems'], expect: 302);
+            $section = Section::where('title', $title)->firstOrFail();
+            $this->must((int) $section->owner_delegation_id === $mine['model']->id, 'the leader\'s section is not owned by their delegation');
+            $c->send('leader writes a question in it', $mine['leader'], 'POST', '/questions', ['title' => 'Warm-up Q1', 'description' => 'Easy', 'section_id' => $section->id], expect: 302);
+            $question = Question::where('section_id', $section->id)->where('title', 'Warm-up Q1')->firstOrFail();
+            $c->send('leader edits the section', $mine['leader'], 'PUT', "/sections/{$section->id}", ['title' => $title, 'description' => 'Warm-up problems, edited'], expect: 302);
+            $c->send('leader opens the section', $mine['leader'], 'GET', "/sections/{$section->id}");
+            $this->must(str_contains($c->send('leader lists sections', $mine['leader'], 'GET', '/sections')->getContent(), $title), 'the leader does not see their own section in the list');
+
+            $c->send("{$theirs['code']} leader gets 404 for the section", $theirs['leader'], 'GET', "/sections/{$section->id}", expect: 404);
+            $c->send("{$theirs['code']} leader cannot edit it", $theirs['leader'], 'PUT', "/sections/{$section->id}", ['title' => 'Hijack', 'description' => 'x'], expect: 404);
+            $c->send("{$theirs['code']} leader cannot add a question", $theirs['leader'], 'POST', '/questions', ['title' => 'Hijack', 'description' => 'x', 'section_id' => $section->id], expect: 404);
+            $c->send("{$theirs['code']} leader gets 404 for the question", $theirs['leader'], 'PUT', "/questions/{$question->id}/update-title", ['title' => 'Hijack'], expect: 404);
+            foreach (['/sections', '/dashboard'] as $page) {
+                $this->must(! str_contains($c->send("{$theirs['code']} leader opens $page", $theirs['leader'], 'GET', $page)->getContent(), $title), "{$theirs['code']} sees {$mine['code']}'s practice section on $page");
+            }
+            $c->send('host sees the practice section', $this->host, 'GET', "/sections/{$section->id}");
+            $c->send("{$mine['code']} leader cannot touch an official section", $mine['leader'], 'PUT', "/sections/{$this->sections[1]->id}", ['title' => 'Hijack', 'description' => 'x'], expect: 403);
+
+            $results = $c->send('host opens the results with a practice section present', $this->host, 'GET', '/results')->getContent();
+            $csv = $c->send('host exports the csv with a practice section present', $this->host, 'GET', '/results/export.csv')->getContent();
+            $this->must(! str_contains($results, $title) && ! str_contains($csv, $title), 'a practice section is counted in the results');
+        } finally {
+            config(['olym.demo.leader_authoring' => $was]);
+        }
+    }
+
+    /** Every student got a made-up profile; before publishing another delegation sees only serials, never names. */
+    public function studentProfiles(): void
+    {
+        $c = $this->c;
+        foreach ($this->delegations as $di => $d) {
+            foreach ($d['students'] as $student) {
+                $this->must($student->name && $student->school && $student->age >= 15 && $student->age <= 19 && $student->country === $d['model']->country_code, "{$student->serialNo} has an incomplete profile");
+            }
+            $other = $this->delegations[($di + 1) % $this->countries];
+            $list = $c->send("leader {$d['code']} opens the students list", $d['leader'], 'GET', '/students')->getContent();
+            $this->must(str_contains($list, $d['students'][0]->name) && str_contains($list, $other['students'][0]->serialNo), "{$d['code']} leader does not see its own students and the others' serials");
+            $this->must(! str_contains($list, $other['students'][0]->name) , "{$d['code']} leader sees {$other['code']}'s student names before publishing");
+            $c->send("leader {$d['code']} opens its student's profile", $d['leader'], 'GET', "/students/{$d['students'][0]->id}");
+            $c->send("leader {$d['code']} edits its student's school", $d['leader'], 'PUT', "/students/{$d['students'][0]->id}", ['name' => $d['students'][0]->name, 'age' => 16, 'school' => 'Edited School'], expect: 302);
+            $c->send("leader {$d['code']} gets 404 for {$other['code']}'s profile", $d['leader'], 'GET', "/students/{$other['students'][0]->id}", expect: 404);
+            $c->send("leader {$d['code']} cannot edit {$other['code']}'s student", $d['leader'], 'PUT', "/students/{$other['students'][0]->id}", ['name' => 'Hijack'], expect: 403);
+            $c->send("leader {$d['code']} registers a student with a bad age", $d['leader'], 'POST', '/students', ['delegation_id' => $d['model']->id, 'name' => 'Too Young', 'age' => 3], expect: 302, allowErrors: true);
+            $this->must(! Student::where('name', 'Too Young')->exists(), 'a student with an invalid age was saved');
+        }
+        $c->send('host reads a student profile', $this->host, 'GET', "/students/{$this->delegations[1]['students'][0]->id}");
+    }
+
+    /** Names in the results page, CSV and PDF follow the publication state: own delegation always, others after publishing. */
+    private function profileNames(bool $published): void
+    {
+        $c = $this->c;
+        $when = $published ? 'after' : 'before';
+        foreach ($this->delegations as $di => $d) {
+            $other = $this->delegations[($di + 1) % $this->countries];
+            $ownName = $d['students'][0]->name;
+            $otherName = $other['students'][0]->name;
+            foreach (['page' => '/results', 'csv' => '/results/export.csv'] as $kind => $uri) {
+                $body = $c->send("leader {$d['code']} reads the results $kind $when publishing", $d['leader'], 'GET', $uri)->getContent();
+                $this->must(str_contains($body, $ownName), "{$d['code']} does not see its own names in the results $kind");
+                $this->must(str_contains($body, $otherName) === $published, "{$d['code']} results $kind $when publishing ".($published ? 'hides' : 'shows')." {$other['code']}'s names");
+            }
+            $c->send("leader {$d['code']} reads the results pdf $when publishing", $d['leader'], 'GET', '/results/export.pdf');
+            $list = $c->send("leader {$d['code']} reads the students list $when publishing", $d['leader'], 'GET', '/students')->getContent();
+            $this->must(str_contains($list, $otherName) === $published, "{$d['code']} students list $when publishing ".($published ? 'hides' : 'shows')." {$other['code']}'s names");
+        }
     }
 
     public function comments(): void
@@ -822,12 +907,14 @@ final class TournamentScenario
         $nothing = $this->parseBoard($c->send('observer opens the results before publishing', $this->observer, 'GET', '/results')->getContent());
         $this->must($nothing === [], 'a read-only observer sees students before publishing');
 
+        $this->profileNames(false);
         $c->send('host cannot publish with unmoderated sections and no reason', $this->host, 'POST', '/results/publish', expect: 302);
         $this->must(session('error') !== null && ! ResultsPublication::isPublished(), 'publishing with open sections was not refused');
         $c->send('host publishes with an override reason', $this->host, 'POST', '/results/publish', ['reason' => 'simulation: sections 2 and 3 are provisional'], expect: 302);
         $event = AuditEvent::where('action', ResultsPublication::PUBLISH)->latest('id')->first();
         $this->must(ResultsPublication::isPublished() && $event->after['pending_pairs'] === $this->countries * ($this->sectionCount - 1) && $event->actor_id === $this->host->id, 'the publish audit row is wrong');
 
+        $this->profileNames(true);
         foreach ($this->delegations as $d) {
             $page = $this->parseBoard($c->send("leader {$d['code']} opens the published results", $d['leader'], 'GET', '/results')->getContent());
             $matches("{$d['code']} leader published page", $page, $expected);

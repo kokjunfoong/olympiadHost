@@ -21,10 +21,13 @@ covered by 600 Pest tests and a whole-tournament simulation that drives the real
   polls built with Livewire let them vote on decisions, closing automatically when they expire. **One vote per
   delegation per poll**: any member may cast it or move it. Tallies update live over Laravel Reverb websockets
   (see Live voting below) and fall back to polling when no broadcaster is configured or the socket is down.
+- **Student profiles**: each student has a serial number plus a made-up name, age (10-25), school and country. The host
+  and the delegation's leader (`manage-students`) add and edit them; the name, age and school of another delegation's
+  students stay hidden until the results are published (the same rule as the results page, CSV and PDF).
 - **PDF papers**: original and translated papers per section, generated with dompdf, with an admin-designed
   header and footer.
-- **Per-delegation permissions and read-only login**: nine permissions (`view`, `translate`, `comment`, `vote`,
-  `grade`, `set-questions`, `manage-polls`, `manage-exam`, `manage-users`) are grouped into bundles and granted to a
+- **Per-delegation permissions and read-only login**: eleven permissions (`view`, `translate`, `comment`, `vote`,
+  `grade`, `set-questions`, `manage-polls`, `manage-exam`, `manage-users`, `author`, `manage-students`) are grouped into bundles and granted to a
   user on one delegation or on all of them. Actions that are not about one delegation are **global-only** (route
   middleware `can.global`): managing users, grants, AI settings and the audit log (`manage-users`), creating and deleting delegations (`manage-exam`), and editing the paper header and
   footer. An account with nothing beyond `view` is read-only, and the server refuses its writes (HTTP and Livewire)
@@ -92,6 +95,7 @@ covered by 600 Pest tests and a whole-tournament simulation that drives the real
 | Audit log | [15-audit-log](docs/media/15-audit-log.gif) |
 | Whole-tournament simulation | [16-simulation](docs/media/16-simulation.gif) |
 | Phone layout | [17-mobile](docs/media/17-mobile.gif) |
+| Student profiles | [19-student-profiles](docs/media/19-student-profiles.gif) |
 
 | Dashboard | Translation editor | Results | AI adapters |
 | --- | --- | --- | --- |

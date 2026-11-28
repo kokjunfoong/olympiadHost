@@ -66,6 +66,9 @@ class DemoSetup extends Command
 
         $this->line($created === [] ? 'Showcase examples: all present.' : 'Showcase examples created: '.implode(', ', $created).'.');
         $this->table(['Username', 'Email', 'Password', 'Access'], $logins);
+        $this->line(config('olym.demo.leader_authoring')
+            ? 'Leader authoring is on: leader.usa11 can write sections and questions.'
+            : 'For the leader authoring clip (18) set OLYM_LEADER_AUTHORING=true in .env, so leaders can write their own sections and questions.');
 
         return self::SUCCESS;
     }

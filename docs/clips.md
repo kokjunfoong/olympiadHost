@@ -39,6 +39,7 @@ after ~800 ms (`AI_FAKE_DELAY_MS`). The usage page of clip 14 then has rows too.
 | 16 | `16-simulation.gif` | Terminal: `php artisan olym:simulate --countries=4 --students=5 --fresh --ocr` running to its summary table. |
 | 17 | `17-mobile.gif` | Phone-sized window (390×844): dashboard, nav menu, a poll vote. |
 | 18 | `18-leader-authoring.gif` | With `OLYM_LEADER_AUTHORING=true`, as `leader.usa11`: Create New Section → add a question → edit it; then as `leader.usa10` the section is absent from the dashboard. |
+| 19 | `19-student-profiles.gif` | As `leader.usa11`: Students → **Add New Student** (name, age, school; country defaults to the delegation's; note "use made-up names only") → open its profile → Edit. Other delegations' rows show only serial and delegation (names, age, school hidden) until the host publishes the results, then they show. |
 
 Screenshots (PNG, 1440×900) for the table under "Screenshots": `docs/media/shot-dashboard.png`,
 `shot-translation.png`, `shot-results.png`, `shot-ai-admin.png`.
