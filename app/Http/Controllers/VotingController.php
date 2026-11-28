@@ -19,7 +19,8 @@ class VotingController extends Controller
     {
         // Retrieve live, draft, and closed polls from the database
         $livePolls = Poll::where('state', 'live')->get();
-        $draftPolls = Poll::where('state', 'draft')->get();
+        // Drafts are the hosts' work in progress: other users never see them.
+        $draftPolls = auth()->user()?->isGloballyGranted('manage-polls') ? Poll::where('state', 'draft')->get() : collect();
         $closedPolls = Poll::where('state', 'closed')->get();
 
         // Compare each live poll's end_time with the current time
@@ -104,6 +105,7 @@ class VotingController extends Controller
 
     public function show(Poll $poll)
     {
+        abort_if($poll->state === 'draft' && ! auth()->user()?->isGloballyGranted('manage-polls'), 404);
         $poll->load('options'); // Eager load options with their votes
 
         $poll->load('options.votes'); // Eager load options with their votes

@@ -23,4 +23,10 @@ return [
     'question_deleted_successfully' => '题目已删除！',
     'question_title_updated_successfully' => '题目标题已更新！',
     'content_updated_successfully' => '内容已更新',
+    'op_creation' => '创建',
+    'op_update' => '内容编辑',
+    'op_deletion' => '删除',
+    'op_title_update' => '标题更改',
+    'title_label' => '标题',
+    'removed_user' => '已删除的用户',
 ];

@@ -69,4 +69,5 @@ return [
     'read_by' => 'Lu par :provider / :model le :when.',
     'review_approved_ready' => 'Approuvé par le relecteur, prêt pour la modération.',
     'review_awaiting' => 'En attente de relecture.',
+    'mark_out_of_range' => 'La note :mark doit être un multiple de 0,5 entre 0 et :max.',
 ];

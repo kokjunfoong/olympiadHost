@@ -57,13 +57,18 @@ test('a user with no grants gets no tour', function () {
 test('the tour is rendered and started for a new user, then stays quiet once done', function () {
     $host = User::factory()->create(['role_id' => 1]);
 
-    $this->actingAs($host)->get(route('dashboard'))->assertOk()->assertSee('Sections and questions')->assertSee('tour-restart', false);
-
-    $this->actingAs($host)->get(route('dashboard'))->assertSee('if (true)', false);
-    Livewire::actingAs($host)->test(Tour::class)->call('complete');
+    // First page load starts it and records it as done, so a reload or a locale switch never reopens it.
+    $this->actingAs($host)->get(route('dashboard'))->assertOk()->assertSee('Sections and questions')->assertSee('tour-restart', false)->assertSee('if (true)', false);
     $host->refresh();
     expect($host->needsTour())->toBeFalse()->and($host->tour_version)->toBe(1)->and($host->tour_completed_at)->not->toBeNull();
     $this->actingAs($host)->get(route('dashboard'))->assertSee('if (false)', false);
+    $this->actingAs($host)->get(route('dashboard', ['locale' => 'fr']))->assertSee('if (false)', false);
+
+    // Restarting from the menu does not get undone by the component's own re-render.
+    Livewire::actingAs($host)->test(Tour::class)->call('restart');
+    expect($host->fresh()->needsTour())->toBeTrue();
+    Livewire::actingAs($host)->test(Tour::class)->call('complete');
+    expect($host->fresh()->needsTour())->toBeFalse();
 });
 
 test('completing is stored once and a version bump shows the tour again', function () {

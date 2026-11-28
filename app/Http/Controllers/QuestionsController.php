@@ -44,7 +44,7 @@ class QuestionsController extends Controller
             'question_id' => $question->id, // Set the question_id to the newly created question's ID
             'operation' => 'creation', // Indicate that this is a creation operation
             'original_content' => null, // There's no original content for a new question
-            'updated_content' => null, // Store the entire question as updated content
+            'updated_content' => $question->description ?: null, // The first entry shows the description as added
         ]);
         Audit::record('question.create', 'question', $question->id, Section::whereKey($question->section_id)->value('owner_delegation_id'), null, ['title' => $question->title, 'section_id' => (int) $question->section_id]);
 
@@ -99,6 +99,15 @@ class QuestionsController extends Controller
             'max_marks' => $validatedData['max_marks'] ?? null,
         ]);
         Audit::record('question.update', 'question', $question->id, $question->section?->owner_delegation_id, $before, ['title' => $question->title, 'max_marks' => $question->max_marks]);
+        if ($before['title'] !== $question->title) {
+            QuestionLog::create([
+                'user_id' => auth()->id(),
+                'question_id' => $question->id,
+                'operation' => 'title_update',
+                'original_content' => $before['title'],
+                'updated_content' => $question->title,
+            ]);
+        }
 
         // Redirect back to the editor page with a success message
         return redirect()->back()->with('success', __('questions.question_title_updated_successfully'));

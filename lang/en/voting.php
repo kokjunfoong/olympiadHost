@@ -55,4 +55,6 @@ return [
     'your_delegations_vote' => 'Your delegation\'s vote',
     'voting_closed' => 'Voting closed',
     'change_vote' => 'Change vote',
+    'draft_not_open' => 'Draft — not open yet',
+    'no_deadline' => 'No deadline',
 ];

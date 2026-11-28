@@ -18,4 +18,10 @@ return [
     'question_deleted_successfully' => 'Question deleted successfully!',
     'question_title_updated_successfully' => 'Question title updated successfully!',
     'content_updated_successfully' => 'Content updated successfully',
+    'op_creation' => 'created',
+    'op_update' => 'content edited',
+    'op_deletion' => 'deleted',
+    'op_title_update' => 'title changed',
+    'title_label' => 'Title',
+    'removed_user' => 'a removed user',
 ];

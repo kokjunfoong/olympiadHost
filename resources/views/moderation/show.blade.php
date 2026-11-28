@@ -47,7 +47,7 @@
                                     <x-button variant="success" type="submit">{{ __('moderation.finalise_and_lock') }}</x-button> <x-help key="moderation.finalise" />
                                 </form>
                             @endif
-                            @if ($state !== 'open')
+                            @if (in_array($state, ['submitted', 'moderated'], true))
                                 <form method="POST" action="{{ route('moderation.unlock', [$delegation->id, $section->id]) }}" class="flex items-center gap-2">
                                     @csrf
                                     <input type="text" name="reason" required minlength="3" maxlength="250" placeholder="{{ __('moderation.reason_for_unlocking') }}" class="form-input">
@@ -100,11 +100,12 @@
                                         <td class="border px-4 py-2">
                                             <!-- Display the current marks for this student-question combination -->
                                             <input type="number" name="marks[{{ $student->id }}][{{ $question->id }}]"
-                                                value="{{ $student->getMarksForQuestion($student->id, $question->id) ?? 0 }}"
-                                                step="0.5" min="0"
-                                                @if ($question->max_marks !== null) max="{{ $question->max_marks + 0 }}" @endif
+                                                value="{{ old('marks.'.$student->id.'.'.$question->id, $student->getMarksForQuestion($student->id, $question->id) ?? 0) }}"
+                                                step="0.5" min="0" max="{{ $question->max_marks !== null ? $question->max_marks + 0 : \App\Http\Controllers\ModerationController::MAX_UNCAPPED }}"
                                                 @disabled(! $canEdit)
-                                                class="form-input w-full min-w-[4.5rem]">
+                                                @error('marks.'.$student->id.'.'.$question->id) aria-invalid="true" @enderror
+                                                class="form-input w-full min-w-[4.5rem] disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 disabled:opacity-70 dark:disabled:bg-gray-700 dark:disabled:text-gray-400 @error('marks.'.$student->id.'.'.$question->id) border-red-600 @enderror">
+                                            @error('marks.'.$student->id.'.'.$question->id)<p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>@enderror
                                         </td>
 
                                         @php
@@ -151,7 +152,10 @@
                     <h3 class="mt-6 font-semibold">{{ __('moderation.moderation_history') }} <x-help key="moderation.history" /></h3>
                     <ul class="text-sm text-gray-700 dark:text-gray-300">
                         @foreach ($events as $event)
-                            <li>{{ $event->created_at }}: {{ $event->actor_name ?? __('common.a_removed_user') }} @if ($event->action === 'moderation.review'){{ $event->after['review'] === 'approved' ? __('moderation.event_approved') : __('moderation.event_sent_back') }}@else {{ __('moderation.event_moved', ['from' => __('moderation.state_'.$event->before['state']), 'to' => __('moderation.state_'.$event->after['state'])]) }}@endif @if ($event->reason) ({{ $event->reason }})@endif</li>
+                            @php($what = $event->action === 'moderation.review'
+                                ? ($event->after['review'] === 'approved' ? __('moderation.event_approved') : __('moderation.event_sent_back'))
+                                : __('moderation.event_moved', ['from' => __('moderation.state_'.$event->before['state']), 'to' => __('moderation.state_'.$event->after['state'])]))
+                            <li>{{ $event->created_at }}: {{ trim(($event->actor_name ?? __('common.a_removed_user')).' '.$what.($event->reason ? ' ('.$event->reason.')' : '')) }}</li>
                         @endforeach
                     </ul>
                 @endif

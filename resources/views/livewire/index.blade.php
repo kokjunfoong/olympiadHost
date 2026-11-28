@@ -2,7 +2,12 @@
 
 <x-app-layout>
     <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            @if (auth()->user()->can('manage-exam') || \App\Models\Section::authoringDelegationFor(auth()->user()) !== null)
+                <div class="mb-4" data-create-section>
+                    <x-button variant="success" href="{{ route('create') }}">{{ __('common.create_new_section') }}</x-button> <x-help key="dashboard.create_section" />
+                </div>
+            @endif
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg dark:text-gray-200">
                 <div class="p-6 text-gray-900 dark:text-gray-100 overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">

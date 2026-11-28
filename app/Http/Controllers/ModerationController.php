@@ -19,7 +19,7 @@ use Illuminate\Validation\Rule;
 
 class ModerationController extends Controller
 {
-    private const MAX_UNCAPPED = 999.5;
+    public const MAX_UNCAPPED = 999.5;
 
     public function index()
     {
@@ -85,7 +85,7 @@ class ModerationController extends Controller
 
         if (empty($students)) {
             return redirect()->route('moderation.show', [$delegationId, $sectionId])
-                ->with('error', __('moderation.no_students_selected'));
+                ->with('error', __('moderation.no_students_selected'))->withInput();
         }
 
         $maxOf = Question::where('section_id', $sectionId)->pluck('max_marks', 'id');
@@ -100,7 +100,7 @@ class ModerationController extends Controller
                 }
                 $max = $maxOf[(int) $questionId];
                 if ($mark < 0 || $mark > ($max ?? self::MAX_UNCAPPED) || abs($mark / self::MARK_STEP - round($mark / self::MARK_STEP)) > 1e-9) {
-                    $errors["marks.$studentId.$questionId"] = "Mark $mark for question $questionId must be a multiple of 0.5 from 0 to ".($max === null ? self::MAX_UNCAPPED : $max + 0).'.';
+                    $errors["marks.$studentId.$questionId"] = __('moderation.mark_out_of_range', ['mark' => $mark, 'max' => $max === null ? self::MAX_UNCAPPED : $max + 0]);
                 }
             }
         }

@@ -64,4 +64,5 @@ return [
     'read_by' => 'Read by :provider / :model on :when.',
     'review_approved_ready' => 'Approved by the reviewer, ready for moderation.',
     'review_awaiting' => 'Awaiting review.',
+    'mark_out_of_range' => 'Mark :mark must be a multiple of 0.5 from 0 to :max.',
 ];

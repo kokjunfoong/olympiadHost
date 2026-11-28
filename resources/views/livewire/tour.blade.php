@@ -9,7 +9,7 @@
                 marked: null,
                 init() {
                     if (@js($autostart)) {
-                        this.i = Math.min(Number(sessionStorage.getItem('olym-tour-step') || 0), this.steps.length - 1);
+                        this.i = 0;
                         this.show();
                     }
                     window.addEventListener('resize', () => this.open && this.place());

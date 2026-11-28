@@ -23,4 +23,10 @@ return [
     'question_deleted_successfully' => '¡Pregunta eliminada correctamente!',
     'question_title_updated_successfully' => '¡Título de la pregunta actualizado correctamente!',
     'content_updated_successfully' => 'Contenido actualizado correctamente',
+    'op_creation' => 'creación',
+    'op_update' => 'contenido editado',
+    'op_deletion' => 'eliminación',
+    'op_title_update' => 'título cambiado',
+    'title_label' => 'Título',
+    'removed_user' => 'un usuario eliminado',
 ];

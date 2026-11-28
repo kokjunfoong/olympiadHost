@@ -60,4 +60,6 @@ return [
     'your_delegations_vote' => 'El voto de su delegación',
     'voting_closed' => 'Votación cerrada',
     'change_vote' => 'Cambiar voto',
+    'draft_not_open' => 'Borrador: aún no abierta',
+    'no_deadline' => 'Sin fecha límite',
 ];

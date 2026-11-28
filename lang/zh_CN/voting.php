@@ -60,4 +60,6 @@ return [
     'your_delegations_vote' => '您代表团的投票',
     'voting_closed' => '投票已结束',
     'change_vote' => '更改投票',
+    'draft_not_open' => '草稿——尚未开放',
+    'no_deadline' => '无截止时间',
 ];

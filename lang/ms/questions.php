@@ -23,4 +23,10 @@ return [
     'question_deleted_successfully' => 'Soalan berjaya dipadam!',
     'question_title_updated_successfully' => 'Tajuk soalan berjaya dikemas kini!',
     'content_updated_successfully' => 'Kandungan berjaya dikemas kini',
+    'op_creation' => 'dicipta',
+    'op_update' => 'kandungan disunting',
+    'op_deletion' => 'dipadam',
+    'op_title_update' => 'tajuk diubah',
+    'title_label' => 'Tajuk',
+    'removed_user' => 'pengguna yang dipadam',
 ];

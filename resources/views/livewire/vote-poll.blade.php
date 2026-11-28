@@ -21,7 +21,9 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg dark:bg-gray-800 dark:text-gray-200">
                 <div class="p-6 border-b border-gray-200 dark:border-gray-700">
 
-                    @if ($delegationId)
+                    @if ($poll->state === 'draft')
+                        <p class="mb-3 text-sm font-medium text-amber-700 dark:text-amber-300">{{ __('voting.draft_not_open') }}</p>
+                    @elseif ($delegationId)
                         <p class="mb-3 text-sm text-gray-600 dark:text-gray-300">
                             @if ($ownVote)
                                 {{ __('voting.your_delegation_voted', ['option' => $ownVote->option->name]) }}@if ($ownVote->user) {{ __('voting.cast_by', ['name' => $ownVote->user->name]) }}@endif.
@@ -50,7 +52,9 @@
                                     <td class="border">{{ $option->name }}</td>
                                     <td class="border">{{ $option->votes }}</td>
                                     <td class="border">
-                                        @if (!$pollOpen)
+                                        @if ($poll->state === 'draft')
+                                            <span class="text-gray-500 dark:text-gray-400">{{ __('voting.draft_not_open') }}</span>
+                                        @elseif (!$pollOpen)
                                             <span class="text-gray-500 dark:text-gray-400">{{ $ownVote?->option_id === $option->id ? __('voting.your_delegations_vote') : __('voting.voting_closed') }}</span>
                                         @elseif (Auth::user()->cannot('vote'))
                                             <span class="text-gray-500 dark:text-gray-400">{{ __('voting.read_only') }}</span> <x-help key="voting.read_only" />

@@ -60,4 +60,6 @@ return [
     'your_delegations_vote' => 'Undian delegasi anda',
     'voting_closed' => 'Pengundian ditutup',
     'change_vote' => 'Tukar undian',
+    'draft_not_open' => 'Draf — belum dibuka',
+    'no_deadline' => 'Tiada tarikh akhir',
 ];

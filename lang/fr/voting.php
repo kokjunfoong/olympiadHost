@@ -60,4 +60,6 @@ return [
     'your_delegations_vote' => 'Le vote de votre délégation',
     'voting_closed' => 'Vote clos',
     'change_vote' => 'Modifier le vote',
+    'draft_not_open' => 'Brouillon — pas encore ouvert',
+    'no_deadline' => 'Sans date limite',
 ];
