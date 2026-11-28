@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Ai\Testing\DemoAi;
 use App\Models\Delegation;
 use App\Support\Showcase\DemoLogins;
 use App\Support\Showcase\ShowcaseSetup;
@@ -16,6 +17,7 @@ class DemoSetup extends Command
     protected $signature = 'olym:demo
         {--fresh : Run migrate:fresh first (wipes the database)}
         {--force : Allow running when APP_ENV=production, and skip the --fresh question}
+        {--fake-ai : Seed demo AI settings and models (on by default when AI_FAKE_TRANSPORT=true in a local environment)}
         {--students=5 : Students per delegation in the demo tournament (2 or more)}';
 
     protected $description = 'Set up a ready-to-record demo: a simulated tournament, fixed logins and the Showcase examples';
@@ -49,6 +51,14 @@ class DemoSetup extends Command
             }
         } else {
             $this->line('The database already has delegations; adding only what is missing.');
+        }
+
+        if ($this->option('fake-ai') || DemoAi::active()) {
+            if (! DemoAi::active()) {
+                $this->warn('Demo AI models seeded, but the canned replies need AI_FAKE_TRANSPORT=true and APP_ENV=local.');
+            }
+            DemoAi::seed();
+            $this->line('Demo AI models seeded for every feature.');
         }
 
         $logins = DemoLogins::ensure();

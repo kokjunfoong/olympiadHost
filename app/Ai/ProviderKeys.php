@@ -11,6 +11,11 @@ final class ProviderKeys
             return false;
         }
 
+        // The offline demo mode has no keys but must count every provider as set up.
+        if (\App\Ai\Testing\DemoAi::active()) {
+            return true;
+        }
+
         $key = $provider === 'ollama' ? 'url' : 'api_key';
 
         return trim((string) config("prism.providers.$provider.$key")) !== '';

@@ -13,8 +13,10 @@ return [
         'ollama' => 'Ollama (local)',
     ],
 
-    // Local development only: answer every call with canned text instead of calling a provider (ignored outside APP_ENV=local).
+    // Local development only: answer every call with canned text instead of calling a provider (ignored outside APP_ENV=local or testing; olym:demo then seeds the models).
     'fake_transport' => (bool) env('AI_FAKE_TRANSPORT', false),
+    // Simulated latency of a canned reply so spinners show on video; null = 800 ms, or 0 under tests.
+    'fake_delay_ms' => env('AI_FAKE_DELAY_MS') !== null ? (int) env('AI_FAKE_DELAY_MS') : null,
 
     'timeout' => (int) env('AI_TIMEOUT', 30),
     'retries' => (int) env('AI_RETRIES', 1),

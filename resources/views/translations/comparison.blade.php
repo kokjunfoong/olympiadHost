@@ -66,10 +66,6 @@
             .create(document.querySelector('#editorNew'))
             .then(editor => {
                 editor.enableReadOnlyMode('editorNew'); // Set read-only mode
-                // Update hidden input field with new translation content before form submission
-                document.querySelector('#translationForm').addEventListener('submit', function() {
-                    document.querySelector('#hiddenNewTranslation').value = editor.getData();
-                });
             })
             .catch(error => {
                 console.error(error);

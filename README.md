@@ -105,6 +105,13 @@ those logins, and the examples of the **Showcase** page, where a login lands: on
 answer sheet to read, marks waiting for moderation). Cards the account cannot use are greyed with the permission
 they need. `OLYM_LANDING=dashboard` lands on the dashboard instead.
 
+Record the AI features without provider keys: set `AI_FAKE_TRANSPORT=true` (only honoured with `APP_ENV=local`)
+and run `php artisan olym:demo --fresh`. Every AI feature (translation and critique, model compare, help chat,
+comment grouping, answer reading) then answers with a canned, clearly-sample reply built from the real question,
+comments and sheet, after a short delay (`AI_FAKE_DELAY_MS`, default 800) so the spinners show; the usage page
+fills with rows. `olym:demo` seeds three approved demo models per feature (`--fake-ai` seeds them without the
+switch).
+
 ## Architecture
 
 ```mermaid
@@ -177,6 +184,7 @@ Demo data:
 
 ```bash
 php artisan olym:demo --fresh               # wipes the database: tournament + fixed logins + Showcase examples
+AI_FAKE_TRANSPORT=true php artisan olym:demo --fresh   # also seeds demo AI models and canned replies (APP_ENV=local, no keys)
 php artisan olym:demo                       # on an existing database: re-creates only missing logins and examples
 php artisan db:seed --class=DemoSeeder      # smaller hand-made sample: host@demo.test, ... password "password"
 php artisan olym:simulate --countries=4 --students=5 --fresh   # wipes the database

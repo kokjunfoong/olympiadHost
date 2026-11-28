@@ -14,7 +14,10 @@ for a full tournament plus the Showcase examples. The fixed logins always exist 
 (`docker compose logs app`): `host@demo.test`, `admin@demo.test`, `readonly@demo.test`, `leader.usa11@demo.test`,
 `grader.usa10@demo.test`, `translator.usa10@demo.test`, password `password`. Every login lands on the Showcase page,
 whose **Try it** links open each example directly. For AI clips
-set a real provider key, or `AI_FAKE_TRANSPORT=true` (local only) for canned replies.
+(5, 6, 7, 10, 11, 14) either set a real provider key, or record without keys: put `AI_FAKE_TRANSPORT=true` and
+`APP_ENV=local` in `.env` and run `php artisan olym:demo --fresh` — that seeds three approved demo models per
+feature, so the pickers and the compare columns are filled, and every feature answers with a canned sample reply
+after ~800 ms (`AI_FAKE_DELAY_MS`). The usage page of clip 14 then has rows too.
 
 | # | File | What to show |
 |---|------|--------------|
