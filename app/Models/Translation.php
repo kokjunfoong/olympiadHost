@@ -32,7 +32,7 @@ class Translation extends Model
         return $ids === null ? $query : $query->whereIn('delegation_id', $ids);
     }
 
-    /** Own drafts, plus every translation that has a question in a shared section. */
+    /** Own drafts, plus every translation finalised in a shared section; other delegations' unfinished drafts stay private. */
     public function scopeDownloadableBy(Builder $query, User $user): Builder
     {
         $ids = $user->draftDelegationIds();
@@ -41,11 +41,10 @@ class Translation extends Model
         }
 
         return $query->where(fn ($q) => $q->whereIn('delegation_id', $ids)->orWhereIn('id',
-            QuestionTranslation::query()
-                ->join('questions', 'questions.id', '=', 'question_translations.question_id')
-                ->join('sections', 'sections.id', '=', 'questions.section_id')
+            TranslationFinalisation::query()
+                ->join('sections', 'sections.id', '=', 'translation_finalisations.section_id')
                 ->where('sections.is_shared', true)
-                ->select('question_translations.translation_id')));
+                ->select('translation_finalisations.translation_id')));
     }
 
     /** @return HasMany<TranslationFinalisation, $this> */

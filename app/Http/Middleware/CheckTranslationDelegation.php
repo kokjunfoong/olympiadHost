@@ -53,16 +53,22 @@ class CheckTranslationDelegation
     {
         $sectionId = $request->route('sectionId');
         if ($sectionId !== null) {
-            return ctype_digit((string) $sectionId) && Section::whereKey((int) $sectionId)->where('is_shared', true)->exists();
+            return ctype_digit((string) $sectionId) && $this->sharedAndFinal((int) $sectionId, $translation);
         }
         $qt = $request->route('questionTranslationId');
         if ($qt !== null) {
             $sectionId = ctype_digit((string) $qt) ? QuestionTranslation::find((int) $qt)?->question?->section_id : null;
 
-            return $sectionId !== null && Section::whereKey($sectionId)->where('is_shared', true)->exists();
+            return $sectionId !== null && $this->sharedAndFinal((int) $sectionId, $translation);
         }
 
         return $request->route()?->getName() === 'downloads.sectionsTranslated'
-            && Section::where('is_shared', true)->whereHas('questions.translations', fn ($t) => $t->where('translation_id', $translation->id))->exists();
+            && Section::where('is_shared', true)->whereIn('id', $translation->finalisations()->select('section_id'))->exists();
+    }
+
+    /** Another delegation sees a translation of a shared section only once that translation is finalised for it. */
+    private function sharedAndFinal(int $sectionId, Translation $translation): bool
+    {
+        return Section::whereKey($sectionId)->where('is_shared', true)->exists() && $translation->isFinal($sectionId);
     }
 }

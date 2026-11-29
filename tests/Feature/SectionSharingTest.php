@@ -37,6 +37,8 @@ function sharingFixtures(): array
         $qt->forceFill(['file_path' => $path])->save();
     }
 
+    $own->finalise($section->id, $owner);
+
     return compact('usa', 'gbr', 'owner', 'rival', 'host', 'section', 'question', 'master', 'own', 'theirs', 'qtOwn', 'qtTheirs');
 }
 
@@ -144,5 +146,23 @@ it('serves a shared master section to every user', function () {
     file_put_contents(public_path($path), '%PDF-1.4');
     $this->actingAs($fx['rival'])->get('/pdfs/questions/question_'.$q->id.'.pdf')->assertOk();
     @unlink(public_path($path));
+    @unlink(public_path($fx['master']));
+});
+
+it('keeps another delegation\'s unfinished translation private even while the section is shared', function () {
+    $fx = sharingFixtures();
+    $fx['own']->reopen($fx['section']->id);
+    $fx['section']->forceFill(['is_shared' => true])->save();
+    $rival = $fx['rival'];
+
+    $this->actingAs($rival)->get(route('translationPDF.file', $fx['qtOwn']->id))->assertForbidden();
+    $this->actingAs($rival)->get(route('downloads.downloadTranslatedPdf', [$fx['own']->id, $fx['section']->id]))->assertForbidden();
+    $this->actingAs($rival)->get(route('downloads.sectionsTranslated', $fx['own']->id))->assertForbidden();
+    $this->actingAs($rival)->get(route('downloads.translations'))->assertDontSee(route('downloads.sectionsTranslated', $fx['own']->id))->assertSee(route('downloads.sectionsTranslated', $fx['theirs']->id));
+    $this->actingAs($rival)->get('/pdfs/questions/question_'.$fx['question']->id.'.pdf')->assertOk();
+    $this->actingAs($fx['owner'])->get(route('translationPDF.file', $fx['qtOwn']->id))->assertOk();
+
+    $fx['own']->finalise($fx['section']->id, $fx['owner']);
+    $this->actingAs($rival)->get(route('translationPDF.file', $fx['qtOwn']->id))->assertOk();
     @unlink(public_path($fx['master']));
 });

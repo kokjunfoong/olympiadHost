@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Section;
 use App\Models\Translation;
+use App\Models\TranslationFinalisation;
 
 class DownloadController extends Controller
 {
@@ -14,7 +15,7 @@ class DownloadController extends Controller
         $sections = Section::query()->where(fn ($q) => $q
             ->where(fn ($own) => $own->forDelegation($translation->delegation_id)->visibleTo($user))
             ->orWhere(fn ($shared) => $shared->where('is_shared', true)
-                ->whereHas('questions.translations', fn ($t) => $t->where('translation_id', $translation->id))))
+                ->whereIn('id', TranslationFinalisation::where('translation_id', $translation->id)->select('section_id'))))
             ->get();
 
         return view('downloads.sections', compact('sections', 'translation'));
