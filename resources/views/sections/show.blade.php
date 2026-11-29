@@ -76,6 +76,28 @@
                 @error('description')<p class="mb-2 text-sm font-medium text-red-700 dark:text-red-300">{{ $message }}</p>@enderror
                 <x-button variant="primary" type="submit">{{ __('sections.save_section') }}</x-button>
             </form>
+            <div class="mt-8 max-w-3xl">
+                <h3 class="text-lg font-semibold mb-1 text-gray-800 dark:text-gray-200">{{ __('sections.front_pages') }}</h3>
+                <p class="mb-3 text-sm text-gray-600 dark:text-gray-400">{{ __('sections.front_pages_hint') }}</p>
+                <ol class="mb-3 space-y-2">
+                    @forelse ($section->frontPages as $page)
+                        <li class="flex flex-wrap items-center gap-2 rounded border border-gray-200 p-2 dark:border-gray-700 dark:text-gray-200">
+                            <span class="font-medium">{{ $loop->iteration }}. {{ $page->title }}</span>
+                            <a class="text-blue-600 underline dark:text-blue-400" href="{{ route('front-pages.edit', [$section, $page]) }}">{{ __('sections.edit_front_page') }}</a>
+                            @unless ($loop->first)
+                                <form method="POST" action="{{ route('front-pages.move', [$section, $page]) }}" class="inline">@csrf<input type="hidden" name="direction" value="up"><x-button variant="secondary" type="submit">{{ __('sections.move_up') }}</x-button></form>
+                            @endunless
+                            @unless ($loop->last)
+                                <form method="POST" action="{{ route('front-pages.move', [$section, $page]) }}" class="inline">@csrf<input type="hidden" name="direction" value="down"><x-button variant="secondary" type="submit">{{ __('sections.move_down') }}</x-button></form>
+                            @endunless
+                            <form method="POST" action="{{ route('front-pages.destroy', [$section, $page]) }}" class="inline">@csrf @method('DELETE')<x-button variant="danger" type="submit">{{ __('sections.delete') }}</x-button></form>
+                        </li>
+                    @empty
+                        <li class="text-sm text-gray-500 dark:text-gray-400">{{ __('sections.no_front_pages') }}</li>
+                    @endforelse
+                </ol>
+                <x-button variant="success" href="{{ route('front-pages.create', $section) }}">{{ __('sections.add_front_page') }}</x-button>
+            </div>
             @endif
             @if ($section->owner_delegation_id)
                 <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">{{ __('sections.written_by', ['name' => $section->ownerDelegation?->name]) }}</p>

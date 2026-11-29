@@ -31,6 +31,18 @@
             </tr>
         </thead>
         <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-800 dark:divide-gray-700 dark:text-gray-200">
+            @foreach ($frontPages as $frontPage)
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">{{ $frontPage->title }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">{{ __('translation.front_page') }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">{{ in_array($frontPage->id, $translatedPageIds, true) ? 'Translated' : 'Untranslated' }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        @can('translate', $translation->delegation)
+                            <a class="text-blue-600 hover:text-blue-900 dark:text-blue-400" href="{{ route('translations.frontPage', [$translation->id, $section->id, $frontPage->id]) }}">{{ $isFinal ? __('translation.view') : __('translation.update_translation') }}</a>
+                        @endcan
+                    </td>
+                </tr>
+            @endforeach
             @forelse ($questions as $question)
                 <tr>
                     <td class="px-6 py-4 whitespace-nowrap">{{ $question->title }}</td>

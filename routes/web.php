@@ -7,6 +7,8 @@ use App\Http\Controllers\AnswerReadingController;
 use App\Http\Controllers\AuditController;
 use App\Http\Controllers\CommentsController;
 use App\Http\Controllers\DownloadController;
+use App\Http\Controllers\FrontPageController;
+use App\Http\Controllers\FrontPageTranslationController;
 use App\Http\Controllers\ImageUploadController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ModerationController;
@@ -83,6 +85,12 @@ Route::middleware(['auth', 'can.read'])->group(function () {
         Route::post('/sections', [SectionController::class, 'store'])->name('sections.store');
         Route::put('/sections/{section}', [SectionController::class, 'update'])->name('sections.update');
         Route::delete('/sections/{section}', [SectionController::class, 'delete'])->name('sections.delete');
+        Route::get('/sections/{section}/front-pages/create', [FrontPageController::class, 'create'])->name('front-pages.create');
+        Route::post('/sections/{section}/front-pages', [FrontPageController::class, 'store'])->name('front-pages.store');
+        Route::get('/sections/{section}/front-pages/{page}/edit', [FrontPageController::class, 'edit'])->name('front-pages.edit')->whereNumber('page');
+        Route::put('/sections/{section}/front-pages/{page}', [FrontPageController::class, 'update'])->name('front-pages.update')->whereNumber('page');
+        Route::delete('/sections/{section}/front-pages/{page}', [FrontPageController::class, 'destroy'])->name('front-pages.destroy')->whereNumber('page');
+        Route::post('/sections/{section}/front-pages/{page}/move', [FrontPageController::class, 'move'])->name('front-pages.move')->whereNumber('page');
     });
 
     // Downloads Route
@@ -139,9 +147,11 @@ Route::middleware(['auth', 'can.read'])->group(function () {
         Route::post('/translations/{translationId}/sections/{sectionId}/reopen', [TranslationController::class, 'reopen'])->name('translations.reopenSection')->whereNumber(['translationId', 'sectionId']);
         Route::get('/translations/{translationId}/section', [TranslationController::class, 'section'])->name('translation.sections');
         Route::get('/translations/{translationId}/sections/{sectionId}/questions', [TranslationController::class, 'showQuestions'])->name('translations.questions');
+        Route::get('/translations/{translationId}/sections/{sectionId}/front-pages/{pageId}', [FrontPageTranslationController::class, 'edit'])->name('translations.frontPage')->whereNumber(['translationId', 'sectionId', 'pageId']);
     });
 
     Route::middleware(['check.translation.delegation:translate'])->group(function () {
+        Route::put('/translations/{translationId}/sections/{sectionId}/front-pages/{pageId}', [FrontPageTranslationController::class, 'update'])->name('translations.frontPage.update')->whereNumber(['translationId', 'sectionId', 'pageId']);
         Route::post('/translations/{translationId}/finalise', [TranslationController::class, 'finalise'])->name('translations.finalise')->whereNumber('translationId');
         Route::post('/translations/{translationId}/sections/{sectionId}/finalise', [TranslationController::class, 'finalise'])->name('translations.finaliseSection')->whereNumber(['translationId', 'sectionId']);
         Route::get('/question-translation/{questionTranslation}/editor', [TranslationController::class, 'editor'])->name('question-translation.editor');

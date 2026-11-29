@@ -77,4 +77,7 @@ return [
     'delegation_required' => 'Medan delegasi diperlukan.',
     'delegation_invalid' => 'Delegasi yang dipilih tidak sah.',
     'no_questions_found' => 'Belum ada soalan dalam bahagian ini.',
+    'front_page' => 'Muka hadapan',
+    'front_page_heading' => 'Muka hadapan ":page" dalam :language',
+    'front_page_saved' => 'Terjemahan muka hadapan disimpan.',
 ];

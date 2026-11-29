@@ -53,6 +53,8 @@ class SectionController extends Controller
         // Delete questions belonging to the section
         $section->questions()->delete();
 
+        $section->frontPages()->delete();
+
         // Delete the section itself
         $section->delete();
         Audit::record('section.delete', 'section', $section->id, $section->owner_delegation_id, ['title' => $section->title]);

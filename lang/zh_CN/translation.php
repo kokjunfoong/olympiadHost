@@ -77,4 +77,7 @@ return [
     'delegation_required' => '代表团为必填项。',
     'delegation_invalid' => '所选代表团无效。',
     'no_questions_found' => '此部分还没有题目。',
+    'front_page' => '前置页',
+    'front_page_heading' => ':language 的前置页“:page”',
+    'front_page_saved' => '前置页翻译已保存。',
 ];

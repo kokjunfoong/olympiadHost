@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Addition;
 use App\Models\Question;
 use App\Models\QuestionTranslation;
+use App\Models\FrontPageTranslation;
 use App\Models\Section;
 use App\Models\Translation;
 use App\Support\TranslationPdf;
@@ -64,10 +65,12 @@ class PDFController extends Controller
     // Generate PDF for untranslated questions
     public function downloadUntranslatedSectionPDF($sectionId)
     {
-        $section = Section::with('questions')->findOrFail($sectionId);
+        $section = Section::with(['questions', 'frontPages'])->findOrFail($sectionId);
 
         $header = Addition::where('type', 'header')->first();
         $footer = Addition::where('type', 'footer')->first();
+
+        $frontPages = $section->frontPages->map(fn ($page) => ['title' => $page->title, 'content' => $page->content]);
 
         $items = $section->questions->map(fn ($question) => [
             'title' => $question->title,
@@ -78,6 +81,7 @@ class PDFController extends Controller
         $pdf = Pdf::loadView('pdf_layouts.untranslated-section-wrapper', [
             'section' => $section,
             'items' => $items,
+            'frontPages' => $frontPages,
             'header' => $header,
             'footer' => $footer?->content ?? '',
         ]);
@@ -104,6 +108,13 @@ class PDFController extends Controller
         $header = Addition::where('type', 'header')->first();
         $footer = Addition::where('type', 'footer')->first();
 
+        $translatedPages = FrontPageTranslation::where('translation_id', $translationId)->get()->keyBy('front_page_id');
+        $frontPages = $section->frontPages()->get()->map(function ($page) use ($translatedPages) {
+            $mine = $translatedPages->get($page->id);
+
+            return ['title' => $mine?->title ?: $page->title, 'content' => $mine ? $mine->content : $page->content];
+        });
+
         $items = $questionTranslations->map(fn ($questionTranslation) => [
             'title' => $questionTranslation->question->title,
             'content' => $questionTranslation->content,
@@ -113,6 +124,7 @@ class PDFController extends Controller
         $pdf = Pdf::loadView('pdf_layouts.translated-section-wrapper', [
             'section' => $section,
             'items' => $items,
+            'frontPages' => $frontPages,
             'header' => $header,
             'footer' => $footer?->content ?? '',
             'final' => $final,

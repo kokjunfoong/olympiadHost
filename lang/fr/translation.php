@@ -77,4 +77,7 @@ return [
     'delegation_required' => 'Le champ délégation est obligatoire.',
     'delegation_invalid' => 'La délégation sélectionnée n\'est pas valide.',
     'no_questions_found' => 'Aucune question dans cette section pour l\'instant.',
+    'front_page' => 'Page liminaire',
+    'front_page_heading' => 'Page liminaire « :page » en :language',
+    'front_page_saved' => 'Traduction de la page liminaire enregistrée.',
 ];

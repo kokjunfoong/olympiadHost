@@ -61,6 +61,11 @@ const WRITE_ROUTES = [
     'sections.store' => [['set-questions'], 'global'],
     'sections.update' => [['set-questions'], 'global'],
     'sections.delete' => [['set-questions'], 'global'],
+    'front-pages.store' => [['set-questions'], 'global'],
+    'front-pages.update' => [['set-questions'], 'global'],
+    'front-pages.destroy' => [['set-questions'], 'global'],
+    'front-pages.move' => [['set-questions'], 'global'],
+    'translations.frontPage.update' => [['translate'], true],
     'student.store' => [['manage-students', 'manage-exam'], false],
     'students.update' => [['manage-students', 'manage-exam'], false],
     'students.destroy' => [['manage-exam'], 'global'],
@@ -104,7 +109,7 @@ function permFixtures(): array
 {
     $section = Section::factory()->create();
     $question = QuestionFactory::new()->create(['section_id' => $section->id]);
-    $fx = ['section' => $section, 'question' => $question];
+    $fx = ['section' => $section, 'question' => $question, 'frontPage' => $section->frontPages()->create(['position' => 1, 'title' => 'Cover'])];
 
     foreach ([10, 11] as $n) {
         $d = Delegation::create(['name' => "United States $n", 'tag' => 'USA', 'number' => $n]);
@@ -132,7 +137,7 @@ function writeRequest(string $name, array $fx, int $n): array
         'question' => $fx['question']->id, 'questionId' => $fx['question']->id, 'question_id' => $fx['question']->id,
         'section' => $fx['section']->id, 'section_id' => $fx['section']->id,
         'delegation' => $fx[$n]['delegation']->id, 'delegation_id' => $fx[$n]['delegation']->id,
-        'student' => $fx[$n]['student']->id, 'id' => 999999, 'submission' => 999999,
+        'student' => $fx[$n]['student']->id, 'id' => 999999, 'submission' => 999999, 'page' => $fx['frontPage']->id, 'pageId' => $fx['frontPage']->id,
         'questionTranslationId' => $fx[$n]['qt']->id, 'translationId' => $fx[$n]['qt']->translation_id, 'sectionId' => $fx['section']->id,
         'feature' => 'translation', 'option' => $fx['option']->id, 'poll' => $fx['poll']->id, 'user' => $fx['victim']->id,
     ];

@@ -100,6 +100,10 @@ final class ShowcaseSetup
             'content' => '<p>An object stands 30 cm in front of a thin converging lens of focal length 12 cm. Find the position and the magnification of the image.</p>',
             'max_marks' => 10,
         ]);
+        $section->frontPages()->createMany([
+            ['position' => 1, 'title' => 'Cover', 'content' => '<h2>Showcase Olympiad, Theory paper</h2><p>Time allowed: 3 hours.</p>'],
+            ['position' => 2, 'title' => 'Rules', 'content' => '<ol><li>Write your student code on every sheet.</li><li>Calculators without memory are allowed.</li></ol>'],
+        ]);
         $this->mark('question', $question);
 
         return $question;

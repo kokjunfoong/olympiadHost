@@ -102,6 +102,7 @@ covered by 600 Pest tests and a whole-tournament simulation that drives the real
 | Whole-tournament simulation | [16-simulation](docs/media/16-simulation.gif) |
 | Phone layout | [17-mobile](docs/media/17-mobile.gif) |
 | Student profiles | [19-student-profiles](docs/media/19-student-profiles.gif) |
+| Front pages per section (cover, rules, marking scheme), translatable | [22-front-pages](docs/media/22-front-pages.gif) |
 
 | Dashboard | Translation editor | Results | AI adapters |
 | --- | --- | --- | --- |

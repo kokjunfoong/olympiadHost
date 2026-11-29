@@ -72,4 +72,7 @@ return [
     'delegation_required' => 'The delegation field is required.',
     'delegation_invalid' => 'The selected delegation is invalid.',
     'no_questions_found' => 'No questions in this section yet.',
+    'front_page' => 'Front page',
+    'front_page_heading' => 'Front page ":page" in :language',
+    'front_page_saved' => 'Front page translation saved.',
 ];

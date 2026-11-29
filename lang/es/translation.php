@@ -77,4 +77,7 @@ return [
     'delegation_required' => 'El campo de delegación es obligatorio.',
     'delegation_invalid' => 'La delegación seleccionada no es válida.',
     'no_questions_found' => 'Aún no hay preguntas en esta sección.',
+    'front_page' => 'Página preliminar',
+    'front_page_heading' => 'Página preliminar ":page" en :language',
+    'front_page_saved' => 'Traducción de la página preliminar guardada.',
 ];

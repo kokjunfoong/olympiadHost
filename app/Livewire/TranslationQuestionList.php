@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\FrontPageTranslation;
 use App\Models\Question;
 use App\Models\QuestionTranslation;
 use Illuminate\Support\Facades\Redirect;
@@ -45,6 +46,8 @@ class TranslationQuestionList extends Component
 
         return view('livewire.translation-question-list', [
             'isFinal' => $this->translation->isFinal($this->section->id),
+            'frontPages' => $this->section->frontPages,
+            'translatedPageIds' => FrontPageTranslation::where('translation_id', $this->translation->id)->pluck('front_page_id')->map(fn ($id) => (int) $id)->all(),
             'canReopen' => $user->isGloballyGranted('manage-exam') || $user->hasBundleOn('leader', $this->translation->delegation_id),
         ]);
     }

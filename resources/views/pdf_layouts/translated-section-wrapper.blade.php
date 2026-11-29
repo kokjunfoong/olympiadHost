@@ -95,6 +95,10 @@
             margin-bottom: 20px;
         }
 
+        .front-page {
+            page-break-after: always;
+        }
+
         .question-block.long {
             page-break-inside: auto;
         }
@@ -127,6 +131,12 @@
     @if (! empty($final))
         <div style="font-weight: bold; border: 2px solid #000; display: inline-block; padding: 2px 8px;">{{ __('pdf.final') }}</div>
     @endif
+    @foreach ($frontPages ?? [] as $page)
+        <div class="front-page">
+            <div class="question-title">{{ $page['title'] }}</div>
+            {!! \App\Support\RichText::forPdf($page['content']) !!}
+        </div>
+    @endforeach
     @foreach ($items as $item)
         @include('pdf_layouts.question-block', [
             'sectionTitle' => $loop->first ? __('pdf.section_title', ['title' => $section->title]) : null,
