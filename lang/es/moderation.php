@@ -71,4 +71,5 @@ return [
     'review_awaiting' => 'Pendiente de revisión.',
     'mark_out_of_range' => 'La nota :mark debe ser un múltiplo de 0,5 entre 0 y :max.',
     'set_max_first' => 'Primero fije la nota máxima de esta pregunta.',
+    'submit_needs_max' => 'Cada pregunta de esta sección necesita una nota máxima antes de poder enviar las notas.',
 ];

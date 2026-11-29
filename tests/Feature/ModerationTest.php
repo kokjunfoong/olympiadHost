@@ -233,3 +233,12 @@ test('the moderation page shows the state and hides the form once locked', funct
     modPost($this, $host, 'moderation.moderate', $this->delegation, $this->section);
     $this->actingAs($host)->get($show)->assertSee('Status: Moderated')->assertDontSee('Save Marks')->assertSee('Moderation history');
 });
+
+test('marks cannot be submitted while a question in the section has no max mark', function () {
+    ['examiner' => $examiner] = modUsers($this->delegation);
+    QuestionFactory::new()->create(['section_id' => $this->section->id, 'max_marks' => null]);
+
+    modPost($this, $examiner, 'moderation.submit', $this->delegation, $this->section)
+        ->assertSessionHas('error', __('moderation.submit_needs_max'));
+    expect(MarkModeration::stateOf($this->delegation->id, $this->section->id))->not->toBe('submitted');
+});

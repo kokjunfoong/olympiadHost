@@ -71,4 +71,5 @@ return [
     'review_awaiting' => 'En attente de relecture.',
     'mark_out_of_range' => 'La note :mark doit être un multiple de 0,5 entre 0 et :max.',
     'set_max_first' => "Définissez d'abord la note maximale de cette question.",
+    'submit_needs_max' => 'Chaque question de cette section doit avoir une note maximale avant de pouvoir soumettre les notes.',
 ];

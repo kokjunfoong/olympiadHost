@@ -71,4 +71,5 @@ return [
     'review_awaiting' => '等待审核。',
     'mark_out_of_range' => '分数 :mark 必须是 0 到 :max 之间 0.5 的倍数。',
     'set_max_first' => '请先设置本题的满分。',
+    'submit_needs_max' => '本部分的每道题都需要设置满分后才能提交分数。',
 ];

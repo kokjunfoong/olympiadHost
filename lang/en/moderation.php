@@ -66,4 +66,5 @@ return [
     'review_awaiting' => 'Awaiting review.',
     'mark_out_of_range' => 'Mark :mark must be a multiple of 0.5 from 0 to :max.',
     'set_max_first' => "Set this question's max mark first.",
+    'submit_needs_max' => 'Every question in this section needs a max mark before the marks can be submitted.',
 ];
