@@ -77,7 +77,8 @@ class PDFController extends Controller
     {
         // Fetch the section
         $section = Section::findOrFail($sectionId);
-        $final = Translation::findOrFail($translationId)->isFinal($sectionId);
+        $translation = Translation::findOrFail($translationId);
+        $final = $translation->isFinal($sectionId);
 
         // Find Questions belonging to the section
         $questionIds = Question::where('section_id', $sectionId)->pluck('id');
@@ -108,7 +109,7 @@ class PDFController extends Controller
             'long' => false,
         ]);
 
-        $pdf = Pdf::loadView('pdf_layouts.translated-section-wrapper', [
+        $pdf = \App\Support\TranslationPdf::inDocumentLocale($translation, fn () => Pdf::loadView('pdf_layouts.translated-section-wrapper', [
             'section' => $section,
             'sectionTitle' => $sectionTitle,
             'items' => $items,
@@ -116,7 +117,7 @@ class PDFController extends Controller
             'header' => $header,
             'footer' => $footer?->content ?? '',
             'final' => $final,
-        ]);
+        ]));
 
         return $pdf->download('translated-section-'.$section->id.($final ? '-final' : '').'.pdf');
     }

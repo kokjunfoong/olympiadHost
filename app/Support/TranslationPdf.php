@@ -12,16 +12,35 @@ final class TranslationPdf
 {
     public const DISK = 'private_pdfs';
 
+    /**
+     * Run $render with the app locale set to the translation's language (unknown languages keep the current one).
+     *
+     * @template T
+     *
+     * @param  callable(): T  $render
+     * @return T
+     */
+    public static function inDocumentLocale(?Translation $translation, callable $render): mixed
+    {
+        $previous = app()->getLocale();
+        app()->setLocale($translation?->documentLocale() ?? $previous);
+        try {
+            return $render();
+        } finally {
+            app()->setLocale($previous);
+        }
+    }
+
     public static function render(QuestionTranslation $questionTranslation): void
     {
-        $pdf = Pdf::loadView('pdf_layouts/pdf_template_question', [
+        $pdf = self::inDocumentLocale($questionTranslation->translation, fn () => Pdf::loadView('pdf_layouts/pdf_template_question', [
             'question' => $questionTranslation,
             'title' => $questionTranslation->displayTitle(),
             'final' => $questionTranslation->isFinal(),
-        ]);
+        ])->output());
 
         $pdfPath = 'pdfs/questions_translated/translation_'.$questionTranslation->id.'.pdf';
-        Storage::disk(self::DISK)->put($pdfPath, $pdf->output());
+        Storage::disk(self::DISK)->put($pdfPath, $pdf);
 
         $questionTranslation->file_path = $pdfPath;
         $questionTranslation->save();

@@ -47,6 +47,22 @@ class Translation extends Model
                 ->select('translation_finalisations.translation_id')));
     }
 
+    /**
+     * The UI locale whose words (Section:, FINAL) belong in this translation's PDFs, so the document reads in its
+     * own language whoever downloads it. Language is free text; null when it is not one of the app's locales.
+     */
+    public function documentLocale(): ?string
+    {
+        return match (mb_strtolower(trim((string) $this->language))) {
+            'english', 'en' => 'en',
+            'chinese', 'simplified chinese', 'mandarin', 'zh', 'zh_cn', '中文', '简体中文' => 'zh_CN',
+            'malay', 'bahasa melayu', 'ms' => 'ms',
+            'spanish', 'español', 'espanol', 'es' => 'es',
+            'french', 'français', 'francais', 'fr' => 'fr',
+            default => null,
+        };
+    }
+
     /** @return HasMany<TranslationFinalisation, $this> */
     public function finalisations(): HasMany
     {
