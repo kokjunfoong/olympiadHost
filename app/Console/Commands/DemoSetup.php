@@ -9,6 +9,7 @@ use App\Support\Showcase\ShowcaseSetup;
 use App\Support\Simulation\SimClient;
 use App\Support\Simulation\SimulationFailure;
 use App\Support\Simulation\TournamentScenario;
+use Database\Seeders\Demo\DemoContent;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
 
@@ -18,7 +19,9 @@ class DemoSetup extends Command
         {--fresh : Run migrate:fresh first (wipes the database)}
         {--force : Allow running when APP_ENV=production, and skip the --fresh question}
         {--fake-ai : Seed demo AI settings and models (on by default when AI_FAKE_TRANSPORT=true in a local environment)}
-        {--students=5 : Students per delegation in the demo tournament (2 or more)}';
+        {--students=5 : Students per delegation in the demo tournament (2 or more)}
+        {--pdfs : Generate the master and translation PDFs of the sample content (the default outside tests)}
+        {--no-pdfs : Skip generating those PDFs}';
 
     protected $description = 'Set up a ready-to-record demo: a simulated tournament, fixed logins and the Showcase examples';
 
@@ -62,6 +65,12 @@ class DemoSetup extends Command
         }
 
         $logins = DemoLogins::ensure();
+        $withPdfs = $this->option('pdfs') || (! $this->option('no-pdfs') && ! app()->runningUnitTests());
+        $this->info('Seeding the sample problems, front pages and translations'.($withPdfs ? ' and generating their PDFs' : '').'...');
+        $started = microtime(true);
+        $stats = (new DemoContent($withPdfs))->run();
+        $this->line(sprintf('Sample content: %d sections, %d questions, %d translations, %d master PDFs, %d translation PDFs (%.1f s).', $stats['sections'], $stats['questions'], $stats['translations'], $stats['master_pdfs'], $stats['translation_pdfs'], microtime(true) - $started));
+
         $created = ShowcaseSetup::ensure(DemoLogins::host());
 
         $this->line($created === [] ? 'Showcase examples: all present.' : 'Showcase examples created: '.implode(', ', $created).'.');

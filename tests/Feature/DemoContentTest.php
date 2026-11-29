@@ -1,0 +1,119 @@
+<?php
+
+use App\Models\Delegation;
+use App\Models\FrontPageTranslation;
+use App\Models\Mark;
+use App\Models\MarkModeration;
+use App\Models\Question;
+use App\Models\QuestionTranslation;
+use App\Models\Section;
+use App\Models\SectionFrontPage;
+use App\Models\Translation;
+use App\Support\RichText;
+use Database\Seeders\Demo\DemoContent;
+use Database\Seeders\DemoSeeder;
+
+beforeEach(fn () => $this->seed(DemoSeeder::class));
+
+/** @return list<string> the numbers in table cells, in order */
+function tableNumbers(string $html): array
+{
+    preg_match_all('#<td>(\d[\d.]*)</td>#', $html, $m);
+
+    return $m[1];
+}
+
+it('seeds seven sections of three problems each, with max marks equal to the sum of the parts', function () {
+    $sections = Section::with('questions')->orderBy('id')->get();
+
+    expect($sections)->toHaveCount(7)
+        ->and($sections->pluck('title')->all())->toContain('Mechanics', 'Electromagnetism', 'Thermodynamics', 'Optics', 'Number Theory', 'Combinatorics');
+
+    foreach ($sections as $section) {
+        expect($section->questions)->toHaveCount(3);
+        foreach ($section->questions as $question) {
+            preg_match_all('#<em>\[(\d+) marks\]</em>#', $question->content, $parts);
+            expect(array_sum($parts[1]))->toBe((int) $question->max_marks, $question->title)
+                ->and(count($parts[1]))->toBeGreaterThanOrEqual(3)
+                ->and($question->content)->toContain('<table>');
+        }
+    }
+    expect(Question::count())->toBe(21);
+});
+
+it('has a delegation-owned shared section next to the official ones', function () {
+    $optics = Section::where('title', 'Optics')->sole();
+
+    expect($optics->owner_delegation_id)->toBe(Delegation::where('tag', 'CHN')->value('id'))
+        ->and($optics->is_shared)->toBeTrue()
+        ->and(Section::whereNull('owner_delegation_id')->where('is_shared', false)->count())->toBe(6)
+        ->and(Section::where('is_shared', true)->count())->toBe(1);
+});
+
+it('gives every section a cover, general instructions and a marking scheme in order', function () {
+    foreach (Section::all() as $section) {
+        expect($section->frontPages->pluck('position')->all())->toBe([1, 2, 3])
+            ->and($section->frontPages->pluck('title')->all())->toBe(['Cover page', 'General instructions', 'Marking scheme'])
+            ->and($section->frontPages[0]->content)->toContain('14 July 2027')
+            ->and($section->frontPages[2]->content)->toContain('<table>');
+    }
+    expect(SectionFrontPage::count())->toBe(21);
+});
+
+it('translates every question and front page into each language, keeping numbers identical', function () {
+    $languages = ['ms' => 'Malay', 'fr' => 'French', 'zh' => 'Chinese (Simplified)', 'es' => 'Spanish'];
+    foreach ($languages as $language) {
+        $translation = Translation::where('language', $language)->sole();
+        $rows = QuestionTranslation::where('translation_id', $translation->id)->get();
+        $filled = $rows->filter(fn ($r) => $r->content !== '');
+
+        expect($rows)->toHaveCount(21)
+            ->and($filled->count())->toBeGreaterThanOrEqual(18);
+        foreach ($filled as $row) {
+            $master = $row->question->content;
+            if (str_contains($row->content, '<table>')) {
+                expect(tableNumbers($row->content))->toBe(tableNumbers($master), $language.' '.$row->question->title);
+            }
+            expect(RichText::clean($row->content))->toContain('<p>');
+            if (str_contains($row->content, '<table>')) {
+                expect(RichText::clean($row->content))->toContain('<table>', '<strong>(a)</strong>');
+            }
+        }
+    }
+
+    $jp = Translation::where('language', 'Japanese')->sole();
+    expect(QuestionTranslation::where('translation_id', $jp->id)->where('content', '!=', '')->count())->toBe(0);
+
+    $fr = Translation::where('language', 'French')->sole();
+    expect(FrontPageTranslation::where('translation_id', $fr->id)->count())->toBe(21);
+});
+
+it('leaves some translations unfinished and finalises the finished shared ones', function () {
+    $es = Translation::where('language', 'Spanish')->sole();
+    $experimental = Section::where('title', 'like', 'Experimental%')->sole();
+    $optics = Section::where('title', 'Optics')->sole();
+
+    expect(QuestionTranslation::where('translation_id', $es->id)->whereIn('question_id', $experimental->questions->pluck('id'))->where('content', '!=', '')->count())->toBe(0)
+        ->and($es->isFinal($optics->id))->toBeTrue()
+        ->and(Translation::where('language', 'Malay')->sole()->isFinal($optics->id))->toBeFalse()
+        ->and(Translation::where('language', 'Japanese')->sole()->finalisations()->count())->toBe(0);
+});
+
+it('has marks within each question maximum and one section in several moderation states', function () {
+    foreach (Mark::with('student')->get() as $mark) {
+        expect($mark->marks)->toBeLessThanOrEqual(Question::find($mark->question_id)->max_marks);
+    }
+    $states = MarkModeration::pluck('state')->unique()->all();
+
+    expect($states)->toContain('moderated', 'submitted', 'open')
+        ->and(MarkModeration::where('review_status', 'sent_back')->exists())->toBeTrue();
+});
+
+it('is idempotent', function () {
+    $counts = fn () => [Section::count(), Question::count(), QuestionTranslation::count(), SectionFrontPage::count(), Mark::count(), MarkModeration::count(), Delegation::count()];
+    $before = $counts();
+
+    (new DemoContent)->run();
+
+    expect($counts())->toBe($before);
+});

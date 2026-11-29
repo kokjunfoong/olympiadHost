@@ -5,24 +5,26 @@ namespace Database\Seeders;
 use App\Enums\Role;
 use App\Models\Comment;
 use App\Models\Delegation;
-use App\Models\Mark;
 use App\Models\Option;
 use App\Models\Poll;
 use App\Models\Question;
-use App\Models\QuestionTranslation;
-use App\Models\Section;
 use App\Models\Student;
 use App\Models\Translation;
 use App\Models\User;
+use Database\Seeders\Demo\DemoContent;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
 /**
  * Sample olympiad for local demos: `php artisan db:seed --class=DemoSeeder`.
- * Every account's password is "password".
+ * Every account's password is "password". The problems, front pages, translations, marks and PDFs
+ * come from Demo\DemoContent.
  */
 class DemoSeeder extends Seeder
 {
+    /** Generate the master and translation PDFs while seeding (olym:demo turns this on; tests leave it off). */
+    public function __construct(public bool $pdfs = false) {}
+
     public function run(): void
     {
         $password = Hash::make('password');
@@ -45,34 +47,15 @@ class DemoSeeder extends Seeder
             return $delegation;
         });
 
-        $sections = [
-            'Mechanics' => [
-                'Projectile on an incline' => '<p>A ball is launched with speed <em>v</em> at angle &theta; above an incline of angle &alpha;. Find the range measured along the incline.</p>',
-                'Rotating rod' => '<p>A uniform rod of length <em>L</em> pivots freely about one end. Released horizontally, find its angular speed when vertical.</p>',
-            ],
-            'Electromagnetism' => [
-                'Charged ring' => '<p>Find the electric field on the axis of a ring of radius <em>R</em> carrying total charge <em>Q</em>.</p>',
-                'RC circuit' => '<p>A capacitor <em>C</em> discharges through resistor <em>R</em>. After what time has half its energy been dissipated?</p>',
-            ],
-        ];
-
-        $questions = collect();
-        foreach ($sections as $title => $items) {
-            $section = Section::create(['title' => $title, 'description' => "Theory problems on $title."]);
-            foreach ($items as $qTitle => $content) {
-                $question = Question::create(['section_id' => $section->id, 'title' => $qTitle, 'description' => '10 points', 'content' => $content, 'max_marks' => 10]);
-                $questions->push($question);
-                foreach ($delegations as $delegation) {
-                    QuestionTranslation::create([
-                        'question_id' => $question->id,
-                        'translation_id' => $delegation->translation->id,
-                        'content' => $delegation->name === 'France' ? "<p>[FR] $qTitle — traduction en cours.</p>" : '',
-                    ]);
-                }
+        foreach ($delegations as $delegation) {
+            foreach (range(1, 3) as $n) {
+                Student::factory()->create(['delegation_id' => $delegation->id, 'serialNo' => "{$delegation->tag}-$n"]);
             }
         }
 
-        $first = $questions->first();
+        (new DemoContent($this->pdfs))->run();
+
+        $first = Question::where('title', 'Projectile on an incline')->firstOrFail();
         foreach ([
             [$delegations[0]->leader, 'Should the answer be given in terms of g, or should we use 9.81 m/s²?'],
             [$delegations[1]->leader, 'Please state whether air resistance is neglected.'],
@@ -103,18 +86,6 @@ class DemoSeeder extends Seeder
             'state' => 'draft',
             'end_time' => now()->addWeek(),
         ]);
-
-        foreach ($delegations as $delegation) {
-            foreach (range(1, 3) as $n) {
-                $student = Student::factory()->create([
-                    'delegation_id' => $delegation->id,
-                    'serialNo' => "{$delegation->tag}-$n",
-                ]);
-                foreach ($questions as $i => $question) {
-                    Mark::create(['student_id' => $student->id, 'question_id' => $question->id, 'marks' => (($n * 3 + $i * 2) % 10) + 0.5]);
-                }
-            }
-        }
 
         // Per-delegation grants: two US test delegations and a read-only login.
         $usa = collect([10, 11])->mapWithKeys(fn ($n) => [$n => Delegation::create(['name' => "United States $n", 'tag' => 'USA', 'number' => $n])]);

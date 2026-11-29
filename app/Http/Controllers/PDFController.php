@@ -8,9 +8,9 @@ use App\Models\QuestionTranslation;
 use App\Models\FrontPageTranslation;
 use App\Models\Section;
 use App\Models\Translation;
+use App\Support\QuestionPdf;
 use App\Support\TranslationPdf;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
 class PDFController extends Controller
@@ -21,23 +21,7 @@ class PDFController extends Controller
         // Fetch the question from the database
         $question = Question::findOrFail($id);
 
-        // Prepare the data for the PDF
-        $data = ['question' => $question,
-            'title' => $question->title];
-
-        // Generate the PDF
-        $pdf = Pdf::loadView('pdf_layouts/pdf_template_question', $data);
-
-        // Define the file path in the public directory
-        $pdfPath = 'pdfs/questions/question_'.$id.'.pdf';
-
-        // Save the PDF to the public directory
-        File::ensureDirectoryExists(dirname(public_path($pdfPath)));
-        $pdf->save(public_path($pdfPath));
-
-        // Store the path in the database
-        $question->file_path = $pdfPath;
-        $question->save();
+        QuestionPdf::render($question);
 
         // Redirect to the editor page with a success message
         return redirect()->route('questions.editor', ['question' => $question])->with('success', __('common.pdf_generated_successfully'));
