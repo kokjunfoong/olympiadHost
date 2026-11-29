@@ -65,4 +65,5 @@ return [
     'review_approved_ready' => 'Approved by the reviewer, ready for moderation.',
     'review_awaiting' => 'Awaiting review.',
     'mark_out_of_range' => 'Mark :mark must be a multiple of 0.5 from 0 to :max.',
+    'set_max_first' => "Set this question's max mark first.",
 ];

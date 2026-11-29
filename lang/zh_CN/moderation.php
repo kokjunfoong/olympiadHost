@@ -70,4 +70,5 @@ return [
     'review_approved_ready' => '审核人已批准,可进行协调。',
     'review_awaiting' => '等待审核。',
     'mark_out_of_range' => '分数 :mark 必须是 0 到 :max 之间 0.5 的倍数。',
+    'set_max_first' => '请先设置本题的满分。',
 ];

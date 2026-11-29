@@ -33,7 +33,7 @@ it('lets a leader write a section and questions for their own delegation, with a
     $section = Section::where('title', 'Our practice')->firstOrFail();
     expect($section->owner_delegation_id)->toBe($fx['usa']->id);
 
-    $this->actingAs($fx['leader'])->post(route('questions.store'), ['title' => 'Q1', 'description' => 'd', 'section_id' => $section->id])->assertRedirect();
+    $this->actingAs($fx['leader'])->post(route('questions.store'), ['title' => 'Q1', 'description' => 'd', 'max_marks' => 5, 'section_id' => $section->id])->assertRedirect();
     $question = Question::where('title', 'Q1')->firstOrFail();
     $this->actingAs($fx['leader'])->put(route('questions.updateTitle', $question), ['title' => 'Q1 renamed', 'max_marks' => 5])->assertRedirect();
     $this->actingAs($fx['leader'])->post(route('questions.save-content', $question->id), ['content' => '<p>x</p>'])->assertRedirect();
@@ -50,12 +50,12 @@ it('refuses a leader on official sections and on another delegation\'s section',
     $gbrQ = Question::create(['section_id' => $gbrSection->id, 'title' => 'GBR Q']);
 
     $this->actingAs($fx['leader'])->post(route('questions.store'), ['title' => 'Q', 'description' => 'd', 'section_id' => $fx['official']->id])->assertForbidden();
-    $this->actingAs($fx['leader'])->put(route('questions.updateTitle', $fx['officialQ']), ['title' => 'hijack'])->assertForbidden();
+    $this->actingAs($fx['leader'])->put(route('questions.updateTitle', $fx['officialQ']), ['title' => 'hijack', 'max_marks' => 5])->assertForbidden();
     $this->actingAs($fx['leader'])->put(route('sections.update', $fx['official']), ['title' => 'x', 'description' => 'y'])->assertForbidden();
     $this->actingAs($fx['leader'])->delete(route('sections.delete', $fx['official']))->assertForbidden();
     $this->actingAs($fx['leader'])->post(route('questions.generate-pdf', $fx['officialQ']->id))->assertForbidden();
 
-    $this->actingAs($fx['leader'])->put(route('questions.updateTitle', $gbrQ), ['title' => 'hijack'])->assertNotFound();
+    $this->actingAs($fx['leader'])->put(route('questions.updateTitle', $gbrQ), ['title' => 'hijack', 'max_marks' => 5])->assertNotFound();
     $this->actingAs($fx['leader'])->post(route('questions.store'), ['title' => 'Q', 'description' => 'd', 'section_id' => $gbrSection->id])->assertNotFound();
     expect($fx['officialQ']->fresh()->title)->toBe('Official Q')->and($gbrQ->fresh()->title)->toBe('GBR Q');
 });
@@ -132,4 +132,43 @@ it('drops images whose src was removed and country names follow the locale', fun
     expect($d->label)->toBe('Allemagne (DE-1)');
     $none = Delegation::factory()->create(['name' => 'Plain', 'country_code' => 'ZZZ', 'code' => 'P-1']);
     expect($none->label)->toBe('Plain (P-1)');
+});
+
+it('requires a positive half-step max mark of at most 1000 on question create and edit', function () {
+    $fx = authoringFixtures();
+    $own = Section::create(['title' => 'Own', 'description' => 'x', 'owner_delegation_id' => $fx['usa']->id]);
+    $base = ['title' => 'Q', 'description' => 'd', 'section_id' => $own->id];
+
+    foreach ([null, '', 0, -1, 1000.5, 2.3, 'abc'] as $bad) {
+        $this->actingAs($fx['leader'])->post(route('questions.store'), $base + ['max_marks' => $bad])->assertSessionHasErrors('max_marks');
+    }
+    $this->actingAs($fx['leader'])->post(route('questions.store'), $base)->assertSessionHasErrors('max_marks');
+    expect(Question::where('section_id', $own->id)->count())->toBe(0);
+    $this->actingAs($fx['leader'])->post(route('questions.store'), $base + ['max_marks' => 1000])->assertSessionHasNoErrors();
+    $question = Question::where('section_id', $own->id)->firstOrFail();
+    expect($question->max_marks)->toBe(1000.0);
+
+    $this->actingAs($fx['leader'])->put(route('questions.updateTitle', $question), ['title' => 'Q'])->assertSessionHasErrors('max_marks');
+    $this->actingAs($fx['leader'])->put(route('questions.updateTitle', $question), ['title' => 'Q', 'max_marks' => 0])->assertSessionHasErrors('max_marks');
+    $this->actingAs($fx['leader'])->put(route('questions.updateTitle', $question), ['title' => 'Q', 'max_marks' => 2.5])->assertSessionHasNoErrors();
+    expect($question->fresh()->max_marks)->toBe(2.5);
+});
+
+it('generates a section PDF for the owning leader only while authoring is on, never for another delegation', function () {
+    $fx = authoringFixtures();
+    $own = Section::create(['title' => 'Own', 'description' => 'x', 'owner_delegation_id' => $fx['usa']->id]);
+    $question = \Database\Factories\QuestionFactory::new()->create(['section_id' => $own->id]);
+    $file = public_path('pdfs/questions/question_'.$question->id.'.pdf');
+
+    $this->actingAs($fx['leader'])->post(route('questions.generate-pdf', $question->id))->assertRedirect();
+    expect(file_exists($file))->toBeTrue();
+    @unlink($file);
+    $this->actingAs($fx['other'])->post(route('questions.generate-pdf', $question->id))->assertNotFound();
+    $this->actingAs($fx['host'])->post(route('questions.generate-pdf', $question->id))->assertRedirect();
+    @unlink($file);
+
+    config(['olym.demo.leader_authoring' => false]);
+    $this->actingAs($fx['leader'])->post(route('questions.generate-pdf', $question->id))->assertForbidden();
+    $this->actingAs($fx['leader'])->post(route('header.generate-pdf'))->assertForbidden();
+    $this->actingAs($fx['leader'])->post(route('footer.generate-pdf'))->assertForbidden();
 });

@@ -139,17 +139,19 @@ test('marks above the question maximum, below zero or off the half-point step ar
     expect(Mark::count())->toBe(0);
 })->with(['above max' => '5.5', 'far above' => '99', 'negative' => '-1', 'quarter point' => '2.25', 'tiny fraction' => '0.1']);
 
-test('the maximum itself, zero and half points are accepted; a question with no maximum is capped by the column', function () {
+test('the maximum itself, zero and half points are accepted; a question with no maximum refuses marks with a hint', function () {
     $this->question->update(['max_marks' => 5]);
     $open = QuestionFactory::new()->create(['section_id' => $this->section->id, 'max_marks' => null]);
     $post = fn ($marks) => $this->actingAs($this->admin)->post($this->url, ['students' => [$this->student->id], 'marks' => [$this->student->id => $marks]]);
 
-    $post([$this->question->id => '5', $open->id => '0'])->assertSessionHasNoErrors();
-    $post([$this->question->id => '4.5', $open->id => '999.5'])->assertSessionHasNoErrors();
-    $post([$open->id => '1000'])->assertSessionHasErrors();
+    $post([$this->question->id => '5'])->assertSessionHasNoErrors();
+    $post([$this->question->id => '4.5'])->assertSessionHasNoErrors();
+    $post([$open->id => '0'])->assertSessionHasErrors('marks.'.$this->student->id.'.'.$open->id);
+    $post([$open->id => '3'])->assertSessionHasErrors(['marks.'.$this->student->id.'.'.$open->id => __('moderation.set_max_first')]);
+    $this->actingAs($this->admin)->get(route('moderation.show', [$this->delegation->id, $this->section->id]))->assertOk()->assertSee(__('moderation.set_max_first'));
 
     expect((float) Mark::where('question_id', $this->question->id)->value('marks'))->toBe(4.5)
-        ->and(Mark::count())->toBe(2);
+        ->and(Mark::count())->toBe(1);
 });
 
 test('submitted marks lock the examiner out but not the host', function () {

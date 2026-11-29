@@ -17,12 +17,12 @@ beforeEach(function () {
 
 test('creating a question records its description and a title edit is logged as a diff', function () {
     $section = Section::factory()->create();
-    $this->actingAs($this->host)->post(route('questions.store'), ['title' => 'Old T', 'description' => 'Desc body', 'section_id' => $section->id])->assertRedirect();
+    $this->actingAs($this->host)->post(route('questions.store'), ['title' => 'Old T', 'description' => 'Desc body', 'max_marks' => 5, 'section_id' => $section->id])->assertRedirect();
     $q = \App\Models\Question::where('title', 'Old T')->firstOrFail();
     expect(QuestionLog::where('question_id', $q->id)->where('operation', 'creation')->value('updated_content'))->toBe('Desc body');
 
-    $this->actingAs($this->host)->put(route('questions.updateTitle', $q), ['title' => 'New T'])->assertRedirect();
-    $this->actingAs($this->host)->put(route('questions.updateTitle', $q), ['title' => 'New T'])->assertRedirect();
+    $this->actingAs($this->host)->put(route('questions.updateTitle', $q), ['title' => 'New T', 'max_marks' => 5])->assertRedirect();
+    $this->actingAs($this->host)->put(route('questions.updateTitle', $q), ['title' => 'New T', 'max_marks' => 5])->assertRedirect();
     $logs = QuestionLog::where('question_id', $q->id)->where('operation', 'title_update')->get();
     expect($logs)->toHaveCount(1)->and($logs[0]->original_content)->toBe('Old T')->and($logs[0]->updated_content)->toBe('New T');
 

@@ -14,6 +14,7 @@ class QuestionFactory extends Factory
     {
         return [
             'section_id' => Section::factory(),
+            'max_marks' => 10,
             'title' => fake()->sentence(4),
             'description' => fake()->sentence(),
             'content' => '<p>' . fake()->paragraph() . '</p>',

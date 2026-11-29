@@ -31,6 +31,7 @@ test('an admin can create a question in a section and a log entry is written', f
         ->post(route('questions.store'), [
             'title' => 'Q1',
             'description' => 'First',
+            'max_marks' => 10,
             'section_id' => $section->id,
         ])
         ->assertRedirect(route('sections.show', $section));

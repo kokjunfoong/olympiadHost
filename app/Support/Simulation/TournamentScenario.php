@@ -154,7 +154,7 @@ final class TournamentScenario
             $section = Section::where('title', "Section $k {$this->run}")->firstOrFail();
             $this->sections[$k] = $section;
             for ($q = 1; $q <= $this->questionsPer; $q++) {
-                $c->send("host creates question $k.$q", $this->host, 'POST', '/questions', ['title' => "S$k Q$q", 'description' => 'Prove it', 'section_id' => $section->id], expect: 302);
+                $c->send("host creates question $k.$q", $this->host, 'POST', '/questions', ['title' => "S$k Q$q", 'description' => 'Prove it', 'max_marks' => 10, 'section_id' => $section->id], expect: 302);
                 $question = Question::where('section_id', $section->id)->where('title', "S$k Q$q")->firstOrFail();
                 $c->send("host writes question $k.$q", $this->host, 'POST', "/questions/{$question->id}/save-content", ['content' => "<p>Statement of problem $k.$q</p>"], expect: 302);
                 $c->send("host opens editor of $k.$q", $this->host, 'GET', "/questions/{$question->id}/editor");
@@ -251,7 +251,7 @@ final class TournamentScenario
             $c->send('leader writes its own section', $mine['leader'], 'POST', '/sections', ['title' => $title, 'description' => 'Warm-up problems'], expect: 302);
             $section = Section::where('title', $title)->firstOrFail();
             $this->must((int) $section->owner_delegation_id === $mine['model']->id, 'the leader\'s section is not owned by their delegation');
-            $c->send('leader writes a question in it', $mine['leader'], 'POST', '/questions', ['title' => 'Warm-up Q1', 'description' => 'Easy', 'section_id' => $section->id], expect: 302);
+            $c->send('leader writes a question in it', $mine['leader'], 'POST', '/questions', ['title' => 'Warm-up Q1', 'description' => 'Easy', 'max_marks' => 5, 'section_id' => $section->id], expect: 302);
             $question = Question::where('section_id', $section->id)->where('title', 'Warm-up Q1')->firstOrFail();
             $c->send('leader edits the section', $mine['leader'], 'PUT', "/sections/{$section->id}", ['title' => $title, 'description' => 'Warm-up problems, edited'], expect: 302);
             $c->send('leader opens the section', $mine['leader'], 'GET', "/sections/{$section->id}");

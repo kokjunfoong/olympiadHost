@@ -60,7 +60,7 @@ class DemoSeeder extends Seeder
         foreach ($sections as $title => $items) {
             $section = Section::create(['title' => $title, 'description' => "Theory problems on $title."]);
             foreach ($items as $qTitle => $content) {
-                $question = Question::create(['section_id' => $section->id, 'title' => $qTitle, 'description' => '10 points', 'content' => $content]);
+                $question = Question::create(['section_id' => $section->id, 'title' => $qTitle, 'description' => '10 points', 'content' => $content, 'max_marks' => 10]);
                 $questions->push($question);
                 foreach ($delegations as $delegation) {
                     QuestionTranslation::create([

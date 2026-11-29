@@ -39,7 +39,7 @@
                 </div>
                 <div class="mb-4">
                     <label for="max_marks" class="text-sm text-gray-800 dark:text-gray-200">{{ __('questions.maximum_marks') }} <x-help key="questions.max_marks" /></label>
-                    <input id="max_marks" type="number" name="max_marks" step="0.5" min="0"
+                    <input id="max_marks" type="number" name="max_marks" step="0.5" min="0.5" max="1000" required
                         class="form-input w-32 @error('max_marks') border-red-500 @enderror"
                         value="{{ old('max_marks', $question->max_marks) }}">
                     @error('max_marks')

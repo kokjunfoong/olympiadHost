@@ -99,12 +99,16 @@
                                     @foreach ($questions as $question)
                                         <td class="border px-4 py-2">
                                             <!-- Display the current marks for this student-question combination -->
+                                            @if ($question->max_marks === null)
+                                                <span class="text-xs text-amber-700 dark:text-amber-300">{{ __('moderation.set_max_first') }}</span>
+                                            @else
                                             <input type="number" name="marks[{{ $student->id }}][{{ $question->id }}]"
                                                 value="{{ old('marks.'.$student->id.'.'.$question->id, $marks[$student->id.'.'.$question->id] ?? 0) }}"
-                                                step="0.5" min="0" max="{{ $question->max_marks !== null ? $question->max_marks + 0 : \App\Http\Controllers\ModerationController::MAX_UNCAPPED }}"
+                                                step="0.5" min="0" max="{{ $question->max_marks + 0 }}"
                                                 @disabled(! $canEdit)
                                                 @error('marks.'.$student->id.'.'.$question->id) aria-invalid="true" @enderror
                                                 class="form-input w-full min-w-[4.5rem] disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 disabled:opacity-70 dark:disabled:bg-gray-700 dark:disabled:text-gray-400 @error('marks.'.$student->id.'.'.$question->id) border-red-600 @enderror">
+                                            @endif
                                             @error('marks.'.$student->id.'.'.$question->id)<p class="mt-1 text-xs font-medium text-red-700 dark:text-red-300">{{ $message }}</p>@enderror
                                         </td>
 

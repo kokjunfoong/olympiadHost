@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\View;
 
 class QuestionsController extends Controller
 {
+    public const MAX_MARKS_RULES = ['required', 'numeric', 'gt:0', 'max:1000', 'multiple_of:0.5'];
+
     // Method to create question
     public function create($sectionId)
     {
@@ -30,6 +32,7 @@ class QuestionsController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'string',
             'section_id' => 'required|exists:sections,id', // Ensure section_id exists in the sections table
+            'max_marks' => self::MAX_MARKS_RULES,
         ]);
 
         // Create the new question
@@ -37,6 +40,7 @@ class QuestionsController extends Controller
             'title' => $validatedData['title'],
             'description' => $validatedData['description'], // Use validated description
             'section_id' => $validatedData['section_id'], // Use validated section_id
+            'max_marks' => $validatedData['max_marks'],
         ]);
 
         QuestionLog::create([
@@ -90,13 +94,13 @@ class QuestionsController extends Controller
         // Validate the request data
         $validatedData = $request->validate([
             'title' => 'required|string|max:255',
-            'max_marks' => 'nullable|numeric|min:0|max:9999',
+            'max_marks' => self::MAX_MARKS_RULES,
         ]);
 
         $before = ['title' => $question->title, 'max_marks' => $question->max_marks];
         $question->update([
             'title' => $validatedData['title'],
-            'max_marks' => $validatedData['max_marks'] ?? null,
+            'max_marks' => $validatedData['max_marks'],
         ]);
         Audit::record('question.update', 'question', $question->id, $question->section?->owner_delegation_id, $before, ['title' => $question->title, 'max_marks' => $question->max_marks]);
         if ($before['title'] !== $question->title) {

@@ -19,7 +19,6 @@ use Illuminate\Validation\Rule;
 
 class ModerationController extends Controller
 {
-    public const MAX_UNCAPPED = 999.5;
 
     public function index()
     {
@@ -102,8 +101,13 @@ class ModerationController extends Controller
                     continue;
                 }
                 $max = $maxOf[(int) $questionId];
-                if ($mark < 0 || $mark > ($max ?? self::MAX_UNCAPPED) || abs($mark / self::MARK_STEP - round($mark / self::MARK_STEP)) > 1e-9) {
-                    $errors["marks.$studentId.$questionId"] = __('moderation.mark_out_of_range', ['mark' => $mark, 'max' => $max === null ? self::MAX_UNCAPPED : $max + 0]);
+                if ($max === null) {
+                    $errors["marks.$studentId.$questionId"] = __('moderation.set_max_first');
+
+                    continue;
+                }
+                if ($mark < 0 || $mark > $max || abs($mark / self::MARK_STEP - round($mark / self::MARK_STEP)) > 1e-9) {
+                    $errors["marks.$studentId.$questionId"] = __('moderation.mark_out_of_range', ['mark' => $mark, 'max' => $max + 0]);
                 }
             }
         }

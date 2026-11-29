@@ -28,6 +28,14 @@
                     @enderror
                 </div>
 
+                <div class="mb-4">
+                    <label for="max_marks" class="block mb-1 text-sm font-semibold text-gray-700 dark:text-gray-200">{{ __('questions.maximum_marks') }}</label> <x-help key="questions.max_marks" />
+                    <input id="max_marks" type="number" name="max_marks" step="0.5" min="0.5" max="1000" class="form-input w-32 @error('max_marks') border-red-500 @enderror" value="{{ old('max_marks') }}" required>
+                    @error('max_marks')
+                        <p class="mt-1 text-sm font-medium text-red-700 dark:text-red-300">{{ $message }}</p>
+                    @enderror
+                </div>
+
                 <div class="flex items-center justify-end">
                     <x-button variant="primary" type="submit">
                         {{ __('questions.create_question') }}

@@ -43,7 +43,7 @@ function arFixture(string $sheet = AR_PNG, string $name = 'sheet.pdf'): array
 {
     $section = Section::factory()->create();
     $q1 = QuestionFactory::new()->create(['section_id' => $section->id, 'max_marks' => 5]);
-    $q2 = QuestionFactory::new()->create(['section_id' => $section->id, 'max_marks' => null]);
+    $q2 = QuestionFactory::new()->create(['section_id' => $section->id, 'max_marks' => 5]);
     $fx = ['section' => $section, 'q1' => $q1, 'q2' => $q2];
 
     foreach (['a', 'b'] as $n => $k) {
@@ -314,8 +314,8 @@ test('max marks are editable with set-questions only', function () {
     $this->actingAs($editor)->put(route('questions.updateTitle', $fx['q2']), ['title' => 'Q2', 'max_marks' => 7.5])->assertRedirect();
     expect($fx['q2']->fresh()->max_marks)->toBe(7.5);
     $this->actingAs($editor)->put(route('questions.updateTitle', $fx['q2']), ['title' => 'Q2', 'max_marks' => -1])->assertSessionHasErrors('max_marks');
-    $this->actingAs($editor)->put(route('questions.updateTitle', $fx['q2']), ['title' => 'Q2', 'max_marks' => ''])->assertRedirect();
-    expect($fx['q2']->fresh()->max_marks)->toBeNull();
+    $this->actingAs($editor)->put(route('questions.updateTitle', $fx['q2']), ['title' => 'Q2', 'max_marks' => ''])->assertSessionHasErrors('max_marks');
+    expect($fx['q2']->fresh()->max_marks)->toBe(7.5);
 
     $this->actingAs($fx['a']['examiner'])->put(route('questions.updateTitle', $fx['q2']), ['title' => 'Q2', 'max_marks' => 1])->assertForbidden();
 });

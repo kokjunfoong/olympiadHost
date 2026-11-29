@@ -70,4 +70,5 @@ return [
     'review_approved_ready' => 'Diluluskan oleh penyemak, sedia untuk moderasi.',
     'review_awaiting' => 'Menunggu semakan.',
     'mark_out_of_range' => 'Markah :mark mesti gandaan 0.5 dari 0 hingga :max.',
+    'set_max_first' => 'Tetapkan markah maksimum soalan ini dahulu.',
 ];
