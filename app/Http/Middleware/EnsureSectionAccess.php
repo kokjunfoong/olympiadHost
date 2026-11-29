@@ -22,6 +22,9 @@ class EnsureSectionAccess
 {
     private const SECTION_KEYS = ['section', 'sectionId', 'section_id'];
 
+    /** Read-only PDF routes that a shared section opens to everyone. */
+    private const SHARED_READ_ROUTES = ['downloads.downloadUntranslatedPdf', 'downloads.downloadTranslatedPdf', 'translationPDF.file'];
+
     private const QUESTION_KEYS = ['question', 'questionId', 'question_id'];
 
     public function handle(Request $request, Closure $next, ?string $mode = null): Response
@@ -35,9 +38,10 @@ class EnsureSectionAccess
         $user = $request->user();
 
         if ($section) {
-            abort_unless($section->isVisibleTo($user), 404);
+            $sharedRead = ! $author && $section->is_shared && in_array($route->getName(), self::SHARED_READ_ROUTES, true);
+            abort_unless($sharedRead || $section->isVisibleTo($user), 404);
             $delegationId = $this->delegationOf($route->parameters());
-            abort_if($section->owner_delegation_id !== null && $delegationId !== null && (int) $section->owner_delegation_id !== $delegationId, 404);
+            abort_if(! $sharedRead && $section->owner_delegation_id !== null && $delegationId !== null && (int) $section->owner_delegation_id !== $delegationId, 404);
         }
 
         if ($author) {

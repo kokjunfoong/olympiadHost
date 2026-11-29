@@ -30,4 +30,12 @@ return [
     'no_front_pages' => 'No front pages.',
     'front_page_saved' => 'Front page saved.',
     'front_page_deleted' => 'Front page deleted.',
+    'sharing' => 'Sharing',
+    'sharing_hint' => 'While shared, every signed-in user can view and download this section\'s question PDFs and all its translation PDFs. Nobody gains edit, marking or moderation access.',
+    'share_with_everyone' => 'Share with everyone',
+    'stop_sharing' => 'Stop sharing',
+    'shared_badge' => 'Shared',
+    'owner' => 'Owner',
+    'section_shared' => 'Section shared: everyone can now download its PDFs.',
+    'section_unshared' => 'Section no longer shared.',
 ];

@@ -99,4 +99,16 @@ class SectionController extends Controller
 
         return redirect()->route('sections.show', $section)->with('success', __('sections.section_updated'));
     }
+
+    /** Sets the Shared switch: shared sections' master and translation PDFs are downloadable by every signed-in user. */
+    public function share(Request $request, Section $section)
+    {
+        $shared = $request->validate(['shared' => 'required|boolean'])['shared'];
+        $before = $section->is_shared;
+        $section->is_shared = (bool) $shared;
+        $section->save();
+        Audit::record('section.share', 'section', $section->id, $section->owner_delegation_id, ['is_shared' => $before], ['is_shared' => $section->is_shared]);
+
+        return redirect()->route('sections.show', $section)->with('success', __($section->is_shared ? 'sections.section_shared' : 'sections.section_unshared'));
+    }
 }

@@ -85,6 +85,7 @@ Route::middleware(['auth', 'can.read'])->group(function () {
         Route::post('/sections', [SectionController::class, 'store'])->name('sections.store');
         Route::put('/sections/{section}', [SectionController::class, 'update'])->name('sections.update');
         Route::delete('/sections/{section}', [SectionController::class, 'delete'])->name('sections.delete');
+        Route::post('/sections/{section}/share', [SectionController::class, 'share'])->name('sections.share');
         Route::get('/sections/{section}/front-pages/create', [FrontPageController::class, 'create'])->name('front-pages.create');
         Route::post('/sections/{section}/front-pages', [FrontPageController::class, 'store'])->name('front-pages.store');
         Route::get('/sections/{section}/front-pages/{page}/edit', [FrontPageController::class, 'edit'])->name('front-pages.edit')->whereNumber('page');
@@ -96,7 +97,8 @@ Route::middleware(['auth', 'can.read'])->group(function () {
     // Downloads Route
     Route::get('/downloads/translations', [DownloadController::class, 'translations'])->name('downloads.translations');
     // Draft downloads: same view-drafts rule as the translation workspace.
-    Route::middleware(['check.translation.delegation'])->group(function () {
+    // The 'download' mode also lets everyone through for a section its owner has shared (read only).
+    Route::middleware(['check.translation.delegation:view-drafts,download'])->group(function () {
         Route::get('/downloads/translations/{translationId}/sectionsTranslated', [DownloadController::class, 'sectionsTranslated'])->name('downloads.sectionsTranslated');
         Route::get('/downloads/translations/{translationId}/sections/{sectionId}', [PDFController::class, 'downloadTranslatedSectionPDF'])->name('downloads.downloadTranslatedPdf');
         Route::get('/translationPDF/{questionTranslationId}/file', [PDFController::class, 'translationFile'])->name('translationPDF.file');
@@ -251,7 +253,7 @@ Route::middleware(['auth', 'can.read'])->group(function () {
         // A question PDF of a delegation's own section is for that delegation and the host only.
         if ($folder === 'questions' && preg_match('/^question_(\d+)\.pdf$/', basename($filePath), $m)) {
             $section = Question::find((int) $m[1])?->section;
-            abort_if($section && ! $section->isVisibleTo(auth()->user()), 404, 'File not found.');
+            abort_if($section && ! $section->isDownloadableBy(auth()->user()), 404, 'File not found.');
         }
 
         return response()->file($filePath);

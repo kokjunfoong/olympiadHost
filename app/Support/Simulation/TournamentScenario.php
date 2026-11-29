@@ -265,6 +265,12 @@ final class TournamentScenario
                 $this->must(! str_contains($c->send("{$theirs['code']} leader opens $page", $theirs['leader'], 'GET', $page)->getContent(), $title), "{$theirs['code']} sees {$mine['code']}'s practice section on $page");
             }
             $c->send('host sees the practice section', $this->host, 'GET', "/sections/{$section->id}");
+            $c->send("{$theirs['code']} leader cannot share it", $theirs['leader'], 'POST', "/sections/{$section->id}/share", ['shared' => 1], expect: 404);
+            $c->send("{$mine['code']} leader shares it", $mine['leader'], 'POST', "/sections/{$section->id}/share", ['shared' => 1], expect: 302);
+            $c->send("{$theirs['code']} leader downloads the shared section", $theirs['leader'], 'GET', "/downloads/untranslated/sections/{$section->id}");
+            $c->send("{$theirs['code']} leader still gets 404 for the shared section page", $theirs['leader'], 'GET', "/sections/{$section->id}", expect: 404);
+            $c->send("{$mine['code']} leader stops sharing", $mine['leader'], 'POST', "/sections/{$section->id}/share", ['shared' => 0], expect: 302);
+            $c->send("{$theirs['code']} leader gets 404 again", $theirs['leader'], 'GET', "/downloads/untranslated/sections/{$section->id}", expect: 404);
             $c->send("{$mine['code']} leader cannot touch an official section", $mine['leader'], 'PUT', "/sections/{$this->sections[1]->id}", ['title' => 'Hijack', 'description' => 'x'], expect: 403);
 
             $results = $c->send('host opens the results with a practice section present', $this->host, 'GET', '/results')->getContent();

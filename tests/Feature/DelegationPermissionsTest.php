@@ -60,6 +60,7 @@ const WRITE_ROUTES = [
     'questions.updateTitle' => [['set-questions'], 'global'],
     'sections.store' => [['set-questions'], 'global'],
     'sections.update' => [['set-questions'], 'global'],
+    'sections.share' => [['set-questions'], 'global'],
     'sections.delete' => [['set-questions'], 'global'],
     'front-pages.store' => [['set-questions'], 'global'],
     'front-pages.update' => [['set-questions'], 'global'],

@@ -100,7 +100,7 @@ final class HelpChatPrompt
             } elseif ($m === 'can.read') {
                 $needs[] = 'view';
             } elseif (str_starts_with($m, 'check.translation.delegation')) {
-                $needs[] = (explode(':', $m, 2)[1] ?? 'view').' on the delegation';
+                $needs[] = explode(',', explode(':', $m, 2)[1] ?? 'view')[0].' on the delegation';
             }
         }
 

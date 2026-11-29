@@ -23,7 +23,13 @@ class Section extends Model
         'owner_delegation_id',
     ];
 
-    public function questions()
+    protected function casts(): array
+    {
+        return ['is_shared' => 'boolean'];
+    }
+
+    /** @return HasMany<Question, $this> */
+    public function questions(): HasMany
     {
         return $this->hasMany(Question::class);
     }
@@ -84,6 +90,25 @@ class Section extends Model
         $ids = self::memberDelegationIds($user);
 
         return $ids === null || in_array((int) $this->owner_delegation_id, $ids, true);
+    }
+
+    /**
+     * PDF viewing and downloading only: a shared section is readable by everyone.
+     * Never use this for editing, marking, moderation or translating; those keep isVisibleTo.
+     */
+    public function isDownloadableBy(?User $user): bool
+    {
+        return $this->is_shared || $this->isVisibleTo($user);
+    }
+
+    /** Sections whose PDFs this user may download: the ones they see plus every shared one. */
+    public function scopeDownloadableBy(Builder $query, ?User $user): void
+    {
+        $ids = self::memberDelegationIds($user);
+        if ($ids === null) {
+            return;
+        }
+        $query->where(fn ($q) => $q->whereNull('owner_delegation_id')->orWhereIn('owner_delegation_id', $ids)->orWhere('is_shared', true));
     }
 
     /** The host edits every section; a leader only their own delegation's, and only while the demo flag is on. */

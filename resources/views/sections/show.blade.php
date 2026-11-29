@@ -64,6 +64,13 @@
                 <a href="{{ route('questions.create', ['section' => $section->id]) }}"
                     class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg">{{ __('sections.create_new_question') }}</a> <x-help key="questions.create_question" />
             </div>
+            <form method="POST" action="{{ route('sections.share', $section) }}" class="mt-6 max-w-lg">
+                @csrf
+                <input type="hidden" name="shared" value="{{ $section->is_shared ? 0 : 1 }}">
+                <h3 class="text-lg font-semibold mb-1 text-gray-800 dark:text-gray-200">{{ __('sections.sharing') }}</h3>
+                <p class="mb-2 text-sm text-gray-600 dark:text-gray-400">{{ __('sections.sharing_hint') }}</p>
+                <x-button variant="{{ $section->is_shared ? 'secondary' : 'primary' }}" type="submit">{{ __($section->is_shared ? 'sections.stop_sharing' : 'sections.share_with_everyone') }}</x-button>
+            </form>
             <form method="POST" action="{{ route('sections.update', $section) }}" class="mt-6 max-w-lg">
                 @csrf
                 @method('PUT')
@@ -98,6 +105,9 @@
                 </ol>
                 <x-button variant="success" href="{{ route('front-pages.create', $section) }}">{{ __('sections.add_front_page') }}</x-button>
             </div>
+            @endif
+            @if ($section->is_shared)
+                <p class="mt-4 text-sm font-medium text-green-700 dark:text-green-300">{{ __('sections.shared_badge') }}</p>
             @endif
             @if ($section->owner_delegation_id)
                 <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">{{ __('sections.written_by', ['name' => $section->ownerDelegation?->name]) }}</p>

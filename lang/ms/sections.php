@@ -35,4 +35,12 @@ return [
     'no_front_pages' => 'Tiada muka hadapan.',
     'front_page_saved' => 'Muka hadapan disimpan.',
     'front_page_deleted' => 'Muka hadapan dipadam.',
+    'sharing' => 'Perkongsian',
+    'sharing_hint' => 'Semasa dikongsi, setiap pengguna yang log masuk boleh melihat dan memuat turun PDF soalan bahagian ini dan semua PDF terjemahannya. Tiada sesiapa mendapat akses suntingan, pemarkahan atau penyederhanaan.',
+    'share_with_everyone' => 'Kongsi dengan semua orang',
+    'stop_sharing' => 'Henti berkongsi',
+    'shared_badge' => 'Dikongsi',
+    'owner' => 'Pemilik',
+    'section_shared' => 'Bahagian dikongsi: semua orang kini boleh memuat turun PDF-nya.',
+    'section_unshared' => 'Bahagian tidak lagi dikongsi.',
 ];

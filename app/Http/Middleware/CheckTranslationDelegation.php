@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\QuestionTranslation;
+use App\Models\Section;
 use App\Models\Translation;
 use Closure;
 use Illuminate\Http\Request;
@@ -15,7 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class CheckTranslationDelegation
 {
-    public function handle(Request $request, Closure $next, string $ability = 'view-drafts'): Response
+    public function handle(Request $request, Closure $next, string $ability = 'view-drafts', ?string $mode = null): Response
     {
         $translationId = $request->route('translationId');
 
@@ -33,10 +34,35 @@ class CheckTranslationDelegation
             abort(404, __('translation.translation_not_found'));
         }
 
+        if ($mode === 'download' && $this->sharedSection($request, $translation)) {
+            return $next($request);
+        }
+
         if (! $translation->delegation || $request->user()?->cannot($ability, $translation->delegation)) {
             abort(403, __('translation.unauthorized_translation'));
         }
 
         return $next($request);
+    }
+
+    /**
+     * Download mode only: the read-only PDF routes pass for a shared section (or the listing of a translation,
+     * which the controller narrows to shared sections). Edit routes never use this mode.
+     */
+    private function sharedSection(Request $request, Translation $translation): bool
+    {
+        $sectionId = $request->route('sectionId');
+        if ($sectionId !== null) {
+            return ctype_digit((string) $sectionId) && Section::whereKey((int) $sectionId)->where('is_shared', true)->exists();
+        }
+        $qt = $request->route('questionTranslationId');
+        if ($qt !== null) {
+            $sectionId = ctype_digit((string) $qt) ? QuestionTranslation::find((int) $qt)?->question?->section_id : null;
+
+            return $sectionId !== null && Section::whereKey($sectionId)->where('is_shared', true)->exists();
+        }
+
+        return $request->route()?->getName() === 'downloads.sectionsTranslated'
+            && Section::where('is_shared', true)->whereHas('questions.translations', fn ($t) => $t->where('translation_id', $translation->id))->exists();
     }
 }

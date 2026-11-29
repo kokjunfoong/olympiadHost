@@ -35,4 +35,12 @@ return [
     'no_front_pages' => '暂无前置页。',
     'front_page_saved' => '前置页已保存。',
     'front_page_deleted' => '前置页已删除。',
+    'sharing' => '共享',
+    'sharing_hint' => '共享期间,所有已登录用户都可查看并下载本部分的试题 PDF 及其全部翻译 PDF,但不会获得编辑、评分或审核权限。',
+    'share_with_everyone' => '与所有人共享',
+    'stop_sharing' => '停止共享',
+    'shared_badge' => '已共享',
+    'owner' => '所有者',
+    'section_shared' => '已共享本部分:所有人现在都可下载其 PDF。',
+    'section_unshared' => '已停止共享本部分。',
 ];

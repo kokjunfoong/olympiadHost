@@ -10,21 +10,26 @@ class DownloadController extends Controller
     public function sectionsTranslated($translationId)
     {
         $translation = Translation::findOrFail($translationId);
-        $sections = Section::forDelegation($translation->delegation_id)->visibleTo(auth()->user())->get();
+        $user = auth()->user();
+        $sections = Section::query()->where(fn ($q) => $q
+            ->where(fn ($own) => $own->forDelegation($translation->delegation_id)->visibleTo($user))
+            ->orWhere(fn ($shared) => $shared->where('is_shared', true)
+                ->whereHas('questions.translations', fn ($t) => $t->where('translation_id', $translation->id))))
+            ->get();
 
         return view('downloads.sections', compact('sections', 'translation'));
     }
 
     public function sectionsUntranslated()
     {
-        $sections = Section::visibleTo(auth()->user())->get();
+        $sections = Section::downloadableBy(auth()->user())->with('ownerDelegation')->get();
 
         return view('downloads.sectionsUntranslated', compact('sections'));
     }
 
     public function translations()
     {
-        $translations = Translation::visibleTo(auth()->user())->get();
+        $translations = Translation::downloadableBy(auth()->user())->with('delegation')->get();
 
         return view('downloads.translations', compact('translations'));
     }

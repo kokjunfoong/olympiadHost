@@ -28,7 +28,7 @@
                         <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-800 dark:divide-gray-700 dark:text-gray-200">
                             @forelse ($sections as $section)
                                 <tr>
-                                    <td class="px-6 py-4 whitespace-nowrap">{{ $section->title }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">{{ $section->title }}@if ($section->is_shared) <span class="text-green-700 dark:text-green-300">({{ __('sections.shared_badge') }})</span>@endif</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $section->description }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <!-- Download PDF button -->

@@ -22,6 +22,9 @@
                                 <th
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
                                     {{ __('common.description') }}</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
+                                    {{ __('sections.owner') }}</th>
                             </tr>
                         </thead>
                         <!-- Table body -->
@@ -30,6 +33,7 @@
                                 <tr>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $section->title }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $section->description }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">{{ $section->ownerDelegation?->label ?? __('common.original_sections') }}@if ($section->is_shared) <span class="text-green-700 dark:text-green-300">({{ __('sections.shared_badge') }})</span>@endif</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <!-- Download PDF button -->
                                         <a href="{{ route('downloads.downloadUntranslatedPdf', ['sectionId' => $section->id]) }}"
@@ -39,7 +43,7 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="3"><x-empty-state>{{ __('common.no_sections_available') }}</x-empty-state></td></tr>
+                                <tr><td colspan="4"><x-empty-state>{{ __('common.no_sections_available') }}</x-empty-state></td></tr>
                             @endforelse
 
                         </tbody>

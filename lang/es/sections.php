@@ -35,4 +35,12 @@ return [
     'no_front_pages' => 'Sin páginas preliminares.',
     'front_page_saved' => 'Página preliminar guardada.',
     'front_page_deleted' => 'Página preliminar eliminada.',
+    'sharing' => 'Compartir',
+    'sharing_hint' => 'Mientras esté compartida, cualquier usuario con sesión iniciada puede ver y descargar los PDF de preguntas de esta sección y todos sus PDF de traducción. Nadie obtiene acceso de edición, calificación ni moderación.',
+    'share_with_everyone' => 'Compartir con todos',
+    'stop_sharing' => 'Dejar de compartir',
+    'shared_badge' => 'Compartida',
+    'owner' => 'Propietario',
+    'section_shared' => 'Sección compartida: todos pueden descargar ahora sus PDF.',
+    'section_unshared' => 'La sección ya no está compartida.',
 ];
