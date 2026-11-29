@@ -38,6 +38,8 @@ return [
     'question_title' => 'Question Title',
     'original_question' => 'Original Question',
     'translated_question' => 'Translated Question',
+    'translated_title' => 'Translated Title',
+    'translated_title_hint' => 'Leave empty to print the original title in the PDF.',
     'this_translation_is_final_the' => 'This translation is final. The host or your delegation leader can reopen it.',
     'save_translation' => 'Save Translation',
     'generate_ai_translation' => 'Generate AI Translation',

@@ -76,11 +76,31 @@ test('refusal messages from models and support classes are translated', function
     expect(\App\Support\Results\ResultsPublication::unpublish($this->host, 'x'))->toBe('成绩尚未公布。');
 });
 
-test('zh_CN PDFs use the bundled CJK font and other locales keep DejaVu', function () {
-    app()->setLocale('en');
-    expect(\App\Support\PdfFont::fontFace())->toBe('')->and(\App\Support\PdfFont::family())->toStartWith("'DejaVu Sans'");
+test('the PDF font follows the printed text, not the viewer locale', function () {
+    $font = \App\Support\PdfFont::class;
+    expect($font::detect('Mechanics, section 1'))->toBe('latin')
+        ->and($font::detect('<p>力学：斜面上的抛体</p>'))->toBe('zh')
+        ->and($font::detect(['title' => 'Mécanique'], '力学'))->toBe('zh')
+        ->and($font::detect('<p>力学の問題 ひらがな</p>'))->toBe('ja')
+        ->and($font::detect('<p>カタカナ</p>'))->toBe('ja')
+        ->and($font::detect('<p>Chinese comma，and 。</p>'))->toBe('zh')
+        ->and($font::fontFace('latin'))->toBe('')->and($font::family('latin'))->toStartWith("'DejaVu Sans'")
+        ->and($font::fontFace('zh'))->toContain('OlymCjk')->and($font::fontFace('ja'))->toContain('OlymJp')
+        ->and(file_exists(resource_path('fonts/DroidSansFallbackSubset.ttf')))->toBeTrue()
+        ->and(file_exists(resource_path('fonts/NotoSansJP-Regular.ttf')))->toBeTrue();
+
+    $question = \Database\Factories\QuestionFactory::new()->create(['title' => 'Mechanics', 'content' => '<p>English only</p>']);
+    $zh = \App\Models\QuestionTranslation::factory()->create(['question_id' => $question->id, 'content' => '<p>力学问题</p>']);
+    foreach (['en', 'zh_CN'] as $locale) {
+        app()->setLocale($locale);
+        $html = view('pdf_layouts.pdf_template_question', ['question' => $zh, 'title' => 'Mechanics'])->render();
+        expect($html)->toContain('OlymCjk');
+    }
+    foreach (['en', 'zh_CN'] as $locale) {
+        app()->setLocale($locale);
+        expect(view('pdf_layouts.pdf_template_question', ['question' => $question, 'title' => 'Mechanics'])->render())->not->toContain('OlymCjk');
+    }
     app()->setLocale('zh_CN');
-    expect(\App\Support\PdfFont::fontFace())->toContain('OlymCjk')->and(file_exists(resource_path('fonts/DroidSansFallbackSubset.ttf')))->toBeTrue();
 
     $this->host->forceFill(['locale' => 'zh_CN'])->save();
     $response = $this->actingAs($this->host->fresh())->get(route('results.pdf'))->assertSuccessful();

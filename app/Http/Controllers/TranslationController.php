@@ -176,12 +176,14 @@ class TranslationController extends Controller
         abort_if($questionTranslation->isFinal(), 403, __('translation.final_reopen_to_change'));
 
         // Retrieve the content from the request
-        $content = $request->validate(['content' => 'nullable|string'])['content'] ?? '';
+        $data = $request->validate(['content' => 'nullable|string', 'title' => 'nullable|string|max:255']);
+        $content = $data['content'] ?? '';
+        $title = trim(strip_tags((string) ($data['title'] ?? '')));
 
         // Update the content for the selected question
         $questionTranslation->update([
             'content' => RichText::clean($content),
-        ]);
+        ] + ($request->has('title') ? ['title' => $title === '' ? null : $title] : []));
 
         return redirect()->route('question-translation.editor', [
             'questionTranslation' => $questionTranslation,

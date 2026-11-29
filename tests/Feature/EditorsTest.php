@@ -54,6 +54,34 @@ describe('question translation editing', function () {
         expect($this->qt->fresh()->content)->toBe('<p>new</p>');
     });
 
+    test('the editor saves the translated title, trimmed, and an empty one clears it', function () {
+        $leader = User::factory()->create(['role_id' => 3, 'team' => 'Narnia']);
+
+        $this->actingAs($leader)->put(route('translations.update', $this->qt->id), ['content' => '<p>x</p>', 'title' => '  <b>Titre</b>  '])->assertRedirect();
+        expect($this->qt->fresh()->title)->toBe('Titre');
+
+        $this->actingAs($leader)->put(route('translations.update', $this->qt->id), ['content' => '<p>y</p>'])->assertRedirect();
+        expect($this->qt->fresh()->title)->toBe('Titre');
+
+        $this->actingAs($leader)->put(route('translations.update', $this->qt->id), ['content' => '<p>y</p>', 'title' => ''])->assertRedirect();
+        expect($this->qt->fresh()->title)->toBeNull();
+    });
+
+    test('a leader of another delegation cannot set the title', function () {
+        $other = User::factory()->create(['role_id' => 3, 'team' => 'Atlantis']);
+
+        $this->actingAs($other)->put(route('translations.update', $this->qt->id), ['content' => '<p>x</p>', 'title' => 'Hacked'])->assertForbidden();
+
+        expect($this->qt->fresh()->title)->toBeNull();
+    });
+
+    test('the editor shows the title field', function () {
+        $leader = User::factory()->create(['role_id' => 3, 'team' => 'Narnia']);
+        $this->qt->update(['title' => 'Mon titre']);
+
+        $this->actingAs($leader)->get(route('question-translation.editor', $this->qt->id))->assertOk()->assertSee('name="title"', false)->assertSee('Mon titre');
+    });
+
     test('a leader of another delegation gets 403 and nothing changes', function () {
         $other = User::factory()->create(['role_id' => 3, 'team' => 'Atlantis']);
 

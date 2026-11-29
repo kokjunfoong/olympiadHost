@@ -1,3 +1,6 @@
+@php
+    $script = \App\Support\PdfFont::detect($title, $question->content, $question->image ?? '', empty($final) ? '' : __('pdf.final'));
+@endphp
 <!DOCTYPE html>
 <html>
 
@@ -5,9 +8,9 @@
     <meta charset="UTF-8">
     <title>{{ __('pdf.question_pdf') }}</title>
     <style>
-    {!! \App\Support\PdfFont::fontFace() !!}
+    {!! \App\Support\PdfFont::fontFace($script) !!}
         body {
-            font-family: {!! \App\Support\PdfFont::family() !!};
+            font-family: {!! \App\Support\PdfFont::family($script) !!};
             font-size: 10pt;
             margin: 20px;
             line-height: 1;

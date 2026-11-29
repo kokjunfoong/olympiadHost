@@ -43,6 +43,8 @@ return [
     'question_title' => '题目标题',
     'original_question' => '原题',
     'translated_question' => '译文题目',
+    'translated_title' => '译文标题',
+    'translated_title_hint' => '留空则在 PDF 中使用原标题。',
     'this_translation_is_final_the' => '此翻译已定稿。主办方或您的代表团领队可以重新开放。',
     'save_translation' => '保存翻译',
     'generate_ai_translation' => '生成 AI 翻译',

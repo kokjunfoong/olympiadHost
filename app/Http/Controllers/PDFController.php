@@ -99,14 +99,18 @@ class PDFController extends Controller
             return ['title' => $mine?->title ?: $page->title, 'content' => $mine ? $mine->content : $page->content];
         });
 
+        $coverPage = $section->frontPages()->orderBy('position')->first();
+        $sectionTitle = ($coverPage ? $translatedPages->get($coverPage->id)?->title : null) ?: $section->title;
+
         $items = $questionTranslations->map(fn ($questionTranslation) => [
-            'title' => $questionTranslation->question->title,
+            'title' => $questionTranslation->displayTitle(),
             'content' => $questionTranslation->content,
             'long' => false,
         ]);
 
         $pdf = Pdf::loadView('pdf_layouts.translated-section-wrapper', [
             'section' => $section,
+            'sectionTitle' => $sectionTitle,
             'items' => $items,
             'frontPages' => $frontPages,
             'header' => $header,

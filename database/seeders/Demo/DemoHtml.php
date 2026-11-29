@@ -9,7 +9,7 @@ namespace Database\Seeders\Demo;
  */
 final class DemoHtml
 {
-    public const LANGS = ['en', 'fr', 'ms', 'zh', 'es'];
+    public const LANGS = ['en', 'fr', 'ms', 'zh', 'es', 'ja'];
 
     /** @var array<string, array<string, mixed>>|null */
     private static ?array $labels = null;
@@ -17,15 +17,15 @@ final class DemoHtml
     /** @return array<string, mixed> */
     public static function labels(string $lang): array
     {
-        self::$labels ??= require __DIR__.'/Data/labels.php';
+        self::$labels ??= (require __DIR__.'/Data/labels.php') + ['ja' => (require __DIR__.'/Data/ja.php')['labels']];
 
         return self::$labels[$lang];
     }
 
-    /** Italic, except in Chinese: the bundled CJK font has no italic face and would print empty boxes. */
+    /** Italic, except in Chinese and Japanese: the bundled CJK fonts have no italic face and would print empty boxes. */
     private static function em(string $text, string $lang): string
     {
-        return $lang === 'zh' ? $text : '<em>'.$text.'</em>';
+        return in_array($lang, ['zh', 'ja'], true) ? $text : '<em>'.$text.'</em>';
     }
 
     /** @param array<string, mixed> $q */
@@ -66,7 +66,8 @@ final class DemoHtml
     }
 
     /**
-     * The three front pages of a section: cover, general instructions, marking scheme.
+     * The three front pages of a section: cover (titled with the section's name in that language, which
+     * the translated PDFs print as the section heading), general instructions, marking scheme.
      *
      * @param  array<string, mixed>  $section
      * @return list<array{title:string,content:string}>
@@ -96,7 +97,7 @@ final class DemoHtml
             .'<ul>'.implode('', array_map(fn ($r) => '<li>'.$r.'</li>', $L['s_list'])).'</ul>';
 
         return [
-            ['title' => $L['cover'], 'content' => $cover],
+            ['title' => $name, 'content' => $cover],
             ['title' => $L['rules'], 'content' => $rules],
             ['title' => $L['scheme'], 'content' => $scheme],
         ];

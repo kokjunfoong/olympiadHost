@@ -43,6 +43,8 @@ return [
     'question_title' => 'Tajuk soalan',
     'original_question' => 'Soalan asal',
     'translated_question' => 'Soalan terjemahan',
+    'translated_title' => 'Tajuk terjemahan',
+    'translated_title_hint' => 'Biarkan kosong untuk mencetak tajuk asal dalam PDF.',
     'this_translation_is_final_the' => 'Terjemahan ini muktamad. Hos atau ketua delegasi anda boleh membukanya semula.',
     'save_translation' => 'Simpan terjemahan',
     'generate_ai_translation' => 'Jana terjemahan AI',

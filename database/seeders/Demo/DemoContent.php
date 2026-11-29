@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Hash;
 
 /**
  * The rich sample olympiad: original multi-part problems in seven sections, front pages, translations into
- * French, Malay, Chinese and Spanish, marks, moderation states, comments and a closed poll. Idempotent:
+ * French, Malay, Chinese, Japanese and Spanish, marks, moderation states, comments and a closed poll. Idempotent:
  * every record is found by its natural key, so a second run changes nothing. On a database that already
  * holds the simulated tournament it replaces the generic "Section N" sections and "SN QM" questions in place.
  */
@@ -38,7 +38,7 @@ final class DemoContent
     private const DELEGATIONS = [
         'MYS' => ['Malaysia', 'Malay', 'ms', 'ms'],
         'FRA' => ['France', 'French', 'fr', 'fr'],
-        'JPN' => ['Japan', 'Japanese', null, 'en'],
+        'JPN' => ['Japan', 'Japanese', 'ja', 'en'],
         'CHN' => ['China', 'Chinese (Simplified)', 'zh', 'zh_CN'],
         'ESP' => ['Spain', 'Spanish', 'es', 'es'],
     ];
@@ -141,7 +141,18 @@ final class DemoContent
     /** @return list<array{spec: array<string, mixed>, section: Section, questions: list<Question>}> */
     private function sections(): array
     {
-        $specs = array_map(fn ($f) => require __DIR__.'/Data/'.$f.'.php', self::FILES);
+        $ja = require __DIR__.'/Data/ja.php';
+        $specs = array_map(function ($f) use ($ja) {
+            $spec = require __DIR__.'/Data/'.$f.'.php';
+            $spec['name']['ja'] = $ja['names'][$spec['title']];
+            foreach ($spec['questions'] as &$q) {
+                $q['tr']['ja'] = array_replace($q['tr']['en'], $ja['questions'][$q['title']]);
+            }
+
+            unset($q);
+
+            return $spec;
+        }, self::FILES);
 
         $generic = Section::whereNull('owner_delegation_id')->orderBy('id')->get()
             ->filter(fn (Section $s) => preg_match('/^Section \d+ /', $s->title) === 1)->values();
@@ -192,7 +203,8 @@ final class DemoContent
                     $q = $entry['spec']['questions'][$i];
                     $partial = $tag === 'MYS' && $entry['spec']['title'] === 'Optics' && $i === 2;
                     $content = $unfinished ? '' : DemoHtml::question($q, $key, $partial);
-                    QuestionTranslation::updateOrCreate(['question_id' => $question->id, 'translation_id' => $team['translation']->id], ['content' => $content]);
+                    $title = $unfinished ? null : $q['tr'][$key]['t'];
+                    QuestionTranslation::updateOrCreate(['question_id' => $question->id, 'translation_id' => $team['translation']->id], ['content' => $content, 'title' => $title]);
                     $this->stats['translations']++;
                 }
                 if (! $unfinished) {
@@ -205,13 +217,61 @@ final class DemoContent
             }
         }
 
-        // The simulated tournament's English translations hold placeholder text; give existing rows the master text.
-        foreach (Translation::where('language', 'like', 'English%')->get() as $translation) {
-            foreach ($sections as $entry) {
-                foreach ($entry['questions'] as $question) {
-                    QuestionTranslation::where('translation_id', $translation->id)->where('question_id', $question->id)->update(['content' => $question->content]);
-                }
+        $this->replacePlaceholders($sections);
+    }
+
+    /**
+     * The simulated tournament saves "<Language> text of 1.2" and the fake AI text as translations. Wherever one
+     * survives (any delegation, finalised or not) it becomes the real seeded text of that language; an English
+     * translation always holds the master text; another language without seeded text is left empty rather than showing a
+     * placeholder. A stored PDF of a rewritten row is rendered again.
+     *
+     * @param  list<array{spec: array<string, mixed>, section: Section, questions: list<Question>}>  $sections
+     */
+    private function replacePlaceholders(array $sections): void
+    {
+        $byLanguage = collect($this->teams)->mapWithKeys(fn ($t) => [$t['translation']->language => $t]);
+        $entries = [];
+        foreach ($sections as $entry) {
+            foreach ($entry['questions'] as $i => $question) {
+                $entries[$question->id] = [$question, $entry['spec']['questions'][$i]];
             }
+        }
+
+        $rows = QuestionTranslation::whereIn('question_id', array_keys($entries))->with('translation')->get()
+            ->filter(fn (QuestionTranslation $row) => preg_match('#^<p>(?:[^<]* text of \d+\.\d+|AI translated text)</p>$#', (string) $row->content) === 1
+                || (str_starts_with($row->translation->language, 'English') && $row->content !== $entries[$row->question_id][0]->content));
+
+        foreach ($rows as $row) {
+            [$question, $q] = $entries[$row->question_id];
+            $language = $row->translation->language;
+            $key = $byLanguage[$language]['lang'] ?? null;
+            if ($key !== null) {
+                $content = DemoHtml::question($q, $key);
+                $title = $q['tr'][$key]['t'];
+            } elseif (str_starts_with($language, 'English')) {
+                $content = $question->content;
+                $title = null;
+            } else {
+                $content = '';
+                $title = null;
+            }
+            $row->update(['content' => $content, 'title' => $title]);
+            if ($row->file_path && $content !== '') {
+                $this->renderTranslation($row, $byLanguage[$language]['locale'] ?? 'en');
+            }
+        }
+    }
+
+    private function renderTranslation(QuestionTranslation $row, string $locale): void
+    {
+        $original = App::getLocale();
+        try {
+            App::setLocale($locale);
+            TranslationPdf::render($row);
+            $this->stats['translation_pdfs']++;
+        } finally {
+            App::setLocale($original);
         }
     }
 
@@ -313,17 +373,15 @@ final class DemoContent
         // dompdf keeps every font and page it builds; with the CJK font a hundred renders outgrow the default 128 MB.
         ini_set('memory_limit', '1G');
         $original = App::getLocale();
+        $locales = collect($this->teams)->mapWithKeys(fn ($t) => [$t['translation']->id => $t['locale']]);
         try {
             foreach ($sections as $entry) {
                 foreach ($entry['questions'] as $question) {
                     QuestionPdf::render($question);
                     $this->stats['master_pdfs']++;
-                    foreach ($this->teams as $team) {
-                        $row = QuestionTranslation::where('question_id', $question->id)->where('translation_id', $team['translation']->id)->first();
-                        if ($row && $row->content !== null && $row->content !== '') {
-                            App::setLocale($team['locale']);
-                            TranslationPdf::render($row);
-                            $this->stats['translation_pdfs']++;
+                    foreach (QuestionTranslation::where('question_id', $question->id)->with('translation')->get() as $row) {
+                        if ($row->content !== null && $row->content !== '') {
+                            $this->renderTranslation($row, $locales[$row->translation_id] ?? 'en');
                             gc_collect_cycles();
                         }
                     }

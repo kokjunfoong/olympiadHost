@@ -43,6 +43,8 @@ return [
     'question_title' => 'Titre de la question',
     'original_question' => 'Question originale',
     'translated_question' => 'Question traduite',
+    'translated_title' => 'Titre traduit',
+    'translated_title_hint' => 'Laissez vide pour imprimer le titre d’origine dans le PDF.',
     'this_translation_is_final_the' => 'Cette traduction est finale. L\'hôte ou le chef de votre délégation peut la rouvrir.',
     'save_translation' => 'Enregistrer la traduction',
     'generate_ai_translation' => 'Générer la traduction IA',

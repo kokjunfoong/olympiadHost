@@ -1,14 +1,15 @@
 @php
     $fmt = fn ($n) => $n === null ? '' : rtrim(rtrim(number_format($n, 2, '.', ''), '0'), '.');
     $scoredSections = collect($board['sections'])->filter(fn ($s) => in_array($s['id'], $board['scored'], true));
+    $script = \App\Support\PdfFont::detect($board, trans('results'), trans('pdf'));
 @endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <style>
-    {!! \App\Support\PdfFont::fontFace() !!}
-        body { font-family: {!! \App\Support\PdfFont::family() !!}; font-size: 9pt; color: #000; }
+    {!! \App\Support\PdfFont::fontFace($script) !!}
+        body { font-family: {!! \App\Support\PdfFont::family($script) !!}; font-size: 9pt; color: #000; }
         table { width: 100%; border-collapse: collapse; }
         th, td { border: 1px solid #444; padding: 3px 5px; text-align: left; }
         th { background: #eee; }

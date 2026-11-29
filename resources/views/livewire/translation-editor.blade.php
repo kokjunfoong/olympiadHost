@@ -28,6 +28,12 @@
                     <p class="bg-gray-100 dark:bg-gray-700 text-lg text-gray-900 dark:text-white font-bold p-3 rounded">{{ $question->title }}</p>
                 </div>
 
+                <div>
+                    <label for="translatedTitle" class="text-lg font-semibold text-gray-900 dark:text-white">{{ __('translation.translated_title') }}</label>
+                    <input type="text" id="translatedTitle" name="title" form="translationForm" maxlength="255" value="{{ old('title', $questionTranslation->title) }}" placeholder="{{ $question->title }}" @disabled($isFinal) class="mt-1 w-full rounded border p-2 text-lg font-bold text-gray-900 dark:bg-gray-700 dark:text-white">
+                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">{{ __('translation.translated_title_hint') }}</p>
+                </div>
+
                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{{ __('translation.original_question') }}</h3>
                 <textarea id="editor1" class="w-full h-40 p-2 border rounded" readonly>{{ \App\Support\RichText::clean($question->content) }}</textarea>
 

@@ -1,15 +1,18 @@
+@php
+    $script = \App\Support\PdfFont::detect($items, $frontPages ?? [], $sectionTitle ?? $section->title, __('pdf.section_title', ['title' => '']), $header->content ?? '', $footer, empty($final) ? '' : __('pdf.final'));
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <style>
-    {!! \App\Support\PdfFont::fontFace() !!}
+    {!! \App\Support\PdfFont::fontFace($script) !!}
         @page {
             margin: 150px 50px 100px 50px;
         }
 
         body {
-            font-family: {!! \App\Support\PdfFont::family() !!};
+            font-family: {!! \App\Support\PdfFont::family($script) !!};
             font-size: 10pt;
             color: #000;
         }
@@ -136,7 +139,7 @@
     @endforeach
     @foreach ($items as $item)
         @include('pdf_layouts.question-block', [
-            'sectionTitle' => $loop->first ? __('pdf.section_title', ['title' => $section->title]) : null,
+            'sectionTitle' => $loop->first ? __('pdf.section_title', ['title' => $sectionTitle ?? $section->title]) : null,
             'title' => $item['title'],
             'content' => $item['content'],
             'long' => $item['long'],

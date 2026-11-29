@@ -16,7 +16,7 @@ final class TranslationPdf
     {
         $pdf = Pdf::loadView('pdf_layouts/pdf_template_question', [
             'question' => $questionTranslation,
-            'title' => $questionTranslation->question->title,
+            'title' => $questionTranslation->displayTitle(),
             'final' => $questionTranslation->isFinal(),
         ]);
 
