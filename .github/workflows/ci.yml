@@ -65,31 +65,8 @@ jobs:
       - name: Static analysis (Larastan)
         run: composer analyse -- --no-progress
 
-      - name: Code style on changed files (Pint)
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PUSH_BEFORE_SHA: ${{ github.event.before }}
-        run: |
-          if [ "$EVENT_NAME" = "pull_request" ]; then
-            base="$PR_BASE_SHA"
-          else
-            base="$PUSH_BEFORE_SHA"
-          fi
-          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
-            base="$(git rev-parse HEAD~1 2>/dev/null || true)"
-          fi
-          if [ -z "$base" ]; then
-            echo "No base commit to compare with; skipping."
-            exit 0
-          fi
-          mapfile -t files < <(git diff --name-only --diff-filter=ACMR "$base" HEAD -- '*.php')
-          if [ "${#files[@]}" -eq 0 ]; then
-            echo "No changed PHP files."
-            exit 0
-          fi
-          printf 'Checking %s\n' "${files[@]}"
-          vendor/bin/pint --test "${files[@]}"
+      - name: Code style (Pint)
+        run: composer lint
 
       - name: Tests with coverage
         run: php artisan test --coverage-clover=coverage.xml

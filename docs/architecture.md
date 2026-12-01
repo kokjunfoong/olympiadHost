@@ -135,4 +135,4 @@ requested bundles on that delegation only; `olym:expire-test-accounts` removes e
 - Larastan level 5 over `app/` with `phpstan-baseline.neon` (legacy findings only). Model relations are typed so Larastan can follow them.
 - `olym:simulate [--countries --students --fresh --force --ocr]` drives a whole tournament through the real routes and also runs
   inside the Docker image; the `simulation` test group wraps it.
-- Pint (Laravel preset), enforced in CI on changed files only.
+- Pint (Laravel preset), enforced in CI on the whole tree (`composer lint`).

@@ -247,7 +247,7 @@ npm run build         # views need the Vite manifest in public/build
 composer test         # php artisan test: in-memory SQLite, no network, AI faked
 composer test -- --group=simulation   # only the tournament simulation
 composer analyse      # Larastan (PHPStan level 5) over app/
-composer lint         # pint --test, whole tree
+composer lint         # pint --test, whole tree (CI runs this)
 composer format       # pint
 ```
 
@@ -266,9 +266,8 @@ pcov coverage, and an optional coverage upload when a `CODECOV_TOKEN` secret exi
 
 - **Larastan** runs at level 5 with a baseline (`phpstan-baseline.neon`) that records only legacy findings (untyped
   relations and similar in the original code), so any new finding fails CI. Newer code is clean; shrink the baseline as legacy files are touched.
-- **Pint** (`pint.json`, Laravel preset) is checked in CI **only on PHP files changed in the push or pull request**,
-  because many legacy files do not pass yet. `composer lint` checks the whole tree and currently fails. Follow-up:
-  run `composer format` in a dedicated formatting-only commit, then make CI check everything.
+- **Pint** (`pint.json`, Laravel preset) checks the whole tree in CI (`composer lint`). The one-off formatting commit is
+  listed in `.git-blame-ignore-revs`; run `git config blame.ignoreRevsFile .git-blame-ignore-revs` to skip it in `git blame`.
 
 ## Security notes
 
@@ -307,7 +306,7 @@ pcov coverage, and an optional coverage upload when a `CODECOV_TOKEN` secret exi
 
 ## Known issues
 
-- A full-tree `composer lint` still fails on legacy files (see Testing and quality).
+- None open.
 
 ## Project layout
 
