@@ -1178,10 +1178,7 @@ final class TournamentScenario
         $this->must(abs(Mark::sum('marks') - $total) < 0.001, 'database mark sum differs from the pages');
 
         $this->observations = array_values(array_unique(array_merge($this->observations, [
-            'No XLSX export of results: no spreadsheet library is installed, only CSV and PDF.',
             'Uploaded PDFs are stored as received (only photos are stripped of metadata); the malware scan is optional and off by default.',
-            'No comment categorisation is stored; it is only shown once.',
-            'An account in several delegations votes for the lowest delegation id only; there is no way to choose.',
         ])));
 
         return $rows;

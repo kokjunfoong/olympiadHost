@@ -137,3 +137,4 @@ volumes:
   public-files:
   pdfs:
   uploads:
+  # clamav-db:   # uncomment with the clamav service above
