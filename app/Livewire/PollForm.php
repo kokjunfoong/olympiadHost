@@ -16,10 +16,15 @@ use Livewire\Component;
 class PollForm extends Component
 {
     public $title;
+
     public $description;
+
     public $end_time;
+
     public $state;
+
     public $numOptions = 1;
+
     public $options = ['']; // Initial empty option
 
     public function addOption()
@@ -67,6 +72,7 @@ class PollForm extends Component
         LivePolls::state($poll);
 
         session()->flash('success', __('voting.poll_created', ['title' => $validatedData['title']]));
+
         return redirect()->route('voting.index');
     }
 

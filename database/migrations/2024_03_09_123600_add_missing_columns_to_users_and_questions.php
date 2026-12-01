@@ -11,22 +11,22 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasColumn('users', 'team')) {
+        if (! Schema::hasColumn('users', 'team')) {
             Schema::table('users', function (Blueprint $table) {
                 $table->string('team')->nullable();
             });
         }
 
         Schema::table('questions', function (Blueprint $table) {
-            if (!Schema::hasColumn('questions', 'description')) {
+            if (! Schema::hasColumn('questions', 'description')) {
                 $table->text('description')->nullable();
             }
-            if (!Schema::hasColumn('questions', 'content')) {
+            if (! Schema::hasColumn('questions', 'content')) {
                 $table->longText('content')->nullable();
             }
         });
 
-        if (!Schema::hasTable('questions_logs')) {
+        if (! Schema::hasTable('questions_logs')) {
             Schema::create('questions_logs', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('user_id')->constrained()->onDelete('cascade');
@@ -39,7 +39,5 @@ return new class extends Migration
         }
     }
 
-    public function down(): void
-    {
-    }
+    public function down(): void {}
 };

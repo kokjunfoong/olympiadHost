@@ -1,6 +1,7 @@
 <?php
 
 use App\Support\RichText;
+use App\Support\UploadedImageSrcSanitizer;
 
 test('rich text keeps only images from the app upload folder', function (string $html, bool $kept) {
     $html = str_replace('APP/', rtrim(config('app.url'), '/').'/', $html);
@@ -36,7 +37,7 @@ test('auth forms post with a csrf token', function (string $url, string $action)
 ]);
 
 it('rejects upload paths that climb out of the upload folder, plain or percent-encoded', function (string $src) {
-    expect(\App\Support\UploadedImageSrcSanitizer::isAllowed($src))->toBeFalse();
+    expect(UploadedImageSrcSanitizer::isAllowed($src))->toBeFalse();
 })->with([
     '/storage/uploads/../../logout',
     '/storage/uploads/%2e%2e/%2e%2e/logout',
@@ -47,5 +48,5 @@ it('rejects upload paths that climb out of the upload folder, plain or percent-e
 ]);
 
 it('still keeps a normal upload path', function () {
-    expect(\App\Support\UploadedImageSrcSanitizer::isAllowed('/storage/uploads/abc123.png'))->toBeTrue();
+    expect(UploadedImageSrcSanitizer::isAllowed('/storage/uploads/abc123.png'))->toBeTrue();
 });

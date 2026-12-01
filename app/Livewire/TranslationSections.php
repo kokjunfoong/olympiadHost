@@ -9,7 +9,9 @@ use Livewire\Component;
 class TranslationSections extends Component
 {
     public $translationId;
+
     public $translation;
+
     public $sections;
 
     public function mount($translationId)

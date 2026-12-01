@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Addition;
+use App\Models\AuditEvent;
 use App\Models\Delegation;
 use App\Models\FrontPageTranslation;
 use App\Models\Question;
@@ -53,7 +54,7 @@ it('adds, sanitises, reorders and deletes front pages with audit', function () {
     $this->actingAs($this->host)->get(route('front-pages.edit', [$this->section, $cover]))->assertOk();
     $this->actingAs($this->host)->delete(route('front-pages.destroy', [$this->section, $rules]))->assertRedirect();
     expect($this->section->frontPages()->count())->toBe(1);
-    expect(App\Models\AuditEvent::pluck('action')->all())->toContain('section.front_page.create', 'section.front_page.move', 'section.front_page.update', 'section.front_page.delete');
+    expect(AuditEvent::pluck('action')->all())->toContain('section.front_page.create', 'section.front_page.move', 'section.front_page.update', 'section.front_page.delete');
 });
 
 it('lets a leader edit own section front pages only', function () {

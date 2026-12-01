@@ -7,6 +7,8 @@ use App\Models\Section;
 use App\Models\Translation;
 use App\Models\User;
 use App\Support\Results\ResultsBoard;
+use App\Support\RichText;
+use Database\Factories\QuestionFactory;
 
 function authoringFixtures(): array
 {
@@ -121,10 +123,10 @@ it('shows the question editor read-only to a leader on a host question and edita
 });
 
 it('drops images whose src was removed and country names follow the locale', function () {
-    expect(\App\Support\RichText::clean('<p>a</p><img src="https://evil.test/x.png" alt="x"><img src="/storage/uploads/a.png">'))
-        ->not->toContain('evil')->toContain('/storage/uploads/a.png')->and(substr_count(\App\Support\RichText::clean('<img src="http://e.test/a"><img>'), '<img'))->toBe(0);
+    expect(RichText::clean('<p>a</p><img src="https://evil.test/x.png" alt="x"><img src="/storage/uploads/a.png">'))
+        ->not->toContain('evil')->toContain('/storage/uploads/a.png')->and(substr_count(RichText::clean('<img src="http://e.test/a"><img>'), '<img'))->toBe(0);
 
-    if (! class_exists(\Locale::class)) {
+    if (! class_exists(Locale::class)) {
         $this->markTestSkipped('intl missing');
     }
     $d = Delegation::factory()->create(['name' => 'Germany', 'country_code' => 'DE', 'code' => 'DE-1']);
@@ -157,7 +159,7 @@ it('requires a positive half-step max mark of at most 1000 on question create an
 it('generates a section PDF for the owning leader only while authoring is on, never for another delegation', function () {
     $fx = authoringFixtures();
     $own = Section::create(['title' => 'Own', 'description' => 'x', 'owner_delegation_id' => $fx['usa']->id]);
-    $question = \Database\Factories\QuestionFactory::new()->create(['section_id' => $own->id]);
+    $question = QuestionFactory::new()->create(['section_id' => $own->id]);
     $file = public_path('pdfs/questions/question_'.$question->id.'.pdf');
 
     $this->actingAs($fx['leader'])->post(route('questions.generate-pdf', $question->id))->assertRedirect();

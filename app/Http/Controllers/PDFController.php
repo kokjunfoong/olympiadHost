@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Addition;
+use App\Models\FrontPageTranslation;
 use App\Models\Question;
 use App\Models\QuestionTranslation;
-use App\Models\FrontPageTranslation;
 use App\Models\Section;
 use App\Models\Translation;
 use App\Support\QuestionPdf;
@@ -109,7 +109,7 @@ class PDFController extends Controller
             'long' => false,
         ]);
 
-        $pdf = \App\Support\TranslationPdf::inDocumentLocale($translation, fn () => Pdf::loadView('pdf_layouts.translated-section-wrapper', [
+        $pdf = TranslationPdf::inDocumentLocale($translation, fn () => Pdf::loadView('pdf_layouts.translated-section-wrapper', [
             'section' => $section,
             'sectionTitle' => $sectionTitle,
             'items' => $items,

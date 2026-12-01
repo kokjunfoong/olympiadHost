@@ -30,4 +30,3 @@ class AddNameToStudentsTable extends Migration
         });
     }
 }
-

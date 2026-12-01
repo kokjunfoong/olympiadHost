@@ -1,4 +1,5 @@
 <?php
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -21,9 +22,9 @@ class CreateQuestionTranslationLogsTable extends Migration
 
             // Define foreign key constraint (optional, depending on your use case)
             $table->foreign('questiontranslation_id')
-                  ->references('id')
-                  ->on('question_translations')
-                  ->onDelete('cascade'); // Cascade delete if the original question translation is deleted
+                ->references('id')
+                ->on('question_translations')
+                ->onDelete('cascade'); // Cascade delete if the original question translation is deleted
         });
     }
 
@@ -37,4 +38,3 @@ class CreateQuestionTranslationLogsTable extends Migration
         Schema::dropIfExists('question_translation_logs');
     }
 }
-

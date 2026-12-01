@@ -2,9 +2,9 @@
 
 namespace App\Support\Results;
 
+use App\Models\AuditEvent;
 use App\Models\Delegation;
 use App\Models\MarkModeration;
-use App\Models\AuditEvent;
 use App\Models\Section;
 use App\Models\User;
 use App\Support\Audit;

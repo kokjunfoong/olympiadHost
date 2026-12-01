@@ -29,6 +29,7 @@ class Tour extends Component
     {
         $user = auth()->user();
         $steps = $user ? TourSteps::for($user) : [];
+
         return view('livewire.tour', [
             'steps' => $steps,
             'autostart' => $steps !== [] && $user->needsTour(),

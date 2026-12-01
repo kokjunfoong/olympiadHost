@@ -5,7 +5,9 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Security headers of every web response, and a Content-Security-Policy on HTML pages.
@@ -85,7 +87,7 @@ class SecurityHeaders
         $type = (string) $response->headers->get('Content-Type', '');
 
         // A view response may not have its Content-Type yet; Symfony sets text/html when it is sent.
-        return $type === '' ? ! $response instanceof \Symfony\Component\HttpFoundation\BinaryFileResponse && ! $response instanceof \Symfony\Component\HttpFoundation\StreamedResponse
+        return $type === '' ? ! $response instanceof BinaryFileResponse && ! $response instanceof StreamedResponse
             : str_starts_with(strtolower($type), 'text/html');
     }
 }

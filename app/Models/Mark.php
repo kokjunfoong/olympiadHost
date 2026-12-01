@@ -2,10 +2,8 @@
 
 namespace App\Models;
 
-use App\Models\Student;
-use App\Models\Question;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Mark extends Model
 {
@@ -27,10 +25,9 @@ class Mark extends Model
     public function getMarksForQuestion($studentId, $questionId)
     {
         $mark = Mark::where('student_id', $studentId)
-                    ->where('question_id', $questionId)
-                    ->first();
+            ->where('question_id', $questionId)
+            ->first();
 
         return $mark ? $mark->marks : null;
     }
-
 }

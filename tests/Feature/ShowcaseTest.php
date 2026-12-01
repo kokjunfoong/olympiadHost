@@ -238,4 +238,3 @@ it('shows only the features the account can open on the What I can do tab', func
     // An unknown tab value falls back to all features.
     expect(substr_count($this->actingAs($grader->fresh())->get('/showcase?tab=x')->getContent(), 'data-card='))->toBe(substr_count($all, 'data-card='));
 });
-

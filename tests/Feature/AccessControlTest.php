@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\User;
+use Illuminate\Support\Facades\File;
 
 // Pages that must never be reachable without signing in.
 dataset('protected_get_routes', [
@@ -20,7 +22,7 @@ test('guests are sent to login from protected pages', function (string $uri) {
 })->with('protected_get_routes');
 
 test('guests cannot post to protected endpoints', function (string $uri) {
-    $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class)
+    $this->withoutMiddleware(VerifyCsrfToken::class)
         ->post($uri)->assertRedirect('/login');
 })->with('protected_post_routes');
 
@@ -29,11 +31,11 @@ test('debug and broken routes are gone', function (string $uri) {
 })->with(['/api-test', '/test-openai', '/api/students', '/info.php']);
 
 test('the pdf route refuses path traversal', function (string $name) {
-    $this->actingAs(User::factory()->create())->get('/pdfs/' . $name)->assertNotFound();
+    $this->actingAs(User::factory()->create())->get('/pdfs/'.$name)->assertNotFound();
 })->with(['..%2F.env', '../../.env', '%2E%2E/%2E%2E/composer.json', 'nope.pdf']);
 
 test('the pdf route serves a question pdf but nothing outside the shared folders', function () {
-    \Illuminate\Support\Facades\File::ensureDirectoryExists(public_path('pdfs/questions'));
+    File::ensureDirectoryExists(public_path('pdfs/questions'));
     $path = public_path('pdfs/questions/access-test.pdf');
     file_put_contents($path, '%PDF-1.4 test');
     file_put_contents(public_path('pdfs/access-test.pdf'), '%PDF-1.4 test');

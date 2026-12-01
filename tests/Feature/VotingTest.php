@@ -18,9 +18,9 @@ beforeEach(function () {
 test('a user can vote for an option', function () {
     $option = $this->opts[0];
 
-    $this->actingAs($this->user)->from('/voting/' . $this->poll->id)
+    $this->actingAs($this->user)->from('/voting/'.$this->poll->id)
         ->post(route('vote', $option->id))
-        ->assertRedirect('/voting/' . $this->poll->id)
+        ->assertRedirect('/voting/'.$this->poll->id)
         ->assertSessionHas('success');
 
     $option->refresh();

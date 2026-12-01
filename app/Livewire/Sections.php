@@ -19,7 +19,7 @@ class Sections extends Component
     {
         // Pass the $sections variable to the view
         return view('livewire.sections', [
-            'sections' => $this->sections
+            'sections' => $this->sections,
         ]);
     }
 }

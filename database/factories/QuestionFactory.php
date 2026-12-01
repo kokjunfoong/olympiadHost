@@ -17,7 +17,7 @@ class QuestionFactory extends Factory
             'max_marks' => 10,
             'title' => fake()->sentence(4),
             'description' => fake()->sentence(),
-            'content' => '<p>' . fake()->paragraph() . '</p>',
+            'content' => '<p>'.fake()->paragraph().'</p>',
         ];
     }
 }

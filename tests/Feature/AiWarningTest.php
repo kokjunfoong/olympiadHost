@@ -10,6 +10,7 @@ use App\Models\Submission;
 use App\Models\Translation;
 use App\Models\User;
 use Database\Factories\QuestionFactory;
+use Illuminate\Support\Facades\Blade;
 
 const AI_WARNING = 'DO NOT ENTER ANY PERSONAL OR SENSITIVE DATA. Text you send to the AI features goes to third-party AI providers, which may store it or use it for training.';
 
@@ -117,11 +118,11 @@ test('answer reading warns only when the read control is shown', function () {
 
 test('the warning keeps the English sentence and adds a translation under other locales', function () {
     app()->setLocale('fr');
-    $html = \Illuminate\Support\Facades\Blade::render('<x-ai-warning />');
+    $html = Blade::render('<x-ai-warning />');
     expect($html)->toContain(AI_WARNING)
         ->and($html)->toContain(e(__('ai.warning_translated')))
         ->and(__('ai.warning_translated'))->not->toBe(AI_WARNING);
 
     app()->setLocale('en');
-    expect(substr_count(\Illuminate\Support\Facades\Blade::render('<x-ai-warning />'), 'data-ai-warning-translated'))->toBe(0);
+    expect(substr_count(Blade::render('<x-ai-warning />'), 'data-ai-warning-translated'))->toBe(0);
 });

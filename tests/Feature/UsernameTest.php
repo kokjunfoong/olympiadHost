@@ -9,6 +9,7 @@ use App\Support\Showcase\DemoLogins;
 use App\Support\TestAccountProvisioner;
 use App\Support\Username;
 use Database\Seeders\DemoSeeder;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
@@ -218,7 +219,7 @@ it('backfills usernames from the email, de-duplicated, and rolls back cleanly', 
 
     expect(DB::table('users')->orderBy('id')->pluck('username')->all())->toBe(['ann', 'ann-2', 'ann-3', 'bo-ba', 'ann-2-2', 'user']);
     expect(fn () => DB::table('users')->insert(['name' => 'dup', 'email' => 'z@z.test', 'username' => 'ann', 'password' => 'x']))
-        ->toThrow(\Illuminate\Database\UniqueConstraintViolationException::class);
+        ->toThrow(UniqueConstraintViolationException::class);
 
     $migration->down();
     expect(Schema::hasColumn('users', 'username'))->toBeFalse();

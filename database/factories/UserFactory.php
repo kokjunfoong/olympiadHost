@@ -2,12 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
+ * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
@@ -52,6 +53,6 @@ class UserFactory extends Factory
     /** A read-only login: `view` on every delegation, nothing else. */
     public function readOnly(): static
     {
-        return $this->withoutRole()->afterCreating(fn (\App\Models\User $u) => $u->grantRole('read-only'));
+        return $this->withoutRole()->afterCreating(fn (User $u) => $u->grantRole('read-only'));
     }
 }

@@ -5,6 +5,7 @@ use App\Models\QuestionTranslation;
 use App\Models\Section;
 use App\Models\Translation;
 use App\Models\User;
+use App\Support\Tour\TourSteps;
 use Database\Factories\QuestionFactory;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Blade;
@@ -45,7 +46,7 @@ test('no help text is unused', function () {
 test('the tour texts are exactly the steps the tour can show', function () {
     $keys = array_keys(Arr::dot(trans('help.tour', [], 'en')));
     $expected = [];
-    foreach (\App\Support\Tour\TourSteps::IDS as $id) {
+    foreach (TourSteps::IDS as $id) {
         array_push($expected, "$id.title", "$id.body");
     }
 

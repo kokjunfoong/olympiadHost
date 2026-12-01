@@ -2,7 +2,6 @@
 
 use App\Models\Comment;
 use App\Models\Delegation;
-use App\Models\QuestionTranslation;
 use App\Models\Section;
 use App\Models\Student;
 use App\Models\Submission;
@@ -99,7 +98,7 @@ test('moderation index sections and show render', function () {
 });
 
 test('moderation show returns 404 for an unknown delegation', function () {
-    $this->actingAs(pageUserWithRole(2))->get('/moderation/9999/' . $this->section->id)->assertNotFound();
+    $this->actingAs(pageUserWithRole(2))->get('/moderation/9999/'.$this->section->id)->assertNotFound();
 });
 
 test('students index lists students', function () {

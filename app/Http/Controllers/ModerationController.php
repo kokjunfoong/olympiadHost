@@ -19,7 +19,6 @@ use Illuminate\Validation\Rule;
 
 class ModerationController extends Controller
 {
-
     public function index()
     {
         // Fetch all delegations
@@ -175,9 +174,10 @@ class ModerationController extends Controller
 
     public function submit(Request $request, $delegationId, $sectionId)
     {
-        if (\App\Models\Question::where('section_id', $sectionId)->whereNull('max_marks')->exists()) {
+        if (Question::where('section_id', $sectionId)->whereNull('max_marks')->exists()) {
             return redirect()->route('moderation.show', [$delegationId, $sectionId])->with('error', __('moderation.submit_needs_max'));
         }
+
         return $this->transition($delegationId, $sectionId, [MarkModeration::OPEN], MarkModeration::SUBMITTED, $request->user(), null, __('moderation.marks_submitted'));
     }
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Addition;
 use App\Models\Delegation;
 use App\Models\FrontPageTranslation;
 use App\Models\Mark;
@@ -136,7 +137,7 @@ it('prints translated question and section titles in the translated PDFs', funct
     $mechanics = Section::where('title', 'Mechanics')->sole();
     $html = fn () => view('pdf_layouts.translated-section-wrapper', [
         'section' => $mechanics, 'sectionTitle' => 'Mécanique', 'final' => false, 'frontPages' => [],
-        'header' => \App\Models\Addition::where('type', 'header')->first() ?? new \App\Models\Addition(['content' => '']), 'footer' => '',
+        'header' => Addition::where('type', 'header')->first() ?? new Addition(['content' => '']), 'footer' => '',
         'items' => QuestionTranslation::where('translation_id', $fr->id)->whereIn('question_id', $mechanics->questions->pluck('id'))->get()->map(fn ($r) => ['title' => $r->displayTitle(), 'content' => $r->content, 'long' => false]),
     ])->render();
 

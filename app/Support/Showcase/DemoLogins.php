@@ -5,6 +5,7 @@ namespace App\Support\Showcase;
 use App\Enums\Role;
 use App\Models\Delegation;
 use App\Models\User;
+use App\Support\Permissions;
 use App\Support\Username;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -64,7 +65,7 @@ final class DemoLogins
                     $user->grantRole($grant, $delegation);
                 }
             }
-            $rows[] = [$username, $email, self::PASSWORD, ($grant instanceof Role ? strtolower($grant->name) : \App\Support\Permissions::label($grant)).' on '.($code ?? 'every delegation')];
+            $rows[] = [$username, $email, self::PASSWORD, ($grant instanceof Role ? strtolower($grant->name) : Permissions::label($grant)).' on '.($code ?? 'every delegation')];
         }
 
         return $rows;

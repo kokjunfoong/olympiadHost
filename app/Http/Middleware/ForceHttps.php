@@ -8,11 +8,10 @@ class ForceHttps
 {
     public function handle($request, Closure $next)
     {
-        if (!$request->isSecure()) {
+        if (! $request->isSecure()) {
             return redirect()->secure($request->getRequestUri());
         }
 
         return $next($request);
     }
 }
-

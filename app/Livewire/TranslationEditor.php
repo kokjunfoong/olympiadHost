@@ -8,9 +8,13 @@ use Livewire\Component;
 class TranslationEditor extends Component
 {
     public $questionTranslation;
+
     public $language;
+
     public $question;
+
     public $sectionName;
+
     public $isFinal = false;
 
     public function mount(QuestionTranslation $questionTranslation)

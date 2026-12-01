@@ -8,7 +8,10 @@ use App\Support\ProvisionException;
 use App\Support\RecoveryEmail;
 use App\Support\TestAccountProvisioner;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Volt\Volt;
@@ -32,7 +35,7 @@ function recoveryTeam(?string $recovery, string $country = 'USA')
     return $test->call('generateTeam');
 }
 
-/** @return \Illuminate\Support\Collection<int, User> */
+/** @return Collection<int, User> */
 function recoveryTeamUsers()
 {
     return User::whereIn('id', TestAccountRequest::latest('id')->first()->user_ids)->orderBy('id')->get();
@@ -136,7 +139,7 @@ it('still mails a normal account at its own email', function () {
     Notification::assertSentTo($user, ResetPassword::class, fn ($n, $c, $notifiable) => $notifiable->routeNotificationFor('mail', $n) === 'pat@school.example');
     // Other mail is not redirected to a recovery email.
     $user->forceFill(['recovery_email' => 'other@example.com'])->save();
-    expect($user->routeNotificationFor('mail', new \Illuminate\Auth\Notifications\VerifyEmail))->toBe('pat@school.example');
+    expect($user->routeNotificationFor('mail', new VerifyEmail))->toBe('pat@school.example');
 });
 
 it('answers an unknown login, an expired account and a generated account without recovery email the same, sending nothing', function () {
@@ -151,7 +154,7 @@ it('answers an unknown login, an expired account and a generated account without
     }
 
     Notification::assertNothingSent();
-    expect(\Illuminate\Support\Facades\DB::table('password_reset_tokens')->count())->toBe(0);
+    expect(DB::table('password_reset_tokens')->count())->toBe(0);
 });
 
 it('keeps the broker throttle per account and adds a per-IP limit', function () {

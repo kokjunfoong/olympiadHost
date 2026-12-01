@@ -1,5 +1,7 @@
 <?php
 
+use App\Ai\Contracts\AiClient;
+use App\Ai\Testing\FakeAiClient;
 use App\Models\Comment;
 use App\Models\Delegation;
 use App\Models\Section;
@@ -7,8 +9,6 @@ use App\Models\Student;
 use App\Models\Submission;
 use App\Models\User;
 use App\Support\Simulation\SheetFiles;
-use App\Ai\Contracts\AiClient;
-use App\Ai\Testing\FakeAiClient;
 use Database\Factories\QuestionFactory;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -58,7 +58,7 @@ test('categorize with no comments redirects with an error and never calls the se
     $this->app->instance(AiClient::class, $fake);
 
     $this->actingAs(User::factory()->create(['role_id' => 2]))
-        ->post('/comments/categorize/' . $this->question->id)
+        ->post('/comments/categorize/'.$this->question->id)
         ->assertRedirect();
 
     expect($fake->calls)->toBe([]);

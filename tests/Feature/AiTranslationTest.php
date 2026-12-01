@@ -1,11 +1,11 @@
 <?php
 
+use App\Ai\Contracts\AiClient;
+use App\Ai\Testing\FakeAiClient;
 use App\Models\Delegation;
 use App\Models\QuestionTranslation;
 use App\Models\Translation;
 use App\Models\User;
-use App\Ai\Contracts\AiClient;
-use App\Ai\Testing\FakeAiClient;
 use Database\Factories\QuestionFactory;
 
 test('the AI endpoint translates, compares and renders without touching the network', function () {

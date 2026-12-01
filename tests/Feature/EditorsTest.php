@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Delegation;
-use App\Models\Question;
 use App\Models\QuestionLog;
 use App\Models\QuestionTranslation;
 use App\Models\Translation;

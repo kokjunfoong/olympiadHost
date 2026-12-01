@@ -73,7 +73,6 @@ final class UploadedImageSrcSanitizer implements AttributeSanitizerInterface
         return strtolower((string) ($p['host'] ?? '')).':'.$port;
     }
 
-    
     private static function allowedOrigins(): array
     {
         $origins = [];

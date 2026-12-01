@@ -7,7 +7,9 @@ use Livewire\Component;
 class QuestionSection extends Component
 {
     public $title;
+
     public $description;
+
     public $content;
 
     public function mount($title, $description, $content)

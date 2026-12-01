@@ -3,6 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
+use App\Providers\RouteServiceProvider;
 use Livewire\Volt\Volt;
 
 test('confirm password screen can be rendered', function () {
@@ -26,7 +27,7 @@ test('password can be confirmed', function () {
     $component->call('confirmPassword');
 
     $component
-        ->assertRedirect(\App\Providers\RouteServiceProvider::home())
+        ->assertRedirect(RouteServiceProvider::home())
         ->assertHasNoErrors();
 });
 

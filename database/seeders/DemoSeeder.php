@@ -11,6 +11,7 @@ use App\Models\Question;
 use App\Models\Student;
 use App\Models\Translation;
 use App\Models\User;
+use App\Models\Vote;
 use Database\Seeders\Demo\DemoContent;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -76,7 +77,7 @@ class DemoSeeder extends Seeder
         Option::create(['poll_id' => $poll->id, 'name' => 'Reject']);
         Option::create(['poll_id' => $poll->id, 'name' => 'Abstain']);
         foreach ([$delegations[0], $delegations[1]] as $voting) {
-            \App\Models\Vote::create(['poll_id' => $poll->id, 'option_id' => $yes->id, 'delegation_id' => $voting->id, 'user_id' => $voting->leader->id]);
+            Vote::create(['poll_id' => $poll->id, 'option_id' => $yes->id, 'delegation_id' => $voting->id, 'user_id' => $voting->leader->id]);
         }
 
         Poll::create([

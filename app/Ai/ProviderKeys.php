@@ -2,6 +2,8 @@
 
 namespace App\Ai;
 
+use App\Ai\Testing\DemoAi;
+
 final class ProviderKeys
 {
     /** Keys come from .env through config/prism.php; this only reports whether one is set. */
@@ -12,7 +14,7 @@ final class ProviderKeys
         }
 
         // The offline demo mode has no keys but must count every provider as set up.
-        if (\App\Ai\Testing\DemoAi::active()) {
+        if (DemoAi::active()) {
             return true;
         }
 

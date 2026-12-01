@@ -6,8 +6,8 @@ use App\Ai\AnswerReading\Poppler;
 use App\Ai\AnswerReading\SheetPages;
 use App\Ai\AnswerReading\SheetRejected;
 use FPDF;
+use Illuminate\Process\Exceptions\ProcessFailedException;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Process;
 use Symfony\Component\Process\Exception\ExceptionInterface;
 
 /**
@@ -57,7 +57,7 @@ class SheetBuilder
 
         try {
             return Poppler::checkedPages("$dir/sheet.pdf", $maxPages);
-        } catch (ExceptionInterface|\Illuminate\Process\Exceptions\ProcessFailedException) {
+        } catch (ExceptionInterface|ProcessFailedException) {
             throw new SheetRejected('The PDF could not be checked right now. Please try again later.');
         } finally {
             File::deleteDirectory($dir);

@@ -1,10 +1,9 @@
 <?php
 
+use App\Models\AuditEvent;
 use App\Models\Delegation;
 use App\Models\Mark;
 use App\Models\MarkModeration;
-use App\Models\AuditEvent;
-use App\Models\Question;
 use App\Models\Section;
 use App\Models\Student;
 use App\Models\User;
@@ -47,7 +46,7 @@ test('non numeric marks are rejected and nothing is stored', function () {
     $this->actingAs($this->admin)->post($this->url, [
         'students' => [$this->student->id],
         'marks' => [$this->student->id => [$this->question->id => 'abc']],
-    ])->assertSessionHasErrors('marks.' . $this->student->id . '.' . $this->question->id);
+    ])->assertSessionHasErrors('marks.'.$this->student->id.'.'.$this->question->id);
 
     expect(Mark::count())->toBe(0);
 });

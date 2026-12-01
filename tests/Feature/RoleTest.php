@@ -18,7 +18,7 @@ dataset('roles', [
 
 test('role ids map to the roles table rows', function () {
     foreach (Role::cases() as $role) {
-        expect(\App\Models\Role::find($role->value)?->name)->toBe($role->label());
+        expect(App\Models\Role::find($role->value)?->name)->toBe($role->label());
     }
 });
 

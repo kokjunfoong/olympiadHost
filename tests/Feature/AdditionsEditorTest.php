@@ -17,6 +17,7 @@ beforeEach(function () {
 afterEach(function () {
     if ($this->existing === null) {
         File::deleteDirectory($this->pdfDir);
+
         return;
     }
     foreach (File::files($this->pdfDir) as $file) {

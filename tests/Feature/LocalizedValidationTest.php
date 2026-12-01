@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\MessageBag;
+use Illuminate\Support\ViewErrorBag;
 
 test('validation messages and field names follow the locale', function () {
     app()->setLocale('fr');
@@ -16,7 +18,7 @@ test('validation messages and field names follow the locale', function () {
 test('a student form error is shown once and its labels are translated', function () {
     $host = User::factory()->create(['role_id' => 1]);
     $host->forceFill(['locale' => 'fr'])->save();
-    $errors = (new Illuminate\Support\ViewErrorBag)->put('default', new Illuminate\Support\MessageBag(['name' => ['Oops']]));
+    $errors = (new ViewErrorBag)->put('default', new MessageBag(['name' => ['Oops']]));
 
     $html = $this->actingAs($host)->withSession(['errors' => $errors])->get(route('student.create'))->assertOk()->assertSee('Âge (10-25)')->getContent();
 

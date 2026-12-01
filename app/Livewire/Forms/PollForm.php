@@ -10,9 +10,13 @@ class PollForm extends Form
     public PollForm $form;
 
     public $title;
+
     public $description;
+
     public $end_time;
+
     public $state;
+
     public $options = ['']; // Initial empty option
 
     public function addOption()

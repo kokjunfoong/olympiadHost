@@ -2,13 +2,13 @@
 
 use App\Livewire\TranslationQuestionList;
 use App\Models\Delegation;
-use App\Models\Question;
 use App\Models\QuestionTranslation;
 use App\Models\Section;
 use App\Models\Translation;
 use App\Models\User;
 use Database\Factories\QuestionFactory;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -136,7 +136,7 @@ test('finalising all sections makes the olympiad final and reopening clears it',
 test('stored pdfs are marked final, and reopening drops them', function () {
     $this->actingAs($this->leader)->post($this->finalise);
 
-    $path = \Illuminate\Support\Facades\Storage::disk('private_pdfs')->path($this->qt->fresh()->file_path);
+    $path = Storage::disk('private_pdfs')->path($this->qt->fresh()->file_path);
     expect(is_file($path))->toBeTrue()
         ->and(str_contains(File::get(resource_path('views/pdf_layouts/pdf_template_question.blade.php')), 'pdf.final'))->toBeTrue();
 

@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Livewire;
 
 use App\Models\Poll;
@@ -12,20 +13,24 @@ class UpdatePoll extends Component
     public $poll;
 
     public $title;
+
     public $description;
+
     public $end_time;
+
     public $state;
+
     public $options;
 
     public function mount(Poll $poll)
     {
-        $this->poll        = $poll;
-        $this->title       = $poll->title;
+        $this->poll = $poll;
+        $this->title = $poll->title;
         $this->description = $poll->description;
         // The form edits minutes remaining, not the stored timestamp.
-        $this->end_time    = $poll->end_time?->isFuture() ? (int) ceil(now()->diffInSeconds($poll->end_time, true) / 60) : null;
-        $this->state       = $poll->state;
-        $this->options     = $poll->options()->orderBy('id')->pluck('name')->toArray();
+        $this->end_time = $poll->end_time?->isFuture() ? (int) ceil(now()->diffInSeconds($poll->end_time, true) / 60) : null;
+        $this->state = $poll->state;
+        $this->options = $poll->options()->orderBy('id')->pluck('name')->toArray();
     }
 
     public function addOption()
@@ -39,16 +44,15 @@ class UpdatePoll extends Component
         $this->options = array_values($this->options); // Reindex the array
     }
 
-
     public function submitForm()
     {
         abort_unless(Auth::user()?->isGloballyGranted('manage-polls'), 403, __('voting.polls_tournament_wide'));
         // Validation rules
         $rules = [
-            'title'       => 'required|string|max:255',
+            'title' => 'required|string|max:255',
             'description' => 'required|string',
-            'end_time'    => 'required|integer|min:1',
-            'state'       => 'required|in:live,draft,closed',
+            'end_time' => 'required|integer|min:1',
+            'state' => 'required|in:live,draft,closed',
         ];
 
         // Conditionally apply validation rule for options if options are present
@@ -64,13 +68,13 @@ class UpdatePoll extends Component
 
         // Update poll data
         $this->poll->update([
-            'title'       => $this->title,
+            'title' => $this->title,
             'description' => $this->description,
-            'end_time'    => now()->addMinutes($this->end_time), // Fixed here
-            'state'       => $this->state,                       // Make sure you're updating the state as well
+            'end_time' => now()->addMinutes($this->end_time), // Fixed here
+            'state' => $this->state,                       // Make sure you're updating the state as well
         ]);
 
-                                          // Update options
+        // Update options
         $this->poll->options()->delete(); // Remove existing options
         foreach ($this->options as $option) {
             $this->poll->options()->create(['name' => $option]);
@@ -86,6 +90,7 @@ class UpdatePoll extends Component
 
         // Redirect or show message
         session()->flash('success', __('voting.poll_updated'));
+
         return redirect()->route('voting.index');
     }
 

@@ -4,6 +4,7 @@ use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\Delegation;
 use App\Models\Mark;
 use App\Models\Poll;
+use App\Models\Question;
 use App\Models\QuestionLog;
 use App\Models\Section;
 use App\Models\Student;
@@ -18,7 +19,7 @@ beforeEach(function () {
 test('creating a question records its description and a title edit is logged as a diff', function () {
     $section = Section::factory()->create();
     $this->actingAs($this->host)->post(route('questions.store'), ['title' => 'Old T', 'description' => 'Desc body', 'max_marks' => 5, 'section_id' => $section->id])->assertRedirect();
-    $q = \App\Models\Question::where('title', 'Old T')->firstOrFail();
+    $q = Question::where('title', 'Old T')->firstOrFail();
     expect(QuestionLog::where('question_id', $q->id)->where('operation', 'creation')->value('updated_content'))->toBe('Desc body');
 
     $this->actingAs($this->host)->put(route('questions.updateTitle', $q), ['title' => 'New T', 'max_marks' => 5])->assertRedirect();

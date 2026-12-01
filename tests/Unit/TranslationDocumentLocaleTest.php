@@ -2,8 +2,9 @@
 
 use App\Models\Translation;
 use App\Support\TranslationPdf;
+use Tests\TestCase;
 
-uses(Tests\TestCase::class);
+uses(TestCase::class);
 
 it('maps translation languages to app locales and leaves unknown ones alone', function (string $language, ?string $locale) {
     expect((new Translation(['language' => $language]))->documentLocale())->toBe($locale);

@@ -8,6 +8,7 @@ use Livewire\Component;
 class LoginComponent extends Component
 {
     public $email;
+
     public $password;
 
     public function submit()

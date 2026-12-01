@@ -2,13 +2,10 @@
 
 namespace App\Models;
 
-use App\Models\Mark;
-use App\Models\Delegation;
-use App\Models\Submission;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Student extends Model
 {
@@ -16,7 +13,6 @@ class Student extends Model
 
     /**
      * The attributes that are mass assignable.
-     *
      */
     protected $fillable = [
         'name',
@@ -42,10 +38,9 @@ class Student extends Model
     public function getMarksForQuestion($studentId, $questionId)
     {
         $mark = Mark::where('student_id', $studentId)
-                    ->where('question_id', $questionId)
-                    ->first();
+            ->where('question_id', $questionId)
+            ->first();
 
         return $mark ? $mark->marks : null;
     }
-
 }

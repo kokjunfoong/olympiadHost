@@ -1,11 +1,16 @@
 <?php
 
+use App\Ai\Limits\FeatureLimits;
 use App\Models\Delegation;
+use App\Models\MarkModeration;
 use App\Models\Poll;
+use App\Models\QuestionTranslation;
 use App\Models\Section;
 use App\Models\Student;
 use App\Models\Translation;
 use App\Models\User;
+use App\Support\PdfFont;
+use App\Support\Results\ResultsPublication;
 use Database\Factories\QuestionFactory;
 
 beforeEach(function () {
@@ -69,15 +74,15 @@ test('login and forgot-password render in French and Chinese', function (string 
 
 test('refusal messages from models and support classes are translated', function () {
     app()->setLocale('fr');
-    $error = \App\Models\MarkModeration::review($this->delegation->id, $this->section->id, true, $this->host);
+    $error = MarkModeration::review($this->delegation->id, $this->section->id, true, $this->host);
     expect($error)->not->toContain('The marks are')->and($error)->toContain('soumises');
-    expect(\App\Ai\Limits\FeatureLimits::label('translation'))->toBe('traduction par IA');
+    expect(FeatureLimits::label('translation'))->toBe('traduction par IA');
     app()->setLocale('zh_CN');
-    expect(\App\Support\Results\ResultsPublication::unpublish($this->host, 'x'))->toBe('成绩尚未公布。');
+    expect(ResultsPublication::unpublish($this->host, 'x'))->toBe('成绩尚未公布。');
 });
 
 test('the PDF font follows the printed text, not the viewer locale', function () {
-    $font = \App\Support\PdfFont::class;
+    $font = PdfFont::class;
     expect($font::detect('Mechanics, section 1'))->toBe('latin')
         ->and($font::detect('<p>力学：斜面上的抛体</p>'))->toBe('zh')
         ->and($font::detect(['title' => 'Mécanique'], '力学'))->toBe('zh')
@@ -89,8 +94,8 @@ test('the PDF font follows the printed text, not the viewer locale', function ()
         ->and(file_exists(resource_path('fonts/DroidSansFallbackSubset.ttf')))->toBeTrue()
         ->and(file_exists(resource_path('fonts/NotoSansJP-Regular.ttf')))->toBeTrue();
 
-    $question = \Database\Factories\QuestionFactory::new()->create(['title' => 'Mechanics', 'content' => '<p>English only</p>']);
-    $zh = \App\Models\QuestionTranslation::factory()->create(['question_id' => $question->id, 'content' => '<p>力学问题</p>']);
+    $question = QuestionFactory::new()->create(['title' => 'Mechanics', 'content' => '<p>English only</p>']);
+    $zh = QuestionTranslation::factory()->create(['question_id' => $question->id, 'content' => '<p>力学问题</p>']);
     foreach (['en', 'zh_CN'] as $locale) {
         app()->setLocale($locale);
         $html = view('pdf_layouts.pdf_template_question', ['question' => $zh, 'title' => 'Mechanics'])->render();

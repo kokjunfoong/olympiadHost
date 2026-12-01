@@ -1,17 +1,17 @@
 <?php
 
+use App\Models\AuditEvent;
 use App\Models\Delegation;
 use App\Models\Mark;
 use App\Models\MarkModeration;
 use App\Models\Question;
-use App\Models\AuditEvent;
-use App\Support\Results\ResultsPublication;
 use App\Models\Section;
 use App\Models\Student;
 use App\Models\User;
 use App\Support\Results\MedalRules;
 use App\Support\Results\ResultsBoard;
 use App\Support\Results\ResultsExport;
+use App\Support\Results\ResultsPublication;
 use Database\Factories\QuestionFactory;
 
 function resultsHost(): User

@@ -12,6 +12,7 @@ use App\Ai\Pricing;
 use App\Ai\Prompts;
 use App\Models\QuestionTranslation;
 use App\Support\Audit;
+use App\Support\RichText;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -195,7 +196,7 @@ class TranslationCompare extends Component
             return;
         }
 
-        $this->dispatch('compare-use', text: \App\Support\RichText::clean($column['text']));
+        $this->dispatch('compare-use', text: RichText::clean($column['text']));
         $this->notice = __('translation.loaded_into_editor');
     }
 

@@ -12,7 +12,7 @@ class QuestionTranslationFactory extends Factory
         return [
             'question_id' => QuestionFactory::new(),
             'translation_id' => Translation::factory(),
-            'content' => '<p>' . fake()->sentence() . '</p>',
+            'content' => '<p>'.fake()->sentence().'</p>',
         ];
     }
 }
