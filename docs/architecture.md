@@ -52,7 +52,7 @@ the team id is the delegation id, and team `0` means every delegation.
 | `manage-exam` | Create translations, upload submissions, manage students |
 | `manage-users` | Manage accounts, grants and AI settings |
 
-Bundles: `read-only`, `translator`, `grader`, `voter`, `participant`, `examiner`, `leader`, `delegation-full`, `admin`,
+Bundles: `read-only`, `translator`, `grader`, `participant`, `examiner`, `leader`, `delegation-full`, `admin`,
 `host`. The legacy `role_id` (Host, Admin, Leader, Examiner) is mapped to a bundle by `Permissions::legacyGrant`.
 `User::isReadOnly()` is true when the user holds nothing beyond `view` on any delegation.
 
@@ -85,7 +85,9 @@ duration, cost and error; the host sees it at `/admin/ai/usage`.
   delegation and section: `open` (examiners edit) to `submitted` (examiners locked, `manage-exam` may edit) to `moderated`
   (locked for all until `unlock`, which requires a reason). Transitions run under a row lock and are audited.
 - **Translations** are made final per section (`translation_finalisations`); a final question translation is read-only until reopened.
-- **Voting**: one vote per delegation per poll (`votes` is unique on poll and delegation; the migration that added the
+- **Voting**: only the leader votes. `vote` is in the `leader` bundle alone and is never granted directly
+  (`Permissions::BUNDLE_ONLY`); `grantRole('leader', ...)` refuses a global grant and a second delegation
+  (`LeaderGrantRefused`), so `votingDelegationId()` is the one delegation the account leads. One vote per delegation per poll (`votes` is unique on poll and delegation; the migration that added the
   index kept the earliest vote of each delegation by `created_at`, then id, and dropped the rest); `VoteChanged` and
   `PollStateChanged` are broadcast on the private `polls` channel through `LivePolls`, which swallows broadcaster errors.
 - **Results** (`ResultsBoard`, `ResultsExport`, `MedalRules`, `ResultsPublication`): one builder decides what a viewer may see,

@@ -68,7 +68,7 @@ test('create poll link is hidden from leaders and shown to admins', function () 
 });
 
 test('after voting the other options offer a change of vote and flashes render', function () {
-    $user = uiUser(4, 'Freedonia');
+    $user = uiUser(3, 'Freedonia');
     $poll = Poll::factory()->create();
     [$a, $b] = Option::factory()->count(2)->create(['poll_id' => $poll->id]);
 

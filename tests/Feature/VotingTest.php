@@ -11,7 +11,7 @@ use Tests\Support\QueryCounter;
 beforeEach(function () {
     Delegation::factory()->create(['name' => 'Gaul']);
     Delegation::factory()->create(['name' => 'Rome']);
-    $this->user = User::factory()->create(['role_id' => 4, 'team' => 'Gaul']);
+    $this->user = User::factory()->create(['role_id' => 3, 'team' => 'Gaul']);
     $this->poll = Poll::factory()->create();
     $this->opts = Option::factory()->count(2)->create(['poll_id' => $this->poll->id]);
 });
@@ -40,7 +40,7 @@ test('voting twice for the same option is not double counted', function () {
 
 test('several delegations each count once', function () {
     $option = $this->opts[0];
-    $other = User::factory()->create(['role_id' => 4, 'team' => 'Rome']);
+    $other = User::factory()->create(['role_id' => 3, 'team' => 'Rome']);
 
     $this->actingAs($this->user)->post(route('vote', $option->id));
     $this->actingAs($other)->post(route('vote', $option->id));
@@ -50,7 +50,7 @@ test('several delegations each count once', function () {
 
 test('a user can unvote and the count drops', function () {
     $option = $this->opts[0];
-    $other = User::factory()->create(['role_id' => 4, 'team' => 'Rome']);
+    $other = User::factory()->create(['role_id' => 3, 'team' => 'Rome']);
 
     $this->actingAs($this->user)->post(route('vote', $option->id));
     $this->actingAs($other)->post(route('vote', $option->id));
@@ -120,7 +120,7 @@ test('a poll can be created with options and a valid state', function () {
 });
 
 test('vote counts come from withCount or the loaded relation without a query per option', function () {
-    $other = User::factory()->create(['role_id' => 4, 'team' => 'Rome']);
+    $other = User::factory()->create(['role_id' => 3, 'team' => 'Rome']);
     $this->actingAs($this->user)->post(route('vote', $this->opts[0]->id));
     $this->actingAs($other)->post(route('vote', $this->opts[0]->id));
 

@@ -57,7 +57,7 @@
                                         @elseif (!$pollOpen)
                                             <span class="text-gray-500 dark:text-gray-400">{{ $ownVote?->option_id === $option->id ? __('voting.your_delegations_vote') : __('voting.voting_closed') }}</span>
                                         @elseif (Auth::user()->cannot('vote'))
-                                            <span class="text-gray-500 dark:text-gray-400">{{ __('voting.read_only') }}</span> <x-help key="voting.read_only" />
+                                            <span class="text-gray-500 dark:text-gray-400">{{ __('voting.leader_only') }}</span> <x-help key="voting.leader_only" />
                                         @elseif (!$delegationId)
                                             <span class="text-gray-500 dark:text-gray-400">{{ __('voting.no_delegation_no_vote') }}</span> <x-help key="voting.no_delegation" />
                                         @elseif ($ownVote?->option_id === $option->id)

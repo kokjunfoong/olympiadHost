@@ -40,6 +40,8 @@ return [
     'this_username_is_already_taken' => 'Nama pengguna ini sudah diambil.',
     'user_deleted_successfully' => 'Pengguna berjaya dipadam!',
     'grant_added' => 'Geran ditambah.',
+    'leader_needs_delegation' => 'Geran ketua mesti menamakan satu delegasi; ia tidak boleh global.',
+    'leader_of_one_delegation' => 'Akaun ini sudah mengetuai delegasi lain. Satu akaun mengetuai paling banyak satu delegasi; buang geran itu dahulu.',
     'grant_removed' => 'Geran dibuang.',
     'username_hint' => '3-50 aksara: a-z, 0-9, titik, garis bawah, sempang; tanpa @. Digunakan untuk log masuk sebagai ganti e-mel.',
     'username_placeholder' => 'Kosong: bahagian e-mel sebelum @',

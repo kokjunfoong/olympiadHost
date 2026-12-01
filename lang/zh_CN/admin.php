@@ -40,6 +40,8 @@ return [
     'this_username_is_already_taken' => '此用户名已被占用。',
     'user_deleted_successfully' => '用户已删除！',
     'grant_added' => '授权已添加。',
+    'leader_needs_delegation' => '领队授权必须指定一个代表团,不能是全局授权。',
+    'leader_of_one_delegation' => '该账号已经是另一个代表团的领队。一个账号最多只能领导一个代表团;请先移除该授权。',
     'grant_removed' => '授权已移除。',
     'username_hint' => '3-50 个字符：a-z、0-9、点、下划线、短横线;不含 @。可用来代替邮箱登录。',
     'username_placeholder' => '留空:使用邮箱 @ 之前的部分',

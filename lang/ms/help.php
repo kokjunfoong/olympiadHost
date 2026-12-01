@@ -71,7 +71,7 @@ return [
         'votes' => 'Berapa banyak delegasi telah mengundi pilihan ini. Setiap delegasi mempunyai satu undi bagi setiap undian. Nombor dikemas kini sendiri apabila kemas kini langsung dihidupkan, jika tidak halaman dimuat semula setiap beberapa saat.',
         'vote' => 'Mengundi atau menukar satu-satunya undi delegasi anda dalam undian ini. Memerlukan kebenaran vote pada delegasi anda dan undian aktif yang belum melepasi masa tamat.',
         'unvote' => 'Menarik balik undi delegasi anda. Mana-mana ahli delegasi boleh melakukannya semasa undian dibuka.',
-        'read_only' => 'Akaun anda tiada kebenaran vote, jadi anda boleh melihat keputusan tetapi tidak boleh mengundi.',
+        'leader_only' => 'Setiap delegasi mempunyai satu undi, yang dibuang oleh ketuanya. Akaun anda bukan ketua delegasi, jadi anda boleh mengikuti undian tetapi tidak boleh mengundi.',
         'no_delegation' => 'Undi milik delegasi. Akaun anda bukan ahli mana-mana delegasi (contohnya hos), jadi ia tiada undi.',
         'delegation_vote' => 'Delegasi anda mempunyai satu undi bagi setiap undian. Mana-mana ahli dengan kebenaran vote boleh mengundi atau menukarnya sehingga undian ditutup; ahli kedua tidak menambah undi kedua.',
     ],

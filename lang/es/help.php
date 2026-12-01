@@ -71,7 +71,7 @@ return [
         'votes' => 'Cuántas delegaciones han votado por esta opción. Cada delegación tiene un voto por votación. Los números se actualizan solos cuando las actualizaciones en vivo están activadas; si no, la página se refresca cada pocos segundos.',
         'vote' => 'Emite o cambia el único voto de tu delegación en esta votación. Requiere el permiso vote en tu delegación y una votación activa que no haya pasado su hora de cierre.',
         'unvote' => 'Retira el voto de tu delegación. Cualquier miembro de la delegación puede hacerlo mientras la votación esté abierta.',
-        'read_only' => 'Tu cuenta no tiene el permiso vote, así que puedes ver los resultados pero no votar.',
+        'leader_only' => 'Cada delegación tiene un voto, que emite su líder. Tu cuenta no es líder de una delegación, así que puedes seguir la votación pero no votar.',
         'no_delegation' => 'Los votos pertenecen a las delegaciones. Tu cuenta no es miembro de ninguna (el anfitrión, por ejemplo), así que no tiene voto.',
         'delegation_vote' => 'Tu delegación tiene un voto por votación. Cualquier miembro con el permiso vote puede emitirlo o cambiarlo hasta que se cierre la votación; un segundo miembro no añade un segundo voto.',
     ],

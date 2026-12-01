@@ -204,7 +204,7 @@ test('a user holding only one permission on USA-10 passes only the matching rout
             DB::rollBack();
         }
     }
-})->with(Permissions::ALL);
+})->with(array_values(array_diff(Permissions::ALL, Permissions::BUNDLE_ONLY)));
 
 test('a tournament-wide action needs the permission on every delegation, a single delegation is not enough', function (string $permission) {
     $fx = permFixtures();
@@ -347,7 +347,7 @@ test('read-only on one delegation reads its drafts but cannot edit them', functi
     $this->put(route('translations.update', $fx[10]['qt']->id), ['content' => 'x'])->assertForbidden();
 });
 
-test('the owner scenarios: grade but not vote, translate but not grade, everything but set questions', function () {
+test('the owner scenarios: grade but not vote, translate but not grade, everything but set questions and vote', function () {
     $fx = permFixtures();
     $mk = function (string $bundle) use ($fx) {
         $u = User::factory()->withoutRole()->create();
@@ -369,7 +369,7 @@ test('the owner scenarios: grade but not vote, translate but not grade, everythi
 
     $full = $mk('delegation-full');
     $this->actingAs($full)->post($marks(10))->assertRedirect();
-    $this->actingAs($full)->post(route('vote', $fx['option']))->assertSessionHas('success');
+    $this->actingAs($full)->post(route('vote', $fx['option']))->assertForbidden();
     $this->actingAs($full)->post(route('sections.store'), ['title' => 'T', 'description' => 'D'])->assertForbidden();
     $this->actingAs($full)->post($marks(11))->assertForbidden();
 });
@@ -411,7 +411,7 @@ test('legacy role ids and teams map to grants, and changing them re-maps', funct
     expect($leader->isAdmin())->toBeTrue()->and($leader->grants()->pluck('name')->all())->toBe(['admin']);
 
     $teamless = User::factory()->create(['role_id' => 4, 'team' => null]);
-    expect($teamless->hasPermissionIn('vote'))->toBeTrue()
+    expect($teamless->hasPermissionIn('vote'))->toBeFalse()
         ->and($teamless->hasPermissionIn('translate', $own))->toBeFalse()
         ->and($teamless->hasPermissionIn('view', $own))->toBeTrue()
         ->and($teamless->canViewDraftsOf($own))->toBeFalse();

@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Models\Delegation;
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\LeaderGrantRefused;
 use App\Support\Permissions;
 use App\Support\Username;
 use Illuminate\Http\Request;
@@ -144,10 +145,14 @@ class UserController extends Controller
             'delegation_id' => 'nullable|integer|exists:delegations,id',
         ]);
 
-        DB::transaction(function () use ($user, $data) {
-            $user->grantRole($data['role'], $data['delegation_id'] ?? null);
-            Audit::record('grant.add', 'user', $user->id, $data['delegation_id'] ?? null, null, ['role' => $data['role'], 'team_id' => (int) ($data['delegation_id'] ?? Permissions::GLOBAL_TEAM)]);
-        });
+        try {
+            DB::transaction(function () use ($user, $data) {
+                $user->grantRole($data['role'], $data['delegation_id'] ?? null);
+                Audit::record('grant.add', 'user', $user->id, $data['delegation_id'] ?? null, null, ['role' => $data['role'], 'team_id' => (int) ($data['delegation_id'] ?? Permissions::GLOBAL_TEAM)]);
+            });
+        } catch (LeaderGrantRefused $e) {
+            return redirect()->route('users.grants', $user)->withErrors(['role' => $e->getMessage()])->withInput();
+        }
 
         return redirect()->route('users.grants', $user)->with('success', __('admin.grant_added'));
     }

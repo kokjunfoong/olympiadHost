@@ -388,8 +388,9 @@ final class TournamentScenario
         }
         $c->send('observer cannot vote', $this->observer, 'POST', "/vote/{$venue[0]->id}", expect: 403);
         $c->send('observer cannot unvote', $this->observer, 'POST', "/unvote/{$venue[0]->id}", expect: 403);
-        $this->vote('host has no vote', $this->host, $venue[0], expectError: 'no vote');
-        $this->vote('admin has no vote', $this->admin, $venue[0], expectError: 'no vote');
+        // Only a delegation's leader votes: the host, admin and other members are refused at the route.
+        $c->send('host has no vote', $this->host, 'POST', "/vote/{$venue[0]->id}", expect: 403);
+        $c->send('admin has no vote', $this->admin, 'POST', "/vote/{$venue[0]->id}", expect: 403);
         $this->must($before === $this->expectedVotes, 'refused votes changed the tally');
 
         $last = $this->delegations[$this->countries - 1];
@@ -399,11 +400,18 @@ final class TournamentScenario
         $this->vote('leader re-votes the other way', $last['leader'], $language[$this->countries % 2 === 0 ? 0 : 1]);
 
         $examiner = $this->delegations[0]['examiner'];
-        $this->vote('examiner of a voted delegation changes the delegation vote', $examiner, $language[1]);
-        $this->must(Vote::where('poll_id', $language[0]->poll_id)->where('delegation_id', $this->delegations[0]['model']->id)->count() === 1, 'a second member added a second vote for the delegation');
+        $c->send('examiner cannot cast the delegation vote', $examiner, 'POST', "/vote/{$language[1]->id}", expect: 403);
+        $c->send('examiner cannot withdraw the delegation vote', $examiner, 'POST', "/unvote/{$language[0]->id}", expect: 403);
         $this->must(Vote::where('poll_id', $language[0]->poll_id)->count() === $this->countries, 'language poll has more votes than delegations');
-        $this->vote('examiner repeating the delegation vote is refused', $examiner, $language[1], expectError: 'already voted');
-        $this->vote('leader changes it back', $lead0, $language[0]);
+
+        // An account leads at most one delegation and never globally, so it has exactly one vote.
+        if ($this->countries > 1) {
+            $other = $this->delegations[1]['model']->id;
+            $c->send('host cannot make a leader lead a second delegation', $this->host, 'POST', "/users/{$lead0->id}/grants", ['role' => 'leader', 'delegation_id' => $other], expect: 302, allowErrors: true);
+            $this->must($lead0->fresh()->leaderDelegationIds() === [$this->delegations[0]['model']->id], 'a leader was granted a second delegation');
+        }
+        $c->send('host cannot grant leader globally', $this->host, 'POST', "/users/{$examiner->id}/grants", ['role' => 'leader'], expect: 302, allowErrors: true);
+        $this->must($examiner->fresh()->votingDelegationId() === null, 'a global leader grant gave an examiner a vote');
 
         foreach ([$venue, $language] as $opts) {
             foreach ($opts as $o) {
@@ -1145,7 +1153,6 @@ final class TournamentScenario
             'No XLSX export of results: no spreadsheet library is installed, only CSV and PDF.',
             'Uploaded PDFs are stored as received (only photos are stripped of metadata) and are not scanned for malware; a replaced sheet is kept but there is no screen to browse old versions.',
             'No comment categorisation is stored; it is only shown once.',
-            'An account in several delegations votes for the lowest delegation id only; there is no way to choose.',
         ])));
 
         return $rows;

@@ -1,18 +1,20 @@
 <?php
 
 use App\Livewire\UpdatePoll;
+use App\Models\AuditEvent;
 use App\Models\Delegation;
 use App\Models\Option;
 use App\Models\Poll;
 use App\Models\User;
 use App\Models\Vote;
+use App\Support\LeaderGrantRefused;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
 beforeEach(function () {
     $this->gaul = Delegation::factory()->create(['name' => 'Gaul']);
-    $this->user = User::factory()->create(['role_id' => 4, 'team' => 'Gaul']);
+    $this->user = User::factory()->create(['role_id' => 3, 'team' => 'Gaul']);
 });
 
 function pollWith(array $attrs = []): array
@@ -122,9 +124,66 @@ test('the host and accounts with no delegation have no vote', function (int $rol
     [, $opts] = pollWith();
     $user = User::factory()->create(['role_id' => $role]);
 
-    $this->actingAs($user)->post(route('vote', $opts[0]->id))->assertSessionHas('error');
+    $this->actingAs($user)->post(route('vote', $opts[0]->id))->assertForbidden();
     expect(Vote::count())->toBe(0);
 })->with(['host' => [1], 'admin' => [2], 'leader without team' => [3]]);
+
+test('only the leader votes: other members of the delegation are refused', function (string $bundle) {
+    [, $opts] = pollWith();
+    $member = User::factory()->withoutRole()->create();
+    $member->grantRole($bundle, $this->gaul);
+
+    $this->actingAs($member)->post(route('vote', $opts[0]->id))->assertForbidden();
+    $this->actingAs($member)->get(route('voting.show', $opts[0]->poll_id))->assertOk()->assertSee(__('voting.leader_only'));
+    expect(Vote::count())->toBe(0);
+})->with(['examiner', 'participant', 'delegation-full', 'admin', 'translator']);
+
+test('vote is never granted on its own', function () {
+    $user = User::factory()->withoutRole()->create();
+
+    expect(fn () => $user->grantPermission('vote', $this->gaul))->toThrow(InvalidArgumentException::class)
+        ->and($user->votingDelegationId())->toBeNull();
+});
+
+test('an account leads at most one delegation and never globally', function () {
+    $rome = Delegation::factory()->create(['name' => 'Rome']);
+    $leader = User::factory()->withoutRole()->create();
+    $leader->grantRole('leader', $this->gaul);
+    $leader->grantRole('leader', $this->gaul); // the same delegation again is a no-op, not a second one
+
+    expect(fn () => $leader->grantRole('leader', $rome))->toThrow(LeaderGrantRefused::class)
+        ->and(fn () => User::factory()->withoutRole()->create()->grantRole('leader'))->toThrow(LeaderGrantRefused::class)
+        ->and($leader->fresh()->leaderDelegationIds())->toBe([$this->gaul->id])
+        ->and($leader->fresh()->votingDelegationId())->toBe($this->gaul->id);
+
+    // Other bundles on a second delegation stay allowed; they carry no vote.
+    $leader->grantRole('examiner', $rome);
+    expect($leader->fresh()->votingDelegationId())->toBe($this->gaul->id);
+});
+
+test('the grants page refuses a second leader delegation with a message and no audit row', function () {
+    $rome = Delegation::factory()->create(['name' => 'Rome']);
+    $host = User::factory()->create(['role_id' => 1]);
+
+    $this->actingAs($host)->post(route('users.grants.store', $this->user), ['role' => 'leader', 'delegation_id' => $rome->id])
+        ->assertRedirect(route('users.grants', $this->user))->assertSessionHasErrors('role');
+    $this->actingAs($host)->post(route('users.grants.store', $this->user), ['role' => 'leader'])->assertSessionHasErrors('role');
+
+    expect($this->user->fresh()->leaderDelegationIds())->toBe([$this->gaul->id])
+        ->and(AuditEvent::where('action', 'grant.add')->where('subject_id', $this->user->id)->count())->toBe(0);
+});
+
+test('an account left leading two delegations by old data has no vote rather than a guessed one', function () {
+    $rome = Delegation::factory()->create(['name' => 'Rome']);
+    [, $opts] = pollWith();
+    $leaderRole = DB::table(config('permission.table_names.roles'))->where('name', 'leader')->whereNull('team_id')->value('id');
+    DB::table(config('permission.table_names.model_has_roles'))->insert(['role_id' => $leaderRole, 'model_type' => User::class, 'model_id' => $this->user->id, 'team_id' => $rome->id]);
+    $this->user->forgetGrants();
+
+    expect($this->user->votingDelegationId())->toBeNull();
+    $this->actingAs($this->user)->post(route('vote', $opts[0]->id))->assertSessionHas('error');
+    expect(Vote::count())->toBe(0);
+});
 
 test('a vote cannot be cast for another delegation by naming it', function () {
     [$poll, $opts] = pollWith();

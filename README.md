@@ -19,7 +19,8 @@ covered by 600 Pest tests and a whole-tournament simulation that drives the real
   draft a translation or critique a human one against the original.
 - **Discussion and voting**: delegations comment on questions (comments can be grouped into themes by AI), and
   polls built with Livewire let them vote on decisions, closing automatically when they expire. **One vote per
-  delegation per poll**: any member may cast it or move it. Tallies update live over Laravel Reverb websockets
+  delegation per poll, cast by its leader**: only the `leader` bundle carries `vote`, an account leads at most one
+  delegation (never globally), so each leader account has exactly one vote; other members follow the poll read-only. Tallies update live over Laravel Reverb websockets
   (see Live voting below) and fall back to polling when no broadcaster is configured or the socket is down.
 - **Student profiles**: each student has a serial number plus a made-up name, age (10-25), school and country. The host
   and the delegation's leader (`manage-students`) add and edit them; the name, age and school of another delegation's

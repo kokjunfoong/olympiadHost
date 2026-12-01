@@ -3,6 +3,7 @@
 namespace App\Models\Concerns;
 
 use App\Models\Delegation;
+use App\Support\LeaderGrantRefused;
 use App\Support\Permissions;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +36,11 @@ trait HasDelegationGrants
     {
         $roleId = DB::table(config('permission.table_names.roles'))->where('name', $bundle)->whereNull('team_id')->value('id');
         throw_unless($roleId, \InvalidArgumentException::class, "Unknown role bundle [$bundle].");
+        if ($bundle === Permissions::VOTING_BUNDLE) {
+            $team = static::teamIdOf($delegation);
+            throw_if($team === Permissions::GLOBAL_TEAM, LeaderGrantRefused::class, __('admin.leader_needs_delegation'));
+            throw_if(array_diff($this->leaderDelegationIds(), [$team]) !== [], LeaderGrantRefused::class, __('admin.leader_of_one_delegation'));
+        }
 
         DB::table(config('permission.table_names.model_has_roles'))->insertOrIgnore([
             'role_id' => $roleId,
@@ -49,6 +55,7 @@ trait HasDelegationGrants
     {
         $permId = DB::table(config('permission.table_names.permissions'))->where('name', $permission)->value('id');
         throw_unless($permId, \InvalidArgumentException::class, "Unknown permission [$permission].");
+        throw_if(in_array($permission, Permissions::BUNDLE_ONLY, true), \InvalidArgumentException::class, "Permission [$permission] comes only with the leader bundle.");
 
         DB::table(config('permission.table_names.model_has_permissions'))->insertOrIgnore([
             'permission_id' => $permId,
@@ -181,9 +188,10 @@ trait HasDelegationGrants
     }
 
     /**
-     * The delegation this user votes for: the one they hold `vote` on directly
-     * (lowest id if several). A global grant names no delegation, so the host and
-     * accounts without a delegation have no vote.
+     * The delegation this user votes for: the one they lead. Only the leader bundle
+     * carries `vote` and an account leads at most one delegation, so there is at most
+     * one; if old data still shows several, the account has no vote until that is fixed
+     * rather than a silently chosen one.
      */
     public function votingDelegationId(): ?int
     {
@@ -194,7 +202,7 @@ trait HasDelegationGrants
             }
         }
 
-        return $ids ? min($ids) : null;
+        return count($ids) === 1 ? $ids[0] : null;
     }
 
     /** Ids of the delegations this user leads (the leader bundle on that delegation itself, not a global grant). */

@@ -15,17 +15,15 @@ final class TestAccountPolicy
         'read-only' => 'Look at everything, change nothing.',
         'translator' => 'Read and write translations.',
         'grader' => 'Read and enter marks.',
-        'voter' => 'Read and vote in polls.',
         'reviewer' => Permissions::LABELS['reviewer'].': read the marks, approve them or send them back.',
         'review' => 'Approve submitted marks or send them back.',
-        'participant' => 'Read, comment and vote.',
-        'examiner' => 'Translate, comment, vote and grade.',
-        'leader' => 'The usual delegation leader: translate, comment, vote and grade (and write own sections on the demo).',
-        'delegation-full' => 'Everything a leader can do, plus manage polls.',
+        'participant' => 'Read and comment.',
+        'examiner' => 'Translate, comment and grade.',
+        'leader' => 'The delegation leader, who casts its one vote: translate, comment, vote and grade (and write own sections on the demo).',
+        'delegation-full' => 'Translate, comment, grade and manage polls (no vote: only the leader votes).',
         'view' => 'See questions, translations and results.',
         'translate' => 'Write and submit translations.',
         'comment' => 'Post comments and questions.',
-        'vote' => 'Vote in polls.',
         'grade' => 'Enter and edit marks.',
         'manage-polls' => 'Create and edit polls (tournament-wide, so only effective as a global grant).',
         'set-questions' => 'Write the exam questions.',
@@ -50,7 +48,7 @@ final class TestAccountPolicy
     /** @return string[] */
     public static function permissions(): array
     {
-        return array_values(array_diff(Permissions::ALL, self::denied()));
+        return array_values(array_diff(Permissions::ALL, self::denied(), Permissions::BUNDLE_ONLY));
     }
 
     /** @return array<string, string> name => description, for the login note and the docs */

@@ -71,7 +71,7 @@ return [
         'votes' => 'Combien de délégations ont voté pour cette option. Chaque délégation a une voix par scrutin. Les chiffres se mettent à jour tout seuls quand les mises à jour en direct sont activées, sinon la page s\'actualise toutes les quelques secondes.',
         'vote' => 'Dépose ou modifie l\'unique vote de votre délégation dans ce scrutin. Nécessite la permission vote sur votre délégation et un scrutin en cours dont l\'heure de fin n\'est pas passée.',
         'unvote' => 'Retire le vote de votre délégation. Tout membre de la délégation peut le faire tant que le scrutin est ouvert.',
-        'read_only' => 'Votre compte n\'a pas la permission vote : vous pouvez voir les résultats mais pas voter.',
+        'leader_only' => 'Chaque délégation dispose d\'une voix, exprimée par son chef. Votre compte n\'est pas chef de délégation : vous pouvez suivre le vote mais pas voter.',
         'no_delegation' => 'Les votes appartiennent aux délégations. Votre compte n\'est membre d\'aucune (l\'organisateur, par exemple), il n\'a donc pas de vote.',
         'delegation_vote' => 'Votre délégation a une voix par scrutin. Tout membre ayant la permission vote peut la déposer ou la modifier jusqu\'à la clôture du scrutin ; un second membre n\'ajoute pas de seconde voix.',
     ],

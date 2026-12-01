@@ -73,7 +73,7 @@ return [
         'votes' => 'How many delegations have voted for this option. Each delegation has one vote per poll. The numbers update by themselves when live updates are on, otherwise the page refreshes every few seconds.',
         'vote' => 'Casts or changes your delegation\'s single vote in this poll. Needs the vote permission on your delegation and a live poll that has not passed its end time.',
         'unvote' => 'Withdraws your delegation\'s vote. Any member of the delegation can do it while the poll is open.',
-        'read_only' => 'Your account has no vote permission, so you can see the results but not vote.',
+        'leader_only' => 'Each delegation has one vote, cast by its leader. Your account is not a delegation leader, so you can follow the poll but not vote.',
         'no_delegation' => 'Votes belong to delegations. Your account is not a member of one (the host, for example), so it has no vote.',
         'delegation_vote' => 'Your delegation has one vote per poll. Any member with the vote permission can cast it or change it until the poll closes; a second member does not add a second vote.',
     ],

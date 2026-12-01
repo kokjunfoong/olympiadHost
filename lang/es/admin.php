@@ -40,6 +40,8 @@ return [
     'this_username_is_already_taken' => 'Este nombre de usuario ya está en uso.',
     'user_deleted_successfully' => '¡Usuario eliminado correctamente!',
     'grant_added' => 'Permiso añadido.',
+    'leader_needs_delegation' => 'Un permiso de líder debe indicar una delegación; no puede ser global.',
+    'leader_of_one_delegation' => 'Esta cuenta ya es líder de otra delegación. Una cuenta lidera como máximo una delegación; quita primero ese permiso.',
     'grant_removed' => 'Permiso retirado.',
     'username_hint' => '3-50 caracteres: a-z, 0-9, punto, guion bajo, guion; sin @. Se usa para iniciar sesión en lugar del correo.',
     'username_placeholder' => 'En blanco: la parte del correo antes de @',

@@ -40,6 +40,8 @@ return [
     'this_username_is_already_taken' => 'Ce nom d\'utilisateur est déjà pris.',
     'user_deleted_successfully' => 'Utilisateur supprimé avec succès !',
     'grant_added' => 'Droit ajouté.',
+    'leader_needs_delegation' => 'Un droit de chef doit désigner une délégation ; il ne peut pas être global.',
+    'leader_of_one_delegation' => 'Ce compte dirige déjà une autre délégation. Un compte dirige au plus une délégation ; retirez d\'abord ce droit.',
     'grant_removed' => 'Droit retiré.',
     'username_hint' => '3 à 50 caractères : a-z, 0-9, point, tiret bas, tiret ; pas de @. Sert à se connecter à la place de l\'e-mail.',
     'username_placeholder' => 'Vide : la partie de l\'e-mail avant @',

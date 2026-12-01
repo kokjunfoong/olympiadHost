@@ -11,6 +11,7 @@ use App\Models\Submission;
 use App\Models\Translation;
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\LeaderGrantRefused;
 use App\Support\TestAccountProvisioner;
 use Database\Factories\QuestionFactory;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -329,7 +330,7 @@ test('the delegation page hides the IP and the actor ids, and needs the leader b
     $grader = User::factory()->withoutRole()->create();
     $grader->grantRole('grader', $w->d1);
     $globalLeader = User::factory()->withoutRole()->create();
-    $globalLeader->grantRole('leader');
+    expect(fn () => $globalLeader->grantRole('leader'))->toThrow(LeaderGrantRefused::class);
     foreach ([$grader, $globalLeader, $this->host, User::factory()->readOnly()->create()] as $user) {
         $this->actingAs($user)->get('/audit/mine')->assertForbidden();
     }

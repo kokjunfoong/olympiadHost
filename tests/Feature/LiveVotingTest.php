@@ -62,7 +62,7 @@ test('a refused vote broadcasts nothing', function () {
 
     $this->actingAs($this->leader)->post(route('vote', $this->opts[0]->id));
     $this->actingAs($this->leader)->post(route('vote', $this->opts[0]->id))->assertSessionHas('error');
-    $this->actingAs($this->host)->post(route('vote', $this->opts[0]->id))->assertSessionHas('error');
+    $this->actingAs($this->host)->post(route('vote', $this->opts[0]->id))->assertForbidden();
 
     Event::assertDispatchedTimes(VoteChanged::class, 1);
 });

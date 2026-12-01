@@ -42,15 +42,24 @@ final class Permissions
         'read-only' => ['view'],
         'translator' => ['view', 'translate'],
         'grader' => ['view', 'grade'],
-        'voter' => ['view', 'vote'],
         'reviewer' => ['view', 'review'],
-        'participant' => ['view', 'comment', 'vote'],
-        'examiner' => ['view', 'translate', 'comment', 'vote', 'grade'],
+        'participant' => ['view', 'comment'],
+        'examiner' => ['view', 'translate', 'comment', 'grade'],
         'leader' => ['view', 'translate', 'comment', 'vote', 'grade', 'author', 'manage-students'],
-        'delegation-full' => ['view', 'translate', 'comment', 'vote', 'grade', 'manage-polls'],
-        'admin' => ['view', 'translate', 'comment', 'vote', 'grade', 'set-questions', 'manage-polls', 'manage-exam', 'manage-students'],
-        'host' => self::ALL,
+        'delegation-full' => ['view', 'translate', 'comment', 'grade', 'manage-polls'],
+        'admin' => ['view', 'translate', 'comment', 'grade', 'set-questions', 'manage-polls', 'manage-exam', 'manage-students'],
+        'host' => ['view', 'translate', 'comment', 'grade', 'set-questions', 'manage-polls', 'manage-exam', 'manage-users', 'author', 'manage-students', 'review'],
     ];
+
+    /**
+     * Voting rule: only a delegation's leader votes, one vote per account. `vote` comes
+     * only with this bundle, never as a direct permission or with another bundle, and an
+     * account holds this bundle on at most one delegation and never globally.
+     */
+    public const VOTING_BUNDLE = 'leader';
+
+    /** Permissions that come only with a bundle and are never granted on their own. */
+    public const BUNDLE_ONLY = ['vote'];
 
     public static function label(string $bundle): string
     {
@@ -63,7 +72,7 @@ final class Permissions
     /**
      * The grant a legacy role_id maps to: [bundle, onOwnDelegation].
      * Host and admin act on every delegation; leaders and examiners on their
-     * team's delegation, or only view, comment and vote when they have none.
+     * team's delegation, or only view and comment when they have none.
      */
     public static function legacyGrant(?int $roleId, bool $hasDelegation): ?array
     {

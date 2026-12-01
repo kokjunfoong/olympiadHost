@@ -61,20 +61,20 @@ it('numbers after existing codes, including gaps', function () {
 
 it('grants only on the new delegation, never globally', function () {
     $other = Delegation::create(['name' => 'b', 'tag' => 'USA', 'number' => 10]);
-    [, $out] = provision(['--perms' => 'translator,vote']);
+    [, $out] = provision(['--perms' => 'translator,comment']);
     $user = User::where('email', $out['accounts'][0]['email'])->first();
     $delegation = Delegation::where('code', $out['delegation'])->first();
 
     expect(array_keys($user->permissionMap()))->toBe([$delegation->id])
         ->and($user->hasPermissionIn('translate', $delegation))->toBeTrue()
-        ->and($user->hasPermissionIn('vote', $delegation))->toBeTrue()
+        ->and($user->hasPermissionIn('comment', $delegation))->toBeTrue()
         ->and($user->hasPermissionIn('translate', $other))->toBeFalse()
         ->and($user->hasPermissionIn('grade', $delegation))->toBeFalse()
         ->and($user->isGloballyGranted('view'))->toBeFalse();
 });
 
 it('adds view when only a non-view permission is requested', function () {
-    [, $out] = provision(['--perms' => 'vote']);
+    [, $out] = provision(['--perms' => 'comment']);
     $user = User::where('email', $out['accounts'][0]['email'])->first();
     expect($user->hasPermissionIn('view', Delegation::where('code', $out['delegation'])->first()))->toBeTrue();
 });
@@ -200,4 +200,16 @@ it('shows the request note on the login page only when configured', function () 
 
     config(['olym.demo_readonly_email' => null]);
     $this->get('/login')->assertDontSee('read-only demo');
+});
+
+it('refuses vote and voter as requested items: the vote comes only with the leader bundle', function () {
+    foreach (['vote', 'voter', 'translator,vote'] as $perms) {
+        [$code] = provision(['--perms' => $perms]);
+        expect($code)->not->toBe(0);
+    }
+    expect(User::count())->toBe(0);
+
+    [, $out] = provision(['--perms' => 'leader']);
+    $user = User::where('email', $out['accounts'][0]['email'])->first();
+    expect($user->votingDelegationId())->toBe(Delegation::where('code', $out['delegation'])->value('id'));
 });
