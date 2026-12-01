@@ -118,6 +118,7 @@ return [
         'publish' => 'Hace visible la clasificación completa a todos los que tengan el permiso view. Todas las delegaciones y secciones deben estar moderadas, o confirmas una excepción con un motivo; la acción queda registrada. Requiere el permiso manage-exam en todas las delegaciones.',
         'unpublish' => 'Vuelve a ocultar la clasificación completa para que las delegaciones vean solo sus propias secciones moderadas. Se exige un motivo y se registra. Requiere el permiso manage-exam en todas las delegaciones.',
         'export_csv' => 'Descarga la tabla tal como se te muestra, con la misma visibilidad y filtros. Las celdas de texto que podrían ejecutarse como fórmula de hoja de cálculo llevan un apóstrofo delante.',
+        'export_xlsx' => 'Descarga la misma tabla como libro XLSX, con la misma visibilidad y filtros. El texto se guarda como celdas de texto, nunca como fórmulas; las notas son números.',
         'export_pdf' => 'Descarga una hoja de resultados imprimible con la misma visibilidad y filtros que la tabla.',
         'history' => 'Quién publicó u ocultó los resultados y cuándo, con el motivo dado.',
     ],

@@ -120,6 +120,7 @@ return [
         'publish' => 'Makes the full ranking visible to everyone with the view permission. Every delegation and section must be moderated, or you confirm an override with a reason; the action is recorded. Needs the manage-exam permission on every delegation.',
         'unpublish' => 'Hides the full ranking again so delegations see only their own moderated sections. A reason is required and recorded. Needs the manage-exam permission on every delegation.',
         'export_csv' => 'Downloads the table as it is shown to you, with the same visibility and filters. Text cells that could run as a spreadsheet formula get a leading apostrophe.',
+        'export_xlsx' => 'Downloads the same table as an XLSX workbook, with the same visibility and filters. Text is stored as text cells, never as formulas; marks are numbers.',
         'export_pdf' => 'Downloads a printable results sheet with the same visibility and filters as the table.',
         'history' => 'Who published or hid the results and when, with the reason given.',
     ],

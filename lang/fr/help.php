@@ -118,6 +118,7 @@ return [
         'publish' => 'Rend le classement complet visible pour toute personne ayant la permission view. Chaque délégation et section doit être modérée, ou vous confirmez une dérogation avec un motif ; l\'action est consignée. Nécessite la permission manage-exam sur toutes les délégations.',
         'unpublish' => 'Masque de nouveau le classement complet pour que les délégations ne voient que leurs propres sections modérées. Un motif est exigé et consigné. Nécessite la permission manage-exam sur toutes les délégations.',
         'export_csv' => 'Télécharge le tableau tel qu\'il vous est affiché, avec la même visibilité et les mêmes filtres. Les cellules de texte pouvant s\'exécuter comme une formule de tableur reçoivent une apostrophe initiale.',
+        'export_xlsx' => 'Télécharge le même tableau sous forme de classeur XLSX, avec la même visibilité et les mêmes filtres. Le texte est stocké comme texte, jamais comme formule ; les notes sont des nombres.',
         'export_pdf' => 'Télécharge une feuille de résultats imprimable avec la même visibilité et les mêmes filtres que le tableau.',
         'history' => 'Qui a publié ou masqué les résultats et quand, avec le motif donné.',
     ],

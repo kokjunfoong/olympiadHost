@@ -207,6 +207,7 @@ Route::middleware(['auth', 'can.read'])->group(function () {
     // results
     Route::get('results', [ResultsController::class, 'index'])->name('results.index');
     Route::get('results/export.csv', [ResultsController::class, 'csv'])->name('results.csv');
+    Route::get('results/export.xlsx', [ResultsController::class, 'xlsx'])->name('results.xlsx');
     Route::get('results/export.pdf', [ResultsController::class, 'pdf'])->name('results.pdf');
     Route::middleware(['can.global:manage-exam'])->group(function () {
         Route::post('results/publish', [ResultsController::class, 'publish'])->name('results.publish');

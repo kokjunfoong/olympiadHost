@@ -17,6 +17,7 @@
         "livewire/livewire": "^3.4",
         "livewire/volt": "^1.0",
         "niklasravnsborg/laravel-pdf": "^4.1",
+        "openspout/openspout": "^5.15",
         "prism-php/prism": "^0.103.0",
         "setasign/fpdi": "^2.6",
         "setasign/fpdi-fpdf": "^2.3",

@@ -118,6 +118,7 @@ return [
         'publish' => 'Menjadikan kedudukan penuh kelihatan kepada semua orang dengan kebenaran view. Setiap delegasi dan bahagian mesti dimoderasi, atau anda mengesahkan pengatasan dengan sebab; tindakan ini direkodkan. Memerlukan kebenaran manage-exam pada setiap delegasi.',
         'unpublish' => 'Menyembunyikan semula kedudukan penuh supaya delegasi hanya melihat bahagian mereka sendiri yang telah dimoderasi. Sebab diperlukan dan direkodkan. Memerlukan kebenaran manage-exam pada setiap delegasi.',
         'export_csv' => 'Memuat turun jadual seperti yang dipaparkan kepada anda, dengan keterlihatan dan penapis yang sama. Sel teks yang boleh dijalankan sebagai formula hamparan diberi apostrof di hadapan.',
+        'export_xlsx' => 'Memuat turun jadual yang sama sebagai buku kerja XLSX, dengan keterlihatan dan penapis yang sama. Teks disimpan sebagai sel teks, tidak pernah sebagai formula; markah ialah nombor.',
         'export_pdf' => 'Memuat turun helaian keputusan yang boleh dicetak dengan keterlihatan dan penapis yang sama seperti jadual.',
         'history' => 'Siapa yang menerbitkan atau menyembunyikan keputusan dan bila, bersama sebab yang diberikan.',
     ],

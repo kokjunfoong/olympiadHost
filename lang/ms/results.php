@@ -11,6 +11,7 @@ return [
     'showing_your_own_delegation_and' => 'Hanya memaparkan delegasi anda sendiri dan bahagian yang telah dimoderasi.',
     'csv' => 'CSV',
     'pdf' => 'PDF',
+    'xlsx' => 'XLSX',
     'delegation' => 'Delegasi',
     'all' => 'Semua',
     'section' => 'Bahagian',

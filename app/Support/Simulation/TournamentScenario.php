@@ -966,6 +966,15 @@ final class TournamentScenario
         $matches('host results page', $hostPage, $expected);
         $hostCsv = $this->csvBoard($c->send('host exports the results csv', $this->host, 'GET', '/results/export.csv')->getContent());
         $matches('host results csv', $hostCsv, $expected);
+        $xlsx = $c->send('host exports the results xlsx', $this->host, 'GET', '/results/export.xlsx')->getContent();
+        $zip = new \ZipArchive;
+        $tmp = tempnam(sys_get_temp_dir(), 'xlsx');
+        file_put_contents($tmp, $xlsx);
+        $this->must($zip->open($tmp) === true, 'the results xlsx is not a valid zip');
+        $sheetXml = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        @unlink($tmp);
+        $this->must(substr_count($sheetXml, '<row ') === count($hostCsv) + 1, 'the results xlsx has '.substr_count($sheetXml, '<row ').' rows, expected '.(count($hostCsv) + 1));
         $pdf = $c->send('host exports the results pdf', $this->host, 'GET', '/results/export.pdf');
         $this->must(str_starts_with($pdf->getContent(), '%PDF'), 'the results export is not a pdf');
 
@@ -1150,7 +1159,6 @@ final class TournamentScenario
         $this->must(abs(Mark::sum('marks') - $total) < 0.001, 'database mark sum differs from the pages');
 
         $this->observations = array_values(array_unique(array_merge($this->observations, [
-            'No XLSX export of results: no spreadsheet library is installed, only CSV and PDF.',
             'Uploaded PDFs are stored as received (only photos are stripped of metadata) and are not scanned for malware; a replaced sheet is kept but there is no screen to browse old versions.',
             'No comment categorisation is stored; it is only shown once.',
         ])));

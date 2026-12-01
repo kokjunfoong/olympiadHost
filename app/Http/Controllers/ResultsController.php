@@ -34,6 +34,16 @@ class ResultsController extends Controller
         ]);
     }
 
+    public function xlsx(Request $request)
+    {
+        $board = ResultsBoard::build($request->user(), $this->options($request));
+
+        return response(ResultsExport::xlsx($board), 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="results.xlsx"',
+        ]);
+    }
+
     public function pdf(Request $request)
     {
         $board = ResultsBoard::build($request->user(), $this->options($request));

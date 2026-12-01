@@ -6,6 +6,7 @@ return [
     'showing_your_own_delegation_and' => 'Showing your own delegation and moderated sections only.',
     'csv' => 'CSV',
     'pdf' => 'PDF',
+    'xlsx' => 'XLSX',
     'delegation' => 'Delegation',
     'all' => 'All',
     'section' => 'Section',

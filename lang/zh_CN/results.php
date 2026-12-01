@@ -11,6 +11,7 @@ return [
     'showing_your_own_delegation_and' => '仅显示您自己的代表团和已审核的分区。',
     'csv' => 'CSV',
     'pdf' => 'PDF',
+    'xlsx' => 'XLSX',
     'delegation' => '代表团',
     'all' => '全部',
     'section' => '分区',

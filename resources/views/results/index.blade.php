@@ -21,6 +21,7 @@
                 @endif
                 <span class="ml-auto flex gap-2">
                     <a class="btn btn-primary" href="{{ route('results.csv', array_filter($query)) }}">{{ __('results.csv') }}</a> <x-help key="results.export_csv" />
+                    <a class="btn btn-primary" href="{{ route('results.xlsx', array_filter($query)) }}">{{ __('results.xlsx') }}</a> <x-help key="results.export_xlsx" />
                     <a class="btn btn-primary" href="{{ route('results.pdf', array_filter($query)) }}">{{ __('results.pdf') }}</a> <x-help key="results.export_pdf" />
                 </span>
             </div>

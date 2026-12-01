@@ -13,6 +13,7 @@ use App\Support\Results\ResultsBoard;
 use App\Support\Results\ResultsExport;
 use App\Support\Results\ResultsPublication;
 use Database\Factories\QuestionFactory;
+use OpenSpout\Reader\XLSX\Reader;
 
 function resultsHost(): User
 {
@@ -146,6 +147,7 @@ test('other delegations never leak through filters, sort, export or section filt
 
     $this->actingAs($user)->get(route('results.index', ['delegation' => $w->d2->id]))->assertForbidden();
     $this->actingAs($user)->get(route('results.csv', ['delegation' => $w->d2->id]))->assertForbidden();
+    $this->actingAs($user)->get(route('results.xlsx', ['delegation' => $w->d2->id]))->assertForbidden();
     $this->actingAs($user)->get(route('results.pdf', ['delegation' => $w->d2->id]))->assertForbidden();
     $this->actingAs($user)->get(route('results.index', ['delegation' => 999999]))->assertForbidden();
 
@@ -161,6 +163,8 @@ test('other delegations never leak through filters, sort, export or section filt
     $this->actingAs($user)->get(route('results.index', ['delegation' => 'x']))->assertSessionHasErrors('delegation');
     $csv = $this->actingAs($user)->get(route('results.csv'))->getContent();
     expect($csv)->toContain('Mine')->not->toContain('Stranger')->not->toContain('Beta');
+    $cells = array_merge(...xlsxRows($this->actingAs($user)->get(route('results.xlsx'))->assertOk()->getContent()));
+    expect($cells)->toContain('Mine')->not->toContain('Stranger Danger')->not->toContain('Beta Land');
 });
 
 test('a read-only global observer sees nothing before publishing and everything after', function () {
@@ -377,4 +381,67 @@ test('moderation states on the results page are translated', function () {
     $host = resultsHost();
     $host->forceFill(['locale' => 'fr'])->save();
     $this->actingAs($host)->get(route('results.index'))->assertOk()->assertSee('(ouvert)')->assertDontSee('(open)');
+});
+
+function xlsxRows(string $bytes): array
+{
+    $path = tempnam(sys_get_temp_dir(), 'xl');
+    file_put_contents($path, $bytes);
+    $reader = new Reader;
+    $reader->open($path);
+    $rows = [];
+    foreach ($reader->getSheetIterator() as $sheet) {
+        foreach ($sheet->getRowIterator() as $row) {
+            $rows[] = $row->toArray();
+        }
+    }
+    $reader->close();
+    unlink($path);
+
+    return $rows;
+}
+
+test('the xlsx is a valid workbook whose rows match the csv', function () {
+    $w = resultsWorld();
+    ($w->add)($w->d1, 'Ann', ['a1' => 5]);
+    ($w->add)($w->d1, 'Bob', ['a1' => 2.5]);
+
+    $response = $this->actingAs(resultsHost())->get(route('results.xlsx'))->assertOk();
+    expect($response->headers->get('Content-Type'))->toContain('spreadsheetml.sheet')
+        ->and($response->headers->get('Content-Disposition'))->toContain('results.xlsx')
+        ->and(substr($response->getContent(), 0, 2))->toBe('PK');
+    $zip = new ZipArchive;
+    $path = tempnam(sys_get_temp_dir(), 'xl');
+    file_put_contents($path, $response->getContent());
+    expect($zip->open($path))->toBeTrue();
+    $zip->close();
+    unlink($path);
+
+    $csv = array_map('str_getcsv', array_filter(explode("\n", substr($this->actingAs(resultsHost())->get(route('results.csv'))->getContent(), 3))));
+    $xlsx = xlsxRows($response->getContent());
+    expect($xlsx)->toHaveCount(count($csv));
+    foreach ($csv as $i => $line) {
+        expect(array_map('strval', $xlsx[$i]))->toBe(array_map('strval', $line));
+    }
+});
+
+test('the xlsx stores hostile names as string cells', function () {
+    $w = resultsWorld();
+    ($w->add)($w->d1, '=HYPERLINK("http://x","go")', ['a1' => 5]);
+
+    $bytes = $this->actingAs(resultsHost())->get(route('results.xlsx'))->assertOk()->getContent();
+    $path = tempnam(sys_get_temp_dir(), 'xl');
+    file_put_contents($path, $bytes);
+    $zip = new ZipArchive;
+    $zip->open($path);
+    $sheet = $zip->getFromName('xl/worksheets/sheet1.xml');
+    $zip->close();
+    unlink($path);
+    expect($sheet)->not->toContain('<f>')->and($sheet)->toContain('HYPERLINK');
+    expect(array_column(xlsxRows($bytes), 1))->toContain('=HYPERLINK("http://x","go")');
+    expect(preg_match('/<c [^>]*t="inlineStr"[^>]*><is><t[^>]*>=HYPERLINK/', $sheet))->toBe(1);
+});
+
+test('the xlsx needs a login', function () {
+    $this->get(route('results.xlsx'))->assertRedirect(route('login'));
 });

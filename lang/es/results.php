@@ -11,6 +11,7 @@ return [
     'showing_your_own_delegation_and' => 'Mostrando solo su propia delegación y las secciones moderadas.',
     'csv' => 'CSV',
     'pdf' => 'PDF',
+    'xlsx' => 'XLSX',
     'delegation' => 'Delegación',
     'all' => 'Todos',
     'section' => 'Sección',

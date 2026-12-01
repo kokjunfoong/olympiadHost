@@ -2,7 +2,12 @@
 
 namespace App\Support\Results;
 
-/** Turns a ResultsBoard into a CSV; every text cell is made safe for spreadsheets. */
+use OpenSpout\Common\Entity\Cell;
+use OpenSpout\Common\Entity\Cell\StringCell;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Writer\XLSX\Writer;
+
+/** Turns a ResultsBoard into a CSV or XLSX; every text cell is made safe for spreadsheets. */
 final class ResultsExport
 {
     /** A cell a spreadsheet would run as a formula gets a leading apostrophe. */
@@ -13,22 +18,51 @@ final class ResultsExport
         return preg_match('/^[=+\-@\t\r]|^\s+[=+\-@]/', $cell) ? "'".$cell : $cell;
     }
 
-    public static function csv(array $board): string
+    /** Header and body rows shared by every export format; text cells are raw, each format guards them itself. */
+    private static function table(array $board): array
     {
         $scored = array_values(array_filter($board['sections'], fn ($s) => in_array($s['id'], $board['scored'], true)));
-        $out = fopen('php://temp', 'w+');
-        fputcsv($out, array_map([self::class, 'safe'], array_merge(['Rank', 'Student', 'Serial', 'Delegation'], array_column($scored, 'title'), ['Total', 'Percent', 'Medal', 'Status'])), ',', '"', '');
-
+        $rows = [array_merge(['Rank', 'Student', 'Serial', 'Delegation'], array_column($scored, 'title'), ['Total', 'Percent', 'Medal', 'Status'])];
         foreach ($board['rows'] as $r) {
-            $cells = array_map(fn ($s) => $r['sections'][$s['id']]['marks'], $scored);
-            fputcsv($out, array_merge(
-                [$r['rank'], self::safe($r['name']), self::safe($r['serial']), self::safe($r['delegation'])],
-                $cells,
-                [$r['total'], $r['percent'], self::safe($r['medal']), $r['provisional'] ? 'provisional' : 'final'],
-            ), ',', '"', '');
+            $rows[] = array_merge(
+                [$r['rank'], $r['name'], $r['serial'], $r['delegation']],
+                array_map(fn ($s) => $r['sections'][$s['id']]['marks'], $scored),
+                [$r['total'], $r['percent'], $r['medal'], $r['provisional'] ? 'provisional' : 'final'],
+            );
+        }
+
+        return $rows;
+    }
+
+    public static function csv(array $board): string
+    {
+        $out = fopen('php://temp', 'w+');
+        foreach (self::table($board) as $i => $row) {
+            fputcsv($out, array_map(fn ($c) => is_string($c) || $c === null ? self::safe($c) : $c, $row), ',', '"', '');
         }
         rewind($out);
 
         return "\xEF\xBB\xBF".stream_get_contents($out);
+    }
+
+    /** XLSX bytes; text goes in as inline-string cells, which a spreadsheet never evaluates, numbers stay numbers. */
+    public static function xlsx(array $board): string
+    {
+        $path = tempnam(sys_get_temp_dir(), 'results');
+        try {
+            $writer = new Writer;
+            $writer->openToFile($path);
+            foreach (self::table($board) as $row) {
+                $writer->addRow(new Row(array_map(
+                    fn ($c) => is_int($c) || is_float($c) ? Cell::fromValue($c) : new StringCell((string) $c, null),
+                    $row,
+                )));
+            }
+            $writer->close();
+
+            return (string) file_get_contents($path);
+        } finally {
+            @unlink($path);
+        }
     }
 }

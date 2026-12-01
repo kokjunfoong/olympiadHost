@@ -58,10 +58,10 @@ covered by 600 Pest tests and a whole-tournament simulation that drives the real
   for everyone until the host unlocks it with a stated reason. Marks are capped at each question's `max_marks`. A translation
   is final per section (or for the whole olympiad) and a final translation cannot be edited until it is reopened.
 - **Results, ranking and medals**: a ranking with ties handled exactly (marks are summed in hundredths), sortable and
-  filterable, exportable as CSV and PDF. Optional medal cut-offs (default gold 8%, silver 17%, bronze 25% of ranked
+  filterable, exportable as CSV, XLSX and PDF. Optional medal cut-offs (default gold 8%, silver 17%, bronze 25% of ranked
   students, cumulative) and an honourable mention. Until the host **publishes** the results, a delegation sees only its
   own students and only sections already moderated; publishing is gated on every delegation and section pair being
-  moderated (or an override with a stated reason) and can be reverted. The same visibility rule feeds the page, the CSV and the PDF.
+  moderated (or an override with a stated reason) and can be reverted. The same visibility rule feeds the page, the CSV, the XLSX and the PDF.
 - **Use it in your language**: all UI text lives in `lang/<locale>/*.php` (English, Chinese (Simplified), Malay, Spanish, French; the non-English files are machine drafts); a picker in the menu and on the login page saves the choice on the account, and the host edits any text in the app (`/admin/translations`, stored in `ui_translations` over the files). Locales are listed in `config/olym.php`.
 - **Audit log**: an append-only trail of state-changing events (publish and unpublish, unlocks, grants, AI settings, model
   comparisons, ...) written by `App\Support\Audit`; the model and its query builder refuse update and delete. The host reads
