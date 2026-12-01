@@ -264,8 +264,8 @@ Dev notes:
 CI (`.github/workflows/ci.yml`) runs on every push and pull request with PHP 8.4: Larastan, Pint, the test suite with
 pcov coverage, and an optional coverage upload when a `CODECOV_TOKEN` secret exists.
 
-- **Larastan** runs at level 5 with a baseline (`phpstan-baseline.neon`) that records only legacy findings (untyped
-  relations and similar in the original code), so any new finding fails CI. Newer code is clean; shrink the baseline as legacy files are touched.
+- **Larastan** runs at level 5 with an empty baseline (`phpstan-baseline.neon`): every finding fails CI. Fix new
+  findings instead of adding them to the baseline.
 - **Pint** (`pint.json`, Laravel preset) checks the whole tree in CI (`composer lint`). The one-off formatting commit is
   listed in `.git-blame-ignore-revs`; run `git config blame.ignoreRevsFile .git-blame-ignore-revs` to skip it in `git blame`.
 

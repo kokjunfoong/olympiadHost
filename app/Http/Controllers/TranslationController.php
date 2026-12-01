@@ -16,7 +16,7 @@ use App\Support\Audit;
 use App\Support\RichText;
 use App\Support\TranslationPdf;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
+use Illuminate\View\View;
 
 class TranslationController extends Controller
 {
@@ -97,7 +97,7 @@ class TranslationController extends Controller
     /**
      * Display a listing of the translations.
      *
-     * @return Response
+     * @return View
      */
     public function index()
     {
@@ -109,7 +109,7 @@ class TranslationController extends Controller
     /**
      * Show the form for creating a new translation.
      *
-     * @return Response
+     * @return View
      */
     public function create()
     {
@@ -129,39 +129,6 @@ class TranslationController extends Controller
         $section = Section::findOrFail($sectionId);
 
         return view('translations.questions', compact('translation', 'section'));
-    }
-
-    /**
-     * Display the specified translation.
-     *
-     * @return Response
-     */
-    public function show(Translation $translation)
-    {
-        return view('translations.show', compact('translation'));
-    }
-
-    public function edit(Translation $translation)
-    {
-        return view('translations.edit', compact('translation'));
-    }
-
-    public function update(Request $request, Translation $translation)
-    {
-        $validatedData = $request->validate([
-            'value' => 'required|string',
-        ]);
-
-        $translation->update($validatedData);
-
-        return redirect()->route('translations.index')->with('success', __('translation.translation_updated_successfully'));
-    }
-
-    public function destroy(Translation $translation)
-    {
-        $translation->delete();
-
-        return redirect()->route('translations.index')->with('success', __('translation.translation_deleted_successfully'));
     }
 
     public function editor(QuestionTranslation $questionTranslation)

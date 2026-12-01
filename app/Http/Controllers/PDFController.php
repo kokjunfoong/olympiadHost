@@ -67,7 +67,7 @@ class PDFController extends Controller
             'items' => $items,
             'frontPages' => $frontPages,
             'header' => $header,
-            'footer' => $footer?->content ?? '',
+            'footer' => $footer->content ?? '',
         ]);
 
         return $pdf->download('untranslated-section-'.$section->id.'.pdf');
@@ -115,7 +115,7 @@ class PDFController extends Controller
             'items' => $items,
             'frontPages' => $frontPages,
             'header' => $header,
-            'footer' => $footer?->content ?? '',
+            'footer' => $footer->content ?? '',
             'final' => $final,
         ]));
 

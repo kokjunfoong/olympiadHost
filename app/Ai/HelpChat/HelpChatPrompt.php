@@ -73,7 +73,7 @@ final class HelpChatPrompt
     public function pageMap(): string
     {
         $lines = [];
-        foreach (Route::getRoutes() as $route) {
+        foreach (Route::getRoutes()->getRoutes() as $route) {
             $name = $route->getName();
             if (! $name || ! in_array('GET', $route->methods(), true) || Str::startsWith($route->uri(), self::HIDDEN_PREFIXES)) {
                 continue;

@@ -2,6 +2,7 @@
 
 namespace App\Ai\Testing;
 
+use App\Ai\AiImage;
 use App\Ai\AiResult;
 use App\Ai\Contracts\AiTransport;
 use RuntimeException;
@@ -9,7 +10,7 @@ use RuntimeException;
 /** Scripted transport: queue results or exceptions in call order. */
 final class FakeTransport implements AiTransport
 {
-    /** @var list<array{provider:string,model:string,system:string,prompt:string,temperature:float,maxTokens:int}> */
+    /** @var list<array{provider:string,model:string,system:string,prompt:string,temperature:float,maxTokens:int,images:list<AiImage>}> */
     public array $calls = [];
 
     /** @param list<AiResult|\Throwable> $script */
@@ -25,6 +26,7 @@ final class FakeTransport implements AiTransport
         return $this->next(compact('provider', 'model', 'system', 'prompt', 'images', 'temperature', 'maxTokens'));
     }
 
+    /** @param array{provider:string,model:string,system:string,prompt:string,temperature:float,maxTokens:int,images:list<AiImage>} $call */
     private function next(array $call): AiResult
     {
         ['provider' => $provider, 'model' => $model] = $call;

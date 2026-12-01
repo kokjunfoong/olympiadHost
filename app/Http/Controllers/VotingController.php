@@ -106,9 +106,6 @@ class VotingController extends Controller
     public function show(Poll $poll)
     {
         abort_if($poll->state === 'draft' && ! auth()->user()?->isGloballyGranted('manage-polls'), 404);
-        $poll->load('options'); // Eager load options with their votes
-
-        $poll->load('options.votes'); // Eager load options with their votes
 
         return view('voting.show', compact('poll'));
     }

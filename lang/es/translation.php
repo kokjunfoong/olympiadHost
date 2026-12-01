@@ -50,8 +50,6 @@ return [
     'generate_ai_translation' => 'Generar traducción con IA',
     'generate_pdf' => 'Generar PDF',
     'no_file_available_to_display' => 'No hay ningún archivo para mostrar.',
-    'translation_updated_successfully' => 'Traducción actualizada correctamente.',
-    'translation_deleted_successfully' => 'Traducción eliminada correctamente.',
     'content_updated_successfully' => 'Contenido actualizado correctamente',
     'translation_created_successfully' => '¡Traducción creada correctamente!',
     'translation_deleted_successfully_2' => '¡Traducción eliminada correctamente!',

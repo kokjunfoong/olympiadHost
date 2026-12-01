@@ -32,10 +32,6 @@ Route::get('/', function () {
 
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 
-Route::get('/login', function () {
-    return view('livewire.login');
-});
-
 // The profile stays reachable for a signed-in user with no grants.
 Route::view('profile', 'profile')
     ->middleware(['auth'])

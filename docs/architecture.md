@@ -132,7 +132,7 @@ requested bundles on that delegation only; `olym:expire-test-accounts` removes e
 ## Quality gates
 
 - Pest tests (`tests/Feature`, `tests/Unit`) on in-memory SQLite; the `simulation` group runs the whole tournament.
-- Larastan level 5 over `app/` with `phpstan-baseline.neon` (legacy findings only). Model relations are typed so Larastan can follow them.
+- Larastan level 5 over `app/` with an empty `phpstan-baseline.neon` (keep it empty). Model relations are typed so Larastan can follow them.
 - `olym:simulate [--countries --students --fresh --force --ocr]` drives a whole tournament through the real routes and also runs
   inside the Docker image; the `simulation` test group wraps it.
 - Pint (Laravel preset), enforced in CI on the whole tree (`composer lint`).

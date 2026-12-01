@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Poll extends Model
 {
@@ -13,26 +15,26 @@ class Poll extends Model
 
     protected $casts = ['end_time' => 'datetime'];
 
-    /** Votes are accepted only while the poll is live and before its end time. */
     /** Deadlines this far out are the "never closes" sentinel some forms store. */
     public function hasDeadline(): bool
     {
         return $this->end_time !== null && $this->end_time->year < 9000;
     }
 
+    /** Votes are accepted only while the poll is live and before its end time. */
     public function isOpen(): bool
     {
         return $this->state === 'live' && ($this->end_time === null || $this->end_time->isFuture());
     }
 
-    // Define the relationship with the User model
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    // Define the relationship with the Option model
-    public function options()
+    /** @return HasMany<Option, $this> */
+    public function options(): HasMany
     {
         return $this->hasMany(Option::class);
     }

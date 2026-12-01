@@ -107,7 +107,7 @@ final class SimClient
         $this->steps[] = [
             'n' => count($this->steps) + 1,
             'step' => $step,
-            'actor' => $actor?->name ?? 'guest',
+            'actor' => $actor->name ?? 'guest',
             'route' => $route,
             'status' => $status,
             'ms' => round((microtime(true) - $started) * 1000, 1),
@@ -115,7 +115,7 @@ final class SimClient
 
         $expect = (array) $expect;
         if ($status >= 500 || ! in_array($status, $expect, true)) {
-            throw new SimulationFailure("Step '$step' as ".($actor?->name ?? 'guest')." [$route] returned $status, expected ".implode('/', $expect).". $body");
+            throw new SimulationFailure("Step '$step' as ".($actor->name ?? 'guest')." [$route] returned $status, expected ".implode('/', $expect).". $body");
         }
     }
 }

@@ -45,8 +45,6 @@ return [
     'generate_ai_translation' => 'Generate AI Translation',
     'generate_pdf' => 'Generate PDF',
     'no_file_available_to_display' => 'No file available to display.',
-    'translation_updated_successfully' => 'Translation updated successfully.',
-    'translation_deleted_successfully' => 'Translation deleted successfully.',
     'content_updated_successfully' => 'Content updated successfully',
     'translation_created_successfully' => 'Translation created successfully!',
     'translation_deleted_successfully_2' => 'Translation deleted successfully!',

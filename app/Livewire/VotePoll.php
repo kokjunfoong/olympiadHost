@@ -39,7 +39,7 @@ class VotePoll extends Component
     public function render()
     {
         $this->reload();
-        $options = $this->poll->options()->orderBy('id')->get();
+        $options = $this->poll->options()->withCount('votes')->orderBy('id')->get();
         $delegationId = auth()->user()->votingDelegationId();
         $own = $delegationId ? Vote::with('user')->where('poll_id', $this->poll->id)->where('delegation_id', $delegationId)->first() : null;
 

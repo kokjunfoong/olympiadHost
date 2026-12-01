@@ -6,6 +6,7 @@ use App\Models\Option;
 use App\Models\Poll;
 use App\Models\User;
 use Livewire\Livewire;
+use Tests\Support\QueryCounter;
 
 beforeEach(function () {
     Delegation::factory()->create(['name' => 'Gaul']);
@@ -116,4 +117,38 @@ test('a poll can be created with options and a valid state', function () {
         'title' => 'Bad', 'description' => 'x', 'end_time' => 30,
         'state' => 'archived', 'options' => ['A'],
     ])->assertSessionHasErrors('state');
+});
+
+test('vote counts come from withCount or the loaded relation without a query per option', function () {
+    $other = User::factory()->create(['role_id' => 4, 'team' => 'Rome']);
+    $this->actingAs($this->user)->post(route('vote', $this->opts[0]->id));
+    $this->actingAs($other)->post(route('vote', $this->opts[0]->id));
+
+    $counted = Option::withCount('votes')->whereKey($this->opts->pluck('id'))->orderBy('id')->get();
+    $loaded = Option::with('votes')->whereKey($this->opts->pluck('id'))->orderBy('id')->get();
+
+    $queries = QueryCounter::count(function () use ($counted, $loaded) {
+        expect($counted->map->votes->all())->toBe([2, 0])
+            ->and($loaded->map->votes->all())->toBe([2, 0]);
+    });
+
+    expect($queries[1])->toBe(0)
+        ->and($this->opts[0]->fresh()->votes)->toBe(2);
+});
+
+test('the poll page shows each option\'s delegation count', function () {
+    $this->actingAs($this->user)->post(route('vote', $this->opts[1]->id));
+
+    $this->actingAs($this->user)->get('/voting/'.$this->poll->id)
+        ->assertOk()
+        ->assertSeeInOrder([$this->opts[1]->name, '1']);
+});
+
+test('rendering the poll costs the same number of queries with more options', function () {
+    $render = fn () => QueryCounter::count(fn () => Livewire::actingAs($this->user)->test(VotePoll::class, ['poll' => $this->poll->fresh()]))[1];
+    $render(); // the first render also loads one-off state (grants, config)
+    $few = $render();
+    Option::factory()->count(6)->create(['poll_id' => $this->poll->id]);
+
+    expect($render())->toBe($few);
 });

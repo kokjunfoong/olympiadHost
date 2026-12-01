@@ -50,8 +50,6 @@ return [
     'generate_ai_translation' => '生成 AI 翻译',
     'generate_pdf' => '生成 PDF',
     'no_file_available_to_display' => '没有可显示的文件。',
-    'translation_updated_successfully' => '翻译已更新。',
-    'translation_deleted_successfully' => '翻译已删除。',
     'content_updated_successfully' => '内容已更新',
     'translation_created_successfully' => '翻译已创建！',
     'translation_deleted_successfully_2' => '翻译已删除！',

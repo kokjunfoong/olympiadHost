@@ -50,8 +50,6 @@ return [
     'generate_ai_translation' => 'Jana terjemahan AI',
     'generate_pdf' => 'Jana PDF',
     'no_file_available_to_display' => 'Tiada fail tersedia untuk dipaparkan.',
-    'translation_updated_successfully' => 'Terjemahan berjaya dikemas kini.',
-    'translation_deleted_successfully' => 'Terjemahan berjaya dipadam.',
     'content_updated_successfully' => 'Kandungan berjaya dikemas kini',
     'translation_created_successfully' => 'Terjemahan berjaya dicipta!',
     'translation_deleted_successfully_2' => 'Terjemahan berjaya dipadam!',

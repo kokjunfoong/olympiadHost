@@ -50,8 +50,6 @@ return [
     'generate_ai_translation' => 'Générer la traduction IA',
     'generate_pdf' => 'Générer le PDF',
     'no_file_available_to_display' => 'Aucun fichier à afficher.',
-    'translation_updated_successfully' => 'Traduction mise à jour avec succès.',
-    'translation_deleted_successfully' => 'Traduction supprimée avec succès.',
     'content_updated_successfully' => 'Contenu mis à jour avec succès',
     'translation_created_successfully' => 'Traduction créée avec succès !',
     'translation_deleted_successfully_2' => 'Traduction supprimée avec succès !',
