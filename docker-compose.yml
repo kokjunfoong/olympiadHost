@@ -124,6 +124,13 @@ services:
       - -c
       - while true; do php artisan schedule:run --no-interaction; sleep 60; done
 
+  # Optional malware scan: uncomment, then set OLYM_SCAN_DRIVER=clamav and OLYM_CLAMAV_SOCKET=tcp://clamav:3310 for the app.
+  # clamav:
+  #   image: clamav/clamav:stable
+  #   restart: unless-stopped
+  #   volumes:
+  #     - clamav-db:/var/lib/clamav
+
 volumes:
   db-data:
   storage:

@@ -9,6 +9,7 @@ use App\Models\Student;
 use App\Models\Submission;
 use App\Support\DownloadName;
 use App\Support\SheetBuilder;
+use App\Support\Uploads\MalwareScanner;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -40,7 +41,7 @@ class SubmissionsController extends Controller
      * student's sheet for the section; earlier versions stay. Photos are rebuilt as one
      * metadata-free PDF (see SheetBuilder), so downloads and answer reading handle one format.
      */
-    public function store(Request $request, SheetBuilder $builder)
+    public function store(Request $request, SheetBuilder $builder, MalwareScanner $scanner)
     {
         $maxKb = (int) config('submissions.max_file_kb');
         $maxPages = (int) config('submissions.max_pages');
@@ -64,6 +65,7 @@ class SubmissionsController extends Controller
 
         try {
             $sheet = $builder->build(array_map(fn ($f) => file_get_contents($f->getRealPath()), $uploads));
+            $scanner->check($sheet['bytes'], $student->delegation_id, ['student_id' => $student->id, 'section_id' => (int) $data['section_id']]);
         } catch (SheetRejected $e) {
             return back()->withErrors(['file' => $e->getMessage()])->withInput();
         }
@@ -101,12 +103,36 @@ class SubmissionsController extends Controller
         }
         $section = Section::findOrFail($submission->section_id);
 
-        $filename = DownloadName::make([$student->serialNo, $section->title], 'pdf', 'submission-'.$submission->id);
+        $parts = [$student->serialNo, $section->title];
+        if (! $submission->isCurrent()) {
+            $parts[] = 'v'.$this->versionNumber($submission);
+        }
+        $filename = DownloadName::make($parts, 'pdf', 'submission-'.$submission->id);
 
         return response()->download($disk->path($submission->file), $filename, [
             'Content-Type' => 'application/pdf',
             'X-Content-Type-Options' => 'nosniff',
         ]);
+    }
+
+    /** Every upload of one student's sheet for one section, newest first; same view permission as the download. */
+    public function versions($id)
+    {
+        $anchor = Submission::findOrFail($id);
+        $student = Student::findOrFail($anchor->student_id);
+        abort_unless(auth()->user()->can('view', $student->delegation_id), 403);
+
+        $versions = Submission::with('uploader')
+            ->where('student_id', $anchor->student_id)->where('section_id', $anchor->section_id)
+            ->orderBy('id')->get()
+            ->each(function (Submission $v, int $i) {
+                $disk = Storage::disk($v->disk);
+                $v->setAttribute('version', $i + 1);
+                $v->setAttribute('size', $disk->exists($v->file) ? $disk->size($v->file) : null);
+            })
+            ->reverse()->values();
+
+        return view('submissions.versions', ['student' => $student, 'section' => Section::findOrFail($anchor->section_id), 'versions' => $versions, 'newestId' => $versions->first()->id]);
     }
 
     public function destroy($id)
@@ -124,6 +150,11 @@ class SubmissionsController extends Controller
 
         // Redirect back with a success message
         return redirect()->route('submissions.index')->with('success', __('common.submission_deleted_successfully'));
+    }
+
+    private function versionNumber(Submission $submission): int
+    {
+        return Submission::where('student_id', $submission->student_id)->where('section_id', $submission->section_id)->where('id', '<=', $submission->id)->count();
     }
 
     /** Grade (examiners, leaders) or manage-exam (host, admin) on the student's own delegation. */

@@ -28,6 +28,7 @@
                                     <td class="px-4 py-3">
                                         <div class="flex flex-wrap items-center gap-2">
                                             <x-button :href="route('submissions.download', $submission->id)">{{ __('common.download_pdf') }}</x-button> <x-help key="submissions.download" />
+                                            <x-button :href="route('submissions.versions', $submission->id)" variant="secondary">{{ __('submissions.versions') }}</x-button>
                                             @can('manage-exam')
                                                 <form action="{{ route('submissions.destroy', $submission->id) }}" method="POST" class="inline">
                                                     @csrf

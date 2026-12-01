@@ -281,6 +281,10 @@ pcov coverage, and an optional coverage upload when a `CODECOV_TOKEN` secret exi
   per-minute, per-day and daily-cost limits apply; and the model only suggests marks that an examiner confirms.
 - Test accounts expire automatically, cannot hold management permissions unless the owner allows them, and are rate
   limited per requester and per day.
+- Optional malware scan of every stored upload: `OLYM_SCAN_DRIVER=clamav` sends the final PDF to a ClamAV daemon over its
+  INSTREAM socket (`OLYM_CLAMAV_SOCKET`, `unix:///var/run/clamav/clamd.ctl` or `tcp://clamav:3310`; `OLYM_SCAN_TIMEOUT` seconds).
+  An infected file is refused and audited. If the daemon is unreachable the upload is refused (`OLYM_SCAN_FAIL_CLOSED=true`,
+  the default) or stored with a logged warning (`false`). Default `none` scans nothing; `docker-compose.yml` has a commented `clamav` service.
 - Uploaded photos lose all metadata (GPS, camera) before they are stored; the audit log cannot be edited or deleted
   through the app; results stay hidden from other delegations until the host publishes them.
 - Reverb credentials in `docker-compose.yml` are local placeholders; override them with your own for any shared deployment.

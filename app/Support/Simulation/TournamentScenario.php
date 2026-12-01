@@ -655,6 +655,19 @@ final class TournamentScenario
             $c->send("{$d['code']} cannot download another country's submission", $d['examiner'], 'GET', "/submissions/{$foreign->id}/download", expect: 403);
         }
         $c->send('host lists submissions', $this->host, 'GET', '/submissions');
+
+        foreach ($this->delegations as $di => $d) {
+            $mine = $d['students'][1];
+            $old = Submission::where(['student_id' => $mine->id, 'section_id' => $this->sections[2]->id])->orderBy('id')->first();
+            $foreignOld = Submission::where(['student_id' => $this->delegations[($di + 1) % $this->countries]['students'][1]->id, 'section_id' => $this->sections[2]->id])->orderBy('id')->first();
+            $list = $c->send("examiner {$d['code']} opens the versions of {$mine->serialNo}", $d['examiner'], 'GET', "/submissions/{$old->id}/versions")->getContent();
+            $newest = Submission::where(['student_id' => $mine->id, 'section_id' => $this->sections[2]->id])->latest('id')->first();
+            $this->must(str_contains($list, "/submissions/{$old->id}/download") && str_contains($list, "/submissions/{$newest->id}/download") && $old->id !== $newest->id, "{$d['code']} versions list does not link both versions");
+            $r = $c->send("examiner {$d['code']} downloads the old version", $d['examiner'], 'GET', "/submissions/{$old->id}/download");
+            $this->must(str_contains((string) $r->headers->get('Content-Disposition'), 'v1.pdf'), "{$d['code']} old version download is not named as version 1");
+            $c->send("{$d['code']} cannot open another country's versions", $d['examiner'], 'GET', "/submissions/{$foreignOld->id}/versions", expect: 403);
+            $c->send("{$d['code']} cannot download another country's old version", $d['examiner'], 'GET', "/submissions/{$foreignOld->id}/download", expect: 403);
+        }
     }
 
     public function grading(): void
@@ -1165,7 +1178,9 @@ final class TournamentScenario
         $this->must(abs(Mark::sum('marks') - $total) < 0.001, 'database mark sum differs from the pages');
 
         $this->observations = array_values(array_unique(array_merge($this->observations, [
-            'Uploaded PDFs are stored as received (only photos are stripped of metadata) and are not scanned for malware; a replaced sheet is kept but there is no screen to browse old versions.',
+            'No XLSX export of results: no spreadsheet library is installed, only CSV and PDF.',
+            'Uploaded PDFs are stored as received (only photos are stripped of metadata); the malware scan is optional and off by default.',
+            'No comment categorisation is stored; it is only shown once.',
             'An account in several delegations votes for the lowest delegation id only; there is no way to choose.',
         ])));
 

@@ -189,6 +189,7 @@ Route::middleware(['auth', 'can.read'])->group(function () {
     });
 
     // Routes for downloading and deleting submissions
+    Route::get('submissions/{id}/versions', [SubmissionsController::class, 'versions'])->name('submissions.versions')->whereNumber('id');
     Route::get('submissions/{id}/download', [SubmissionsController::class, 'download'])->name('submissions.download');
 
     // moderation

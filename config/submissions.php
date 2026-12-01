@@ -15,4 +15,13 @@ return [
     'max_pixels' => (int) env('SUBMISSIONS_MAX_PIXELS', 50_000_000),
     'max_edge' => (int) env('SUBMISSIONS_MAX_EDGE', 2600),
     'jpeg_quality' => 85,
+
+    // Optional malware scan of the final PDF before it is stored. `none` (default) or `clamav` (clamd INSTREAM over a socket).
+    'scan' => [
+        'driver' => env('OLYM_SCAN_DRIVER', 'none'),
+        'clamav_socket' => env('OLYM_CLAMAV_SOCKET', 'unix:///var/run/clamav/clamd.ctl'),
+        // true: an unreachable scanner refuses the upload; false: store it and log a warning.
+        'fail_closed' => (bool) env('OLYM_SCAN_FAIL_CLOSED', true),
+        'timeout' => (int) env('OLYM_SCAN_TIMEOUT', 10),
+    ],
 ];
