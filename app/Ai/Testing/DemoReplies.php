@@ -35,8 +35,11 @@ final class DemoReplies
     public static function commentGroups(string $prompt): string
     {
         $body = explode("\nPlease output", $prompt)[0];
-        preg_match_all('/^- (.+)$/m', $body, $m);
-        $comments = array_values(array_unique(array_map('trim', $m[1])));
+        preg_match_all('/^- \[(\d+)\] (.+)$/m', $body, $m);
+        $comments = [];
+        foreach ($m[1] as $i => $id) {
+            $comments[(int) $id] = trim($m[2][$i]);
+        }
 
         $themes = [
             'Clarity of wording' => ['/unclear|ambig|confus|wording|clear|vague|understand|phrase|typo|spelling|grammar/i', 'Comments about wording that could be read in more than one way.'],
@@ -45,34 +48,34 @@ final class DemoReplies
         ];
         $groups = array_fill_keys(array_keys($themes), []);
         $rest = [];
-        foreach ($comments as $c) {
+        foreach ($comments as $id => $c) {
             foreach ($themes as $name => [$regex]) {
                 if (preg_match($regex, $c)) {
-                    $groups[$name][] = $c;
+                    $groups[$name][$id] = $c;
 
                     continue 2;
                 }
             }
-            $rest[] = $c;
+            $rest[$id] = $c;
         }
         $names = array_keys($groups);
-        foreach ($rest as $i => $c) {
-            $groups[$names[$i % count($names)]][] = $c;
+        $n = 0;
+        foreach ($rest as $id => $c) {
+            $groups[$names[$n++ % count($names)]][$id] = $c;
         }
 
         $groups = array_filter($groups);
         if (count($groups) < 2 && count($comments) >= 2) {
             $half = (int) ceil(count($comments) / 2);
-            $groups = ['Clarity of wording' => array_slice($comments, 0, $half), 'Difficulty and time' => array_slice($comments, $half)];
+            $groups = ['Clarity of wording' => array_slice($comments, 0, $half, true), 'Difficulty and time' => array_slice($comments, $half, null, true)];
         }
 
         $out = [];
         foreach ($groups as $name => $items) {
-            $out[] = "$name:\n".implode("\n", array_map(fn ($c) => "- $c", $items))
-                ."\nDescription: ".$themes[$name][1]."\nNumber: ".count($items);
+            $out[] = ['title' => $name, 'summary' => $themes[$name][1], 'comment_ids' => array_keys($items)];
         }
 
-        return implode("\n\n", $out)."\n\nSuggestion: state the data and units explicitly, split any multi-part instruction into numbered steps, and show the mark allocation next to each part so the difficulty is clear to students and graders alike.";
+        return json_encode(['groups' => $out, 'suggestion' => 'State the data and units explicitly, split any multi-part instruction into numbered steps, and show the mark allocation next to each part so the difficulty is clear to students and graders alike.']);
     }
 
     public static function help(string $prompt): string

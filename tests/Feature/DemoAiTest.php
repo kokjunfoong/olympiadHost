@@ -20,6 +20,7 @@ use App\Support\Showcase\ShowcaseCards;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 
 const DEMO_AI_FEATURES = ['translation', 'critique', 'comment_grouping', 'help_chat', 'answer_reading'];
@@ -115,10 +116,10 @@ it('returns the canned output of each feature end to end and logs usage', functi
         ->assertSee('/voting', false)->assertSee('<a href="/voting"', false);
 
     $question = ShowcaseItem::target('question');
-    $this->actingAs($host)->post(route('comments.categorize', $question->id))->assertOk()
-        ->assertSee('Description:')->assertSee('Number:')->assertSee('Suggestion:');
+    $this->actingAs($host)->post(route('comments.categorize', $question->id))->assertRedirect();
+    $this->actingAs($host)->get(route('comment.show', $question->id))->assertOk()->assertSee('data-comment-grouping', false)->assertSee('State the data and units explicitly');
     $theme = Comment::where('question_id', $question->id)->first()->content;
-    $this->actingAs($host)->post(route('comments.categorize', $question->id))->assertSee($theme);
+    $this->actingAs($host)->get(route('comment.show', $question->id))->assertSee(Str::limit(trim(strip_tags($theme)), 140));
 
     $submission = ShowcaseItem::targets('reading')->first();
     $this->actingAs($host)->post(route('moderation.readSheet', [$submission->student->delegation_id, $submission->section_id, $submission->id]))

@@ -1,8 +1,11 @@
 <?php
 
+use App\Ai\CommentGrouping\GroupingParser;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Testing\FakeAiClient;
+use App\Models\AuditEvent;
 use App\Models\Comment;
+use App\Models\CommentGrouping;
 use App\Models\Delegation;
 use App\Models\Section;
 use App\Models\Student;
@@ -38,19 +41,126 @@ test('an empty comment is rejected', function () {
     expect(Comment::count())->toBe(0);
 });
 
-test('categorize passes the comment texts to the AI client and shows the summary', function () {
-    $user = User::factory()->create(['role_id' => 2]);
-    Comment::create(['content' => 'first remark', 'user_id' => $user->id, 'question_id' => $this->question->id]);
-    Comment::create(['content' => 'second remark', 'user_id' => $user->id, 'question_id' => $this->question->id]);
+function groupingReply(array $groups, ?string $suggestion = 'Add units.'): string
+{
+    return json_encode(['groups' => $groups, 'suggestion' => $suggestion]);
+}
 
-    $fake = new FakeAiClient(['comment_grouping' => 'Category 1: Wording summary']);
+test('categorize passes the comment ids and texts to the AI client and stores the grouping', function () {
+    $user = User::factory()->create(['role_id' => 2]);
+    $c1 = Comment::create(['content' => 'first remark', 'user_id' => $user->id, 'question_id' => $this->question->id]);
+    $c2 = Comment::create(['content' => 'second remark', 'user_id' => $user->id, 'question_id' => $this->question->id]);
+
+    $fake = new FakeAiClient(['comment_grouping' => groupingReply([['title' => 'Wording', 'summary' => 'Wording summary', 'comment_ids' => [$c1->id, $c2->id]]])]);
     $this->app->instance(AiClient::class, $fake);
 
     $this->actingAs($user)->post(route('comments.categorize', $this->question->id))
-        ->assertOk()->assertSee('Wording summary');
+        ->assertRedirect(route('comment.show', $this->question->id));
 
     expect($fake->calls)->toHaveCount(1);
-    expect($fake->calls[0]['prompt'])->toContain('- first remark')->toContain('- second remark');
+    expect($fake->calls[0]['prompt'])->toContain("- [{$c1->id}] first remark")->toContain("- [{$c2->id}] second remark");
+
+    $stored = CommentGrouping::sole();
+    expect($stored->question_id)->toBe($this->question->id)->and($stored->created_by)->toBe($user->id)
+        ->and($stored->provider)->toBe('fake')->and($stored->model)->toBe('fake-model')->and($stored->comment_count)->toBe(2)
+        ->and($stored->groups[0]['comment_ids'])->toBe([$c1->id, $c2->id])->and($stored->suggestion)->toBe('Add units.');
+    $audit = AuditEvent::where('action', 'ai.comment_grouping')->sole();
+    expect($audit->subject_id)->toBe((string) $this->question->id)->and($audit->after['comments'])->toBe(2);
+});
+
+test('a stored grouping is shown on reload with who, when and model', function () {
+    $user = User::factory()->create(['role_id' => 2, 'name' => 'Host Hana']);
+    $c1 = Comment::create(['content' => 'first remark', 'user_id' => $user->id, 'question_id' => $this->question->id]);
+    $this->app->instance(AiClient::class, new FakeAiClient(['comment_grouping' => groupingReply([['title' => 'Wording', 'summary' => 'Wording summary', 'comment_ids' => [$c1->id]]])]));
+
+    $this->actingAs($user)->post(route('comments.categorize', $this->question->id))->assertRedirect();
+
+    $this->actingAs($user)->get(route('comment.show', $this->question->id))->assertOk()
+        ->assertSee('Wording summary')->assertSee('Host Hana')->assertSee('fake / fake-model')->assertSee('Run again')
+        ->assertDontSee('data-grouping-stale', false)->assertDontSee('data-grouping-history', false);
+});
+
+test('a note appears when comments were added after the grouping, and older runs are listed and viewable', function () {
+    $user = User::factory()->create(['role_id' => 2]);
+    $c1 = Comment::create(['content' => 'first remark', 'user_id' => $user->id, 'question_id' => $this->question->id]);
+    $fake = new FakeAiClient(['comment_grouping' => groupingReply([['title' => 'Old theme', 'summary' => 'Old run', 'comment_ids' => [$c1->id]]])]);
+    $this->app->instance(AiClient::class, $fake);
+    $this->actingAs($user)->post(route('comments.categorize', $this->question->id));
+    $first = CommentGrouping::sole();
+
+    Comment::create(['content' => 'late remark', 'user_id' => $user->id, 'question_id' => $this->question->id]);
+    $this->actingAs($user)->get(route('comment.show', $this->question->id))->assertSee('data-grouping-stale', false);
+
+    $fake->replies['comment_grouping'] = groupingReply([['title' => 'New theme', 'summary' => 'New run', 'comment_ids' => []]]);
+    $this->actingAs($user)->post(route('comments.categorize', $this->question->id));
+    expect(CommentGrouping::count())->toBe(2);
+
+    $page = $this->actingAs($user)->get(route('comment.show', $this->question->id))->assertSee('New run')->assertDontSee('data-grouping-stale', false)->assertSee('data-grouping-history', false);
+    $page->assertDontSee('Old run');
+    $this->actingAs($user)->get(route('comment.show', ['question' => $this->question->id, 'run' => $first->id]))
+        ->assertSee('Old run')->assertSee('data-grouping-stale', false);
+});
+
+test('hostile AI output is cleaned: foreign comment ids dropped, markup stripped, lengths clamped, output escaped', function () {
+    $user = User::factory()->create(['role_id' => 2]);
+    $mine = Comment::create(['content' => 'my remark', 'user_id' => $user->id, 'question_id' => $this->question->id]);
+    $otherQuestion = QuestionFactory::new()->create(['section_id' => $this->section->id]);
+    $foreign = Comment::create(['content' => 'SECRET other question', 'user_id' => $user->id, 'question_id' => $otherQuestion->id]);
+
+    $this->app->instance(AiClient::class, new FakeAiClient(['comment_grouping' => groupingReply([
+        ['title' => '<script>alert(1)</script>Theme <b>one</b>', 'summary' => str_repeat('x', 5000), 'comment_ids' => [$mine->id, $foreign->id, 424242, 'abc', [1]]],
+        ['title' => '   ', 'summary' => 'untitled', 'comment_ids' => [$mine->id]],
+        'not a group',
+    ], '<img src=x onerror=alert(2)>Do it')]));
+
+    $this->actingAs($user)->post(route('comments.categorize', $this->question->id))->assertRedirect();
+
+    $stored = CommentGrouping::sole();
+    expect($stored->groups)->toHaveCount(1)
+        ->and($stored->groups[0]['comment_ids'])->toBe([$mine->id])
+        ->and($stored->groups[0]['title'])->not->toContain('<')
+        ->and(mb_strlen($stored->groups[0]['summary']))->toBe(GroupingParser::MAX_SUMMARY)
+        ->and($stored->suggestion)->toBe('Do it');
+    $this->actingAs($user)->get(route('comment.show', $this->question->id))->assertDontSee('<script>alert', false)->assertDontSee('SECRET other question')->assertDontSee('onerror');
+});
+
+test('markup in a title that survives parsing is still escaped on the page', function () {
+    $user = User::factory()->create(['role_id' => 2]);
+    Comment::create(['content' => 'remark', 'user_id' => $user->id, 'question_id' => $this->question->id]);
+    CommentGrouping::create(['question_id' => $this->question->id, 'created_by' => $user->id, 'provider' => 'p', 'model' => 'm', 'comment_count' => 1,
+        'groups' => [['title' => '<i>raw</i>', 'summary' => '<u>s</u>', 'comment_ids' => []]]]);
+
+    $this->actingAs($user)->get(route('comment.show', $this->question->id))->assertSee('&lt;i&gt;raw&lt;/i&gt;', false)->assertDontSee('<i>raw</i>', false);
+});
+
+test('a reply that is not JSON is kept as one plain summary group, and an empty reply stores nothing', function () {
+    $user = User::factory()->create(['role_id' => 2]);
+    Comment::create(['content' => 'remark', 'user_id' => $user->id, 'question_id' => $this->question->id]);
+    $fake = new FakeAiClient(['comment_grouping' => 'Category 1: <b>plain</b> text']);
+    $this->app->instance(AiClient::class, $fake);
+
+    $this->actingAs($user)->post(route('comments.categorize', $this->question->id))->assertRedirect();
+    expect(CommentGrouping::sole()->groups[0]['summary'])->toBe('Category 1: plain text');
+
+    $fake->replies['comment_grouping'] = '   ';
+    $this->actingAs($user)->post(route('comments.categorize', $this->question->id))->assertSessionHas('error');
+    expect(CommentGrouping::count())->toBe(1);
+});
+
+test('a user without manage-polls cannot run or see the grouping', function () {
+    $host = User::factory()->create(['role_id' => 2]);
+    $leader = User::factory()->create(['role_id' => 4]);
+    $c = Comment::create(['content' => 'remark', 'user_id' => $host->id, 'question_id' => $this->question->id]);
+    CommentGrouping::create(['question_id' => $this->question->id, 'created_by' => $host->id, 'provider' => 'p', 'model' => 'm', 'comment_count' => 1,
+        'groups' => [['title' => 'Hidden theme', 'summary' => 'Hidden summary', 'comment_ids' => [$c->id]]]]);
+    $fake = new FakeAiClient(['comment_grouping' => groupingReply([])]);
+    $this->app->instance(AiClient::class, $fake);
+
+    $this->actingAs($leader)->post(route('comments.categorize', $this->question->id))->assertForbidden();
+    expect($fake->calls)->toBe([])->and(CommentGrouping::count())->toBe(1);
+    $this->actingAs($leader)->get(route('comment.show', $this->question->id))->assertOk()
+        ->assertDontSee('Hidden theme')->assertDontSee('data-comment-grouping', false);
+    $this->actingAs($leader)->get(route('comment.show', ['question' => $this->question->id, 'run' => 1]))->assertDontSee('Hidden summary');
 });
 
 test('categorize with no comments redirects with an error and never calls the service', function () {

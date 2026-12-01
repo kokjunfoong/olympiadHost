@@ -24,16 +24,16 @@ final class Prompts
         ];
     }
 
+    /** @param array<int,string> $comments comment id => text */
     public static function commentGrouping(array $comments): array
     {
-        $prompt = "Please group similar comments together and provide a short description for each category.\n\n";
-        foreach ($comments as $comment) {
-            $prompt .= "- $comment\n";
+        $prompt = "Please group similar comments together and give each group a short title and description. Each comment starts with its number in square brackets.\n\n";
+        foreach ($comments as $id => $comment) {
+            $prompt .= "- [$id] ".trim((string) preg_replace('/\s+/', ' ', $comment))."\n";
         }
-        $prompt .= "\nPlease output the result in the following format:\n"
-            ."Category name:\n- Comment 1\n- Comment 2\nDescription: Brief description of this category.\nNumber: How many comments fall under this category.\n\n"
-            ."Category name:\n- Comment 1\n- Comment 2\nDescription: Brief description of this category.\nNumber: How many comments fall under this category.\n"
-            .'After all categories are listed, provide your own suggestion based on all the comments to improve the question. NOTE, there is only one question, there cannot be multiple questions for multiple people, so providing multiple questions is IMPOSSIBLE.';
+        $prompt .= "\nPlease output only JSON in this shape, using the comment numbers given above:\n"
+            .'{"groups":[{"title":"Category name","summary":"Brief description of this category.","comment_ids":[1,2]}],"suggestion":"Your own suggestion based on all the comments to improve the question."}'."\n"
+            .'NOTE, there is only one question, there cannot be multiple questions for multiple people, so providing multiple questions is IMPOSSIBLE.';
 
         return ['You are a comment categorization assistant for an olympiad exam.', $prompt];
     }

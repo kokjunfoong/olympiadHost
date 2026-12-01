@@ -42,9 +42,12 @@
             <form method="POST" action="{{ route('comments.categorize', ['question_id' => $question->id]) }}" class="flex flex-wrap items-center gap-3">
                 @csrf
                 <x-ai-model-picker feature="comment_grouping" name="choice" />
-                <button type="submit" class="btn btn-primary text-white">{{ __('comments.categorize_comments') }}</button> <x-help key="comments.categorize" />
+                <button type="submit" class="btn btn-primary text-white">{{ ($grouping ?? null) ? __('comments.run_again') : __('comments.categorize_comments') }}</button> <x-help key="comments.categorize" />
                 @error('choice')<p class="mt-1 w-full basis-full text-sm font-medium text-red-300">{{ $message }}</p>@enderror
             </form>
+            @endif
+            @if (auth()->user()->isGloballyGranted('manage-polls'))
+                <x-comment-grouping :question="$question" :grouping="$grouping ?? null" :history="$history ?? collect()" />
             @endif
         </div>
 

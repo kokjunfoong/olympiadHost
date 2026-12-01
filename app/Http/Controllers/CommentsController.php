@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Ai\CommentGrouping\GroupingParser;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiException;
 use App\Ai\Exceptions\ModelNotApproved;
@@ -9,11 +10,14 @@ use App\Ai\Limits\FeatureLimits;
 use App\Ai\ModelAllowlist;
 use App\Ai\Prompts;
 use App\Models\Comment;
+use App\Models\CommentGrouping;
 use App\Models\Question;
 use App\Models\Section;
+use App\Support\Audit;
 use App\Support\RichText;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class CommentsController extends Controller
 {
@@ -21,67 +25,61 @@ class CommentsController extends Controller
 
     public function categorize(Request $request, $questionId)
     {
+        $question = Question::findOrFail($questionId);
+        $back = redirect()->route('comment.show', ['question' => $question->id]);
+
         try {
             $choice = $this->allowlist->resolve('comment_grouping', $request->input('choice'));
         } catch (ModelNotApproved $e) {
-            return redirect()->route('comment.show', ['question' => $questionId])->with('error', $e->getMessage());
+            return $back->with('error', $e->getMessage());
         }
 
-        // Fetch all comments related to the specific question
-        $comments = Comment::where('question_id', $questionId)->get();
-
-        // Extract the comment texts
-        $commentTexts = $comments->pluck('content')->toArray();
-
-        // Check if there are comments to process
-        if (empty($commentTexts)) {
-            return redirect()->route('comment.show', ['question' => $questionId])
-                ->with('error', __('comments.no_comments_found_for_this'));
+        $comments = Comment::where('question_id', $question->id)->orderBy('id')->get();
+        if ($comments->isEmpty()) {
+            return $back->with('error', __('comments.no_comments_found_for_this'));
         }
 
         if (! $this->ai->available('comment_grouping')) {
-            return redirect()->route('comment.show', ['question' => $questionId])
-                ->with('error', __('comments.ai_comment_grouping_is_not'));
+            return $back->with('error', __('comments.ai_comment_grouping_is_not'));
         }
         $user = $request->user();
-        $summary = '';
+        $result = null;
         try {
-            [$system, $prompt] = Prompts::commentGrouping($commentTexts);
-            $refusal = $this->limits->guarded($user, 'comment_grouping', fn () => $this->limits->refusal($user, 'comment_grouping'), function () use (&$summary, $system, $prompt, $choice) {
-                $summary = $this->ai->text('comment_grouping', $system, $prompt, $choice)->text;
+            [$system, $prompt] = Prompts::commentGrouping($comments->pluck('content', 'id')->all());
+            $refusal = $this->limits->guarded($user, 'comment_grouping', fn () => $this->limits->refusal($user, 'comment_grouping'), function () use (&$result, $system, $prompt, $choice) {
+                $result = $this->ai->text('comment_grouping', $system, $prompt, $choice);
             });
         } catch (AiException) {
-            return redirect()->route('comment.show', ['question' => $questionId])
-                ->with('error', __('comments.the_ai_service_is_unavailable'));
+            return $back->with('error', __('comments.the_ai_service_is_unavailable'));
         }
         if ($refusal) {
-            return redirect()->route('comment.show', ['question' => $questionId])->with('error', $refusal);
+            return $back->with('error', $refusal);
         }
 
-        // Parse the summary into categories
-        return view('comments.categorize', [
-            'questionId' => $questionId,
-            'content' => $summary,  // Pass the full summary directly as content
-        ]);
-    }
-
-    protected function parseSummary($summary)
-    {
-        // Your logic to parse the summary into categories
-        // Example parsing logic:
-        $categories = [];
-        $lines = explode("\n\n", $summary);
-
-        foreach ($lines as $line) {
-            if (preg_match('/^(Category \d+):\n(.*)\nDescription: (.*)$/s', $line, $matches)) {
-                $categories[$matches[1]] = [
-                    'comments' => array_filter(array_map('trim', explode("\n", $matches[2]))),
-                    'description' => trim($matches[3]),
-                ];
+        $parsed = GroupingParser::parse($result->text, $comments->pluck('id')->all());
+        if ($parsed === null) {
+            $text = GroupingParser::text($result->text, GroupingParser::MAX_SUMMARY);
+            if ($text === '') {
+                return $back->with('error', __('comments.grouping_unreadable'));
             }
+            $parsed = ['groups' => [['title' => __('comments.summary_of_comments'), 'summary' => $text, 'comment_ids' => []]], 'suggestion' => null];
         }
 
-        return $categories;
+        DB::transaction(function () use ($question, $user, $result, $parsed, $comments) {
+            $grouping = CommentGrouping::create([
+                'question_id' => $question->id,
+                'created_by' => $user->id,
+                'provider' => mb_substr($result->provider, 0, 64),
+                'model' => mb_substr($result->model, 0, 128),
+                'groups' => $parsed['groups'],
+                'suggestion' => $parsed['suggestion'],
+                'comment_count' => $comments->count(),
+            ]);
+            Audit::record('ai.comment_grouping', 'question', $question->id, null,
+                after: ['grouping' => $grouping->id, 'provider' => $grouping->provider, 'model' => $grouping->model, 'comments' => $grouping->comment_count, 'groups' => count($parsed['groups'])]);
+        });
+
+        return $back->with('success', __('comments.grouping_saved'));
     }
 
     public function index()
@@ -101,13 +99,19 @@ class CommentsController extends Controller
         return view('comments.questions', compact('section', 'questions'));
     }
 
-    public function show(Question $question)
+    public function show(Request $request, Question $question)
     {
-        // Fetch comments for the specified question
         $comments = $question->comments;
+        $grouping = null;
+        $history = collect();
+        if ($request->user()->isGloballyGranted('manage-polls')) {
+            $history = CommentGrouping::where('question_id', $question->id)->with('author')->latest('id')->limit(20)->get();
+            $grouping = $request->filled('run')
+                ? $history->firstWhere('id', (int) $request->query('run'))
+                : $history->first();
+        }
 
-        // Return the view with question and comments data
-        return view('comments.show', compact('question', 'comments'));
+        return view('comments.show', compact('question', 'comments', 'grouping', 'history'));
     }
 
     /**

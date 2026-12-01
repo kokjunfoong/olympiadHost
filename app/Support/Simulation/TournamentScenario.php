@@ -16,6 +16,7 @@ use App\Livewire\TranslationQuestionList;
 use App\Models\AiFeatureModel;
 use App\Models\AnswerReading;
 use App\Models\AuditEvent;
+use App\Models\CommentGrouping;
 use App\Models\Delegation;
 use App\Models\Mark;
 use App\Models\MarkModeration;
@@ -138,7 +139,7 @@ final class TournamentScenario
             'password' => Hash::make(self::PASSWORD), 'role_id' => 1, 'email_verified_at' => now(),
         ]);
 
-        $this->ai(['translation' => self::AI_TEXT, 'critique' => 'The translation is faithful.', 'comment_grouping' => "Category 1:\nClarity\nDescription: asks for wording changes"]);
+        $this->ai(['translation' => self::AI_TEXT, 'critique' => 'The translation is faithful.', 'comment_grouping' => 'unused until a question is categorised']);
         $this->c->send('host opens the dashboard', $this->host, 'GET', '/dashboard');
     }
 
@@ -348,8 +349,13 @@ final class TournamentScenario
                 if ($question->comments()->count() !== $expected) {
                     throw new SimulationFailure("Question $k.$q has {$question->comments()->count()} comments, expected $expected.");
                 }
-                $r = $c->send("host categorises comments of $k.$q", $this->host, 'POST', "/comments/categorize/{$question->id}");
-                $this->must(str_contains($r->getContent(), 'Clarity'), "categorised page of $k.$q lacks the AI reply");
+                $ids = $question->comments()->orderBy('id')->pluck('id')->all();
+                $this->c->app->make(AiClient::class)->replies['comment_grouping'] = json_encode(['groups' => [['title' => 'Clarity', 'summary' => 'asks for wording changes', 'comment_ids' => array_merge($ids, [999999])]], 'suggestion' => 'State the units.']);
+                $c->send("host categorises comments of $k.$q", $this->host, 'POST', "/comments/categorize/{$question->id}", expect: 302);
+                $stored = CommentGrouping::where('question_id', $question->id)->latest('id')->first();
+                $this->must($stored !== null && $stored->comment_count === $expected && $stored->groups[0]['comment_ids'] === $ids, "grouping of $k.$q was not stored with its own comment ids");
+                $r = $c->send("host reloads the comments of $k.$q", $this->host, 'GET', "/comment/{$question->id}");
+                $this->must(str_contains($r->getContent(), 'asks for wording changes'), "stored grouping of $k.$q is not shown on reload");
             }
         }
         $c->send('leader cannot categorise', $this->delegations[0]['leader'], 'POST', "/comments/categorize/{$this->questions[1][1]->id}", expect: 403);
@@ -1160,7 +1166,7 @@ final class TournamentScenario
 
         $this->observations = array_values(array_unique(array_merge($this->observations, [
             'Uploaded PDFs are stored as received (only photos are stripped of metadata) and are not scanned for malware; a replaced sheet is kept but there is no screen to browse old versions.',
-            'No comment categorisation is stored; it is only shown once.',
+            'An account in several delegations votes for the lowest delegation id only; there is no way to choose.',
         ])));
 
         return $rows;

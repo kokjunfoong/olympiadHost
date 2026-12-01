@@ -147,7 +147,7 @@ test('the pick is handed to the client for the comment grouping too', function (
     $host = User::factory()->create(['role_id' => 1]);
     Comment::create(['content' => 'remark', 'user_id' => $host->id, 'question_id' => $question->id]);
 
-    $this->actingAs($host)->post(route('comments.categorize', ['question_id' => $question->id, 'choice' => 'openai|gpt-4o-mini']))->assertOk();
+    $this->actingAs($host)->post(route('comments.categorize', ['question_id' => $question->id, 'choice' => 'openai|gpt-4o-mini']))->assertRedirect(route('comment.show', ['question' => $question->id]))->assertSessionMissing('error');
     expect($fake->calls[0]['choice']->key())->toBe('openai|gpt-4o-mini');
 
     $this->actingAs($host)->post(route('comments.categorize', ['question_id' => $question->id, 'choice' => 'openai|gpt-4o']))
