@@ -108,7 +108,8 @@ test('a lost race on the unique index reports an error and keeps the winner\'s v
 
     // The other member's insert lands right after this request read "no vote yet".
     DB::listen(function ($query) use (&$raced, $poll, $opts) {
-        if (! $raced && str_starts_with($query->sql, 'select') && str_contains($query->sql, '"votes"')) {
+        $votesTable = str_contains($query->sql, '"votes"') || str_contains($query->sql, '`votes`');
+        if (! $raced && str_starts_with($query->sql, 'select') && $votesTable) {
             $raced = true;
             DB::table('votes')->insert(['poll_id' => $poll->id, 'option_id' => $opts[1]->id, 'delegation_id' => $this->gaul->id, 'user_id' => $this->user->id, 'created_at' => now(), 'updated_at' => now()]);
         }

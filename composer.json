@@ -63,6 +63,7 @@
         "test": [
             "@php artisan test"
         ],
+        "test:mysql": "bash scripts/test-mysql.sh",
         "analyse": [
             "vendor/bin/phpstan analyse --memory-limit=1G"
         ],

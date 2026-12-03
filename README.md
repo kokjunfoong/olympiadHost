@@ -260,6 +260,7 @@ A dead broadcaster never fails a request (`LivePolls` reports and carries on).
 ```bash
 npm run build         # views need the Vite manifest in public/build
 composer test         # php artisan test: in-memory SQLite, no network, AI faked
+composer test:mysql   # same suite on a throwaway MySQL 8.4 container (127.0.0.1:33098)
 composer test -- --group=simulation   # only the tournament simulation
 composer analyse      # Larastan (PHPStan level 5) over app/
 composer lint         # pint --test, whole tree (CI runs this)

@@ -118,15 +118,25 @@ final class HelpChatPrompt
             return 'none';
         }
 
-        $codes = Delegation::whereIn('id', $rows->pluck('team_id'))->pluck('code', 'id');
+        $codeById = [];
+        foreach (Delegation::whereIn('id', $rows->pluck('team_id'))->pluck('code', 'id') as $id => $code) {
+            $codeById[(int) $id] = $code;
+        }
         $map = $user->permissionMap();
+        $catalogue = array_flip(Permissions::ALL);
         $lines = [];
         foreach ($rows->groupBy('team_id') as $team => $grants) {
-            $where = (int) $team === Permissions::GLOBAL_TEAM ? 'every delegation' : 'delegation '.($codes[$team] ?? "#$team");
-            $roles = $grants->where('kind', 'role')->pluck('name')->implode(', ') ?: 'none';
-            $perms = implode(', ', array_keys($map[(int) $team] ?? [])) ?: 'none';
+            $teamId = (int) $team;
+            $where = $teamId === Permissions::GLOBAL_TEAM ? 'every delegation' : 'delegation '.($codeById[$teamId] ?? "#$team");
+            $roleNames = $grants->where('kind', 'role')->pluck('name')->unique()->all();
+            usort($roleNames, 'strnatcmp');
+            $roles = $roleNames === [] ? 'none' : implode(', ', $roleNames);
+            $permNames = array_keys($map[$teamId] ?? []);
+            usort($permNames, fn (string $a, string $b) => ($catalogue[$a] ?? PHP_INT_MAX) <=> ($catalogue[$b] ?? PHP_INT_MAX) ?: strnatcmp($a, $b));
+            $perms = $permNames === [] ? 'none' : implode(', ', $permNames);
             $lines[] = "- On $where: role bundles $roles; permissions $perms";
         }
+        sort($lines);
         $lines[] = 'Read-only account: '.($user->isReadOnly() ? 'yes (can view but change nothing)' : 'no');
 
         return implode("\n", $lines);

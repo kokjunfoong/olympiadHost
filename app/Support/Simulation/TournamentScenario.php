@@ -1035,7 +1035,7 @@ final class TournamentScenario
             $c->send("leader {$d['code']} exports the pdf before publishing", $d['leader'], 'GET', '/results/export.pdf');
             $c->send("{$d['code']} leader cannot filter to {$other['code']} before publishing", $d['leader'], 'GET', '/results?delegation='.$other['model']->id, expect: 403);
             $c->send("{$d['code']} leader cannot export {$other['code']} before publishing", $d['leader'], 'GET', '/results/export.csv?delegation='.$other['model']->id, expect: 403);
-            $c->send("{$d['code']} leader cannot sort its way to {$other['code']}", $d['leader'], 'GET', '/results?sort=total&dir=desc&section=1&delegation='.$d['model']->id);
+            $c->send("{$d['code']} leader cannot sort its way to {$other['code']}", $d['leader'], 'GET', '/results?sort=total&dir=desc&section='.$this->sections[1]->id.'&delegation='.$d['model']->id);
             $c->send("{$d['code']} examiner cannot publish", $d['examiner'], 'POST', '/results/publish', expect: 403);
             $c->send("{$d['code']} leader cannot change medals", $d['leader'], 'POST', '/results/medals', ['gold' => 10, 'silver' => 10, 'bronze' => 10], expect: 403);
         }

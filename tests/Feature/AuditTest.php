@@ -324,8 +324,9 @@ test('the delegation page hides the IP and the actor ids, and needs the leader b
     $e = Audit::record('marks.update', 'mark', 1, $w->d1, null, ['marks' => 11], null, $this->host);
     DB::table('audit_events')->where('id', $e->id)->update(['ip' => '203.0.113.9']);
 
-    $this->actingAs($w->leader1)->get('/audit/mine')->assertOk()->assertDontSee('203.0.113.9')->assertDontSee('#'.$this->host->id);
-    $this->actingAs($this->host)->get('/admin/audit')->assertSee('203.0.113.9');
+    $actorId = '#'.$this->host->id.'</span>';
+    $this->actingAs($w->leader1)->get('/audit/mine')->assertOk()->assertDontSee('203.0.113.9')->assertDontSee($actorId, false);
+    $this->actingAs($this->host)->get('/admin/audit')->assertSee('203.0.113.9')->assertSee($actorId, false);
 
     $grader = User::factory()->withoutRole()->create();
     $grader->grantRole('grader', $w->d1);

@@ -5,6 +5,7 @@ use App\Livewire\Tour;
 use App\Models\User;
 use App\Providers\RouteServiceProvider;
 use App\Support\GuestSession;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Volt\Volt;
 
@@ -141,10 +142,18 @@ it('returns 404 and does not log in when guest login is off, the user is missing
     $this->post(route('guest.login'))->assertNotFound();
     $this->assertGuest();
 
-    User::factory()->readOnly()->create(['email' => 'Guest@Demo.Test', 'ai_disabled' => true]);
-    $user->forceFill(['expires_at' => null])->save();
-    $this->post(route('guest.login'))->assertNotFound();
-    $this->assertGuest();
+    $ambiguous = false;
+    try {
+        User::factory()->readOnly()->create(['email' => 'Guest@Demo.Test', 'ai_disabled' => true]);
+        $ambiguous = true;
+    } catch (UniqueConstraintViolationException) {
+        expect(User::query()->whereRaw('lower(email) = ?', ['guest@demo.test'])->count())->toBe(1);
+    }
+    if ($ambiguous) {
+        $user->forceFill(['expires_at' => null])->save();
+        $this->post(route('guest.login'))->assertNotFound();
+        $this->assertGuest();
+    }
 });
 
 it('logs in the read-only account without remember-me and redirects to the landing', function () {
