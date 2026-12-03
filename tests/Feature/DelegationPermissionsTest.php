@@ -156,7 +156,9 @@ test('every write route is in the matrix and declares a permission check', funct
     $names = [];
     foreach (writeRoutes() as $route) {
         $name = $route->getName();
-        if (in_array($name, LIVEWIRE_ROUTES, true) || $route->uri() === 'broadcasting/auth') {
+        // guest.login is a public sign-in, gated by the read-only account check, not a can: permission.
+        // It stays in writeRoutes() so a signed-in read-only user still gets 403 from ReadOnlyGuard.
+        if (in_array($name, LIVEWIRE_ROUTES, true) || $route->uri() === 'broadcasting/auth' || $name === 'guest.login') {
             continue;
         }
         $names[] = $name;

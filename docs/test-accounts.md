@@ -60,3 +60,17 @@ Off by default; set `OLYM_TEAM_GENERATOR=true` for a demo. A guest picks a count
 The emails, passwords, country, delegation code and login link are shown once in that response and never stored or sent back by Livewire. Generated teams have no expiry (`expires_at` stays null), so `olym:expire-test-accounts` keeps them. Their users have `users.ai_disabled` set: every AI feature is hidden and refused for them (`App\Ai\AiAccess`, checked by `AiClient::available()`, before every AI call and in `FeatureLimits::guarded()`).
 
 Limits: `OLYM_TEAM_GENERATOR_PER_IP` teams per IP per day (default 1, stored as a keyed hash of the IP in `test_account_requests.ip_hash`), the shared `OLYM_PROVISION_DAILY_CAP`, 5 attempts per minute per IP, and a honeypot field.
+
+## Landing page and guest login
+
+`/` is an overview unless `OLYM_HOME=login`, which redirects a guest to the login page. A signed-in user is redirected to the landing (`OLYM_LANDING`: showcase or dashboard) in both modes. Anything other than `login` is treated as `overview`.
+
+The overview has three actions:
+
+- **Log in**, always, to the login page.
+- **Generate test accounts**, only while `OLYM_TEAM_GENERATOR=true`, linking to the generator already on the login page (`#team-generator`).
+- **Enter as guest**, a POST to `/guest` (`guest.login`). Shown only while `OLYM_GUEST_LOGIN=true` and `OLYM_DEMO_READONLY_EMAIL` matches exactly one user who `User::isReadOnly()` accepts and whose `expires_at` is null or still in the future (the same rule as the login form: not null and not `<= now()`). An expired account hides the button as well as refusing the POST.
+
+The route is `POST /guest`, middleware `guest` and `throttle:10,1`. It answers 404 when guest login is off, the address is blank, no user matches, more than one user matches (letter case ignored), the user is not read-only, or the user is expired. It then `Auth::login($user, false)`, regenerates the session, and redirects to the landing. It never signs in an account that is not read-only, whatever the email is set to, and it sets no remember-me cookie. A signed-in read-only user who posts here is refused by `ReadOnlyGuard` (403) and stays themselves. Writes by the guest account stay refused by that guard and by the Livewire read-only check, including the profile password update.
+
+Off by default (`OLYM_GUEST_LOGIN=false`, `OLYM_HOME=overview`).

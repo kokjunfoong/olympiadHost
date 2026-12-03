@@ -72,6 +72,12 @@ covered by 600 Pest tests and a whole-tournament simulation that drives the real
   "Generate team accounts": a guest picks a country and gets a new delegation with a leader, a grader, a translator and a reviewer
   (credentials shown once, AI features off, no expiry, one team per network per day), with an optional recovery
   email that receives the accounts' password reset links.
+- **Landing page and guest login**: `/` is an overview (a short pitch and feature cards) unless `OLYM_HOME=login`, which
+  sends guests to the login page. The overview always offers **Log in**. **Generate test accounts** appears only while
+  `OLYM_TEAM_GENERATOR` is on and links to the generator on the login page. **Enter as guest** appears only while
+  `OLYM_GUEST_LOGIN` is on and `OLYM_DEMO_READONLY_EMAIL` names one read-only account that has not expired; it signs
+  that account in with no password and no remember-me. A signed-in visitor is sent to the landing (`OLYM_LANDING`) in
+  either mode.
 - **Tournament simulation**: `olym:simulate` runs a complete tournament (delegations, students, translations, voting,
   marking, optionally answer reading with a fake AI) through the real HTTP routes and checks that no request returns
   5xx, that permission refusals hold and that totals add up. `--ocr` adds the answer-sheet reading phase with a fake AI;
@@ -116,7 +122,9 @@ and sign in with a fixed login (password `password`), by username or email: `hos
 those logins, and the examples of the **Showcase** page, where a login lands: one card per feature with a
 **Try it** link into a live example (a poll that never closes, a draft translation, a question with comments, an
 answer sheet to read, marks waiting for moderation). Cards the account cannot use are greyed with the permission
-they need. `OLYM_LANDING=dashboard` lands on the dashboard instead.
+they need. `OLYM_LANDING=dashboard` lands on the dashboard instead. `OLYM_HOME=login` sends a guest who opens `/`
+to the login page instead of the overview. `OLYM_GUEST_LOGIN=true` adds **Enter as guest** on that overview (see
+[docs/test-accounts.md](docs/test-accounts.md)).
 
 Set `OLYM_LEADER_AUTHORING=true` for the demo: delegation leaders (`leader.usa11`) then write their own practice
 sections and questions (dashboard **Create New Section**, Showcase card **Write your own questions**). Those are seen

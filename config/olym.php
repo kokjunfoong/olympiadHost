@@ -7,6 +7,14 @@ return [
     // Where a login lands: "showcase" (feature cards with live examples) or "dashboard".
     'landing' => env('OLYM_LANDING', 'showcase') === 'dashboard' ? 'dashboard' : 'showcase',
 
+    // What a guest sees at /: "overview" (pitch and buttons) or "login" (redirect to the login page).
+    // A signed-in user is sent to the landing above in either mode.
+    'home' => env('OLYM_HOME', 'overview') === 'login' ? 'login' : 'overview',
+
+    // POST /guest signs in as demo_readonly_email with no password and no remember-me.
+    // Off unless turned on, and refused unless that account exists, is read-only and is not expired.
+    'guest_login' => (bool) env('OLYM_GUEST_LOGIN', false),
+
     // Self sign-up at /register. Off by default: accounts come from the host or olym:provision.
     'registration_open' => (bool) env('OLYM_REGISTRATION_OPEN', false),
 
