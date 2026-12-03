@@ -56,6 +56,11 @@ return [
         'accept_changes' => '用 AI 草稿替换你当前的翻译并保存。需要在该代表团上拥有 translate 权限。',
         'reject_changes' => '丢弃 AI 草稿,返回编辑器,你的翻译保持不变。',
         'critique' => 'AI 对 AI 草稿与你当前翻译的对比评述。它只是建议,可能出错,请自行核对。',
+        'glossary_open' => '打开某一种语言的物理术语表，使同一英文术语在整份试卷中译法一致。能查看该语言的人都可以阅读。',
+        'glossary_site' => '全站术语对该语言的每个代表团都生效。添加、修改或删除需要在所有代表团上拥有 manage-exam 权限（主办方或管理员）。',
+        'glossary_delegation' => '某一代表团的术语会代替同一英文词的全站术语。需要在该代表团上拥有 translate 权限。',
+        'glossary_import' => '从 CSV 文件添加或更新术语，列为 english_term、translated_term 和 note。最多 200 行、256 KB；有空术语则整份文件被拒绝。需要与在此添加术语相同的权限。',
+        'glossary_export' => '下载你在此语言下能看到的术语表。可能被电子表格当作公式执行的单元格会加上前导撇号。',
     ],
 
     'voting' => [

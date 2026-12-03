@@ -37,6 +37,17 @@
                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{{ __('translation.original_question') }}</h3>
                 <textarea id="editor1" class="w-full h-40 p-2 border rounded" readonly>{{ \App\Support\RichText::clean($question->content) }}</textarea>
 
+                @if ($glossary->isNotEmpty())
+                    <div data-glossary>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{{ __('translation.glossary_for_question') }}</h3>
+                        <ul class="mt-2 space-y-1">
+                            @foreach ($glossary as $term)
+                                <li><span class="font-medium">{{ $term->english_term }}</span>: {{ $term->translated_term }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{{ __('translation.translated_question') }}</h3>
                 <textarea name="content" id="editor2" class="w-full h-40 p-2 border rounded">{{ \App\Support\RichText::clean($questionTranslation->content) }}</textarea>
 

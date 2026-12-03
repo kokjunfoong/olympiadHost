@@ -11,6 +11,7 @@ use App\Ai\Limits\FeatureLimits;
 use App\Ai\ModelAllowlist;
 use App\Ai\Pricing;
 use App\Ai\Prompts;
+use App\Models\GlossaryTerm;
 use App\Models\QuestionTranslation;
 use App\Support\Audit;
 use App\Support\RichText;
@@ -140,7 +141,7 @@ class TranslationCompare extends Component
             return;
         }
 
-        [$system, $prompt] = Prompts::translate((string) $qt->question->content, $qt->translation->language);
+        [$system, $prompt] = Prompts::translate((string) $qt->question->content, (string) $qt->translation->language, GlossaryTerm::promptPairsFor($qt));
         $started = hrtime(true);
         $result = null;
         try {

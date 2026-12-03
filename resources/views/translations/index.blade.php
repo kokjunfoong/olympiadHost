@@ -59,12 +59,12 @@
                 </div>
             </div>
 
-            <!-- Button to Create New Translation -->
-            @can('manage-exam')
-                <div class="mt-6">
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+                <x-button href="{{ route('glossary.index') }}">{{ __('translation.glossary_open') }}</x-button> <x-help key="translation.glossary_open" />
+                @can('manage-exam')
                     <x-button variant="success" href="{{ route('translation.create') }}">{{ __('translation.create_new_translation') }}</x-button> <x-help key="translation.create_translation" />
-                </div>
-            @endcan
+                @endcan
+            </div>
 
         </div>
     </div>

@@ -4,13 +4,33 @@ namespace App\Ai;
 
 final class Prompts
 {
-    /** @return array{0:string,1:string} [system, prompt] */
-    public static function translate(string $text, string $language): array
+    /**
+     * @param  list<array{0: string, 1: string}>  $glossary  English term, translation. Notes stay out.
+     * @return array{0: string, 1: string} [system, prompt]
+     */
+    public static function translate(string $text, string $language, array $glossary = []): array
     {
+        $prompt = "Translate the following into $language:$text";
+        if ($glossary !== []) {
+            $lines = ['Use these translations for these terms:'];
+            foreach ($glossary as [$english, $translated]) {
+                $lines[] = self::oneLine($english).' = '.self::oneLine($translated);
+            }
+            $prompt = implode("\n", $lines)."\n\n".$prompt;
+        }
+
         return [
             "You are a translation bot, translating the given text into $language. Only respond with the translation and nothing else.",
-            "Translate the following into $language:$text",
+            $prompt,
         ];
+    }
+
+    /** A term must stay on one line so it cannot reshape the instruction. */
+    private static function oneLine(string $value): string
+    {
+        $collapsed = preg_replace('/\s+/u', ' ', trim($value));
+
+        return is_string($collapsed) ? $collapsed : trim($value);
     }
 
     public static function critique(string $original, string $originalTranslation, string $newTranslation): array

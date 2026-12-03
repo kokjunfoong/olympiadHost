@@ -58,6 +58,11 @@ return [
         'accept_changes' => 'Replaces your current translation with the AI draft and saves it. Needs the translate permission on the delegation.',
         'reject_changes' => 'Throws the AI draft away and returns to the editor with your translation unchanged.',
         'critique' => 'An AI review comparing the AI draft with your current translation. It is advice only and can be wrong, so check it yourself.',
+        'glossary_open' => 'Opens the physics glossary for one language, so the same English term is translated the same way across a paper. Anyone who can view that language can read it.',
+        'glossary_site' => 'A site-wide term applies to every delegation in that language. Adding, changing or deleting it needs the manage-exam permission on every delegation (host or admin).',
+        'glossary_delegation' => 'A term for one delegation is used instead of the site-wide term for the same English word. Needs the translate permission on that delegation.',
+        'glossary_import' => 'Adds or updates terms from a CSV file with the columns english_term, translated_term and note. At most 200 rows and 256 KB; an empty term refuses the whole file. Needs the same permission as adding a term here.',
+        'glossary_export' => 'Downloads the glossary you can see for this language. A cell that a spreadsheet could run as a formula gets a leading apostrophe.',
     ],
 
     'voting' => [

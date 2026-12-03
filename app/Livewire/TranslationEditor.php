@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\GlossaryTerm;
 use App\Models\QuestionTranslation;
 use Livewire\Component;
 
@@ -28,6 +29,18 @@ class TranslationEditor extends Component
 
     public function render()
     {
-        return view('livewire.translation-editor');
+        /** @var QuestionTranslation $questionTranslation */
+        $questionTranslation = $this->questionTranslation;
+        $translation = $questionTranslation->translation;
+        $delegationId = $translation->delegation_id;
+        $question = $questionTranslation->question;
+
+        return view('livewire.translation-editor', [
+            'glossary' => GlossaryTerm::matches(
+                (string) $translation->language,
+                $delegationId === null ? null : (int) $delegationId,
+                GlossaryTerm::plainText((string) $question->title, (string) $question->content),
+            ),
+        ]);
     }
 }

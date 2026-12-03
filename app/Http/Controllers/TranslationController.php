@@ -9,6 +9,7 @@ use App\Ai\FailureMessage;
 use App\Ai\Limits\FeatureLimits;
 use App\Ai\ModelAllowlist;
 use App\Ai\Prompts;
+use App\Models\GlossaryTerm;
 use App\Models\Question;
 use App\Models\QuestionTranslation;
 use App\Models\Section;
@@ -53,7 +54,7 @@ class TranslationController extends Controller
         $user = $request->user();
         $newTranslation = '';
         try {
-            [$system, $prompt] = Prompts::translate($originalContent, $language);
+            [$system, $prompt] = Prompts::translate((string) $originalContent, (string) $language, GlossaryTerm::promptPairsFor($questionTranslation));
             $refusal = $this->limits->guarded($user, 'translation', fn () => $this->limits->refusal($user, 'translation'), function () use (&$newTranslation, $system, $prompt, $translationChoice) {
                 $newTranslation = $this->ai->text('translation', $system, $prompt, $translationChoice)->text;
             });

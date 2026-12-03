@@ -56,6 +56,11 @@ return [
         'accept_changes' => 'Sustituye tu traducción actual por el borrador de la IA y lo guarda. Requiere el permiso translate en la delegación.',
         'reject_changes' => 'Descarta el borrador de la IA y vuelve al editor con tu traducción sin cambios.',
         'critique' => 'Una revisión de la IA que compara su borrador con tu traducción actual. Es solo un consejo y puede equivocarse, así que compruébalo tú mismo.',
+        'glossary_open' => 'Abre el glosario de física de un idioma, para que el mismo término inglés se traduzca igual en todo el examen. Quien pueda ver ese idioma puede leerlo.',
+        'glossary_site' => 'Un término de todo el sitio se aplica a cada delegación en ese idioma. Añadirlo, cambiarlo o eliminarlo requiere el permiso manage-exam en todas las delegaciones (anfitrión o administrador).',
+        'glossary_delegation' => 'Un término de una delegación se usa en lugar del término de todo el sitio para la misma palabra inglesa. Requiere el permiso translate en esa delegación.',
+        'glossary_import' => 'Añade o actualiza términos desde un archivo CSV con las columnas english_term, translated_term y note. Como máximo 200 filas y 256 KB; un término vacío rechaza todo el archivo. Requiere el mismo permiso que añadir un término aquí.',
+        'glossary_export' => 'Descarga el glosario que puedes ver para este idioma. Una celda que una hoja de cálculo podría ejecutar como fórmula lleva un apóstrofo delante.',
     ],
 
     'voting' => [

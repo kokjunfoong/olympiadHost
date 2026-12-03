@@ -9,6 +9,7 @@ use App\Http\Controllers\CommentsController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\FrontPageController;
 use App\Http\Controllers\FrontPageTranslationController;
+use App\Http\Controllers\GlossaryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImageUploadController;
 use App\Http\Controllers\LocaleController;
@@ -162,6 +163,20 @@ Route::middleware(['auth', 'can.read'])->group(function () {
         Route::post('/translation/ai/{questionTranslationId}', [TranslationController::class, 'aiTranslation'])->name('AItranslation');
         Route::put('/translation/{questionTranslationId}', [TranslationController::class, 'updateTranslation'])->name('translations.update');
     });
+
+    // Site-wide glossary rows are a tournament-wide exam setting. Delegation rows need translate on that delegation.
+    Route::get('/glossary', [GlossaryController::class, 'index'])->name('glossary.index');
+    Route::get('/glossary/export', [GlossaryController::class, 'export'])->name('glossary.export');
+    Route::middleware(['can.global:manage-exam'])->group(function () {
+        Route::post('/glossary/site', [GlossaryController::class, 'storeSite'])->name('glossary.site.store');
+        Route::post('/glossary/site/import', [GlossaryController::class, 'importSite'])->name('glossary.site.import');
+        Route::put('/glossary/site/{id}', [GlossaryController::class, 'updateSite'])->name('glossary.site.update')->whereNumber('id');
+        Route::delete('/glossary/site/{id}', [GlossaryController::class, 'destroySite'])->name('glossary.site.destroy')->whereNumber('id');
+    });
+    Route::post('/glossary/{delegation}', [GlossaryController::class, 'store'])->name('glossary.store')->middleware('can:translate,delegation')->whereNumber('delegation');
+    Route::post('/glossary/{delegation}/import', [GlossaryController::class, 'import'])->name('glossary.import')->middleware('can:translate,delegation')->whereNumber('delegation');
+    Route::put('/glossary/{delegation}/{id}', [GlossaryController::class, 'update'])->name('glossary.update')->middleware('can:translate,delegation')->whereNumber(['delegation', 'id']);
+    Route::delete('/glossary/{delegation}/{id}', [GlossaryController::class, 'destroy'])->name('glossary.destroy')->middleware('can:translate,delegation')->whereNumber(['delegation', 'id']);
 
     // Grants: role bundles per delegation
     Route::middleware(['can.global:manage-users'])->group(function () {

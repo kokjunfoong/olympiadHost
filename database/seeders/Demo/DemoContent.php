@@ -7,6 +7,7 @@ use App\Models\Addition;
 use App\Models\Comment;
 use App\Models\Delegation;
 use App\Models\FrontPageTranslation;
+use App\Models\GlossaryTerm;
 use App\Models\Mark;
 use App\Models\MarkModeration;
 use App\Models\Option;
@@ -106,8 +107,43 @@ final class DemoContent
         if ($this->pdfs) {
             $this->pdfs($sections);
         }
+        $this->glossary();
 
         return $this->stats;
+    }
+
+    /** Site-wide physics terms for each language this seeder actually creates, so a second run changes nothing. */
+    private function glossary(): void
+    {
+        $words = [
+            'force' => ['fr' => 'force', 'ms' => 'daya', 'ja' => '力', 'zh' => '力', 'es' => 'fuerza'],
+            'velocity' => ['fr' => 'vitesse', 'ms' => 'halaju', 'ja' => '速度', 'zh' => '速度', 'es' => 'velocidad'],
+            'acceleration' => ['fr' => 'accélération', 'ms' => 'pecutan', 'ja' => '加速度', 'zh' => '加速度', 'es' => 'aceleración'],
+            'energy' => ['fr' => 'énergie', 'ms' => 'tenaga', 'ja' => 'エネルギー', 'zh' => '能量', 'es' => 'energía'],
+            'wavelength' => ['fr' => 'longueur d\'onde', 'ms' => 'panjang gelombang', 'ja' => '波長', 'zh' => '波长', 'es' => 'longitud de onda'],
+            'momentum' => ['fr' => 'quantité de mouvement', 'ms' => 'momentum', 'ja' => '運動量', 'zh' => '动量', 'es' => 'momento lineal'],
+        ];
+
+        foreach ($this->teams as $team) {
+            $key = $team['lang'];
+            if ($key === null) {
+                continue;
+            }
+            $language = $team['translation']->language;
+            foreach ($words as $english => $translated) {
+                $term = GlossaryTerm::query()
+                    ->where('language', $language)
+                    ->where('english_norm', mb_strtolower($english, 'UTF-8'))
+                    ->whereNull('delegation_id')
+                    ->first() ?? new GlossaryTerm(['language' => $language, 'delegation_id' => null]);
+                $term->english_term = $english;
+                $term->translated_term = $translated[$key];
+                if (! $term->exists) {
+                    $term->note = null;
+                }
+                $term->save();
+            }
+        }
     }
 
     /** The simulated tournament saves placeholder texts ("{{run}}", "Page footer"); those are replaced, a host's own are kept. */
