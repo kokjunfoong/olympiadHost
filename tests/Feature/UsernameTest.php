@@ -151,15 +151,15 @@ it('gives generated and provisioned accounts their address before @ as username'
     Permissions::install();
     config(['olym.provision.daily_cap' => 100]);
     // Someone already holds the username of the next leader: the number is skipped.
-    User::factory()->create(['email' => 'squatter@elsewhere.test', 'username' => 'nzl-10-leader']);
+    User::factory()->create(['email' => 'squatter@elsewhere.test', 'username' => 'mys-10-leader']);
 
-    $team = app(TestAccountProvisioner::class)->generateTeam('NZL', '10.0.0.1');
+    $team = app(TestAccountProvisioner::class)->generateTeam('MYS', '10.0.0.1');
     $single = app(TestAccountProvisioner::class)->provision('FRA', 'view', null);
 
-    expect($team['delegation'])->toBe('NZL-11')
-        ->and(array_column($team['accounts'], 'username'))->toBe(['nzl-11-leader', 'nzl-11-grader', 'nzl-11-translator', 'nzl-11-reviewer'])
+    expect($team['delegation'])->toBe('MYS-11')
+        ->and(array_column($team['accounts'], 'username'))->toBe(['mys-11-leader', 'mys-11-grader', 'mys-11-translator', 'mys-11-reviewer'])
         ->and($single['accounts'][0]['username'])->toBe(strtolower($single['delegation']))
-        ->and(User::where('username', 'nzl-11-grader')->value('email'))->toBe($team['accounts'][1]['email']);
+        ->and(User::where('username', 'mys-11-grader')->value('email'))->toBe($team['accounts'][1]['email']);
 });
 
 it('sets the fixed demo usernames and derives the seeder ones', function () {
@@ -177,7 +177,7 @@ it('shows usernames and a download of the same plain text in the generator panel
     RateLimiter::clear('team-generator:'.sha1('127.0.0.1'));
     config(['olym.team_generator.enabled' => true, 'olym.team_generator.per_ip_per_day' => 1, 'olym.provision.daily_cap' => 100]);
 
-    $html = Volt::test('pages.auth.login')->set('teamCountry', 'NZL')->call('generateTeam')->assertHasNoErrors()->html();
+    $html = Volt::test('pages.auth.login')->set('teamCountry', 'MYS')->call('generateTeam')->assertHasNoErrors()->html();
     $users = User::whereIn('id', TestAccountRequest::sole()->user_ids)->orderBy('id')->get();
     $code = TestAccountRequest::sole()->delegation_code;
 
@@ -188,7 +188,7 @@ it('shows usernames and a download of the same plain text in the generator panel
     expect($html)->toContain('data-download-text="team-credentials-text"')
         ->toContain('data-filename="olymproject-'.$code.'-accounts.txt"')
         ->toContain('data-copy="'.e($text).'"')
-        ->and($text)->toStartWith(config('app.name')."\nLog in at: ".route('login')."\nCountry: NZL\nDelegation: $code\nGenerated: ")
+        ->and($text)->toStartWith(config('app.name')."\nLog in at: ".route('login')."\nCountry: MYS\nDelegation: $code\nGenerated: ")
         ->toEndWith("\n\nAI features are off for these accounts.\nNo recovery email: if you lose these, ask the host.\n")
         ->and($passwords[1])->toHaveCount(4)
         ->and(substr_count($text, 'Username: '))->toBe(4)

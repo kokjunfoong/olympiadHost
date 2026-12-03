@@ -104,4 +104,11 @@ return [
     'perm_author' => 'karang',
     'perm_manage_students' => 'urus pelajar',
     'perm_review' => 'semak',
+    'country_code_invalid' => ':country bukan kod negara yang boleh digunakan oleh penjana.',
+    'country_is_source_language' => ':country tidak ditawarkan kerana :language ialah bahasa sumber, jadi pasukan itu tidak mempunyai apa-apa untuk diterjemahkan.',
+    'country_not_printable' => ':country tidak ditawarkan. Penjana hanya memasukkan negara yang bahasa utamanya boleh diterjemah dan dicetak.',
+    'country_refused' => ':country tidak ditawarkan: :reason',
+    'country_reason_korean' => 'Bahasa Korea tiada fon dalam PDF, jadi ia tidak boleh dicetak.',
+    'country_reason_arabic' => 'Bahasa Arab tidak boleh dibaca dalam PDF kerana teks kanan ke kiri tidak dibentuk.',
+    'country_reason_indic' => 'Tulisan Indik tiada fon dalam PDF, jadi ia tidak boleh dicetak.',
 ];

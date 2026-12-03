@@ -104,4 +104,11 @@ return [
     'perm_author' => '编写题目',
     'perm_manage_students' => '管理学生',
     'perm_review' => '复核',
+    'country_code_invalid' => ':country 不是生成器可用的国家代码。',
+    'country_is_source_language' => '不提供 :country，因为 :language 是源语言，该队伍将没有可翻译的内容。',
+    'country_not_printable' => '不提供 :country。生成器只收录主要语言能够翻译并印刷的国家。',
+    'country_refused' => '不提供 :country：:reason',
+    'country_reason_korean' => 'PDF 没有韩文字体，因此无法印刷韩文。',
+    'country_reason_arabic' => 'PDF 不做从右到左的整形，阿拉伯文无法阅读。',
+    'country_reason_indic' => 'PDF 没有印度系文字的字体，因此无法印刷。',
 ];

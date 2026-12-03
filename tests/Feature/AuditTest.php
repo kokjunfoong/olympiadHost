@@ -220,11 +220,11 @@ test('AI settings and the model allowlist changes are recorded', function () {
 
 test('provisioning and expiring a test account are recorded and never store the password', function () {
     config(['olym.provision.first_number' => 10]);
-    $out = app(TestAccountProvisioner::class)->provision('USA', 'grade,translate', 'a@example.com');
+    $out = app(TestAccountProvisioner::class)->provision('MYS', 'grade,translate', 'a@example.com');
     $password = $out['accounts'][0]['password'];
 
     $e = AuditEvent::where('action', 'test_account.provision')->sole();
-    expect($e->after['delegation'])->toBe('USA-10')->and($e->after['roles'])->toBe(['grade', 'translate'])->and($e->actor_id)->toBeNull()
+    expect($e->after['delegation'])->toBe('MYS-10')->and($e->after['roles'])->toBe(['grade', 'translate'])->and($e->actor_id)->toBeNull()
         ->and(json_encode(AuditEvent::all()->toArray()))->not->toContain($password);
 
     $this->travel(40)->days();
@@ -338,8 +338,8 @@ test('the delegation page hides the IP and the actor ids, and needs the leader b
 
 test('every test account bundle that includes leader sees its own trail', function () {
     config(['olym.provision.first_number' => 10]);
-    app(TestAccountProvisioner::class)->provision('USA', 'leader', null);
-    $user = User::where('email', 'like', 'usa-10@%')->first();
+    app(TestAccountProvisioner::class)->provision('MYS', 'leader', null);
+    $user = User::where('email', 'like', 'mys-10@%')->first();
 
     $this->actingAs($user)->get('/audit/mine')->assertOk()->assertSee('test_account.provision');
 });

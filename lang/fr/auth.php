@@ -104,4 +104,11 @@ return [
     'perm_author' => 'rédiger',
     'perm_manage_students' => 'gérer les élèves',
     'perm_review' => 'relire',
+    'country_code_invalid' => ":country n'est pas un code de pays que le générateur peut utiliser.",
+    'country_is_source_language' => ":country n'est pas proposé, car :language est la langue source : cette équipe n'aurait rien à traduire.",
+    'country_not_printable' => ":country n'est pas proposé. Le générateur ne retient que les pays dont la langue principale peut être traduite et imprimée.",
+    'country_refused' => ":country n'est pas proposé : :reason",
+    'country_reason_korean' => "Le coréen n'a pas de police dans le PDF, donc il ne peut pas être imprimé.",
+    'country_reason_arabic' => "L'arabe est illisible dans le PDF, car le texte de droite à gauche n'est pas mis en forme.",
+    'country_reason_indic' => "Les écritures indiennes n'ont pas de police dans le PDF, donc elles ne peuvent pas être imprimées.",
 ];

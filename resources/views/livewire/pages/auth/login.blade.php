@@ -3,6 +3,7 @@
 use App\Livewire\Forms\LoginForm;
 use App\Providers\RouteServiceProvider;
 use App\Support\ProvisionException;
+use App\Support\ProvisionLanguages;
 use App\Support\RecoveryEmail;
 use App\Support\TestAccountProvisioner;
 use Illuminate\Support\Facades\RateLimiter;
@@ -63,8 +64,13 @@ new #[Layout('layouts.guest')] class extends Component
         }
 
         $this->teamRecoveryEmail = (string) RecoveryEmail::normalize($this->teamRecoveryEmail);
+        // Exact offered keys only. country() upper-cases for the CLI; a lower-case tamper must fail here.
         $this->validate([
-            'teamCountry' => ['required', 'string', 'in:'.implode(',', (array) config('olym.provision.countries'))],
+            'teamCountry' => ['required', 'string', function (string $attribute, mixed $value, \Closure $fail): void {
+                if (! is_string($value) || ! array_key_exists($value, ProvisionLanguages::offered())) {
+                    $fail(ProvisionLanguages::refusalMessage(is_string($value) ? $value : ''));
+                }
+            }],
             'teamRecoveryEmail' => RecoveryEmail::rules(),
         ], [], ['teamCountry' => __('country'), 'teamRecoveryEmail' => __('recovery email')]);
 
@@ -182,8 +188,8 @@ new #[Layout('layouts.guest')] class extends Component
                         <x-input-label for="team-country">{{ __('auth.country') }} <x-help key="login.team_country" /></x-input-label>
                         <select wire:model="teamCountry" id="team-country" name="team_country" required class="block mt-1 w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 rounded-md shadow-sm">
                             <option value="">{{ __('auth.choose_a_country') }}</option>
-                            @foreach ((array) config('olym.provision.countries') as $code)
-                                <option value="{{ $code }}">{{ $code }}</option>
+                            @foreach (ProvisionLanguages::options() as $code => $label)
+                                <option value="{{ $code }}">{{ $label }}</option>
                             @endforeach
                         </select>
                         <x-input-error :messages="$errors->get('teamCountry')" class="mt-2" />

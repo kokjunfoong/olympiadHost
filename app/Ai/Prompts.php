@@ -2,6 +2,7 @@
 
 namespace App\Ai;
 
+use App\Support\ProvisionLanguages;
 use App\Support\SourceLanguage;
 
 final class Prompts
@@ -13,7 +14,7 @@ final class Prompts
     public static function translate(string $text, string $language, array $glossary = []): array
     {
         $source = self::oneLine(SourceLanguage::current());
-        $language = self::oneLine($language);
+        $language = self::oneLine(ProvisionLanguages::promptName($language));
         $prompt = "Translate the following from $source into $language:$text";
         if ($glossary !== []) {
             $lines = ['Use these translations for these terms:'];

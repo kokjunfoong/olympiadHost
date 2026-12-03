@@ -66,7 +66,7 @@ class StudentController extends Controller
             'name' => 'required|string|max:255',
             'age' => 'nullable|integer|min:10|max:25',
             'school' => 'nullable|string|max:120',
-            'country' => ['nullable', 'string', 'size:3', Rule::in((array) config('olym.provision.countries'))],
+            'country' => ['nullable', 'string', 'size:3', Rule::in((array) config('olym.provision.iso_countries'))],
         ]);
         $delegation ??= Delegation::find($request->route('student')?->delegation_id);
         $data['country'] = $data['country'] ?: $delegation?->country_code;

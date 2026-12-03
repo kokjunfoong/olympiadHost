@@ -99,4 +99,11 @@ return [
     'perm_author' => 'author',
     'perm_manage_students' => 'manage students',
     'perm_review' => 'review',
+    'country_code_invalid' => ':country is not a country code the generator can use.',
+    'country_is_source_language' => ':country is not offered because :language is the source language, so that team would have nothing to translate.',
+    'country_not_printable' => ':country is not offered. The generator only includes countries whose main language can be translated and printed.',
+    'country_refused' => ':country is not offered: :reason',
+    'country_reason_korean' => 'Korean has no font in the PDF, so it cannot be printed.',
+    'country_reason_arabic' => 'Arabic is not readable in the PDF because right-to-left text is not shaped.',
+    'country_reason_indic' => 'Indic scripts have no font in the PDF, so they cannot be printed.',
 ];

@@ -36,9 +36,15 @@ final class SourceLanguage
         return Section::query()->exists() || Question::query()->exists();
     }
 
+    /** Same name, or two spellings of one app locale ("Français" and "French", "ms" and "Malay"). */
     public static function same(string $language): bool
     {
-        return mb_strtolower(trim($language)) === mb_strtolower(self::current());
+        if (mb_strtolower(trim($language)) === mb_strtolower(self::current())) {
+            return true;
+        }
+        $locale = (new Translation(['language' => $language]))->documentLocale();
+
+        return $locale !== null && $locale === self::locale();
     }
 
     public static function locale(): ?string

@@ -355,13 +355,13 @@ test('registration is closed by default: the page and the livewire action 404 an
 });
 
 test('provisioning skips a test address that already belongs to a user instead of reusing it', function () {
-    $squatter = User::factory()->withoutRole()->create(['email' => 'USA-10@'.config('olym.provision.account_domain'), 'password' => 'squatter-pass']);
+    $squatter = User::factory()->withoutRole()->create(['email' => 'MYS-10@'.config('olym.provision.account_domain'), 'password' => 'squatter-pass']);
     $hash = $squatter->password;
 
-    $out = app(TestAccountProvisioner::class)->provision('USA', 'leader', null);
+    $out = app(TestAccountProvisioner::class)->provision('MYS', 'leader', null);
 
-    expect($out['accounts'][0]['email'])->toBe('usa-11@'.config('olym.provision.account_domain'))
-        ->and($out['delegation'])->toBe('USA-11');
+    expect($out['accounts'][0]['email'])->toBe('mys-11@'.config('olym.provision.account_domain'))
+        ->and($out['delegation'])->toBe('MYS-11');
     $squatter->refresh();
     expect($squatter->password)->toBe($hash)->and($squatter->expires_at)->toBeNull()->and(DB::table(config('permission.table_names.model_has_roles'))->where('model_id', $squatter->id)->count())->toBe(0);
 });

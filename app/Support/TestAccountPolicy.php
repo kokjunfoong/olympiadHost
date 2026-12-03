@@ -70,12 +70,7 @@ final class TestAccountPolicy
 
     public static function country(string $input): string
     {
-        $code = strtoupper(trim($input));
-        if (! preg_match('/^[A-Z]{3}$/', $code) || ! in_array($code, (array) config('olym.provision.countries'), true)) {
-            throw new InvalidArgumentException('Unknown country code; use an ISO 3166-1 alpha-3 code such as USA.');
-        }
-
-        return $code;
+        return ProvisionLanguages::country($input);
     }
 
     /** @return array{bundles: string[], permissions: string[]} */

@@ -113,7 +113,7 @@ final class TestAccountProvisioner
             throw new UniqueConstraintViolationException(DB::getDefaultConnection(), 'delegation code taken', [], new \Exception('code'));
         }
         $delegation->forceFill(['expires_at' => $expires])->save();
-        Translation::create(['language' => $country, 'delegation_id' => $delegation->id]);
+        Translation::create(['language' => ProvisionLanguages::languageName($country), 'delegation_id' => $delegation->id]);
 
         $out = $userIds = $allRoles = [];
         foreach ($accounts as $suffix => $parsed) {
@@ -121,7 +121,7 @@ final class TestAccountProvisioner
             $password = Str::password(20, symbols: false);
             $email = $this->accountEmail($delegation->code, $suffix);
             $name = $suffix === '' ? "{$delegation->code} test account" : "{$delegation->code} $suffix (test)";
-            // The username is the address before "@" (nzl-10-leader); anyEmailTaken() made sure it is free.
+            // The username is the address before "@" (mys-10-leader); anyEmailTaken() made sure it is free.
             $username = Str::before($email, '@');
             $user = User::create(['name' => $name, 'username' => $username, 'email' => $email, 'password' => $password]);
             $user->forceFill(['expires_at' => $expires, 'ai_disabled' => $generated, 'recovery_email' => $recoveryEmail])->save();

@@ -31,7 +31,7 @@ beforeEach(function () {
 });
 
 // Livewire test calls always come from 127.0.0.1; other addresses are tested on the provisioner.
-function generate(string $country = 'USA', array $extra = [])
+function generate(string $country = 'MYS', array $extra = [])
 {
     $test = Volt::test('pages.auth.login')->set('teamCountry', $country);
     foreach ($extra as $k => $v) {
@@ -41,7 +41,7 @@ function generate(string $country = 'USA', array $extra = [])
     return $test->call('generateTeam');
 }
 
-function generatedTeam(string $country = 'USA'): array
+function generatedTeam(string $country = 'MYS'): array
 {
     generate($country)->assertHasNoErrors()->assertSee('they will not be shown again');
     $row = TestAccountRequest::latest('id')->first();
@@ -110,10 +110,10 @@ it('lets every generated account log in', function () {
 });
 
 it('numbers after existing codes and skips taken addresses', function () {
-    Delegation::create(['name' => 'a', 'tag' => 'USA', 'number' => 12]);
-    User::factory()->create(['email' => 'usa-13-grader@demo.test']);
-    generate('USA')->assertSee('USA-14');
-    expect(User::where('email', 'usa-13-grader@demo.test')->count())->toBe(1);
+    Delegation::create(['name' => 'a', 'tag' => 'MYS', 'number' => 12]);
+    User::factory()->create(['email' => 'mys-13-grader@demo.test']);
+    generate('MYS')->assertSee('MYS-14');
+    expect(User::where('email', 'mys-13-grader@demo.test')->count())->toBe(1);
 });
 
 it('hides the control and refuses the action while the flag is off', function () {
@@ -123,7 +123,9 @@ it('hides the control and refuses the action while the flag is off', function ()
     expect(User::count())->toBe(0);
 
     config(['olym.team_generator.enabled' => true]);
-    $this->get('/login')->assertSee('Generate team accounts')->assertSee('id="team-country"', false)->assertSee('<option value="USA">', false);
+    $this->get('/login')->assertSee('Generate team accounts')->assertSee('id="team-country"', false)
+        ->assertSee('<option value="MYS">', false)->assertSee('Malaysia (Malay)', false)
+        ->assertDontSee('<option value="USA">', false);
 });
 
 it('requires a listed country and refuses tampered values', function (string $country) {
@@ -133,11 +135,12 @@ it('requires a listed country and refuses tampered values', function (string $co
 
 it('accepts a lower-case listed code only as sent by the select, upper case', function () {
     generate('usa')->assertHasErrors('teamCountry');
-    generate('ZWE')->assertHasNoErrors()->assertSee('ZWE-10');
+    generate('mys')->assertHasErrors('teamCountry');
+    generate('MYS')->assertHasNoErrors()->assertSee('MYS-10');
 });
 
 it('allows one team per IP per day', function () {
-    generate('USA')->assertHasNoErrors();
+    generate('MYS')->assertHasNoErrors();
     generate('FRA')->assertSee('already generated from your network today');
     expect(TestAccountRequest::count())->toBe(1);
 
@@ -154,7 +157,7 @@ it('allows one team per IP per day', function () {
 
 it('respects the shared provisioner daily cap', function () {
     config(['olym.provision.daily_cap' => 1]);
-    $this->artisan('olym:provision', ['--country' => 'USA', '--perms' => 'grader'])->assertExitCode(0);
+    $this->artisan('olym:provision', ['--country' => 'MYS', '--perms' => 'grader'])->assertExitCode(0);
     generate('FRA')->assertSee('daily limit of test accounts is reached');
     expect(TestAccountRequest::count())->toBe(1);
 });
@@ -263,14 +266,14 @@ it('refuses a generated leader the drafts of another delegation', function () {
 });
 
 it('leaves the olym:provision single-account contract alone', function () {
-    $this->artisan('olym:provision', ['--country' => 'USA', '--perms' => 'grader'])->assertExitCode(0);
+    $this->artisan('olym:provision', ['--country' => 'MYS', '--perms' => 'grader'])->assertExitCode(0);
     $user = User::sole();
-    expect($user->email)->toBe('usa-10@demo.test')->and($user->ai_disabled)->toBeFalse()
+    expect($user->email)->toBe('mys-10@demo.test')->and($user->ai_disabled)->toBeFalse()
         ->and(TestAccountRequest::sole()->ip_hash)->toBeNull();
 });
 
 it('renders a copy button per value and a copy-all button on the credentials', function () {
-    generate('USA')->assertHasNoErrors()
+    generate('MYS')->assertHasNoErrors()
         ->assertSeeHtml('data-copy="'.e(User::whereIn('id', TestAccountRequest::sole()->user_ids)->orderBy('id')->first()->email).'"')
         ->assertSeeHtml('id="copy-all-credentials"')
         ->assertSee('Copy all');

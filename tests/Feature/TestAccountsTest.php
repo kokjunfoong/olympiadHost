@@ -16,7 +16,7 @@ beforeEach(function () {
 
 function provision(array $args = []): array
 {
-    $args = array_merge(['--country' => 'USA', '--perms' => 'grade,translate', '--json' => true], $args);
+    $args = array_merge(['--country' => 'MYS', '--perms' => 'grade,translate', '--json' => true], $args);
     $code = Artisan::call('olym:provision', $args);
 
     return [$code, json_decode(trim(Artisan::output()), true)];
@@ -32,10 +32,10 @@ it('creates a delegation and one account with the JSON contract', function () {
 
     expect($code)->toBe(0)
         ->and($out)->toHaveKeys(['delegation', 'accounts', 'expires_at', 'login_url'])
-        ->and($out['delegation'])->toBe('USA-10')
+        ->and($out['delegation'])->toBe('MYS-10')
         ->and($out['accounts'])->toHaveCount(1)
         ->and($out['accounts'][0])->toHaveKeys(['email', 'password', 'roles'])
-        ->and($out['accounts'][0]['email'])->toBe('usa-10@demo.test')
+        ->and($out['accounts'][0]['email'])->toBe('mys-10@demo.test')
         ->and(strlen($out['accounts'][0]['password']))->toBeGreaterThanOrEqual(20)
         ->and($out['accounts'][0]['roles'])->toBe(['grade', 'translate'])
         ->and($out['login_url'])->toEndWith('/login');
@@ -50,12 +50,12 @@ it('prints human text without --json and the password only once', function () {
 });
 
 it('numbers after existing codes, including gaps', function () {
-    Delegation::create(['name' => 'a', 'tag' => 'USA', 'number' => 10]);
-    Delegation::create(['name' => 'b', 'tag' => 'USA', 'number' => 11]);
-    expect(provision()[1]['delegation'])->toBe('USA-12');
+    Delegation::create(['name' => 'a', 'tag' => 'MYS', 'number' => 10]);
+    Delegation::create(['name' => 'b', 'tag' => 'MYS', 'number' => 11]);
+    expect(provision()[1]['delegation'])->toBe('MYS-12');
 
-    Delegation::create(['name' => 'c', 'tag' => 'USA', 'number' => 20]);
-    expect(provision(['--requester' => 'x@example.com'])[1]['delegation'])->toBe('USA-21');
+    Delegation::create(['name' => 'c', 'tag' => 'MYS', 'number' => 20]);
+    expect(provision(['--requester' => 'x@example.com'])[1]['delegation'])->toBe('MYS-21');
     expect(provision(['--country' => 'deu', '--requester' => 'y@example.com'])[1]['delegation'])->toBe('DEU-10');
 });
 
@@ -172,9 +172,9 @@ it('records an audit row without passwords', function () {
     [, $out] = provision(['--requester' => 'a@example.com']);
     $row = TestAccountRequest::first();
     expect($row->requester)->toBe('a@example.com')
-        ->and($row->country)->toBe('USA')
+        ->and($row->country)->toBe('MYS')
         ->and($row->permissions)->toBe(['grade', 'translate'])
-        ->and($row->delegation_code)->toBe('USA-10')
+        ->and($row->delegation_code)->toBe('MYS-10')
         ->and($row->user_ids)->toHaveCount(1)
         ->and(json_encode($row->getAttributes()))->not->toContain($out['accounts'][0]['password']);
 });

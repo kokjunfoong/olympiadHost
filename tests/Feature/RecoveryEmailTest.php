@@ -25,7 +25,7 @@ beforeEach(function () {
     config(['olym.team_generator.enabled' => true, 'olym.team_generator.per_ip_per_day' => 1, 'olym.provision.daily_cap' => 100]);
 });
 
-function recoveryTeam(?string $recovery, string $country = 'USA')
+function recoveryTeam(?string $recovery, string $country = 'MYS')
 {
     $test = Volt::test('pages.auth.login')->set('teamCountry', $country);
     if ($recovery !== null) {
@@ -95,7 +95,7 @@ it('follows OLYM_TEST_ACCOUNT_DOMAIN for the refused domain', function () {
 });
 
 it('re-checks the recovery email in the provisioner', function () {
-    expect(fn () => app(TestAccountProvisioner::class)->generateTeam('USA', '10.0.0.1', 'x@demo.test'))
+    expect(fn () => app(TestAccountProvisioner::class)->generateTeam('MYS', '10.0.0.1', 'x@demo.test'))
         ->toThrow(ProvisionException::class);
     expect(User::count())->toBe(0);
 });

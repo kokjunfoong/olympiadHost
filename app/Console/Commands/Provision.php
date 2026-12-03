@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 
 class Provision extends Command
 {
-    protected $signature = 'olym:provision {--country= : ISO alpha-3, e.g. USA} {--perms= : comma separated bundles or permissions} {--requester= : requester email, for the rate limit} {--json : print one JSON object}';
+    protected $signature = 'olym:provision {--country= : ISO alpha-3 whose language can be printed, e.g. FRA} {--perms= : comma separated bundles or permissions} {--requester= : requester email, for the rate limit} {--json : print one JSON object}';
 
     protected $description = 'Create a time-limited test delegation with one account';
 

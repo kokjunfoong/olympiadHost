@@ -40,6 +40,9 @@ it('validates the profile and defaults the country to the delegation\'s', functi
 
     $post(['name' => 'Dan Made-up', 'country' => 'jpn'])->assertRedirect();
     expect(Student::where('name', 'Dan Made-up')->value('country'))->toBe('JPN');
+
+    $post(['name' => 'Eve Korea', 'country' => 'KOR'])->assertRedirect();
+    expect(Student::where('name', 'Eve Korea')->value('country'))->toBe('KOR');
 });
 
 it('lets only the host and the student\'s own leader write a profile', function () {

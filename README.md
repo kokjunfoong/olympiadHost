@@ -69,7 +69,7 @@ covered by 600 Pest tests and a whole-tournament simulation that drives the real
 - **Test-account provisioning**: visitors can ask for a temporary account; `olym:provision` creates a delegation and
   accounts with the requested permissions, limits requests per requester and per day, and a scheduled job expires them
   (see [docs/test-accounts.md](docs/test-accounts.md)). With `OLYM_TEAM_GENERATOR=true` the login page also offers
-  "Generate team accounts": a guest picks a country and gets a new delegation with a leader, a grader, a translator and a reviewer
+  "Generate team accounts": a guest picks a country whose main language can be translated and printed, and is not the site source language, and gets a new delegation with a leader, a grader, a translator and a reviewer
   (credentials shown once, AI features off, no expiry, one team per network per day), with an optional recovery
   email that receives the accounts' password reset links.
 - **Landing page and guest login**: `/` is an overview (a short pitch and feature cards) unless `OLYM_HOME=login`, which
