@@ -142,14 +142,14 @@ switch).
 
 A public demo can run on free API tiers. Keys stay in `.env` (see `.env.example`); the admin page only shows whether a key is set.
 
-- **Groq** — `GROQ_API_KEY` from [console.groq.com](https://console.groq.com). Free tier, rate limited. Catalogue ids: `llama-3.3-70b-versatile` (text), `meta-llama/llama-4-scout-17b-16e-instruct` (vision), `openai/gpt-oss-120b` (text).
-- **OpenRouter** — `OPENROUTER_API_KEY` from [openrouter.ai](https://openrouter.ai). Free-tier model ids end in `:free` and are rate limited (often a small daily request cap until the account has bought credit). Catalogue ids: `meta-llama/llama-3.3-70b-instruct:free` (text), `google/gemma-3-27b-it:free` (text and images).
-- **Mistral** — `MISTRAL_API_KEY` from [console.mistral.ai](https://console.mistral.ai). Catalogue id: `mistral-small-latest` (text and images). Rate limited on a free tier.
-- **Gemini** — `GEMINI_API_KEY`. Its free tier is rate limited too.
+- **Groq** — `GROQ_API_KEY` from [console.groq.com](https://console.groq.com). Free tier, rate limited. Catalogue ids: `openai/gpt-oss-120b` and `qwen/qwen3.8-27b` (text).
+- **OpenRouter** — `OPENROUTER_API_KEY` from [openrouter.ai](https://openrouter.ai). Free-tier model ids end in `:free` and are rate limited (often a small daily request cap until the account has bought credit). Catalogue id: `google/gemma-4-31b-it:free` (text and images).
+- **Mistral** — `MISTRAL_API_KEY` from [console.mistral.ai](https://console.mistral.ai). Catalogue id: `mistral-small-latest` (text and images). On 2026-12-03 new accounts needed a subscription for API use.
+- **Gemini** — `GEMINI_API_KEY`. Its free tier is rate limited too; on 2026-12-03 `gemini-2.5-flash` was closed to new users, while `gemini-3.5-flash` worked (add it on the AI adapters page).
 
 Gemini's and Mistral's free tiers may use prompts for training. For a public demo, prefer Groq or OpenRouter models whose current data terms say they do not train on prompts. Check each provider's data terms before sending anything; do not put personal or sensitive data into the AI features.
 
-Free-tier model ids change. The catalogue marks the ids above "free tier, rate limited" and prices them at 0, so the cost caps count those calls as $0. An unknown model is unchanged: the usage log keeps an empty cost, and the caps still count it at `ai.fallback_price`. On 2026-11-28, secondary checks of provider docs said some of these ids had already left the free tier (Groq's free chat list was cited as `openai/gpt-oss-120b`, `openai/gpt-oss-20b` and `qwen/qwen3.8-27b`; the two OpenRouter `:free` examples above were reported gone). Confirm the live catalogue and, if an id no longer works, add the current one on the AI adapters page.
+Free-tier model ids change. The catalogue marks the ids above "free tier, rate limited" and prices them at 0, so the cost caps count those calls as $0. An unknown model is unchanged: the usage log keeps an empty cost, and the caps still count it at `ai.fallback_price`. The ids above were checked live on 2026-12-03 (Llama 3.3 / Llama 4 Scout on Groq and the older OpenRouter `:free` Llama / Gemma 3 ids no longer answered). Free ids keep changing: if one stops working, add the current one on the AI adapters page.
 
 ## Architecture
 

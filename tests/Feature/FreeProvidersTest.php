@@ -48,11 +48,9 @@ test('free-tier models are priced at zero and an unknown model stays unpriced', 
 
     $catalog = app(ModelCatalog::class);
     $rows = [
-        ['groq', 'llama-3.3-70b-versatile', false],
-        ['groq', 'meta-llama/llama-4-scout-17b-16e-instruct', true],
+        ['groq', 'qwen/qwen3.8-27b', false],
         ['groq', 'openai/gpt-oss-120b', false],
-        ['openrouter', 'meta-llama/llama-3.3-70b-instruct:free', false],
-        ['openrouter', 'google/gemma-3-27b-it:free', true],
+        ['openrouter', 'google/gemma-4-31b-it:free', true],
         ['mistral', 'mistral-small-latest', true],
     ];
     foreach ($rows as [$provider, $model, $vision]) {
@@ -64,13 +62,13 @@ test('free-tier models are priced at zero and an unknown model stays unpriced', 
     }
 
     expect(Pricing::cost('groq', 'not-a-listed-model', 1_000_000, 1_000_000))->toBeNull()
-        ->and(Pricing::cost('openrouter', 'google/gemma-3-27b-it:free', 0, 0))->toBe(0.0);
+        ->and(Pricing::cost('openrouter', 'google/gemma-4-31b-it:free', 0, 0))->toBe(0.0);
 });
 
 test('a zero cost is counted as zero and a null cost still uses the fallback price', function () {
     $user = User::factory()->create();
     AiUsageLog::create([
-        'feature' => 'translation', 'provider' => 'groq', 'model' => 'llama-3.3-70b-versatile',
+        'feature' => 'translation', 'provider' => 'groq', 'model' => 'openai/gpt-oss-120b',
         'input_tokens' => 1_000_000, 'output_tokens' => 1_000_000, 'duration_ms' => 1,
         'cost' => 0, 'success' => true, 'user_id' => $user->id,
     ]);
@@ -98,8 +96,8 @@ test('the transport asks Prism for each new provider', function (string $provide
             ->and($recorded[0]->model())->toBe($model);
     });
 })->with([
-    'groq' => ['groq', 'llama-3.3-70b-versatile', Provider::Groq],
-    'openrouter' => ['openrouter', 'meta-llama/llama-3.3-70b-instruct:free', Provider::OpenRouter],
+    'groq' => ['groq', 'openai/gpt-oss-120b', Provider::Groq],
+    'openrouter' => ['openrouter', 'google/gemma-4-31b-it:free', Provider::OpenRouter],
     'mistral' => ['mistral', 'mistral-small-latest', Provider::Mistral],
 ]);
 
@@ -107,8 +105,8 @@ test('a model of each new provider can be approved and chosen in the picker', fu
     $host = User::factory()->create(['role_id' => 1]);
     $page = $this->actingAs($host)->get(route('ai.adapters'))->assertOk();
     foreach ([
-        'Groq', 'llama-3.3-70b-versatile', 'meta-llama/llama-4-scout-17b-16e-instruct', 'openai/gpt-oss-120b',
-        'OpenRouter', 'meta-llama/llama-3.3-70b-instruct:free', 'google/gemma-3-27b-it:free',
+        'Groq', 'openai/gpt-oss-120b', 'qwen/qwen3.8-27b',
+        'OpenRouter', 'google/gemma-4-31b-it:free',
         'Mistral', 'mistral-small-latest', '$0 / $0',
     ] as $text) {
         $page->assertSee($text, false);
@@ -116,17 +114,17 @@ test('a model of each new provider can be approved and chosen in the picker', fu
 
     $this->actingAs($host)->put(route('ai.adapters.feature.update', 'translation'), [
         'allowed' => [
-            'groq|llama-3.3-70b-versatile',
-            'openrouter|meta-llama/llama-3.3-70b-instruct:free',
+            'groq|openai/gpt-oss-120b',
+            'openrouter|google/gemma-4-31b-it:free',
             'mistral|mistral-small-latest',
         ],
-        'default' => 'groq|llama-3.3-70b-versatile',
+        'default' => 'groq|openai/gpt-oss-120b',
     ])->assertRedirect(route('ai.adapters'))->assertSessionHasNoErrors();
 
     expect(AiFeatureModel::where('feature', 'translation')->orderBy('model')->pluck('model')->all())->toBe([
-        'llama-3.3-70b-versatile',
-        'meta-llama/llama-3.3-70b-instruct:free',
+        'google/gemma-4-31b-it:free',
         'mistral-small-latest',
+        'openai/gpt-oss-120b',
     ]);
 
     $delegation = Delegation::factory()->create();
@@ -145,8 +143,8 @@ test('a model of each new provider can be approved and chosen in the picker', fu
 
     $html = $this->actingAs($leader)->get(route('question-translation.editor', $qt->id))->assertOk()->getContent();
     expect($html)->toContain('name="translation_choice"')
-        ->toContain('value="groq|llama-3.3-70b-versatile"')
-        ->toContain('value="openrouter|meta-llama/llama-3.3-70b-instruct:free"')
+        ->toContain('value="groq|openai/gpt-oss-120b"')
+        ->toContain('value="openrouter|google/gemma-4-31b-it:free"')
         ->toContain('value="mistral|mistral-small-latest"');
 });
 
@@ -154,7 +152,7 @@ test('answer reading refuses a text-only free model and accepts the vision one',
     config([
         'prism.providers.groq.api_key' => 'gsk-test',
         'ai.features.answer_reading.provider' => 'groq',
-        'ai.features.answer_reading.model' => 'llama-3.3-70b-versatile',
+        'ai.features.answer_reading.model' => 'openai/gpt-oss-120b',
         'ai.features.answer_reading.fallback_provider' => 'none',
         'ai.features.answer_reading.fallback_model' => '',
     ]);
@@ -163,23 +161,23 @@ test('answer reading refuses a text-only free model and accepts the vision one',
     expect($client->available('answer_reading'))->toBeFalse()
         ->and(fn () => $client->vision('answer_reading', 's', 'p', [AiImage::fromBytes('x', 'image/png')]))->toThrow(AiUnavailable::class);
 
-    config(['ai.features.answer_reading.model' => 'meta-llama/llama-4-scout-17b-16e-instruct']);
+    config(['prism.providers.openrouter.api_key' => 'or-test', 'ai.features.answer_reading.provider' => 'openrouter', 'ai.features.answer_reading.model' => 'google/gemma-4-31b-it:free']);
     $transport = new FakeTransport;
     $client = new ManagedAiClient(app(AiSettings::class), $transport);
 
     expect($client->available('answer_reading'))->toBeTrue()
         ->and($client->vision('answer_reading', 's', 'p', [AiImage::fromBytes("\x89PNG", 'image/png')])->model)
-        ->toBe('meta-llama/llama-4-scout-17b-16e-instruct')
-        ->and($transport->calls[0]['provider'])->toBe('groq');
+        ->toBe('google/gemma-4-31b-it:free')
+        ->and($transport->calls[0]['provider'])->toBe('openrouter');
 
     $host = User::factory()->create(['role_id' => 1]);
     $this->actingAs($host)->put(route('ai.adapters.feature.update', 'answer_reading'), [
-        'allowed' => ['groq|llama-3.3-70b-versatile'],
+        'allowed' => ['groq|openai/gpt-oss-120b'],
     ])->assertSessionHasErrors('allowed');
     $this->actingAs($host)->put(route('ai.adapters.feature.update', 'answer_reading'), [
-        'allowed' => ['groq|meta-llama/llama-4-scout-17b-16e-instruct', 'openrouter|google/gemma-3-27b-it:free', 'mistral|mistral-small-latest'],
+        'allowed' => ['openrouter|google/gemma-4-31b-it:free', 'mistral|mistral-small-latest'],
     ])->assertSessionHasNoErrors();
     $this->actingAs($host)->put(route('ai.adapters.feature.update', 'translation'), [
-        'allowed' => ['groq|llama-3.3-70b-versatile'],
+        'allowed' => ['groq|openai/gpt-oss-120b'],
     ])->assertSessionHasNoErrors();
 });
