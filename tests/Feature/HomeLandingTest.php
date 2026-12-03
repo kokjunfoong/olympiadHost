@@ -40,6 +40,9 @@ it('renders the overview with log in, the pitch and the language picker', functi
         ->assertDontSee('#'.HomeController::TEAM_GENERATOR_ID, false)
         ->assertDontSee('Enter as guest')
         ->assertDontSee('/register');
+
+    config(['olym.registration_open' => true]);
+    $this->get('/')->assertSee('href="'.route('register').'"', false);
 });
 
 it('translates the overview', function () {

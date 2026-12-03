@@ -40,6 +40,12 @@
                     @endif
                 </div>
 
+                @if (config('olym.registration_open') && Route::has('register'))
+                    <p class="mt-4 text-center text-sm text-gray-600 dark:text-gray-400">
+                        <a href="{{ route('register') }}" class="underline rounded-md hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-gray-300 dark:hover:text-gray-100">{{ __('common.register') }}</a>
+                    </p>
+                @endif
+
                 <ul class="mb-0 mt-10 grid list-none grid-cols-1 gap-4 ps-0 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($cards as $card)
                         <li class="min-w-0 rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
