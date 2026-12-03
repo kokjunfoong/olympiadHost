@@ -30,11 +30,23 @@ final class HelpChatPrompt
     /** Skipped in the page map: framework endpoints nobody opens by hand. */
     private const HIDDEN_PREFIXES = ['livewire', '_', 'sanctum', 'storage', 'up', 'api/'];
 
-    public function system(User $user, ?string $routeName): string
+    /**
+     * Help text budget in characters. All help texts together are ~9k tokens, more than a
+     * free Groq model takes in one request, so only the most relevant groups are sent.
+     */
+    public const HELP_BUDGET = 12000;
+
+    /** Always sent first: what the chat itself and the general pages do. */
+    private const BASE_GROUPS = ['help_chat', 'dashboard'];
+
+    /** Route name prefixes whose help group has another name. */
+    private const ROUTE_GROUPS = ['translations' => 'translation', 'question-translation' => 'translation', 'questions' => 'questions', 'sections' => 'questions', 'polls' => 'voting', 'vote' => 'voting', 'ai' => 'ai', 'admin' => 'users', 'grants' => 'users', 'profile' => 'ai'];
+
+    public function system(User $user, ?string $routeName, string $question = ''): string
     {
         return implode("\n\n", [
             trim(self::INSTRUCTIONS),
-            "## Help texts (key: text)\n".$this->helpTexts(),
+            "## Help texts (key: text)\n".$this->helpTexts($routeName, $question),
             "## Pages (route name | URL | permission needed)\n".$this->pageMap(),
             "## Grants of the current user\n".$this->grants($user),
             "## Page the user is on\n".($routeName ?? 'unknown'),
@@ -60,11 +72,53 @@ final class HelpChatPrompt
         return trim((string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}\x{FEFF}]/u', '', $text));
     }
 
-    public function helpTexts(): string
+    /**
+     * Help groups in order of relevance: the base groups, the current page's group, then the
+     * groups whose text (in the user's language and in English) shares the most words with
+     * the question; filled until HELP_BUDGET. The names of the groups left out are listed.
+     */
+    public function helpTexts(?string $routeName = null, string $question = ''): string
     {
+        $groups = [];
+        foreach (trans('help', [], 'en') as $group => $texts) {
+            $lines = [];
+            foreach (Arr::dot([$group => $texts]) as $key => $text) {
+                $lines[] = "$key: $text";
+            }
+            $groups[$group] = implode("\n", $lines);
+        }
+
+        $local = trans('help', [], app()->getLocale());
+        $words = array_unique(array_filter(preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($question)) ?: [], fn ($w) => mb_strlen($w) >= 4));
+        $scores = [];
+        foreach ($groups as $group => $text) {
+            $haystack = mb_strtolower($group.' '.$text.' '.(is_array($local[$group] ?? null) ? implode(' ', Arr::dot($local[$group])) : (string) ($local[$group] ?? '')));
+            $scores[$group] = count(array_filter($words, fn ($w) => str_contains($haystack, $w)));
+        }
+
+        $page = $routeName ? Str::before($routeName, '.') : null;
+        $page = self::ROUTE_GROUPS[$page] ?? $page;
+        $order = array_values(array_unique(array_merge(
+            array_intersect(self::BASE_GROUPS, array_keys($groups)),
+            $page && isset($groups[$page]) ? [$page] : [],
+            collect($scores)->filter()->sortDesc()->keys()->all(),
+            array_keys($groups),
+        )));
+
         $out = [];
-        foreach (Arr::dot(trans('help', [], 'en')) as $key => $text) {
-            $out[] = "$key: $text";
+        $left = [];
+        $used = 0;
+        foreach ($order as $group) {
+            $len = strlen($groups[$group]) + 1;
+            if ($used + $len <= self::HELP_BUDGET) {
+                $out[] = $groups[$group];
+                $used += $len;
+            } else {
+                $left[] = $group;
+            }
+        }
+        if ($left) {
+            $out[] = 'Help topics not included here: '.implode(', ', $left).'. For those, point the user to the page and its help icons.';
         }
 
         return implode("\n", $out);

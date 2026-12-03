@@ -70,7 +70,7 @@ class HelpChat extends Component
         $reply = '';
         try {
             $refusal = (new FeatureLimits)->guarded($user, self::FEATURE, fn () => $limits->budgetRefusal($user), function () use (&$reply, $ai, $prompt, $user, $history, $text, $choice) {
-                $reply = $ai->text(self::FEATURE, $prompt->system($user, $this->page), $prompt->userMessage($history, $text), $choice)->text;
+                $reply = $ai->text(self::FEATURE, $prompt->system($user, $this->page, $text.' '.implode(' ', array_column($history, 'text'))), $prompt->userMessage($history, $text), $choice)->text;
             }, $ai->usesOwnKey(self::FEATURE, $choice));
         } catch (AiException $e) {
             $this->notice = FailureMessage::for($e);

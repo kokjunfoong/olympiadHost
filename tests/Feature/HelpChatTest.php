@@ -248,3 +248,16 @@ test('the mobile menu and the chat button render outside the desktop-only link g
     expect($xp->query('//nav//button[@aria-label="Help chat"]')->length)->toBe(1);
     expect($html)->toContain('Log Out')->and($html)->toContain('xl:hidden');
 });
+
+test('the help texts fit the budget and put the page group and the question topic first', function () {
+    $prompt = new HelpChatPrompt;
+    $all = $prompt->helpTexts();
+    expect(strlen($all))->toBeLessThan(HelpChatPrompt::HELP_BUDGET + 400);
+    expect($all)->toContain('help_chat.')->toContain('Help topics not included here:');
+
+    expect($prompt->helpTexts('voting.index'))->toContain('voting.end_time:');
+
+    app()->setLocale('fr');
+    $text = $prompt->helpTexts('dashboard', 'Comment changer la langue de l\'interface ?');
+    expect($text)->toContain('.language: ');
+});
