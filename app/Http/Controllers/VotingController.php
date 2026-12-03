@@ -54,7 +54,7 @@ class VotingController extends Controller
             'title' => $validatedData['title'],
             'description' => $validatedData['description'],
             'user_id' => Auth::id(),
-            'end_time' => now()->addMinutes($validatedData['end_time']), // Calculate end time based on current time and provided minutes
+            'end_time' => now()->addMinutes((int) $validatedData['end_time']), // Calculate end time based on current time and provided minutes
             'state' => $validatedData['state'],
         ]);
 

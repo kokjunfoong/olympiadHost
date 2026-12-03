@@ -57,7 +57,7 @@ class PollForm extends Component
             'title' => $validatedData['title'],
             'description' => $validatedData['description'],
             'user_id' => Auth::id(),
-            'end_time' => now()->addMinutes($validatedData['end_time']),
+            'end_time' => now()->addMinutes((int) $validatedData['end_time']),
             'state' => $validatedData['state'],
         ]);
 

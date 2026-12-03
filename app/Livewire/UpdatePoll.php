@@ -70,7 +70,7 @@ class UpdatePoll extends Component
         $this->poll->update([
             'title' => $this->title,
             'description' => $this->description,
-            'end_time' => now()->addMinutes($this->end_time), // Fixed here
+            'end_time' => now()->addMinutes((int) $this->end_time), // Fixed here
             'state' => $this->state,                       // Make sure you're updating the state as well
         ]);
 

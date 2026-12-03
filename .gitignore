@@ -20,6 +20,9 @@ yarn-error.log
 
 # generated at runtime
 /public/pdfs/*
+/docs/media/*.mp4
+/docs/media/*.gif
+/scripts/clips/videos/
 !/public/pdfs/.gitkeep
 /public/uploads
 /storage/framework/phpstan

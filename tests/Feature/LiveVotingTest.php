@@ -104,6 +104,29 @@ test('an expired live poll closed by the index is broadcast as closed', function
     expect(AuditEvent::where('action', 'poll.close')->where('subject_id', (string) $expired->id)->whereNull('actor_id')->exists())->toBeTrue();
 });
 
+test('poll minutes submitted as text still set a future end time', function () {
+    Livewire::actingAs($this->host)->test(PollForm::class)
+        ->set('title', 'String minutes')->set('description', 'Where')->set('end_time', '30')->set('state', 'live')->set('options', ['A', 'B'])
+        ->call('submitForm')->assertHasNoErrors()->assertRedirect(route('voting.index'));
+    $poll = Poll::where('title', 'String minutes')->first();
+    expect($poll)->not->toBeNull()
+        ->and($poll->end_time->greaterThan(now()->addMinutes(25)))->toBeTrue()
+        ->and($poll->end_time->lessThan(now()->addMinutes(35)))->toBeTrue();
+
+    Livewire::actingAs($this->host)->test(UpdatePoll::class, ['poll' => $poll])
+        ->set('end_time', '15')->call('submitForm')->assertHasNoErrors()->assertRedirect(route('voting.index'));
+    $updated = $poll->fresh()->end_time;
+    expect($updated->greaterThan(now()->addMinutes(10)))->toBeTrue()
+        ->and($updated->lessThan(now()->addMinutes(20)))->toBeTrue();
+
+    $this->actingAs($this->host)->post(route('voting.store'), [
+        'title' => 'Posted minutes', 'description' => 'd', 'end_time' => '12', 'state' => 'live', 'options' => ['a'],
+    ])->assertRedirect(route('voting.index'));
+    $posted = Poll::where('title', 'Posted minutes')->first();
+    expect($posted->end_time->greaterThan(now()->addMinutes(8)))->toBeTrue()
+        ->and($posted->end_time->lessThan(now()->addMinutes(16)))->toBeTrue();
+});
+
 test('the polls channel admits anyone with view and refuses a user with no grant', function () {
     useReverb();
     $nobody = User::factory()->withoutRole()->create();
