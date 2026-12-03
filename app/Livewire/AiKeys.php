@@ -30,7 +30,7 @@ class AiKeys extends Component
         try {
             $this->validate([
                 'provider' => ['required', 'string', Rule::in(array_keys(UserKeys::providers()))],
-                'apiKey' => ['required', 'string', 'min:16', 'max:500', 'regex:/^[\x21-\x7E]+$/'],
+                'apiKey' => ['required', 'string', 'min:16', 'max:500', 'regex:/^[A-Za-z0-9._\-]+$/'],
             ], ['provider.in' => __('ai.own_key_bad_provider'), 'provider.required' => __('ai.own_key_bad_provider')]);
         } catch (ValidationException $e) {
             $this->reset('apiKey');
@@ -49,7 +49,9 @@ class AiKeys extends Component
         // A key typed but not saved must not ride along in the snapshot of this other action.
         $this->reset('apiKey');
         $user = self::user();
-        $keys->delete($user, $provider);
+        if (! $keys->delete($user, $provider)) {
+            return;
+        }
         Audit::record('ai_key.delete', 'user', $user->id, null, ['provider' => $provider]);
         $this->status = __('ai.own_key_deleted');
     }

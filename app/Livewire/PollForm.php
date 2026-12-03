@@ -48,16 +48,16 @@ class PollForm extends Component
         $validatedData = $this->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string',
-            'end_time' => 'required|integer|min:1',
+            'end_time' => 'nullable|integer|min:1|max:'.Poll::MAX_MINUTES,
             'state' => 'required|in:live,draft,closed',
-            'options.*' => 'required|string|max:255',
+            'options.*' => 'required|string|max:255|distinct:ignore_case',
         ]);
 
         $poll = Poll::create([
             'title' => $validatedData['title'],
             'description' => $validatedData['description'],
             'user_id' => Auth::id(),
-            'end_time' => now()->addMinutes((int) $validatedData['end_time']),
+            'end_time' => blank($validatedData['end_time'] ?? null) ? null : now()->addMinutes((int) $validatedData['end_time']),
             'state' => $validatedData['state'],
         ]);
 

@@ -8,14 +8,14 @@
         @if ($rows === [])
             <p class="mt-4 text-sm text-gray-600 dark:text-gray-400">{{ __('ai.own_key_none') }}</p>
         @else
-            <ul class="mt-4 space-y-3 text-sm">
+            <ul class="mt-4 space-y-3 text-sm p-0 list-none">
                 @foreach ($rows as $row)
                     <li class="flex flex-wrap items-center justify-between gap-2" wire:key="ai-key-{{ $row['provider'] }}">
                         <span>
                             <span class="font-medium">{{ $row['label'] }}</span>
                             <span class="text-gray-600 dark:text-gray-300"> — {{ __('ai.own_key_ending', ['last' => $row['last_four']]) }}</span>
                         </span>
-                        <x-danger-button type="button" wire:click="delete(@js($row['provider']))">{{ __('ai.own_key_delete') }}</x-danger-button>
+                        <x-danger-button type="button" wire:click="delete('{{ $row['provider'] }}')">{{ __('ai.own_key_delete') }}</x-danger-button>
                     </li>
                 @endforeach
             </ul>
@@ -25,7 +25,7 @@
             <div>
                 <x-input-label for="ai_key_provider" :value="__('ai.own_key_provider')" />
                 <select wire:model="provider" id="ai_key_provider" name="provider" class="mt-1 block w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
-                    <option value=""></option>
+                    <option value="">{{ __('ai.own_key_choose') }}</option>
                     @foreach ($providers as $id => $label)
                         <option value="{{ $id }}">{{ $label }}</option>
                     @endforeach

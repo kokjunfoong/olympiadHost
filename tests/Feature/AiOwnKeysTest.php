@@ -223,3 +223,41 @@ it('keeps the help chat question checks for own-key calls', function () {
     expect((new HelpChatLimits)->inputRefusal(str_repeat('x', 11)))->toContain('under 10 characters')
         ->and((new HelpChatLimits)->inputRefusal(''))->not->toBeNull();
 });
+
+it('treats a daily comparison cap of 0 as off', function () {
+    $user = User::factory()->create();
+    config(['ai.compare.daily_runs_per_user' => 0, 'ai.compare.per_minute' => 100]);
+    $limits = new CompareLimits;
+
+    foreach (range(1, 8) as $run) {
+        expect($limits->startRefusal($user))->toBeNull();
+    }
+});
+
+it('renders a working delete button and reports a delete only when a key was removed', function () {
+    $user = User::factory()->create();
+    app(UserKeys::class)->save($user, 'openai', 'sk-test-1234567890abcdef');
+
+    $c = Livewire::actingAs($user)->test(AiKeys::class);
+    expect($c->html())->toContain("wire:click=\"delete('openai')\"")->not->toContain('@js(');
+
+    $c->call('delete', 'bogus')->assertSet('status', null);
+    $c->call('delete', 'openai')->assertSet('status', __('ai.own_key_deleted'));
+    expect(UserApiKey::count())->toBe(0);
+});
+
+it('refuses keys with markup characters', function () {
+    $user = User::factory()->create();
+    Livewire::actingAs($user)->test(AiKeys::class)
+        ->set('provider', 'openai')->set('apiKey', 'sk-<script>alert(1)</script>12345')->call('save')
+        ->assertHasErrors('apiKey');
+});
+
+it('shows the help chat allowance refusal in the user language', function () {
+    $user = User::factory()->create();
+    app()->setLocale('fr');
+    config(['ai.help_chat.daily_tokens_per_user' => 1]);
+    logCalls($user, 'help_chat', 1, ['input_tokens' => 5, 'output_tokens' => 5]);
+
+    expect((new HelpChatLimits)->budgetRefusal($user))->toBe(__('ai.help_chat_allowance_used'))->toContain('demain');
+});

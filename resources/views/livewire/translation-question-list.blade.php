@@ -1,4 +1,3 @@
-<!-- resources/views/livewire/question-list.blade.php -->
 
 <div>
     @php

@@ -126,4 +126,8 @@ return [
     'own_key_ending' => 'key ending in :last',
     'own_key_none' => 'No keys saved.',
     'own_key_bad_provider' => 'That provider does not take personal keys.',
+    'own_key_choose' => 'Choose a provider',
+    'help_chat_too_quick' => 'You are sending questions too quickly. Please wait a minute and try again.',
+    'help_chat_allowance_used' => 'You have used your help chat allowance for today. It resets tomorrow; the help icons on each page still work.',
+    'help_chat_global_limit' => 'The help chat has reached its daily limit for everyone. Please try again tomorrow; the help icons on each page still work.',
 ];

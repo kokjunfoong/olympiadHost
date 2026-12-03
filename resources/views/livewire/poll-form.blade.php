@@ -1,4 +1,3 @@
-<!-- resources/views/livewire/poll-form.blade.php -->
 
 <div class="p-6 bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200">
     <form wire:submit.prevent="submitForm">
@@ -23,7 +22,7 @@
         <div class="mb-4">
             <label for="end_time" class="block text-gray-700 text-sm font-bold mb-2 dark:text-gray-300">{{ __('voting.end_time_minutes') }}</label> <x-help key="voting.end_time" />
             <input type="number" wire:model="end_time" id="end_time"
-                class="@error('end_time') border-red-500 @enderror form-input rounded-md shadow-sm mt-1 w-full" required />
+                class="@error('end_time') border-red-500 @enderror form-input rounded-md shadow-sm mt-1 w-full" min="1" max="{{ \App\Models\Poll::MAX_MINUTES }}" placeholder="{{ __('voting.no_deadline') }}" />
 <x-input-error :messages="$errors->get('end_time')" class="mt-1" />
         </div>
 
@@ -46,15 +45,14 @@
                     <input type="text" wire:model="options.{{ $i }}"
                         class="@error('options.'.$i) border-red-500 @enderror form-input rounded-md shadow-sm mt-1 w-full" placeholder="{{ __('voting.option_name') }}" required />
 <x-input-error :messages="$errors->get('options.'.$i)" class="mt-1" />
-                    <button type="button" class="btn-delete-option"
-                        wire:click="removeOption({{ $i }})">{{ __('voting.delete') }}</button>
+                    <x-button variant="danger" class="mt-2" wire:click="removeOption({{ $i }})">{{ __('voting.delete') }}</x-button>
                 </div>
             @endfor
         </div>
         <!-- Add Option button -->
-        <button type="button" class="btn-add-option mb-4" wire:click="addOption">{{ __('voting.add_option') }}</button> <x-help key="voting.options" /> <br>
+        <x-button variant="secondary" class="mb-4" wire:click="addOption">{{ __('voting.add_option') }}</x-button> <x-help key="voting.options" /> <br>
 
         <!-- Submit button -->
-        <button type="submit" class="text-black font-semibold py-2 px-4 rounded-lg">{{ __('voting.create_poll') }}</button>
+        <x-button type="submit">{{ __('voting.create_poll') }}</x-button>
     </form>
 </div>

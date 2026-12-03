@@ -36,8 +36,9 @@ final class CompareLimits
             return null;
         }
 
+        // 0 turns the daily cap off, like every other cap in config/ai.php.
         $perDay = (int) config('ai.compare.daily_runs_per_user', 5);
-        if (RateLimiter::tooManyAttempts($key.':day', $perDay)) {
+        if ($perDay > 0 && RateLimiter::tooManyAttempts($key.':day', $perDay)) {
             return __('ai.compare_daily_runs', ['count' => $perDay]);
         }
         RateLimiter::hit($key.':day', 86400);

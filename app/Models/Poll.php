@@ -11,6 +11,9 @@ class Poll extends Model
 {
     use HasFactory;
 
+    /** Longest deadline a form accepts: ten years, in minutes. */
+    public const MAX_MINUTES = 5_256_000;
+
     protected $fillable = ['user_id', 'title', 'description', 'state', 'end_time'];
 
     protected $casts = ['end_time' => 'datetime'];

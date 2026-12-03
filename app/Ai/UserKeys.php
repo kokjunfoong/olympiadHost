@@ -86,10 +86,13 @@ final class UserKeys
         $this->forget($user);
     }
 
-    public function delete(User $user, string $provider): void
+    /** Whether a saved key was removed. */
+    public function delete(User $user, string $provider): bool
     {
-        UserApiKey::where('user_id', $user->getKey())->where('provider', $provider)->delete();
+        $deleted = UserApiKey::where('user_id', $user->getKey())->where('provider', $provider)->delete();
         $this->forget($user);
+
+        return $deleted > 0;
     }
 
     /** @return list<array{provider:string,label:string,last_four:string}> */

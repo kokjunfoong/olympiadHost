@@ -1,4 +1,3 @@
-<!-- resources/views/delegations/create.blade.php -->
 <x-app-layout>
     <x-slot name="header">
         <x-page-header :title="__('admin.create_new_delegation')" :back="route('delegations.index')" />

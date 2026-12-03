@@ -37,7 +37,7 @@ final class HelpChatLimits
         // Counted before the budget checks so a flood of refused requests is throttled too.
         $key = 'help-chat:'.$user->getKey();
         if (RateLimiter::tooManyAttempts($key, (int) config('ai.help_chat.per_minute', 10))) {
-            return 'You are sending questions too quickly. Please wait a minute and try again.';
+            return __('ai.help_chat_too_quick');
         }
         RateLimiter::hit($key, 60);
 
@@ -50,12 +50,12 @@ final class HelpChatLimits
         $budget = (int) config('ai.help_chat.daily_tokens_per_user', 40000);
         $used = (int) (clone $today)->where('user_id', $user->getKey())->selectRaw('COALESCE(SUM(input_tokens + output_tokens), 0) as t')->value('t');
         if ($used >= $budget) {
-            return 'You have used your help chat allowance for today. It resets tomorrow; the help icons on each page still work.';
+            return __('ai.help_chat_allowance_used');
         }
 
         $cap = (float) config('ai.help_chat.daily_cost_cap', 2.0);
         if ($cap > 0 && FeatureLimits::spentToday(self::FEATURE) >= $cap) {
-            return 'The help chat has reached its daily limit for everyone. Please try again tomorrow; the help icons on each page still work.';
+            return __('ai.help_chat_global_limit');
         }
 
         return null;

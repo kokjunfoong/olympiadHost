@@ -22,26 +22,34 @@ class UpdatePoll extends Component
 
     public $options;
 
+    /** Option ids parallel to $options; null for options added in this form. Kept so votes survive an edit. */
+    public $optionIds = [];
+
     public function mount(Poll $poll)
     {
         $this->poll = $poll;
         $this->title = $poll->title;
         $this->description = $poll->description;
         // The form edits minutes remaining, not the stored timestamp.
-        $this->end_time = $poll->end_time?->isFuture() ? (int) ceil(now()->diffInSeconds($poll->end_time, true) / 60) : null;
+        // Empty means no deadline, so the far-future sentinel never shows as billions of minutes.
+        $this->end_time = $poll->hasDeadline() && $poll->end_time->isFuture() ? (int) ceil(now()->diffInSeconds($poll->end_time, true) / 60) : null;
         $this->state = $poll->state;
-        $this->options = $poll->options()->orderBy('id')->pluck('name')->toArray();
+        $rows = $poll->options()->orderBy('id')->get(['id', 'name']);
+        $this->options = $rows->pluck('name')->all();
+        $this->optionIds = $rows->pluck('id')->all();
     }
 
     public function addOption()
     {
         $this->options[] = '';
+        $this->optionIds[] = null;
     }
 
     public function removeOption($index)
     {
-        unset($this->options[$index]);
-        $this->options = array_values($this->options); // Reindex the array
+        unset($this->options[$index], $this->optionIds[$index]);
+        $this->options = array_values($this->options);
+        $this->optionIds = array_values($this->optionIds);
     }
 
     public function submitForm()
@@ -51,13 +59,13 @@ class UpdatePoll extends Component
         $rules = [
             'title' => 'required|string|max:255',
             'description' => 'required|string',
-            'end_time' => 'required|integer|min:1',
+            'end_time' => 'nullable|integer|min:1|max:'.Poll::MAX_MINUTES,
             'state' => 'required|in:live,draft,closed',
         ];
 
         // Conditionally apply validation rule for options if options are present
         if (! empty($this->options)) {
-            $rules['options.*'] = 'required|string|max:255';
+            $rules['options.*'] = 'required|string|max:255|distinct:ignore_case';
         }
 
         $this->validate($rules);
@@ -70,15 +78,23 @@ class UpdatePoll extends Component
         $this->poll->update([
             'title' => $this->title,
             'description' => $this->description,
-            'end_time' => now()->addMinutes((int) $this->end_time), // Fixed here
-            'state' => $this->state,                       // Make sure you're updating the state as well
+            'end_time' => blank($this->end_time) ? null : now()->addMinutes((int) $this->end_time),
+            'state' => $this->state,
         ]);
 
-        // Update options
-        $this->poll->options()->delete(); // Remove existing options
-        foreach ($this->options as $option) {
-            $this->poll->options()->create(['name' => $option]);
+        // Update in place by id: deleting and recreating would cascade away every vote.
+        $existing = $this->poll->options()->get()->keyBy('id');
+        $kept = [];
+        foreach (array_values($this->options) as $i => $name) {
+            $id = $this->optionIds[$i] ?? null;
+            if ($id !== null && $existing->has($id)) {
+                $existing[$id]->update(['name' => $name]);
+                $kept[] = $id;
+            } else {
+                $kept[] = $this->poll->options()->create(['name' => $name])->id;
+            }
         }
+        $this->poll->options()->whereNotIn('id', $kept)->delete();
 
         $after = ['title' => $this->title, 'state' => $this->state, 'options' => array_values($this->options)];
         Audit::record('poll.update', 'poll', $this->poll->id, before: ['title' => $oldTitle, 'state' => $oldState, 'options' => $oldOptions], after: $after);

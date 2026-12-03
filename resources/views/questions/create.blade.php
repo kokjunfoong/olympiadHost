@@ -1,4 +1,3 @@
-<!-- resources/views/questions/create.blade.php -->
 
 <x-app-layout>
     <x-slot name="header">

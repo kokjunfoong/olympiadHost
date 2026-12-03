@@ -13,6 +13,7 @@ use App\Support\Simulation\TournamentScenario;
 use Database\Seeders\Demo\DemoContent;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 
 class DemoSetup extends Command
 {
@@ -39,6 +40,8 @@ class DemoSetup extends Command
                 return self::FAILURE;
             }
             Artisan::call('migrate:fresh', ['--force' => true]);
+            // Rate-limit counters are keyed by user id and the recreated users reuse the old ids.
+            Cache::flush();
             // The fresh migration stores OLYM_SOURCE_LANGUAGE again. A later env change does not.
         }
 

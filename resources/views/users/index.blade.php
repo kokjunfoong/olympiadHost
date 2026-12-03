@@ -1,4 +1,3 @@
-<!-- resources/views/users/index.blade.php -->
 <x-app-layout>
     <x-slot name="header">
         <x-page-header :title="__('admin.manage_users')" :back="route('dashboard')" />

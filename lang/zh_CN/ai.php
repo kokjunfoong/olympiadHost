@@ -131,4 +131,8 @@ return [
     'own_key_ending' => '尾号为 :last 的密钥',
     'own_key_none' => '尚未保存密钥。',
     'own_key_bad_provider' => '该提供商不接受个人密钥。',
+    'own_key_choose' => '选择提供商',
+    'help_chat_too_quick' => '你提问太快了。请等一分钟再试。',
+    'help_chat_allowance_used' => '你今天的帮助聊天额度已用完。明天重置;每个页面上的帮助图标仍可使用。',
+    'help_chat_global_limit' => '帮助聊天今天已达到所有人的每日上限。请明天再试;每个页面上的帮助图标仍可使用。',
 ];

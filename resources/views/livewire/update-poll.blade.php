@@ -22,7 +22,7 @@
         <div class="mb-4">
             <label for="state" class="block text-gray-900 text-lg font-bold mb-2 tracking-wider dark:text-gray-100">{{ __('voting.end_time_minutes') }}</label> <x-help key="voting.end_time" />
             <input type="number" wire:model="end_time" id="end_time"
-                class="@error('end_time') border-red-500 @enderror form-input rounded-md shadow-sm mt-1 w-full" required />
+                class="@error('end_time') border-red-500 @enderror form-input rounded-md shadow-sm mt-1 w-full" min="1" max="{{ \App\Models\Poll::MAX_MINUTES }}" placeholder="{{ __('voting.no_deadline') }}" />
 <x-input-error :messages="$errors->get('end_time')" class="mt-1" />
         </div>
 
@@ -47,16 +47,15 @@
                     <input type="text" wire:model="options.{{ $index }}"
                         class="@error('options.'.$index) border-red-500 @enderror form-input rounded-md shadow-sm mt-1 w-full" placeholder="{{ __('voting.option_name') }}" required />
 <x-input-error :messages="$errors->get('options.'.$index)" class="mt-1" />
-                    <button type="button" class="btn-delete-option font-bold"
-                        wire:click="removeOption({{ $index }})">{{ __('voting.delete') }}</button>
+                    <x-button variant="danger" class="mt-2" wire:click="removeOption({{ $index }})">{{ __('voting.delete') }}</x-button>
                 </div>
             @endforeach
         </div>
 
         <!-- Add Option button -->
-        <button type="button" class="btn-add-option mb-4 font-bold" wire:click="addOption">{{ __('voting.add_option') }}</button> <br>
+        <x-button variant="secondary" class="mb-4" wire:click="addOption">{{ __('voting.add_option') }}</x-button> <br>
 
         <!-- Submit button -->
-        <button type="submit" class="text-black font-semibold py-2 px-4 rounded-lg">{{ __('voting.update_poll') }}</button>
+        <x-button type="submit">{{ __('voting.update_poll') }}</x-button>
     </form>
 </div>

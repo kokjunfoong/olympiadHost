@@ -131,4 +131,8 @@ return [
     'own_key_ending' => 'clé se terminant par :last',
     'own_key_none' => 'Aucune clé enregistrée.',
     'own_key_bad_provider' => 'Ce fournisseur n’accepte pas de clés personnelles.',
+    'own_key_choose' => 'Choisir un fournisseur',
+    'help_chat_too_quick' => 'Vous envoyez des questions trop vite. Patientez une minute puis réessayez.',
+    'help_chat_allowance_used' => 'Vous avez utilisé votre quota d\'aide pour aujourd\'hui. Il se renouvelle demain ; les icônes d\'aide de chaque page fonctionnent toujours.',
+    'help_chat_global_limit' => 'L\'aide a atteint sa limite quotidienne pour tout le monde. Réessayez demain ; les icônes d\'aide de chaque page fonctionnent toujours.',
 ];

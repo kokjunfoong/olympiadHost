@@ -165,7 +165,7 @@ class TranslationController extends Controller
         }
 
         $content = $data['content'] ?? '';
-        $title = trim(strip_tags((string) ($data['title'] ?? '')));
+        $title = trim((string) ($data['title'] ?? ''));
         $confirm = $request->input('confirm_overwrite');
         $overwrite = is_scalar($confirm) && filter_var($confirm, FILTER_VALIDATE_BOOLEAN);
 

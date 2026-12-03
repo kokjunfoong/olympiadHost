@@ -131,4 +131,8 @@ return [
     'own_key_ending' => 'kunci berakhir dengan :last',
     'own_key_none' => 'Tiada kunci disimpan.',
     'own_key_bad_provider' => 'Penyedia itu tidak menerima kunci peribadi.',
+    'own_key_choose' => 'Pilih pembekal',
+    'help_chat_too_quick' => 'Anda menghantar soalan terlalu cepat. Sila tunggu seminit dan cuba lagi.',
+    'help_chat_allowance_used' => 'Anda telah menggunakan kuota bantuan untuk hari ini. Ia diperbaharui esok; ikon bantuan pada setiap halaman masih berfungsi.',
+    'help_chat_global_limit' => 'Sembang bantuan telah mencapai had harian untuk semua orang. Sila cuba lagi esok; ikon bantuan pada setiap halaman masih berfungsi.',
 ];

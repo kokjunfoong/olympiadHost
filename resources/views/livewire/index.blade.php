@@ -1,4 +1,3 @@
-<!-- resources/views/sections/index.blade.php -->
 
 <x-app-layout>
     <div class="py-12">

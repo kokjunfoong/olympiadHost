@@ -22,6 +22,7 @@ yarn-error.log
 /public/pdfs/*
 /docs/media/*.mp4
 /docs/media/*.gif
+/docs/media/*.png
 /scripts/clips/videos/
 !/public/pdfs/.gitkeep
 /public/uploads

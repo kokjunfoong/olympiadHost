@@ -1,4 +1,3 @@
-<!-- resources/views/livewire/vote-poll.blade.php -->
 
 <div @if (!$live) wire:poll.{{ $pollSeconds }}s @else
      x-data x-init="setInterval(() => { if (!window.olymLiveConnected()) $wire.$refresh() }, {{ $pollSeconds * 1000 }})" @endif>

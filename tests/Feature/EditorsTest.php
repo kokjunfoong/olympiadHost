@@ -56,11 +56,11 @@ describe('question translation editing', function () {
     test('the editor saves the translated title, trimmed, and an empty one clears it', function () {
         $leader = User::factory()->create(['role_id' => 3, 'team' => 'Narnia']);
 
-        $this->actingAs($leader)->put(route('translations.update', $this->qt->id), ['content' => '<p>x</p>', 'title' => '  <b>Titre</b>  ', 'base_updated_at' => $this->qt->fresh()->versionToken()])->assertRedirect();
-        expect($this->qt->fresh()->title)->toBe('Titre');
+        $this->actingAs($leader)->put(route('translations.update', $this->qt->id), ['content' => '<p>x</p>', 'title' => '  Montrer 1<n<10 et a>b  ', 'base_updated_at' => $this->qt->fresh()->versionToken()])->assertRedirect();
+        expect($this->qt->fresh()->title)->toBe('Montrer 1<n<10 et a>b');
 
         $this->actingAs($leader)->put(route('translations.update', $this->qt->id), ['content' => '<p>y</p>', 'base_updated_at' => $this->qt->fresh()->versionToken()])->assertRedirect();
-        expect($this->qt->fresh()->title)->toBe('Titre');
+        expect($this->qt->fresh()->title)->toBe('Montrer 1<n<10 et a>b');
 
         $this->actingAs($leader)->put(route('translations.update', $this->qt->id), ['content' => '<p>y</p>', 'title' => '', 'base_updated_at' => $this->qt->fresh()->versionToken()])->assertRedirect();
         expect($this->qt->fresh()->title)->toBeNull();

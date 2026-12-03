@@ -7,6 +7,7 @@ use App\Support\Simulation\SimulationFailure;
 use App\Support\Simulation\TournamentScenario;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 
 class SimulateTournament extends Command
 {
@@ -33,6 +34,8 @@ class SimulateTournament extends Command
                 return self::FAILURE;
             }
             Artisan::call('migrate:fresh', ['--force' => true]);
+            // Rate-limit counters are keyed by user id and the recreated users reuse the old ids.
+            Cache::flush();
         }
 
         $client = SimClient::forConsole(app());

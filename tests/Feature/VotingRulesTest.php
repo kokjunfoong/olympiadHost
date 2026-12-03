@@ -201,3 +201,37 @@ test('the edit poll form starts with the minutes remaining', function () {
     Livewire::actingAs($admin)->test(UpdatePoll::class, ['poll' => $poll])
         ->assertSet('end_time', fn ($m) => $m >= 29 && $m <= 30);
 });
+
+test('editing a poll keeps the votes on options that stay', function () {
+    $admin = User::factory()->create(['role_id' => 2]);
+    [$poll, $opts] = pollWith(['end_time' => now()->addHour()]);
+    $this->actingAs($this->user)->post(route('vote', $opts[1]->id))->assertSessionHas('success');
+
+    Livewire::actingAs($admin)->test(UpdatePoll::class, ['poll' => $poll])
+        ->set('options.1', 'Renamed')->call('addOption')->set('options.2', 'New one')
+        ->call('removeOption', 0)->set('end_time', 90)->call('submitForm')->assertHasNoErrors();
+
+    expect($opts[1]->refresh()->name)->toBe('Renamed')->and($opts[1]->votes)->toBe(1)
+        ->and(Option::find($opts[0]->id))->toBeNull()
+        ->and($poll->options()->pluck('name')->all())->toBe(['Renamed', 'New one']);
+});
+
+test('a poll with no deadline opens with an empty end time and saves without one', function () {
+    $admin = User::factory()->create(['role_id' => 2]);
+    [$poll] = pollWith(['end_time' => now()->setYear(9999)]);
+
+    Livewire::actingAs($admin)->test(UpdatePoll::class, ['poll' => $poll])
+        ->assertSet('end_time', null)->call('submitForm')->assertHasNoErrors();
+    expect($poll->refresh()->end_time)->toBeNull();
+
+    Livewire::actingAs($admin)->test(UpdatePoll::class, ['poll' => $poll])
+        ->set('end_time', Poll::MAX_MINUTES + 1)->call('submitForm')->assertHasErrors('end_time');
+});
+
+test('a poll refuses two options with the same name', function () {
+    $admin = User::factory()->create(['role_id' => 2]);
+    [$poll] = pollWith(['end_time' => now()->addHour()]);
+
+    Livewire::actingAs($admin)->test(UpdatePoll::class, ['poll' => $poll])
+        ->set('options', ['Opt A', 'opt a'])->set('optionIds', [null, null])->call('submitForm')->assertHasErrors('options.1');
+});

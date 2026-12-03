@@ -1,4 +1,3 @@
-<!-- resources/views/polls/create.blade.php -->
 
 <x-app-layout>
     <x-slot name="header">

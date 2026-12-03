@@ -4,22 +4,10 @@
         <x-page-header :title="__('common.heading_translation_for_question', ['language' => $language, 'question' => $question->title, 'section' => $sectionName]).($isFinal ? ' '.__('common.heading_final_read_only') : '')" />
     </x-slot>
 
-    <div class="flex flex-col lg:flex-row lg:space-x-6">
-        <!-- Sidebar -->
-        <aside class="lg:w-1/4 lg:self-start bg-white p-4 dark:bg-gray-800 sm:p-6 rounded-lg shadow-lg mb-6 lg:mb-0">
-            <!-- Editor Button -->
-            <x-button variant="primary" class="w-full mb-2">
-                {{ __('translation.editor') }}
-            </x-button>
-
-            <!-- History Button -->
-            <x-button variant="primary" class="w-full">
-                {{ __('translation.history') }}
-            </x-button>
-        </aside>
+    <div>
 
         <!-- Main Content -->
-        <main class="lg:w-3/4 space-y-6">
+        <main class="space-y-6">
             <!-- Question Section -->
             <section class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6 space-y-6">
                 <!-- Title Section -->
