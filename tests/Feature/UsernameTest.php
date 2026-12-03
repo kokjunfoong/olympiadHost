@@ -199,9 +199,14 @@ it('shows usernames and a download of the same plain text in the generator panel
             ->and($text)->toContain("Username: {$user->username}\nEmail: {$user->email}\nPassword: ");
     }
     // Only those lines: no ids, hashes or expiry in the file.
-    $lines = array_filter(explode("\n", $text), fn ($l) => $l !== '');
-    expect(array_values(array_filter($lines, fn ($l) => ! preg_match('/^(Log in at|Country|Delegation|Generated|Role|Username|Email|Password): /', $l))))
-        ->toBe([config('app.name'), 'AI features are off for these accounts.', 'No recovery email: if you lose these, ask the host.']);
+    $lines = array_values(array_filter(explode("\n", $text), fn ($l) => $l !== ''));
+    $prose = array_values(array_filter($lines, fn ($l) => ! preg_match('/^(Log in at|Country|Delegation|Generated|Role|Username|Email|Password): /', $l)));
+    expect($prose[0])->toBe(config('app.name'))
+        ->and($prose)->toContain('How delegations work', 'AI features are off for these accounts.')
+        ->and($prose[array_key_last($prose)])->toBe('No recovery email: if you lose these, ask the host.');
+    foreach ($lines as $line) {
+        expect($line)->not->toContain('$2y$')->not->toContain('expires_at');
+    }
 
     loginAs($users[0]->username, $passwords[1][0])->assertHasNoErrors();
     $this->assertAuthenticatedAs($users[0]);

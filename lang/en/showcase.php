@@ -59,4 +59,13 @@ return [
     'use_in_your_language' => 'Use it in your language',
     'pick_a_language_in_the' => 'Pick English, Chinese, Malay, Spanish or French in the language menu; the host can edit any text.',
     'language_note' => 'Choose a language from the menu at the top (or the login page): it is saved on your account.',
+    'category_ai' => 'AI features',
+    'category_exam' => 'Exam content',
+    'category_translation' => 'Translation',
+    'category_voting' => 'Voting and polls',
+    'category_grading' => 'Grading and results',
+    'category_access' => 'Delegations and access',
+    'category_comments' => 'Comments',
+    'category_site' => 'Around the site',
+    'not_available_with_your_account' => 'Not available with your account',
 ];

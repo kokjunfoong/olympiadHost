@@ -223,7 +223,15 @@ it('has exactly one help text per card', function () {
 it('shows only the features the account can open on the What I can do tab', function () {
     showcaseWorld();
     $grader = demoUser('grader.usa10@demo.test');
-    $usable = collect(ShowcaseCards::for($grader->fresh()))->whereIn('state', ['link', 'action'])->pluck('id')->all();
+    $open = collect(ShowcaseCards::for($grader->fresh()))->whereIn('state', ['link', 'action'])->values();
+    $usable = [];
+    foreach (ShowcaseCards::CATEGORY_ORDER as $category) {
+        foreach ($open as $card) {
+            if ($card['category'] === $category) {
+                $usable[] = $card['id'];
+            }
+        }
+    }
 
     $mine = $this->actingAs($grader->fresh())->get('/showcase?tab=mine')->assertOk()->getContent();
     preg_match_all('/data-card="([^"]+)" data-state="([^"]+)"/', $mine, $m);
@@ -237,4 +245,110 @@ it('shows only the features the account can open on the What I can do tab', func
         ->and($all)->toContain('data-needs');
     // An unknown tab value falls back to all features.
     expect(substr_count($this->actingAs($grader->fresh())->get('/showcase?tab=x')->getContent(), 'data-card='))->toBe(substr_count($all, 'data-card='));
+});
+
+it('groups every card into one known category, AI first, and hides empty headings', function () {
+    showcaseWorld();
+    $host = demoUser('host@demo.test');
+    $cards = ShowcaseCards::for($host->fresh());
+    $ids = array_column($cards, 'id');
+
+    expect($ids)->toHaveCount(count(ShowcaseCards::CATEGORIES))
+        ->and(array_diff($ids, array_keys(ShowcaseCards::CATEGORIES)))->toBe([])
+        ->and(array_diff(array_keys(ShowcaseCards::CATEGORIES), $ids))->toBe([]);
+    foreach ($cards as $card) {
+        expect($card['category'])->toBe(ShowcaseCards::CATEGORIES[$card['id']]);
+    }
+
+    $html = $this->actingAs($host->fresh())->get('/showcase')->assertOk()->assertSee('AI features')->getContent();
+    preg_match_all('/data-category="([^"]+)"/', $html, $groups);
+    expect($groups[1])->toBe(ShowcaseCards::CATEGORY_ORDER)->and($groups[1][0])->toBe('ai');
+    $ai = strpos($html, 'data-category="ai"');
+    foreach (array_slice(ShowcaseCards::CATEGORY_ORDER, 1) as $category) {
+        expect($ai)->toBeLessThan(strpos($html, 'data-category="'.$category.'"'));
+    }
+    expect(strpos($html, 'data-showcase-ai-warning'))->toBeLessThan(strpos($html, 'data-showcase>'));
+
+    $grader = demoUser('grader.usa10@demo.test');
+    $mineCards = array_values(array_filter(
+        ShowcaseCards::for($grader->fresh()),
+        fn ($card) => in_array($card['state'], ['link', 'action'], true)
+    ));
+    $present = [];
+    foreach (ShowcaseCards::CATEGORY_ORDER as $category) {
+        if (array_filter($mineCards, fn ($card) => $card['category'] === $category)) {
+            $present[] = $category;
+        }
+    }
+    $mine = $this->actingAs($grader->fresh())->get('/showcase?tab=mine')->assertOk()->getContent();
+    preg_match_all('/data-category="([^"]+)"/', $mine, $mineGroups);
+    expect($present)->not->toBe(ShowcaseCards::CATEGORY_ORDER)
+        ->and($mineGroups[1])->toBe($present)
+        ->and($mine)->not->toContain('data-category="exam"')
+        ->and($mine)->toContain('data-category="ai"');
+});
+
+it('lists cards this account cannot use once, in a muted section with no links', function () {
+    showcaseWorld();
+
+    $once = function (string $html, User $user): void {
+        foreach (array_column(ShowcaseCards::for($user->fresh()), 'id') as $id) {
+            expect(substr_count($html, 'data-card="'.$id.'"'))->toBe(1, $user->email.' '.$id);
+        }
+    };
+
+    $readonly = demoUser('readonly@demo.test');
+    $html = $this->actingAs($readonly->fresh())->get('/showcase')->assertOk()->assertSee('Not available with your account')->getContent();
+    $lockedAt = strpos($html, 'data-showcase-locked');
+    expect($lockedAt)->toBeInt();
+    $section = substr($html, $lockedAt);
+    $top = substr($html, 0, $lockedAt);
+    foreach (['voting', 'translation', 'comments', 'moderation', 'ai_admin', 'users', 'review'] as $id) {
+        expect($top)->not->toContain('data-card="'.$id.'"')
+            ->and($section)->toContain('data-card="'.$id.'"');
+    }
+    expect($top)->toContain('data-card="results"')->toContain('data-card="tour"');
+    preg_match_all('/<li data-card="([^"]+)" data-state="locked".*?<\/li>/s', $section, $lis);
+    expect($lis[1])->not->toBeEmpty();
+    foreach ($lis[0] as $li) {
+        expect($li)->not->toContain('href=')->not->toContain('<button')->not->toContain('data-try');
+    }
+    $aiHeading = strpos($section, 'data-category="ai"');
+    expect($aiHeading)->toBeInt()->and($aiHeading)->toBeLessThan(strpos($section, 'data-category="voting"'));
+    $once($html, $readonly);
+
+    $host = demoUser('host@demo.test');
+    $hostHtml = $this->actingAs($host->fresh())->get('/showcase')->assertOk()->getContent();
+    expect($hostHtml)->not->toContain('data-showcase-locked')->not->toContain('Not available with your account')
+        ->and(substr_count($hostHtml, 'data-card="leader_authoring"'))->toBe(1)
+        ->and($hostHtml)->toContain('Turned off on this site');
+    $once($hostHtml, $host);
+
+    $leader = generatedLeader();
+    $leaderHtml = $this->actingAs($leader->fresh())->get('/showcase')->assertOk()->getContent();
+    $leaderLocked = strpos($leaderHtml, 'data-showcase-locked');
+    expect($leaderLocked)->toBeInt();
+    $leaderSection = substr($leaderHtml, $leaderLocked);
+    foreach (['ai_translation', 'model_compare', 'answer_reading', 'help_chat'] as $id) {
+        expect(substr($leaderHtml, 0, $leaderLocked))->not->toContain('data-card="'.$id.'"')
+            ->and($leaderSection)->toContain('data-card="'.$id.'"')
+            ->and($leaderSection)->toContain('AI is turned off for this account');
+    }
+    $once($leaderHtml, $leader);
+});
+
+it('keeps a site-wide limit such as no AI provider out of the account section, even for the host', function () {
+    showcaseWorld();
+    app()->instance(AiClient::class, new FakeAiClient(array_fill_keys(array_diff(SHOWCASE_AI, ['help_chat']), 'reply')));
+
+    $host = demoUser('host@demo.test');
+    expect(cardsOf($host)['help_chat']['state'])->toBe('locked')
+        ->and(cardsOf($host)['help_chat']['scope'] ?? null)->toBe('site');
+    $html = $this->actingAs($host->fresh())->get('/showcase')->assertOk()->getContent();
+    expect($html)->not->toContain('data-showcase-locked')
+        ->and(substr_count($html, 'data-card="help_chat"'))->toBe(1);
+});
+
+it('fails loudly for a card without a known category', function () {
+    expect(fn () => ShowcaseCards::grouped([['id' => 'x', 'category' => 'nope']]))->toThrow(LogicException::class);
 });

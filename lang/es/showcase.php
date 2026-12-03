@@ -64,4 +64,13 @@ return [
     'use_in_your_language' => 'Úselo en su idioma',
     'pick_a_language_in_the' => 'Elija inglés, chino, malayo, español o francés en el menú de idioma; el anfitrión puede editar cualquier texto.',
     'language_note' => 'Elija un idioma en el menú superior (o en la página de inicio de sesión): se guarda en su cuenta.',
+    'category_ai' => 'Funciones de IA',
+    'category_exam' => 'Contenido del examen',
+    'category_translation' => 'Traducción',
+    'category_voting' => 'Votación y encuestas',
+    'category_grading' => 'Calificación y resultados',
+    'category_access' => 'Delegaciones y acceso',
+    'category_comments' => 'Comentarios',
+    'category_site' => 'Alrededor del sitio',
+    'not_available_with_your_account' => 'No disponible con su cuenta',
 ];

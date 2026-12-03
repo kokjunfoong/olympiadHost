@@ -58,8 +58,18 @@
                     <x-ai-warning />
                 </div>
             @endif
-            <ul class="mb-0 list-none ps-0 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-showcase>
-                @foreach ($cards as $card)
+            @php
+                // A site-wide limit (scope "site": a site setting, no AI provider) is the same for every
+                // account, so it stays in its category. The section below is only what this account cannot use.
+                $accountLocked = fn ($card) => $card['state'] === 'locked' && ($card['scope'] ?? 'account') !== 'site';
+                $usable = array_values(array_filter($cards, fn ($card) => ! $accountLocked($card)));
+                $unavailable = array_values(array_filter($cards, $accountLocked));
+            @endphp
+            @foreach (\App\Support\Showcase\ShowcaseCards::grouped($usable) as $group)
+                <section class="mb-6" data-category="{{ $group['category'] }}">
+                    <h2 class="mb-4 text-base font-semibold text-gray-900 dark:text-gray-100">{{ __('showcase.category_'.$group['category']) }}</h2>
+                    <ul class="mb-0 list-none ps-0 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-showcase>
+                @foreach ($group['cards'] as $card)
                     @php $dim = in_array($card['state'], ['locked', 'missing'], true); @endphp
                     <li data-card="{{ $card['id'] }}" data-state="{{ $card['state'] }}"
                         @class(['flex flex-col rounded-lg border p-4 shadow-sm', 'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800' => ! $dim, 'border-dashed border-gray-300 bg-gray-50 opacity-90 dark:border-gray-600 dark:bg-gray-900' => $dim])>
@@ -107,7 +117,35 @@
                         @endif
                     </li>
                 @endforeach
-            </ul>
+                    </ul>
+                </section>
+            @endforeach
+            @if ($unavailable !== [])
+                <section class="mt-4 border-t border-gray-200 pt-4 dark:border-gray-700" data-showcase-locked>
+                    <h2 class="mb-4 text-base font-semibold text-gray-900 dark:text-gray-100">{{ __('showcase.not_available_with_your_account') }}</h2>
+                    @foreach (\App\Support\Showcase\ShowcaseCards::grouped($unavailable) as $group)
+                        <h3 class="mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">{{ __('showcase.category_'.$group['category']) }}</h3>
+                        <ul class="mb-6 list-none ps-0 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-category="{{ $group['category'] }}">
+                            @foreach ($group['cards'] as $card)
+                                <li data-card="{{ $card['id'] }}" data-state="locked" class="flex flex-col rounded-lg border border-dashed border-gray-300 bg-gray-50 p-4 opacity-90 shadow-sm dark:border-gray-600 dark:bg-gray-900">
+                                    <div class="flex items-start gap-3">
+                                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-200 text-gray-400 dark:bg-gray-700">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-6 w-6" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons[$card['icon']] ?? $icons['sparkles'] }}" />
+                                            </svg>
+                                        </span>
+                                        <div class="min-w-0">
+                                            <h4 class="mb-1 text-base font-semibold text-gray-900 dark:text-gray-100">{{ $card['title'] }}</h4>
+                                            <p class="mb-0 text-sm text-gray-600 dark:text-gray-400">{{ $card['body'] }}</p>
+                                        </div>
+                                    </div>
+                                    <p class="mt-4 mb-0 text-sm text-gray-600 dark:text-gray-400" data-needs>{{ $card['needs'] ?? '' }}</p>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endforeach
+                </section>
+            @endif
         </div>
     </div>
 </x-app-layout>

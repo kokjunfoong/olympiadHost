@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Support\Permissions;
 use App\Support\Tour\TourSteps;
 use Illuminate\Support\Collection;
+use LogicException;
 
 /**
  * The Showcase page's feature cards, built from what the user can do (the same
@@ -23,13 +24,39 @@ use Illuminate\Support\Collection;
  * Each card's state is one of:
  *  - link: `href` (plus optional `extra` links) opens a live example;
  *  - action: a button with `action` = help-chat | tour;
- *  - locked: the user lacks `needs`; shown greyed;
+ *  - locked: the user lacks `needs`; shown greyed; `scope` => 'site' when the limit is the same
+ *    for every account (a site setting), so it is not listed as an account limit;
  *  - missing: the example object is not set up (the host sees how to fix it);
  *  - info: text only, optionally with `code` to copy.
  */
 final class ShowcaseCards
 {
-    /** @return list<array{id:string,icon:string,title:string,body:string,state:string,href?:string,extra?:list<array{label:string,href:string}>,action?:string,needs?:string,note?:string,code?:string}> */
+    /** Page order. AI is first. A heading is omitted when this viewer has no card in that group. */
+    public const CATEGORY_ORDER = ['ai', 'exam', 'translation', 'voting', 'grading', 'access', 'comments', 'site'];
+
+    /** @var array<string, string> card id => category. Every card is in exactly one. */
+    public const CATEGORIES = [
+        'ai_translation' => 'ai',
+        'model_compare' => 'ai',
+        'help_chat' => 'ai',
+        'answer_reading' => 'ai',
+        'ai_admin' => 'ai',
+        'leader_authoring' => 'exam',
+        'translation' => 'translation',
+        'voting' => 'voting',
+        'moderation' => 'grading',
+        'review' => 'grading',
+        'results' => 'grading',
+        'users' => 'access',
+        'team_generator' => 'access',
+        'audit' => 'access',
+        'comments' => 'comments',
+        'tour' => 'site',
+        'language' => 'site',
+        'simulation' => 'site',
+    ];
+
+    /** @return list<array{id:string,icon:string,title:string,body:string,state:string,category:string,href?:string,extra?:list<array{label:string,href:string}>,action?:string,needs?:string,note?:string,code?:string}> */
     public static function for(User $user): array
     {
         $can = fn (string $p) => $user->hasPermissionIn($p);
@@ -65,7 +92,7 @@ final class ShowcaseCards
             $translation('model_compare', 'columns', __('showcase.model_compare'), __('showcase.run_two_ai_models_on'), '#model-compare', 'translation'),
             HelpChat::visibleTo($user) && ! $aiOff
                 ? self::card('help_chat', 'chat', __('showcase.help_chat'), __('showcase.ask_in_your_own_words'), 'action', ['action' => 'help-chat'])
-                : self::card('help_chat', 'chat', __('showcase.help_chat'), __('showcase.ask_in_your_own_words'), 'locked', ['needs' => $aiOff ? __('showcase.ai_is_turned_off_for') : __('showcase.no_ai_provider_is_set_2')]),
+                : self::card('help_chat', 'chat', __('showcase.help_chat'), __('showcase.ask_in_your_own_words'), 'locked', $aiOff ? ['needs' => __('showcase.ai_is_turned_off_for')] : ['needs' => __('showcase.no_ai_provider_is_set_2'), 'scope' => 'site']),
             TourSteps::for($user) === []
                 ? self::locked('tour', 'map', __('showcase.guided_tour'), __('showcase.a_short_tour_of_what'), 'view')
                 : self::card('tour', 'map', __('showcase.guided_tour'), __('showcase.a_short_tour_of_what'), 'action', ['action' => 'tour']),
@@ -75,7 +102,7 @@ final class ShowcaseCards
                 default => self::card('comments', 'comment', __('showcase.comments'), __('showcase.leaders_comment_on_a_question'), 'link', ['href' => route('comment.show', $question)]),
             },
             match (true) {
-                ! Section::authoringEnabled() => self::card('leader_authoring', 'document', __('showcase.write_your_own_questions'), __('showcase.leaders_write_practice_sections_and'), 'locked', ['needs' => __('showcase.turned_off_on_this_site')]),
+                ! Section::authoringEnabled() => self::card('leader_authoring', 'document', __('showcase.write_your_own_questions'), __('showcase.leaders_write_practice_sections_and'), 'locked', ['needs' => __('showcase.turned_off_on_this_site'), 'scope' => 'site']),
                 Section::authoringDelegationFor($user) === null => self::locked('leader_authoring', 'document', __('showcase.write_your_own_questions'), __('showcase.leaders_write_practice_sections_and'), 'author'),
                 default => self::card('leader_authoring', 'document', __('showcase.write_your_own_questions'), __('showcase.leaders_write_practice_sections_and'), 'link', ['href' => route('create'), 'extra' => [['label' => __('showcase.your_sections'), 'href' => route('dashboard')]]]),
             },
@@ -160,8 +187,41 @@ final class ShowcaseCards
         return self::card($id, $icon, $title, $body, 'missing', ['note' => $host ? __('showcase.example_not_set_up_run') : __('showcase.no_example_is_set_up')]);
     }
 
+    /**
+     * Groups already-filtered cards. Empty groups are left out, so a tab that hides
+     * locked cards also hides their headings. Order inside a group stays the card order.
+     *
+     * @param  list<array{id?:string,category?:string}>  $cards
+     * @return list<array{category:string,cards:list<array>}>
+     */
+    public static function grouped(array $cards): array
+    {
+        $by = [];
+        foreach ($cards as $card) {
+            $category = $card['category'] ?? null;
+            if (! is_string($category) || ! in_array($category, self::CATEGORY_ORDER, true)) {
+                throw new LogicException('Showcase card ['.($card['id'] ?? '?').'] has no known category.');
+            }
+            $by[$category][] = $card;
+        }
+
+        $groups = [];
+        foreach (self::CATEGORY_ORDER as $category) {
+            if (! empty($by[$category])) {
+                $groups[] = ['category' => $category, 'cards' => $by[$category]];
+            }
+        }
+
+        return $groups;
+    }
+
     private static function card(string $id, string $icon, string $title, string $body, string $state, array $extra = []): array
     {
-        return array_filter(compact('id', 'icon', 'title', 'body', 'state') + $extra, fn ($v) => $v !== null);
+        if (! isset(self::CATEGORIES[$id])) {
+            throw new LogicException("Showcase card [$id] has no category.");
+        }
+        $category = self::CATEGORIES[$id];
+
+        return array_filter(compact('id', 'icon', 'title', 'body', 'state', 'category') + $extra, fn ($v) => $v !== null);
     }
 }

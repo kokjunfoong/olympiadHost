@@ -64,4 +64,13 @@ return [
     'use_in_your_language' => '使用您的语言',
     'pick_a_language_in_the' => '在语言菜单中选择英语、中文、马来语、西班牙语或法语；主办方可以编辑任何文字。',
     'language_note' => '从顶部菜单（或登录页）选择语言：它会保存在您的账户中。',
+    'category_ai' => 'AI 功能',
+    'category_exam' => '试题内容',
+    'category_translation' => '翻译',
+    'category_voting' => '投票与问卷',
+    'category_grading' => '评分与成绩',
+    'category_access' => '代表团与权限',
+    'category_comments' => '评论',
+    'category_site' => '站点周边',
+    'not_available_with_your_account' => '您的账户无法使用这些功能',
 ];

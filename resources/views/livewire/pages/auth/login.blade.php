@@ -144,18 +144,9 @@ new #[Layout('layouts.guest')] class extends Component
                         @endif
                     </dl>
                     @php
-                        $recoveryHint = ($generated['recovery_email'] ?? null)
-                            ? __('Forgot password? Use the link on the login page; the reset link goes to the recovery email.')
-                            : __('No recovery email: if you lose these, ask the host.');
-                        // The one plain-text block behind both "Copy all" and "Download .txt"; built here,
-                        // never stored or served again, so the passwords stay shown-once.
-                        $copyAll = config('app.name')."\n".__('Log in at').': '.$generated['login_url']."\n".__('Country').': '.$generated['country']."\n".__('Delegation').': '.$generated['delegation']
-                            .(($generated['recovery_email'] ?? null) ? "\n".__('Recovery email').': '.$generated['recovery_email'] : '')
-                            ."\n".__('Generated').': '.now()->format('Y-m-d H:i T');
-                        foreach ($generated['accounts'] as $account) {
-                            $copyAll .= "\n\n".__('Role').': '.implode(', ', $account['roles'])."\n".__('Username').': '.$account['username']."\n".__('Email').': '.$account['email']."\n".__('Password').': '.$account['password'];
-                        }
-                        $copyAll .= "\n\n".__('AI features are off for these accounts.')."\n".$recoveryHint."\n";
+                        // Built here on the way out, never stored, so the passwords stay shown once.
+                        $recoveryHint = \App\Support\TeamCredentialsText::recoveryHint($generated['recovery_email'] ?? null);
+                        $copyAll = \App\Support\TeamCredentialsText::render($generated);
                     @endphp
                     <ul class="mt-3 space-y-2 ps-0 mb-0 list-none">
                         @foreach ($generated['accounts'] as $account)

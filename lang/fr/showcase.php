@@ -64,4 +64,13 @@ return [
     'use_in_your_language' => 'Utilisez-le dans votre langue',
     'pick_a_language_in_the' => 'Choisissez l\'anglais, le chinois, le malais, l\'espagnol ou le français dans le menu de langue ; l\'hôte peut modifier n\'importe quel texte.',
     'language_note' => 'Choisissez une langue dans le menu en haut (ou sur la page de connexion) : elle est enregistrée sur votre compte.',
+    'category_ai' => 'Fonctions d\'IA',
+    'category_exam' => 'Contenu de l\'épreuve',
+    'category_translation' => 'Traduction',
+    'category_voting' => 'Votes et sondages',
+    'category_grading' => 'Notation et résultats',
+    'category_access' => 'Délégations et accès',
+    'category_comments' => 'Commentaires',
+    'category_site' => 'Autour du site',
+    'not_available_with_your_account' => 'Indisponible avec votre compte',
 ];
