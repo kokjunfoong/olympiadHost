@@ -83,6 +83,8 @@ return [
     'front_page' => 'Page liminaire',
     'front_page_heading' => 'Page liminaire « :page » en :language',
     'front_page_saved' => 'Traduction de la page liminaire enregistrée.',
+    'original_front_page_source' => 'Page liminaire originale (:source)',
+    'translated_front_page' => 'Page liminaire traduite',
     'glossary_open' => 'Glossaire',
     'glossary_heading' => 'Glossaire de physique',
     'glossary_intro' => 'Employez la même traduction chaque fois que le même terme source apparaît dans un sujet.',

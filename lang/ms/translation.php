@@ -83,6 +83,8 @@ return [
     'front_page' => 'Muka hadapan',
     'front_page_heading' => 'Muka hadapan ":page" dalam :language',
     'front_page_saved' => 'Terjemahan muka hadapan disimpan.',
+    'original_front_page_source' => 'Muka hadapan asal (:source)',
+    'translated_front_page' => 'Muka hadapan terjemahan',
     'glossary_open' => 'Glosari',
     'glossary_heading' => 'Glosari fizik',
     'glossary_intro' => 'Gunakan terjemahan yang sama setiap kali istilah sumber yang sama muncul dalam kertas.',

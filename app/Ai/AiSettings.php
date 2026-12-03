@@ -47,7 +47,7 @@ final class AiSettings
     {
         return array_values(array_filter(
             $this->for($feature)->attempts(),
-            fn ($a) => ProviderKeys::isSet($a['provider']) && $a['model'] !== '',
+            fn ($a) => ProviderKeys::usable($a['provider']) && $a['model'] !== '',
         ));
     }
 }

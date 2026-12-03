@@ -21,22 +21,35 @@ final class CompareLimits
         return max(2, (int) config('ai.compare.max_models', 3));
     }
 
-    /** Checked once when a comparison starts; counts the start whether or not it is refused. */
-    public function startRefusal(User $user): ?string
+    /**
+     * Checked once when a comparison starts; counts the start whether or not it is refused. With $ownKey
+     * (every picked model runs on the user's own key) only the per-minute limit applies.
+     */
+    public function startRefusal(User $user, bool $ownKey = false): ?string
     {
         $key = 'compare:'.$user->getKey();
         if (RateLimiter::tooManyAttempts($key.':minute', (int) config('ai.compare.per_minute', 2))) {
-            return 'You are comparing too quickly. Please wait a minute and try again.';
+            return __('ai.compare_too_quick');
         }
         RateLimiter::hit($key.':minute', 60);
+        if ($ownKey) {
+            return null;
+        }
 
-        $perDay = (int) config('ai.compare.daily_runs_per_user', 10);
+        $perDay = (int) config('ai.compare.daily_runs_per_user', 5);
         if (RateLimiter::tooManyAttempts($key.':day', $perDay)) {
-            return "You have used your $perDay model comparisons for today. A single AI translation still works.";
+            return __('ai.compare_daily_runs', ['count' => $perDay]);
         }
         RateLimiter::hit($key.':day', 86400);
 
         return $this->costRefusal($user);
+    }
+
+    /** Checked before every model call: the translation call cap (comparisons are translation calls) and the cost caps. */
+    public function stepRefusal(User $user): ?string
+    {
+        return (new FeatureLimits)->callRefusal($user, self::FEATURE, (int) config('ai.limits.translation.daily_calls_per_user', 30))
+            ?? $this->costRefusal($user);
     }
 
     /** Checked before every model call, so a cap reached mid-comparison stops the remaining models. */

@@ -14,6 +14,12 @@ interface AiClient
     public function available(string $feature): bool;
 
     /**
+     * True when the call text()/vision() would make for this choice runs on the signed-in user's own
+     * provider key (UserKeys); such a call skips the shared-key caps.
+     */
+    public function usesOwnKey(string $feature, ?ModelChoice $choice = null): bool;
+
+    /**
      * A choice (from the host's allowlist) is tried first; the feature's own attempts follow as fallback.
      *
      * @throws AiUnavailable when the feature has no usable provider

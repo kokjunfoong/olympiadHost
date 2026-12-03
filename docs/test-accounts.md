@@ -57,7 +57,7 @@ Off by default; set `OLYM_TEAM_GENERATOR=true` for a demo. A guest picks a count
 - one delegation, for example `FRA-12`, with its translation in the mapped language (French);
 - four accounts `fra-12-leader@…`, `fra-12-grader@…`, `fra-12-translator@…`, `fra-12-reviewer@…` holding the `leader`, `grader`, `translator` and `reviewer` bundles on that delegation only.
 
-The emails, passwords, country, delegation code and login link are shown once in that response and never stored or sent back by Livewire. Generated teams have no expiry (`expires_at` stays null), so `olym:expire-test-accounts` keeps them. Their users have `users.ai_disabled` set: every AI feature is hidden and refused for them (`App\Ai\AiAccess`, checked by `AiClient::available()`, before every AI call and in `FeatureLimits::guarded()`).
+The emails, passwords, country, delegation code and login link are shown once in that response and never stored or sent back by Livewire. Generated teams have no expiry (`expires_at` stays null), so `olym:expire-test-accounts` keeps them. Their users get AI on the server's keys within the per-user daily caps that apply to everyone (`config('ai.limits')` and the help chat, answer reading and compare caps), or without caps on their own provider key saved on the profile page. The host can still turn AI off for one account with `users.ai_disabled` (`App\Ai\AiAccess`).
 
 Limits: `OLYM_TEAM_GENERATOR_PER_IP` teams per IP per day (default 1, stored as a keyed hash of the IP in `test_account_requests.ip_hash`), the shared `OLYM_PROVISION_DAILY_CAP`, 5 attempts per minute per IP, and a honeypot field.
 

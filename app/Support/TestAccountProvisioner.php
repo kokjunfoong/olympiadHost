@@ -47,7 +47,7 @@ final class TestAccountProvisioner
 
     /**
      * The login-page team generator: one new delegation of $country with a leader, a grader, a
-     * translator and a reviewer account, all with AI features off and no expiry (owner decision: generated teams are
+     * translator and a reviewer account, with capped AI (the per-user daily caps, config('ai.limits')) and no expiry (owner decision: generated teams are
      * kept, so olym:expire-test-accounts and LogoutExpiredTestAccount leave them alone).
      * $ip is hashed with the app key before it is stored. $recoveryEmail (optional) is stored on all
      * three accounts; their password reset links go there (see User::passwordResetAddress()).
@@ -124,7 +124,7 @@ final class TestAccountProvisioner
             // The username is the address before "@" (mys-10-leader); anyEmailTaken() made sure it is free.
             $username = Str::before($email, '@');
             $user = User::create(['name' => $name, 'username' => $username, 'email' => $email, 'password' => $password]);
-            $user->forceFill(['expires_at' => $expires, 'ai_disabled' => $generated, 'recovery_email' => $recoveryEmail])->save();
+            $user->forceFill(['expires_at' => $expires, 'recovery_email' => $recoveryEmail])->save();
 
             foreach ($parsed['bundles'] as $bundle) {
                 $user->grantRole($bundle, $delegation);

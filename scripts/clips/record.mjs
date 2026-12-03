@@ -344,7 +344,7 @@ async function clip02(page) {
     if (!(await country.count())) {
         throw new Error('Generate team accounts is not on /login. Set OLYM_TEAM_GENERATOR=true for this site.');
     }
-    await country.selectOption('USA');
+    await country.selectOption('FRA');
     await page.locator('#team-recovery-email').fill('clips@example.com');
     await pause(page);
     await page.locator('#generate-team').click();

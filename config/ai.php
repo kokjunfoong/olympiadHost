@@ -90,7 +90,8 @@ return [
         // (ai.timeout, retried); the read-sheet route raises PHP's max_execution_time above that sum.
         'poppler_timeout' => (int) env('AI_POPPLER_TIMEOUT', 20),
         'per_minute' => (int) env('AI_ANSWER_READING_PER_MINUTE', 5),
-        'daily_per_user' => (int) env('AI_ANSWER_READING_DAILY_PER_USER', 200),
+        // Readings per user per day on the server's keys; 0 is off.
+        'daily_per_user' => (int) env('AI_ANSWER_READING_DAILY_PER_USER', 10),
         // USD all readings may cost per day; 0 turns the cap off.
         'daily_cost_cap' => (float) env('AI_ANSWER_READING_DAILY_COST_CAP', 10.00),
         'max_reply_chars' => (int) env('AI_ANSWER_READING_MAX_REPLY_CHARS', 100000),
@@ -102,6 +103,8 @@ return [
     'help_chat' => [
         'max_chars' => (int) env('AI_HELP_CHAT_MAX_CHARS', 1000),
         'per_minute' => (int) env('AI_HELP_CHAT_PER_MINUTE', 10),
+        // Questions per user per day on the server's keys; 0 is off.
+        'daily_calls_per_user' => (int) env('AI_HELP_CHAT_DAILY_CALLS', 30),
         'history_turns' => (int) env('AI_HELP_CHAT_HISTORY_TURNS', 6),
         // Input plus output tokens one user may spend on the chat per day. Each question
         // resends the ~5k-token grounding prompt, so this is roughly 25 questions.
@@ -111,23 +114,36 @@ return [
     ],
 
     // Caps of the single-call features (App\Ai\Limits\FeatureLimits), checked before every provider call:
-    // calls per user per minute, USD per user per day, USD for everyone per day; a cost cap of 0 is off.
+    // requests per user per day (on the server's keys; free models count too), calls per user per minute,
+    // USD per user per day, USD for everyone per day; a cap of 0 is off. Translation calls include model comparisons.
     'limits' => [
         'translation' => [
+            'daily_calls_per_user' => (int) env('AI_TRANSLATION_DAILY_CALLS', 30),
             'per_minute' => (int) env('AI_TRANSLATION_PER_MINUTE', 5),
             'daily_cost_per_user' => (float) env('AI_TRANSLATION_DAILY_COST_PER_USER', 0.50),
             'daily_cost_cap' => (float) env('AI_TRANSLATION_DAILY_COST_CAP', 5.00),
         ],
         'critique' => [
+            'daily_calls_per_user' => (int) env('AI_CRITIQUE_DAILY_CALLS', 30),
             'per_minute' => (int) env('AI_CRITIQUE_PER_MINUTE', 5),
             'daily_cost_per_user' => (float) env('AI_CRITIQUE_DAILY_COST_PER_USER', 0.25),
             'daily_cost_cap' => (float) env('AI_CRITIQUE_DAILY_COST_CAP', 2.50),
         ],
         'comment_grouping' => [
+            'daily_calls_per_user' => (int) env('AI_COMMENT_GROUPING_DAILY_CALLS', 10),
             'per_minute' => (int) env('AI_COMMENT_GROUPING_PER_MINUTE', 3),
             'daily_cost_per_user' => (float) env('AI_COMMENT_GROUPING_DAILY_COST_PER_USER', 0.50),
             'daily_cost_cap' => (float) env('AI_COMMENT_GROUPING_DAILY_COST_CAP', 2.00),
         ],
+    ],
+
+    // Users' own provider keys (profile page). A call on a user's key skips the daily call and cost caps
+    // above; one call per feature at a time and this per-minute limit still apply. Only providers with a
+    // fixed public API: a user never gives a URL, and ollama (a host-set local URL) is never allowed.
+    'user_keys' => [
+        'enabled' => (bool) env('AI_USER_KEYS', true),
+        'providers' => array_values(array_filter(array_map('trim', explode(',', (string) env('AI_USER_KEY_PROVIDERS', 'openai,anthropic,gemini,groq,openrouter,mistral'))))),
+        'per_minute' => (int) env('AI_USER_KEY_PER_MINUTE', 20),
     ],
 
     // Calls of one capped feature that may run at once for everyone; the global daily cost cap can be
@@ -145,7 +161,7 @@ return [
     'compare' => [
         'max_models' => (int) env('AI_COMPARE_MAX_MODELS', 3),
         'per_minute' => (int) env('AI_COMPARE_PER_MINUTE', 2),
-        'daily_runs_per_user' => (int) env('AI_COMPARE_DAILY_RUNS', 10),
+        'daily_runs_per_user' => (int) env('AI_COMPARE_DAILY_RUNS', 5),
         // USD of translation-feature calls (compare included) one user may cost per day, and everyone together; 0 turns a cap off.
         'daily_cost_per_user' => (float) env('AI_COMPARE_DAILY_COST_PER_USER', 0.50),
         'daily_cost_cap' => (float) env('AI_COMPARE_DAILY_COST_CAP', 5.00),
@@ -164,6 +180,7 @@ return [
             'claude-sonnet-4-5' => ['name' => 'Claude Sonnet 4.5', 'note' => 'Balanced quality and cost; 200k context', 'vision' => true],
         ],
         'gemini' => [
+            'gemini-3.5-flash' => ['name' => 'Gemini 3.5 Flash', 'note' => 'Fast; free tier for new keys (2.5 Flash closed to new users)', 'vision' => true],
             'gemini-2.5-flash' => ['name' => 'Gemini 2.5 Flash', 'note' => 'Fast; 1M context', 'vision' => true],
             'gemini-2.5-pro' => ['name' => 'Gemini 2.5 Pro', 'note' => 'Strongest Gemini; 1M context', 'vision' => true],
         ],

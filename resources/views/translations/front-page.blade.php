@@ -8,12 +8,12 @@
 
     <div class="py-12">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 text-gray-900 dark:text-gray-100">
-            <h3 class="text-lg font-semibold">{{ __('translation.original_question_source', ['source' => \App\Support\SourceLanguage::current()]) }}</h3>
+            <h3 class="text-lg font-semibold">{{ __('translation.original_front_page_source', ['source' => \App\Support\SourceLanguage::current()]) }}</h3>
             <div class="rounded bg-white p-4 shadow dark:bg-gray-800">
                 <p class="font-bold">{{ $page->title }}</p>
                 <div class="prose max-w-none dark:prose-invert [&_img]:max-w-full">{!! \App\Support\RichText::clean($page->content) !!}</div>
             </div>
-            <h3 class="text-lg font-semibold">{{ __('translation.translated_question') }}</h3>
+            <h3 class="text-lg font-semibold">{{ __('translation.translated_front_page') }}</h3>
             @if ($isFinal)
                 <p class="text-sm">{{ __('translation.this_translation_is_final_the') }}</p>
             @endif

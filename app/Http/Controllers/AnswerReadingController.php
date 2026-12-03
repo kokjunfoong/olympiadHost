@@ -75,7 +75,7 @@ class AnswerReadingController extends Controller
                 AnswerReading::create($audit + ['status' => AnswerReading::FAILED, 'error' => FailureMessage::category($e)]);
                 $error = FailureMessage::for($e).' '.__('moderation.no_marks_changed');
             }
-        });
+        }, $this->ai->usesOwnKey(ReadingLimits::FEATURE, $choice));
         if ($refusal ?? $error) {
             return $back->with('error', $refusal ?? $error);
         }

@@ -61,6 +61,15 @@ function generatedLeader(): User
     return User::whereIn('id', TestAccountRequest::latest('id')->first()->user_ids)->orderBy('id')->firstOrFail();
 }
 
+/** Generated teams have capped AI; the host's per-account switch (users.ai_disabled) turns it off. */
+function aiOffGeneratedLeader(): User
+{
+    $leader = generatedLeader();
+    $leader->forceFill(['ai_disabled' => true])->save();
+
+    return $leader;
+}
+
 it('shows one no-personal-data warning when an AI card can be used', function () {
     $sentence = 'DO NOT ENTER ANY PERSONAL OR SENSITIVE DATA. Text you send to the AI features goes to third-party AI providers, which may store it or use it for training.';
     $host = showcaseWorld();
@@ -152,9 +161,9 @@ it('points each delegation account at its own delegation\'s example', function (
         ->and(cardsOf(demoUser('grader.usa10@demo.test'))['answer_reading']['href'])->toContain("/moderation/{$usa10->id}/");
 });
 
-it('greys the AI cards of a generated AI-off team and links nothing it cannot open', function () {
+it('greys the AI cards of a generated team the host turned AI off for and links nothing it cannot open', function () {
     showcaseWorld();
-    $cards = cardsOf(generatedLeader());
+    $cards = cardsOf(aiOffGeneratedLeader());
 
     foreach (['ai_translation', 'model_compare', 'answer_reading', 'help_chat'] as $id) {
         expect($cards[$id]['state'])->toBe('locked')->and($cards[$id]['needs'])->toContain('AI is turned off');
@@ -324,7 +333,7 @@ it('lists cards this account cannot use once, in a muted section with no links',
         ->and($hostHtml)->toContain('Turned off on this site');
     $once($hostHtml, $host);
 
-    $leader = generatedLeader();
+    $leader = aiOffGeneratedLeader();
     $leaderHtml = $this->actingAs($leader->fresh())->get('/showcase')->assertOk()->getContent();
     $leaderLocked = strpos($leaderHtml, 'data-showcase-locked');
     expect($leaderLocked)->toBeInt();

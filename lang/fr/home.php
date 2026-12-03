@@ -7,7 +7,6 @@
 
 return [
     'pitch' => 'OlymProject organise une olympiade scientifique internationale : les organisateurs rédigent l\'épreuve en sections et en questions, chaque délégation la traduit dans sa langue, les chefs votent avec des totaux en direct, et les correcteurs enregistrent les notes et les résultats. L\'accès est accordé par délégation, y compris une connexion en lecture seule que le serveur impose.',
-    'log_in' => 'Se connecter',
     'generate_test_accounts' => 'Générer des comptes de test',
     'enter_as_guest' => 'Entrer en tant qu\'invité',
     'sections_title' => 'Sections et questions',

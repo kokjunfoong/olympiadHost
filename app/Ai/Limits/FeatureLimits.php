@@ -7,12 +7,15 @@ use App\Models\AiUsageLog;
 use App\Models\User;
 use Closure;
 use Illuminate\Contracts\Cache\Lock;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 
 /**
- * Shared rate and cost guards of the paid AI features: per-user calls per minute, per-user
- * daily cost and global daily cost, configured per feature in config('ai.limits').
+ * Shared rate, call and cost guards of the AI features: per-user calls per minute, per-user calls
+ * per day, per-user daily cost and global daily cost, configured per feature in config('ai.limits').
+ * The daily caps count only calls on the server's keys; calls on a user's own key (user_key) are
+ * left out, and guarded() lets such calls skip them.
  */
 final class FeatureLimits
 {
@@ -21,22 +24,37 @@ final class FeatureLimits
         'translation' => 'ai.label_translation',
         'critique' => 'ai.label_critique',
         'comment_grouping' => 'ai.label_comment_grouping',
+        'help_chat' => 'ai.label_help_chat',
+        'answer_reading' => 'ai.label_answer_reading',
     ];
 
+    /** Today's server-key rows of the feature, one user's when $user is given. */
+    private static function today(string $feature, ?User $user = null): Builder
+    {
+        $query = AiUsageLog::query()->where('feature', $feature)->where('created_at', '>=', now()->startOfDay())->where('user_key', false);
+
+        return $user ? $query->where('user_id', $user->getKey()) : $query;
+    }
+
     /**
-     * USD the feature cost today, one user's share when $user is given. Calls of a model with no
-     * price are counted at config('ai.fallback_price') so an unpriced model cannot skip the caps.
+     * USD the feature cost today on the server's keys, one user's share when $user is given. Calls of a
+     * model with no price are counted at config('ai.fallback_price') so an unpriced model cannot skip the caps.
      */
     public static function spentToday(string $feature, ?User $user = null): float
     {
         $in = (float) config('ai.fallback_price.input', 0);
         $out = (float) config('ai.fallback_price.output', 0);
-        $query = AiUsageLog::where('feature', $feature)->where('created_at', '>=', now()->startOfDay());
-        if ($user) {
-            $query->where('user_id', $user->getKey());
-        }
 
-        return (float) $query->selectRaw('COALESCE(SUM(COALESCE(cost, (input_tokens * ? + output_tokens * ?) / 1000000.0)), 0) as spent', [$in, $out])->value('spent');
+        return (float) self::today($feature, $user)->selectRaw('COALESCE(SUM(COALESCE(cost, (input_tokens * ? + output_tokens * ?) / 1000000.0)), 0) as spent', [$in, $out])->value('spent');
+    }
+
+    /**
+     * Requests the user made of the feature today on the server's keys: one per request, failed ones
+     * included (a fallback attempt is part of its request). Priced at 0, free models still count here.
+     */
+    public static function callsToday(string $feature, User $user): int
+    {
+        return self::today($feature, $user)->where('is_fallback', false)->count();
     }
 
     /** Checked before every call of a config('ai.limits') feature; counts the call whether or not it is refused. */
@@ -52,7 +70,18 @@ final class FeatureLimits
         }
         RateLimiter::hit($key, 60);
 
-        return $this->costRefusal($user, $feature, (float) ($limits['daily_cost_per_user'] ?? 0), (float) ($limits['daily_cost_cap'] ?? 0));
+        return $this->callRefusal($user, $feature, (int) ($limits['daily_calls_per_user'] ?? 0))
+            ?? $this->costRefusal($user, $feature, (float) ($limits['daily_cost_per_user'] ?? 0), (float) ($limits['daily_cost_cap'] ?? 0));
+    }
+
+    /** The per-user daily call cap alone; 0 is off. */
+    public function callRefusal(User $user, string $feature, int $max): ?string
+    {
+        if ($max > 0 && self::callsToday($feature, $user) >= $max) {
+            return __('ai.limit_user_daily_calls', ['label' => self::label($feature), 'count' => $max]);
+        }
+
+        return null;
     }
 
     /** The two cost caps alone; a cap of 0 is off. */
@@ -74,11 +103,14 @@ final class FeatureLimits
      * one user cannot all pass the checks before any cost is logged: the cap is overshot by at most
      * the one call in flight. The global cap is guarded by config('ai.concurrent_calls') slots per
      * feature, so everyone together overshoots it by at most that many calls.
+     * With $ownKey (the call runs on the user's own key, AiClient::usesOwnKey) the caps and the global
+     * slot are skipped; the lock and a generous per-minute limit (config('ai.user_keys.per_minute')) stay
+     * to protect the server.
      * Returns the refusal shown to the user, or null after $call ran (its exceptions pass through).
      *
      * @param  Closure(): ?string  $refusal
      */
-    public function guarded(User $user, string $feature, Closure $refusal, Closure $call): ?string
+    public function guarded(User $user, string $feature, Closure $refusal, Closure $call, bool $ownKey = false): ?string
     {
         if (AiAccess::denied($user)) {
             return AiAccess::refusal();
@@ -90,6 +122,9 @@ final class FeatureLimits
         }
 
         try {
+            if ($ownKey) {
+                return $this->ownKeyRefusal($user, $feature) ?? $this->runOwn($call);
+            }
             if ($message = $refusal()) {
                 return $message;
             }
@@ -107,6 +142,24 @@ final class FeatureLimits
         } finally {
             $mine->release();
         }
+    }
+
+    private function ownKeyRefusal(User $user, string $feature): ?string
+    {
+        $key = "ai-own:$feature:".$user->getKey();
+        if (RateLimiter::tooManyAttempts($key, max(1, (int) config('ai.user_keys.per_minute', 20)))) {
+            return __('ai.limit_too_quick', ['label' => self::label($feature)]);
+        }
+        RateLimiter::hit($key, 60);
+
+        return null;
+    }
+
+    private function runOwn(Closure $call): null
+    {
+        $call();
+
+        return null;
     }
 
     private function slot(string $feature): ?Lock

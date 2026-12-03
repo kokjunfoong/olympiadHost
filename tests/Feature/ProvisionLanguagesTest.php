@@ -161,3 +161,22 @@ it('renames legacy country-code languages in the data migration and skips a glos
         ->and(DB::table('glossary_terms')->where('id', $moved)->value('language'))->toBe('Malay')
         ->and(DB::table('glossary_terms')->where('id', $clash)->value('language'))->toBe('MYS');
 });
+
+it('offers San Marino, Monaco, Andorra and Turkmenistan with their own language', function (string $code, string $language, string $label) {
+    expect(ProvisionLanguages::map())->toHaveKey($code)
+        ->and(ProvisionLanguages::map()[$code])->toBe($language)
+        ->and(ProvisionLanguages::options()[$code])->toBe($label);
+    foreach (array_keys(config('olym.locales')) as $locale) {
+        expect(__('countries.'.$code, [], $locale))->not->toBe('countries.'.$code)
+            ->and(__('languages.'.$language, [], $locale))->not->toBe('languages.'.$language);
+    }
+
+    generateOffered($code)->assertHasNoErrors();
+    $delegation = Delegation::where('code', $code.'-10')->sole();
+    expect(Translation::where('delegation_id', $delegation->id)->sole()->language)->toBe($language);
+})->with([
+    ['SMR', 'Italian', 'San Marino (Italian)'],
+    ['MCO', 'French', 'Monaco (French)'],
+    ['AND', 'Catalan', 'Andorra (Catalan)'],
+    ['TKM', 'Turkmen', 'Turkmenistan (Turkmen)'],
+]);

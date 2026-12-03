@@ -3,7 +3,6 @@
 use App\Ai\AiAccess;
 use App\Ai\AiSettings;
 use App\Ai\Contracts\AiClient;
-use App\Ai\Exceptions\AiUnavailable;
 use App\Ai\Limits\FeatureLimits;
 use App\Ai\ManagedAiClient;
 use App\Ai\Testing\FakeAiClient;
@@ -57,7 +56,7 @@ function aiEverywhere(): FakeAiClient
     return $fake;
 }
 
-it('creates one delegation with a leader, a grader, a translator and a reviewer, AI off, no expiry, shown once', function () {
+it('creates one delegation with a leader, a grader, a translator and a reviewer, capped AI, no expiry, shown once', function () {
     Delegation::create(['name' => 'x', 'tag' => 'FRA', 'number' => 10]);
     $page = generate('FRA')->assertHasNoErrors()
         ->assertSee('Copy these now: they will not be shown again.')
@@ -77,7 +76,7 @@ it('creates one delegation with a leader, a grader, a translator and a reviewer,
     foreach (['leader', 'grader', 'translator', 'reviewer'] as $i => $bundle) {
         $user = $users[$i];
         expect($user->email)->toBe("fra-11-$bundle@demo.test")
-            ->and($user->ai_disabled)->toBeTrue()
+            ->and($user->ai_disabled)->toBeFalse()
             ->and($user->expires_at)->toBeNull()
             ->and(array_keys($user->permissionMap()))->toBe([$delegation->id])
             ->and($user->isGloballyGranted('view'))->toBeFalse();
@@ -193,42 +192,48 @@ it('never expires a generated team, while provisioned accounts still do', functi
         ->and(User::find($provisioned->id))->toBeNull();
 });
 
-it('refuses every AI feature to a generated user, server side', function () {
+it('gives a generated user AI on the server keys, capped per day, and the host switch still turns it off', function () {
     [, $users] = generatedTeam();
     $fake = aiEverywhere();
+    $user = $users[2];
+    $this->actingAs($user);
 
-    foreach ($users as $user) {
-        $this->actingAs($user);
-        foreach (GEN_AI_FEATURES as $feature) {
-            expect(app(AiClient::class)->available($feature))->toBeFalse();
-            $ran = false;
-            expect((new FeatureLimits)->guarded($user, $feature, fn () => null, function () use (&$ran) {
-                $ran = true;
-            }))->toBe(AiAccess::REFUSAL)->and($ran)->toBeFalse();
-        }
-        expect(fn () => app(AiClient::class)->text('translation', 's', 'p'))->toThrow(AiUnavailable::class);
-        expect(HelpChat::visibleTo($user))->toBeFalse();
-        Livewire::test(HelpChat::class)->set('message', 'hi')->call('ask')->assertForbidden();
+    foreach (GEN_AI_FEATURES as $feature) {
+        expect(app(AiClient::class)->available($feature))->toBeTrue();
     }
+    expect(HelpChat::visibleTo($user))->toBeTrue();
+
+    // users.ai_disabled stays the host's per-account switch.
+    $user->forceFill(['ai_disabled' => true])->save();
+    $ran = false;
+    expect(app(AiClient::class)->available('translation'))->toBeFalse()
+        ->and((new FeatureLimits)->guarded($user, 'translation', fn () => null, function () use (&$ran) {
+            $ran = true;
+        }))->toBe(AiAccess::REFUSAL)->and($ran)->toBeFalse();
     expect($fake->calls)->toBe([]);
 });
 
-it('refuses the real client too, before any provider call', function () {
-    config(['prism.providers.openai.api_key' => 'sk-test', 'ai.features.translation.provider' => 'openai', 'ai.features.translation.model' => 'gpt-4o-mini']);
+it('caps a generated user on the real client: the N+1th translation of the day is refused', function () {
+    config(['prism.providers.openai.api_key' => 'sk-test', 'ai.features.translation.provider' => 'openai', 'ai.features.translation.model' => 'gpt-4o-mini',
+        'ai.limits.translation.daily_calls_per_user' => 2, 'ai.limits.translation.per_minute' => 50]);
     $transport = new FakeTransport;
     $client = new ManagedAiClient(app(AiSettings::class), $transport);
     [, $users] = generatedTeam();
+    $user = $users[2];
+    $this->actingAs($user);
+    $limits = new FeatureLimits;
 
-    $normal = User::factory()->create();
-    $this->actingAs($normal);
-    expect($client->available('translation'))->toBeTrue();
-
-    $this->actingAs($users[2]);
-    expect($client->available('translation'))->toBeFalse()
-        ->and(fn () => $client->text('translation', 's', 'p'))->toThrow(AiUnavailable::class, AiAccess::REFUSAL);
+    $refusals = [];
+    for ($i = 0; $i < 3; $i++) {
+        $refusals[] = $limits->guarded($user, 'translation', fn () => $limits->refusal($user, 'translation'), fn () => $client->text('translation', 's', 'p'));
+    }
+    expect($refusals[0])->toBeNull()->and($refusals[1])->toBeNull()
+        ->and($refusals[2])->toContain('2 AI translation requests')
+        ->and($transport->calls)->toHaveCount(2)
+        ->and($transport->calls[0]['apiKey'])->toBeNull();
 });
 
-it('hides the AI buttons and refuses the AI translate endpoint for a generated translator', function () {
+it('shows the AI buttons to a generated translator and runs the AI translate endpoint', function () {
     [$delegation, $users] = generatedTeam();
     $fake = aiEverywhere();
     $translation = Translation::where('delegation_id', $delegation->id)->sole();
@@ -236,9 +241,9 @@ it('hides the AI buttons and refuses the AI translate endpoint for a generated t
     $translator = $users[2];
 
     $this->actingAs($translator)->get(route('question-translation.editor', $qt->id))->assertOk()
-        ->assertDontSee('Generate AI Translation')->assertDontSee('translation-compare');
-    $this->actingAs($translator)->post(route('AItranslation', $qt->id))->assertRedirect()->assertSessionHas('error');
-    expect($fake->calls)->toBe([]);
+        ->assertSee('Generate AI Translation');
+    $this->actingAs($translator)->post(route('AItranslation', $qt->id))->assertOk();
+    expect(array_column($fake->calls, 'feature'))->toContain('translation');
 });
 
 it('keeps AI for a normal user', function () {

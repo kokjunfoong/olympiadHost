@@ -7,7 +7,7 @@ use Illuminate\Console\Command;
 
 class SourceLanguageCommand extends Command
 {
-    protected $signature = 'olym:source-language {language} {--force : Change it even after sections or questions exist}';
+    protected $signature = 'olym:source-language {language} {--force : Change it even after sections, questions, translations or glossary terms exist}';
 
     protected $description = 'Set the language the paper is written in';
 

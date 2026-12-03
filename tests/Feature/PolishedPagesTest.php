@@ -119,3 +119,43 @@ test('a delegation label carries its code so same-named delegations differ', fun
     expect($a->label)->toBe('United States (USA-10)')
         ->and($b->label)->not->toBe($a->label);
 });
+
+test('the PDF font for Han-only text follows the translation language', function () {
+    $font = PdfFont::class;
+    $han = $font::detect('<p>力学问题 体積</p>');
+    expect($han)->toBe('zh')
+        ->and($font::forLanguage('Japanese', $han))->toBe('ja')
+        ->and($font::forLanguage('日本語', $han))->toBe('ja')
+        ->and($font::forLanguage('Korean', $han))->toBe('ko')
+        ->and($font::forLanguage('Traditional Chinese', $han))->toBe('zh_tw')
+        ->and($font::forLanguage('zh-TW', $han))->toBe('zh_tw')
+        ->and($font::forLanguage('Chinese', $han))->toBe('zh')
+        ->and($font::forLanguage('Simplified Chinese', $han))->toBe('zh')
+        ->and($font::forLanguage(null, $han))->toBe('zh')
+        ->and($font::forLanguage('Japanese', 'latin'))->toBe('latin')
+        ->and($font::detect('<p>안녕하세요 力学</p>'))->toBe('ko')
+        ->and($font::detect('<p>かな 한국</p>'))->toBe('ja')
+        ->and($font::forLanguage('Traditional Chinese', 'ko'))->toBe('ko');
+
+    expect($font::fontFace('ko'))->toContain('OlymKr')->and($font::fontFace('zh_tw'))->toContain('OlymTc')
+        ->and($font::family('ko'))->toStartWith("'OlymKr'")
+        ->and(file_exists(resource_path('fonts/NotoSansKR-Regular.ttf')))->toBeTrue()
+        ->and(file_exists(resource_path('fonts/NotoSansTC-Regular.ttf')))->toBeTrue();
+
+    $question = QuestionFactory::new()->create(['title' => 'Mechanics']);
+    foreach (['Japanese' => 'OlymJp', 'Korean' => 'OlymKr', 'Traditional Chinese' => 'OlymTc', 'Chinese' => 'OlymCjk'] as $language => $family) {
+        $qt = QuestionTranslation::factory()->create(['question_id' => $question->id, 'content' => '<p>体積問題</p>']);
+        $html = view('pdf_layouts.pdf_template_question', ['question' => $qt, 'title' => 'Mechanics', 'language' => $language])->render();
+        expect($html)->toContain("font-family: '$family'");
+    }
+    $qt = QuestionTranslation::factory()->create(['question_id' => $question->id, 'content' => '<p>안녕하세요</p>']);
+    expect(view('pdf_layouts.pdf_template_question', ['question' => $qt, 'title' => 'Mechanics'])->render())->toContain("'OlymKr'");
+
+    // The section PDFs: a translated one follows the translation's language, a source one the site's.
+    $section = $question->section;
+    $data = ['section' => $section, 'sectionTitle' => 'Mechanics', 'frontPages' => [], 'header' => (object) ['content' => '', 'image_path' => null], 'footer' => '', 'final' => false,
+        'items' => [['title' => 'Q1', 'content' => '<p>体積問題</p>', 'long' => false]]];
+    expect(view('pdf_layouts.translated-section-wrapper', $data + ['language' => 'Korean'])->render())->toContain("font-family: 'OlymKr'");
+    app()->instance('olym.source-language', 'Japanese'); // SourceLanguage's per-request memo
+    expect(view('pdf_layouts.untranslated-section-wrapper', $data)->render())->toContain("font-family: 'OlymJp'");
+});

@@ -11,12 +11,12 @@ use App\Ai\Contracts\AiTransport;
  */
 final class DemoTransport implements AiTransport
 {
-    public function generate(string $provider, string $model, string $system, string $prompt, float $temperature, int $maxTokens): AiResult
+    public function generate(string $provider, string $model, string $system, string $prompt, float $temperature, int $maxTokens, ?string $apiKey = null): AiResult
     {
         return $this->answer($provider, $model, $system, $prompt);
     }
 
-    public function generateWithImages(string $provider, string $model, string $system, string $prompt, array $images, float $temperature, int $maxTokens): AiResult
+    public function generateWithImages(string $provider, string $model, string $system, string $prompt, array $images, float $temperature, int $maxTokens, ?string $apiKey = null): AiResult
     {
         return $this->answer($provider, $model, $system, $prompt);
     }

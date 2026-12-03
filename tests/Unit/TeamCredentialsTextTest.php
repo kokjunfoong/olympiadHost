@@ -39,7 +39,7 @@ it('describes each bundle from Permissions and explains delegations, with each p
         ->toContain('Read-only means view only')
         ->toContain('never expire')
         ->toContain('profile page')
-        ->toEndWith("\n\nAI features are off for these accounts.\nNo recovery email: if you lose these, ask the host.\n");
+        ->toEndWith("\n\nAI features have a daily limit for these accounts.\nNo recovery email: if you lose these, ask the host.\n");
 
     $blocks = credentialBlocks($text);
     $delegation = $blocks[1];

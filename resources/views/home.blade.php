@@ -26,16 +26,16 @@
                 <p class="mx-auto mt-4 max-w-3xl text-center text-base leading-relaxed text-gray-600 dark:text-gray-300">{{ __('home.pitch') }}</p>
 
                 <div class="mx-auto mt-8 flex w-full max-w-3xl flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
-                    <a href="{{ route('login') }}" class="inline-flex min-h-14 w-full items-center justify-center rounded-md border border-transparent bg-indigo-600 px-6 py-4 text-center text-base font-semibold text-white shadow-sm hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900 sm:w-auto sm:min-w-52">{{ __('home.log_in') }}</a>
+                    <x-button :href="route('login')" variant="primary" class="min-h-14 w-full px-6 py-4 text-base text-center sm:w-auto sm:min-w-52">{{ __('common.log_in') }}</x-button>
 
                     @if ($showGenerator)
-                        <a href="{{ $generatorUrl }}" class="inline-flex min-h-14 w-full items-center justify-center rounded-md border border-gray-300 bg-white px-6 py-4 text-center text-base font-semibold text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 dark:focus:ring-offset-gray-900 sm:w-auto sm:min-w-52">{{ __('home.generate_test_accounts') }}</a>
+                        <x-button :href="$generatorUrl" variant="secondary" class="min-h-14 w-full px-6 py-4 text-base text-center sm:w-auto sm:min-w-52">{{ __('home.generate_test_accounts') }}</x-button>
                     @endif
 
                     @if ($showGuest)
                         <form method="POST" action="{{ route('guest.login') }}" class="w-full sm:w-auto">
                             @csrf
-                            <button type="submit" class="inline-flex min-h-14 w-full items-center justify-center rounded-md border border-gray-300 bg-white px-6 py-4 text-center text-base font-semibold text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 dark:focus:ring-offset-gray-900 sm:min-w-52">{{ __('home.enter_as_guest') }}</button>
+                            <x-button type="submit" variant="secondary" class="min-h-14 w-full px-6 py-4 text-base sm:min-w-52">{{ __('home.enter_as_guest') }}</x-button>
                         </form>
                     @endif
                 </div>
@@ -48,10 +48,10 @@
 
                 <ul class="mb-0 mt-10 grid list-none grid-cols-1 gap-4 ps-0 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($cards as $card)
-                        <li class="min-w-0 rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                        <li class="min-w-0"><x-card class="h-full border border-gray-200 dark:border-gray-700">
                             <h2 class="mb-1 text-base font-semibold text-gray-900 dark:text-gray-100">{{ __('home.'.$card.'_title') }}</h2>
                             <p class="mb-0 text-sm leading-relaxed text-gray-600 dark:text-gray-400">{{ __('home.'.$card.'_body') }}</p>
-                        </li>
+                        </x-card></li>
                     @endforeach
                 </ul>
             </main>

@@ -3,7 +3,6 @@
 namespace App\Ai\AnswerReading;
 
 use App\Ai\Limits\FeatureLimits;
-use App\Models\AnswerReading;
 use App\Models\User;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -21,9 +20,9 @@ final class ReadingLimits
         }
         RateLimiter::hit($key, 60);
 
-        $daily = (int) config('ai.answer_reading.daily_per_user', 200);
-        $mine = AnswerReading::where('user_id', $user->getKey())->where('created_at', '>=', now()->startOfDay())->count();
-        if ($mine >= $daily) {
+        // Readings on the server's keys today; own-key readings skip this check (FeatureLimits::guarded).
+        $daily = (int) config('ai.answer_reading.daily_per_user', 10);
+        if ($daily > 0 && FeatureLimits::callsToday(self::FEATURE, $user) >= $daily) {
             return __('ai.reading_daily_allowance');
         }
 

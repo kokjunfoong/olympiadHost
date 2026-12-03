@@ -1,5 +1,5 @@
 @php
-    $script = \App\Support\PdfFont::detect($title, $question->content, $question->image ?? '', empty($final) ? '' : __('pdf.final'));
+    $script = \App\Support\PdfFont::forLanguage($language ?? null, \App\Support\PdfFont::detect($title, $question->content, $question->image ?? '', empty($final) ? '' : __('pdf.final')));
 @endphp
 <!DOCTYPE html>
 <html>

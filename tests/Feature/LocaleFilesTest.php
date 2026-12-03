@@ -49,13 +49,14 @@ it('lists a lang directory for every configured locale', function () {
 
 it('translates the interface instead of copying English', function (string $locale) {
     $properNouns = ['OlymProject', 'Olym', 'Groq', 'OpenAI', 'OpenRouter', 'Mistral', 'Gemini', 'Anthropic', 'Claude', 'Cloudflare', 'LaTeX', 'Markdown', 'CSV', 'PDF', 'JPG', 'PNG', 'CKEditor', 'Livewire', 'Laravel', 'ISO 3166-1 alpha-3'];
+    $sameNames = ['countries.SMR', 'countries.MCO', 'countries.AND', 'countries.TKM'];
     $en = langGroups('en');
     $other = langGroups($locale);
     $checked = 0;
     $same = [];
     foreach ($en as $k => $v) {
         $v = trim((string) $v);
-        if ($k === 'ai.warning' || mb_strlen($v) <= 3 || in_array($v, $properNouns, true)) {
+        if ($k === 'ai.warning' || mb_strlen($v) <= 3 || in_array($v, $properNouns, true) || in_array($k, $sameNames, true)) {
             continue;
         }
         $checked++;

@@ -16,6 +16,11 @@ final class FailureMessage
             return __('common.ai_disabled');
         }
 
+        if ($e instanceof AiFailed && self::category($e) === 'user_key_rejected') {
+            // Only the provider's name: never the key or the provider's own message.
+            return __('ai.failure_user_key_rejected', ['provider' => (string) config('ai.providers.'.$e->provider, (string) $e->provider)]);
+        }
+
         $key = match (self::category($e)) {
             'rate_limited' => 'ai.failure_busy',
             'timeout' => 'ai.failure_timeout',

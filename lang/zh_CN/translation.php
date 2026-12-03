@@ -83,6 +83,8 @@ return [
     'front_page' => '前置页',
     'front_page_heading' => ':language 的前置页“:page”',
     'front_page_saved' => '前置页翻译已保存。',
+    'original_front_page_source' => '原前置页（:source）',
+    'translated_front_page' => '译文前置页',
     'glossary_open' => '术语表',
     'glossary_heading' => '物理术语表',
     'glossary_intro' => '同一源术语在一份试卷中出现时，请始终使用同一译法。',

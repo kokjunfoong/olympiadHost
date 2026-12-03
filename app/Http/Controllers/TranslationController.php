@@ -59,7 +59,7 @@ class TranslationController extends Controller
             [$system, $prompt] = Prompts::translate((string) $originalContent, (string) $language, GlossaryTerm::promptPairsFor($questionTranslation));
             $refusal = $this->limits->guarded($user, 'translation', fn () => $this->limits->refusal($user, 'translation'), function () use (&$newTranslation, $system, $prompt, $translationChoice) {
                 $newTranslation = $this->ai->text('translation', $system, $prompt, $translationChoice)->text;
-            });
+            }, $this->ai->usesOwnKey('translation', $translationChoice));
         } catch (AiException $e) {
             return $this->aiBack($questionTranslation, FailureMessage::for($e));
         }
@@ -73,7 +73,7 @@ class TranslationController extends Controller
                 [$system, $prompt] = Prompts::critique($originalContent, $originalTranslation, $newTranslation);
                 $refusal = $this->limits->guarded($user, 'critique', fn () => $this->limits->refusal($user, 'critique'), function () use (&$comparisons, $system, $prompt, $critiqueChoice) {
                     $comparisons = $this->ai->text('critique', $system, $prompt, $critiqueChoice)->text;
-                });
+                }, $this->ai->usesOwnKey('critique', $critiqueChoice));
                 if ($refusal) {
                     $comparisons = $refusal.' '.__('translation.critique_still_usable');
                 }

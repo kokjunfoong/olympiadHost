@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\GlossaryTerm;
 use App\Models\Question;
 use App\Models\Section;
 use App\Models\Translation;
@@ -33,7 +34,10 @@ final class SourceLanguage
 
     public static function locked(): bool
     {
-        return Section::query()->exists() || Question::query()->exists();
+        return Section::query()->exists()
+            || Question::query()->exists()
+            || Translation::query()->exists()
+            || GlossaryTerm::query()->exists();
     }
 
     /** Same name, or two spellings of one app locale ("Français" and "French", "ms" and "Malay"). */

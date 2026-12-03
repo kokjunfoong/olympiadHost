@@ -7,7 +7,6 @@
 
 return [
     'pitch' => 'OlymProject menjalankan olimpiad sains antarabangsa: penganjur menulis kertas dalam bahagian dan soalan, setiap delegasi menterjemahkannya ke bahasanya sendiri, ketua mengundi dengan kiraan langsung, dan penggred merekod markah serta keputusan. Akses diberi mengikut delegasi, termasuk log masuk baca sahaja yang dikuatkuasakan oleh pelayan.',
-    'log_in' => 'Log masuk',
     'generate_test_accounts' => 'Jana akaun ujian',
     'enter_as_guest' => 'Masuk sebagai tetamu',
     'sections_title' => 'Bahagian dan soalan',

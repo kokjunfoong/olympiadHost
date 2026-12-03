@@ -5,6 +5,7 @@ use App\Ai\Testing\DemoReplies;
 use App\Livewire\CreateTranslationForm;
 use App\Models\AuditEvent;
 use App\Models\Delegation;
+use App\Models\GlossaryTerm;
 use App\Models\QuestionTranslation;
 use App\Models\Section;
 use App\Models\Translation;
@@ -206,4 +207,34 @@ it('prints an untranslated section PDF with the source locale labels', function 
     unlink($file);
 
     expect($text)->toContain('Bahagian:')->toContain('Algebra')->toContain('BODYTEXT')->not->toContain('Section:');
+});
+
+it('locks the source language once a translation or a glossary term exists, even with no section or question', function () {
+    $host = sourceHost();
+    expect(SourceLanguage::locked())->toBeFalse();
+
+    $translation = Translation::factory()->create(['language' => 'German']);
+    expect(SourceLanguage::locked())->toBeTrue();
+    expect(fn () => SourceLanguage::change('French'))->toThrow(RuntimeException::class);
+    $this->actingAs($host)->put(route('settings.source-language.update'), ['language' => 'French'])
+        ->assertSessionHasErrors('language');
+    $this->artisan('olym:source-language', ['language' => 'French'])->assertFailed();
+    expect(SourceLanguage::current())->toBe('English');
+
+    $translation->delete();
+    expect(SourceLanguage::locked())->toBeFalse();
+
+    GlossaryTerm::create(['language' => 'German', 'english_term' => 'force', 'translated_term' => 'Kraft']);
+    expect(SourceLanguage::locked())->toBeTrue();
+    $this->actingAs($host)->put(route('settings.source-language.update'), ['language' => 'French'])
+        ->assertSessionHasErrors('language');
+    expect(SourceLanguage::current())->toBe('English');
+
+    SourceLanguage::change('French', true);
+    expect(SourceLanguage::current())->toBe('French');
+
+    GlossaryTerm::query()->delete();
+    $this->actingAs($host)->put(route('settings.source-language.update'), ['language' => 'Spanish'])
+        ->assertRedirect(route('settings.source-language'));
+    expect(SourceLanguage::current())->toBe('Spanish');
 });

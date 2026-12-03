@@ -95,7 +95,7 @@ class TranslationCompare extends Component
             return;
         }
 
-        if ($refusal = $limits->startRefusal(auth()->user())) {
+        if ($refusal = $limits->startRefusal(auth()->user(), collect($labels)->every(fn ($choice) => $ai->usesOwnKey('translation', $choice)))) {
             $this->notice = $refusal;
 
             return;
@@ -146,9 +146,9 @@ class TranslationCompare extends Component
         $result = null;
         try {
             // The cost caps are checked and the call made under the user's lock and a global slot.
-            $refusal = $featureLimits->guarded(auth()->user(), CompareLimits::FEATURE, fn () => $limits->costRefusal(auth()->user()), function () use (&$result, $ai, $system, $prompt, $choice) {
+            $refusal = $featureLimits->guarded(auth()->user(), CompareLimits::FEATURE, fn () => $limits->stepRefusal(auth()->user()), function () use (&$result, $ai, $system, $prompt, $choice) {
                 $result = $ai->text('translation', $system, $prompt, $choice);
-            });
+            }, $ai->usesOwnKey('translation', $choice));
             if ($refusal !== null) {
                 $this->columns[$i]['status'] = 'failed';
                 $this->columns[$i]['note'] = $refusal;

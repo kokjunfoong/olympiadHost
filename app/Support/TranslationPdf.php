@@ -37,6 +37,7 @@ final class TranslationPdf
             'question' => $questionTranslation,
             'title' => $questionTranslation->displayTitle(),
             'final' => $questionTranslation->isFinal(),
+            'language' => $questionTranslation->translation->language,
         ])->output());
 
         $pdfPath = 'pdfs/questions_translated/translation_'.$questionTranslation->id.'.pdf';

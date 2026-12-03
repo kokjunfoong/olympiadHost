@@ -118,6 +118,7 @@ class PDFController extends Controller
             'header' => $header,
             'footer' => $footer->content ?? '',
             'final' => $final,
+            'language' => $translation->language,
         ]));
 
         return $pdf->download('translated-section-'.$section->id.($final ? '-final' : '').'.pdf');

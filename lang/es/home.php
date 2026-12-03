@@ -7,7 +7,6 @@
 
 return [
     'pitch' => 'OlymProject organiza una olimpiada científica internacional: los organizadores redactan el examen en secciones y preguntas, cada delegación lo traduce a su idioma, los jefes votan con recuentos en vivo y los correctores registran las notas y los resultados. El acceso se concede por delegación, incluido un inicio de sesión de solo lectura que el servidor hace cumplir.',
-    'log_in' => 'Iniciar sesión',
     'generate_test_accounts' => 'Generar cuentas de prueba',
     'enter_as_guest' => 'Entrar como invitado',
     'sections_title' => 'Secciones y preguntas',

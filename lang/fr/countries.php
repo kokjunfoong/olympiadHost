@@ -74,4 +74,8 @@ return [
     'BRN' => 'Brunéi',
     'MDA' => 'Moldavie',
     'LIE' => 'Liechtenstein',
+    'SMR' => 'Saint-Marin',
+    'MCO' => 'Monaco',
+    'AND' => 'Andorre',
+    'TKM' => 'Turkménistan',
 ];

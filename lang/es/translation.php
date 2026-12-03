@@ -83,6 +83,8 @@ return [
     'front_page' => 'Página preliminar',
     'front_page_heading' => 'Página preliminar ":page" en :language',
     'front_page_saved' => 'Traducción de la página preliminar guardada.',
+    'original_front_page_source' => 'Página preliminar original (:source)',
+    'translated_front_page' => 'Página preliminar traducida',
     'glossary_open' => 'Glosario',
     'glossary_heading' => 'Glosario de física',
     'glossary_intro' => 'Usa la misma traducción cada vez que el mismo término de origen aparezca en un examen.',

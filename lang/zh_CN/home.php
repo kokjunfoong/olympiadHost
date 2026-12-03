@@ -7,7 +7,6 @@
 
 return [
     'pitch' => 'OlymProject 用于举办国际科学奥林匹克：主办方按大题和小题编写试卷，各代表团将其译成本国语言，领队投票且票数实时更新，评分员记录分数与成绩。权限按代表团授予，其中包括由服务器强制执行的只读登录。',
-    'log_in' => '登录',
     'generate_test_accounts' => '生成测试账号',
     'enter_as_guest' => '以访客身份进入',
     'sections_title' => '大题与小题',

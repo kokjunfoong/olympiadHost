@@ -49,7 +49,7 @@ class CommentsController extends Controller
             [$system, $prompt] = Prompts::commentGrouping($comments->pluck('content', 'id')->all());
             $refusal = $this->limits->guarded($user, 'comment_grouping', fn () => $this->limits->refusal($user, 'comment_grouping'), function () use (&$result, $system, $prompt, $choice) {
                 $result = $this->ai->text('comment_grouping', $system, $prompt, $choice);
-            });
+            }, $this->ai->usesOwnKey('comment_grouping', $choice));
         } catch (AiException $e) {
             return $back->with('error', FailureMessage::for($e));
         }

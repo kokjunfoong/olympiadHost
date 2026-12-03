@@ -70,7 +70,7 @@ covered by 600 Pest tests and a whole-tournament simulation that drives the real
   accounts with the requested permissions, limits requests per requester and per day, and a scheduled job expires them
   (see [docs/test-accounts.md](docs/test-accounts.md)). With `OLYM_TEAM_GENERATOR=true` the login page also offers
   "Generate team accounts": a guest picks a country whose main language can be translated and printed, and is not the site source language, and gets a new delegation with a leader, a grader, a translator and a reviewer
-  (credentials shown once, AI features off, no expiry, one team per network per day), with an optional recovery
+  (credentials shown once, AI capped per day, no expiry, one team per network per day), with an optional recovery
   email that receives the accounts' password reset links.
 - **Landing page and guest login**: `/` is an overview (a short pitch and feature cards) unless `OLYM_HOME=login`, which
   sends guests to the login page. The overview always offers **Log in**. **Generate test accounts** appears only while
@@ -79,7 +79,7 @@ covered by 600 Pest tests and a whole-tournament simulation that drives the real
   that account in with no password and no remember-me. A signed-in visitor is sent to the landing (`OLYM_LANDING`) in
   either mode.
 - **Source language**: questions are written in one language (`OLYM_SOURCE_LANGUAGE`, default English). The first
-  migration stores it. The host can change it under Settings only while no section or question exists;
+  migration stores it. The host can change it under Settings only while no section, question, translation or glossary term exists;
   `php artisan olym:source-language <language> --force` changes it afterwards and writes an audit row. Changing the
   env var later does not move the stored value. `olym:demo --fresh` does, because it migrates again.
 - **Tournament simulation**: `olym:simulate` runs a complete tournament (delegations, students, translations, voting,
@@ -89,35 +89,35 @@ covered by 600 Pest tests and a whole-tournament simulation that drives the real
 
 ## Demo
 
-<!-- Clips live in docs/media/; the shot list and recording notes are in docs/clips.md. -->
+<!-- Clips are recorded into docs/media/ (gitignored) and published on the repository's media branch; the shot list and recording notes are in docs/clips.md. -->
 
-![Overview](docs/media/01-overview.gif)
+![Overview](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/01-overview.gif)
 
 | Feature | Clip |
 | --- | --- |
-| Generate a test team from the login page | [02-team-generator](docs/media/02-team-generator.gif) |
-| Per-delegation permissions | [03-permissions](docs/media/03-permissions.gif) |
-| Read-only login enforced by the server | [04-read-only](docs/media/04-read-only.gif) |
-| AI translation draft and critique, with model picker | [05-ai-translation](docs/media/05-ai-translation.gif) |
-| Side-by-side model comparison | [06-model-compare](docs/media/06-model-compare.gif) |
-| Help chat and info icons | [07-help-chat](docs/media/07-help-chat.gif) |
-| Guided tour | [08-guided-tour](docs/media/08-guided-tour.gif) |
-| Live voting over websockets | [09-live-voting](docs/media/09-live-voting.gif) |
-| AI comment grouping | [10-comments-grouping](docs/media/10-comments-grouping.gif) |
-| Answer-sheet upload and AI reading | [11-answer-reading](docs/media/11-answer-reading.gif) |
-| Marking and moderation | [12-moderation](docs/media/12-moderation.gif) |
-| Review step: approve or send back | [20-review](docs/media/20-review.gif) |
-| Results, medals and export | [13-results](docs/media/13-results.gif) |
-| AI adapters, allowlist and usage | [14-ai-admin](docs/media/14-ai-admin.gif) |
-| Audit log | [15-audit-log](docs/media/15-audit-log.gif) |
-| Whole-tournament simulation | [16-simulation](docs/media/16-simulation.gif) |
-| Phone layout | [17-mobile](docs/media/17-mobile.gif) |
-| Student profiles | [19-student-profiles](docs/media/19-student-profiles.gif) |
-| Front pages per section (cover, rules, marking scheme), translatable | [22-front-pages](docs/media/22-front-pages.gif) |
+| Generate a test team from the login page | [02-team-generator](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/02-team-generator.gif) |
+| Per-delegation permissions | [03-permissions](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/03-permissions.gif) |
+| Read-only login enforced by the server | [04-read-only](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/04-read-only.gif) |
+| AI translation draft and critique, with model picker | [05-ai-translation](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/05-ai-translation.gif) |
+| Side-by-side model comparison | [06-model-compare](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/06-model-compare.gif) |
+| Help chat and info icons | [07-help-chat](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/07-help-chat.gif) |
+| Guided tour | [08-guided-tour](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/08-guided-tour.gif) |
+| Live voting over websockets | [09-live-voting](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/09-live-voting.gif) |
+| AI comment grouping | [10-comments-grouping](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/10-comments-grouping.gif) |
+| Answer-sheet upload and AI reading | [11-answer-reading](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/11-answer-reading.gif) |
+| Marking and moderation | [12-moderation](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/12-moderation.gif) |
+| Review step: approve or send back | [20-review](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/20-review.gif) |
+| Results, medals and export | [13-results](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/13-results.gif) |
+| AI adapters, allowlist and usage | [14-ai-admin](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/14-ai-admin.gif) |
+| Audit log | [15-audit-log](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/15-audit-log.gif) |
+| Whole-tournament simulation | [16-simulation](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/16-simulation.gif) |
+| Phone layout | [17-mobile](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/17-mobile.gif) |
+| Student profiles | [19-student-profiles](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/19-student-profiles.gif) |
+| Front pages per section (cover, rules, marking scheme), translatable | [22-front-pages](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/22-front-pages.gif) |
 
 | Dashboard | Translation editor | Results | AI adapters |
 | --- | --- | --- | --- |
-| ![](docs/media/shot-dashboard.png) | ![](docs/media/shot-translation.png) | ![](docs/media/shot-results.png) | ![](docs/media/shot-ai-admin.png) |
+| ![](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/shot-dashboard.png) | ![](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/shot-translation.png) | ![](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/shot-results.png) | ![](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/shot-ai-admin.png) |
 
 Try it locally in one command: `DEMO_SEED=true docker compose up -d --build`, then open <http://localhost:8088>
 and sign in with a fixed login (password `password`), by username or email: `host`, `admin`, `readonly`,
@@ -149,9 +149,26 @@ A public demo can run on free API tiers. Keys stay in `.env` (see `.env.example`
 - **Groq** — `GROQ_API_KEY` from [console.groq.com](https://console.groq.com). Free tier, rate limited. Catalogue ids: `openai/gpt-oss-120b` and `qwen/qwen3.8-27b` (text).
 - **OpenRouter** — `OPENROUTER_API_KEY` from [openrouter.ai](https://openrouter.ai). Free-tier model ids end in `:free` and are rate limited (often a small daily request cap until the account has bought credit). Catalogue id: `google/gemma-4-31b-it:free` (text and images).
 - **Mistral** — `MISTRAL_API_KEY` from [console.mistral.ai](https://console.mistral.ai). Catalogue id: `mistral-small-latest` (text and images). On 2026-12-03 new accounts needed a subscription for API use.
-- **Gemini** — `GEMINI_API_KEY`. Its free tier is rate limited too; on 2026-12-03 `gemini-2.5-flash` was closed to new users, while `gemini-3.5-flash` worked (add it on the AI adapters page).
+- **Gemini** — `GEMINI_API_KEY`. Its free tier is rate limited too; on 2026-12-03 `gemini-2.5-flash` was closed to new users, while `gemini-3.5-flash` worked (in the catalogue, unpriced, so the caps count it at the fallback price).
 
 Gemini's and Mistral's free tiers may use prompts for training. For a public demo, prefer Groq or OpenRouter models whose current data terms say they do not train on prompts. Check each provider's data terms before sending anything; do not put personal or sensitive data into the AI features.
+
+### AI limits and users' own keys
+
+Everyone may use the AI features on the server's keys, capped per user per day (requests on the server's keys; failed requests count, fallbacks do not):
+
+| Feature | Env | Default |
+| --- | --- | --- |
+| Draft translation (model comparisons included) | `AI_TRANSLATION_DAILY_CALLS` | 30 |
+| Critique | `AI_CRITIQUE_DAILY_CALLS` | 30 |
+| Comment grouping | `AI_COMMENT_GROUPING_DAILY_CALLS` | 10 |
+| Help chat | `AI_HELP_CHAT_DAILY_CALLS` | 30 |
+| Answer sheet reading | `AI_ANSWER_READING_DAILY_PER_USER` | 10 |
+| Model comparison runs | `AI_COMPARE_DAILY_RUNS` | 5 |
+
+These sit on top of the per-minute limits and the USD caps, which do not bite on models priced at 0. A cap of 0 turns it off.
+
+Users can save their own key per provider on the profile page (OpenAI, Anthropic, Gemini, Groq, OpenRouter, Mistral; `AI_USER_KEY_PROVIDERS`, off with `AI_USER_KEYS=false`). Calls to a model of that provider then run on their key and skip the daily and cost caps; one call per feature at a time and `AI_USER_KEY_PER_MINUTE` (default 20) still apply, and the host's model allowlist still decides which models are offered. Keys are stored encrypted with the app key, shown only as their last four characters, and never logged; a user never gives a URL, so Ollama and custom endpoints take no personal keys. A provider URL changed in `.env` (`OPENAI_URL`, `GROQ_URL`, ...) also receives users' keys, so point a provider at a proxy only if users may trust it. Rotating `APP_KEY` makes saved keys unreadable (users save them again).
 
 Free-tier model ids change. The catalogue marks the ids above "free tier, rate limited" and prices them at 0, so the cost caps count those calls as $0. An unknown model is unchanged: the usage log keeps an empty cost, and the caps still count it at `ai.fallback_price`. The ids above were checked live on 2026-12-03 (Llama 3.3 / Llama 4 Scout on Groq and the older OpenRouter `:free` Llama / Gemma 3 ids no longer answered). Free ids keep changing: if one stops working, add the current one on the AI adapters page.
 

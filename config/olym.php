@@ -63,7 +63,7 @@ return [
     ],
 
     // "Generate team accounts" on the login page: a guest gets a new test delegation of the chosen
-    // country with a leader, a grader and a translator (AI off, no expiry), shown once. Off unless
+    // country with a leader, a grader and a translator (AI on with the daily caps of config/ai.php, no expiry), shown once. Off unless
     // turned on; the provision daily_cap below applies too.
     'team_generator' => [
         'enabled' => (bool) env('OLYM_TEAM_GENERATOR', false),
@@ -115,6 +115,9 @@ return [
             'AUT' => 'German',
             'LIE' => 'German',
             'ITA' => 'Italian',
+            'SMR' => 'Italian',
+            'MCO' => 'French',
+            'AND' => 'Catalan',
             'NLD' => 'Dutch',
             'POL' => 'Polish',
             'CZE' => 'Czech',
@@ -133,6 +136,7 @@ return [
             'LVA' => 'Latvian',
             'LTU' => 'Lithuanian',
             'TUR' => 'Turkish',
+            'TKM' => 'Turkmen',
             'IDN' => 'Indonesian',
             'MYS' => 'Malay',
             'BRN' => 'Malay',

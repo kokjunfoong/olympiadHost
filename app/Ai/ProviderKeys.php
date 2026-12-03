@@ -22,4 +22,10 @@ final class ProviderKeys
 
         return trim((string) config("prism.providers.$provider.$key")) !== '';
     }
+
+    /** A call to $provider can run for the signed-in user: the server has a key, or the user brought their own. */
+    public static function usable(string $provider): bool
+    {
+        return self::isSet($provider) || app(UserKeys::class)->has(auth()->user(), $provider);
+    }
 }

@@ -19,7 +19,7 @@ final class ModelAllowlist
     {
         return AiFeatureModel::where('feature', $feature)
             ->orderByDesc('is_default')->orderBy('provider')->orderBy('model')->get()
-            ->filter(fn ($row) => ProviderKeys::isSet($row->provider))
+            ->filter(fn ($row) => ProviderKeys::usable($row->provider))
             ->filter(fn ($row) => ! config("ai.features.$feature.vision") || $this->catalog()->isVision($row->provider, $row->model))
             ->values();
     }

@@ -2,7 +2,6 @@
 
 return [
     'pitch' => 'OlymProject runs an international science olympiad: organisers write the exam in sections and questions, each delegation translates it into its own language, leaders vote with live tallies, and graders record marks and results. Access is granted per delegation, including a read-only login that the server enforces.',
-    'log_in' => 'Log in',
     'generate_test_accounts' => 'Generate test accounts',
     'enter_as_guest' => 'Enter as guest',
     'sections_title' => 'Sections and questions',

@@ -189,7 +189,7 @@ it('shows usernames and a download of the same plain text in the generator panel
         ->toContain('data-filename="olymproject-'.$code.'-accounts.txt"')
         ->toContain('data-copy="'.e($text).'"')
         ->and($text)->toStartWith(config('app.name')."\nLog in at: ".route('login')."\nCountry: MYS\nDelegation: $code\nGenerated: ")
-        ->toEndWith("\n\nAI features are off for these accounts.\nNo recovery email: if you lose these, ask the host.\n")
+        ->toEndWith("\n\nAI features have a daily limit for these accounts.\nNo recovery email: if you lose these, ask the host.\n")
         ->and($passwords[1])->toHaveCount(4)
         ->and(substr_count($text, 'Username: '))->toBe(4)
         ->and(substr_count($text, 'Role: '))->toBe(4)
@@ -202,7 +202,7 @@ it('shows usernames and a download of the same plain text in the generator panel
     $lines = array_values(array_filter(explode("\n", $text), fn ($l) => $l !== ''));
     $prose = array_values(array_filter($lines, fn ($l) => ! preg_match('/^(Log in at|Country|Delegation|Generated|Role|Username|Email|Password): /', $l)));
     expect($prose[0])->toBe(config('app.name'))
-        ->and($prose)->toContain('How delegations work', 'AI features are off for these accounts.')
+        ->and($prose)->toContain('How delegations work', 'AI features have a daily limit for these accounts.')
         ->and($prose[array_key_last($prose)])->toBe('No recovery email: if you lose these, ask the host.');
     foreach ($lines as $line) {
         expect($line)->not->toContain('$2y$')->not->toContain('expires_at');

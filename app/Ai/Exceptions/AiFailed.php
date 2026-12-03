@@ -13,6 +13,8 @@ class AiFailed extends AiException
         ?Throwable $previous = null,
         private readonly ?string $failureCategory = null,
         public readonly bool $rateLimited = false,
+        // Set when the user's own key for this provider was refused (category user_key_rejected).
+        public readonly ?string $provider = null,
     ) {
         parent::__construct($message, $code, $previous);
     }

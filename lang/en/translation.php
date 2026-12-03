@@ -78,6 +78,8 @@ return [
     'front_page' => 'Front page',
     'front_page_heading' => 'Front page ":page" in :language',
     'front_page_saved' => 'Front page translation saved.',
+    'original_front_page_source' => 'Original front page (:source)',
+    'translated_front_page' => 'Translated front page',
     'glossary_open' => 'Glossary',
     'glossary_heading' => 'Physics glossary',
     'glossary_intro' => 'Use the same translation whenever the same source term appears in a paper.',

@@ -59,12 +59,19 @@ class HelpChat extends Component
             return;
         }
 
+        // The question's own checks apply whoever's key answers it.
+        if ($message = $limits->inputRefusal($text)) {
+            $this->notice = $message;
+
+            return;
+        }
+
         $history = self::history();
         $reply = '';
         try {
-            $refusal = (new FeatureLimits)->guarded($user, self::FEATURE, fn () => $limits->refusal($user, $text), function () use (&$reply, $ai, $prompt, $user, $history, $text, $choice) {
+            $refusal = (new FeatureLimits)->guarded($user, self::FEATURE, fn () => $limits->budgetRefusal($user), function () use (&$reply, $ai, $prompt, $user, $history, $text, $choice) {
                 $reply = $ai->text(self::FEATURE, $prompt->system($user, $this->page), $prompt->userMessage($history, $text), $choice)->text;
-            });
+            }, $ai->usesOwnKey(self::FEATURE, $choice));
         } catch (AiException $e) {
             $this->notice = FailureMessage::for($e);
 

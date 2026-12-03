@@ -9,6 +9,7 @@ use App\Ai\ModelAllowlist;
 use App\Ai\PrismTransport;
 use App\Ai\Testing\DemoAi;
 use App\Ai\Testing\DemoTransport;
+use App\Ai\UserKeys;
 use App\Livewire\AiDefaults;
 use App\Livewire\AiModelPicker;
 use App\Livewire\HelpChat;
@@ -33,6 +34,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AiTransport::class, fn () => DemoAi::active() ? new DemoTransport : $this->app->make(PrismTransport::class));
         $this->app->bind(AiClient::class, ManagedAiClient::class);
         $this->app->singleton(ModelAllowlist::class);
+        // One read of the user's own keys per request, so the limit check and the call agree.
+        $this->app->scoped(UserKeys::class);
         $this->app->extend('translation.loader', fn ($loader) => new DbOverrideLoader($loader));
 
         if (self::shouldForceHttps(config('app.force_https'), (string) config('app.url'))) {

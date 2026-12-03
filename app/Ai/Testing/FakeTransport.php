@@ -10,20 +10,20 @@ use RuntimeException;
 /** Scripted transport: queue results or exceptions in call order. */
 final class FakeTransport implements AiTransport
 {
-    /** @var list<array{provider:string,model:string,system:string,prompt:string,temperature:float,maxTokens:int,images:list<AiImage>}> */
+    /** @var list<array{provider:string,model:string,system:string,prompt:string,temperature:float,maxTokens:int,images:list<AiImage>,apiKey?:?string}> */
     public array $calls = [];
 
     /** @param list<AiResult|\Throwable> $script */
     public function __construct(private array $script = []) {}
 
-    public function generate(string $provider, string $model, string $system, string $prompt, float $temperature, int $maxTokens): AiResult
+    public function generate(string $provider, string $model, string $system, string $prompt, float $temperature, int $maxTokens, ?string $apiKey = null): AiResult
     {
-        return $this->next(compact('provider', 'model', 'system', 'prompt', 'temperature', 'maxTokens') + ['images' => []]);
+        return $this->next(compact('provider', 'model', 'system', 'prompt', 'temperature', 'maxTokens', 'apiKey') + ['images' => []]);
     }
 
-    public function generateWithImages(string $provider, string $model, string $system, string $prompt, array $images, float $temperature, int $maxTokens): AiResult
+    public function generateWithImages(string $provider, string $model, string $system, string $prompt, array $images, float $temperature, int $maxTokens, ?string $apiKey = null): AiResult
     {
-        return $this->next(compact('provider', 'model', 'system', 'prompt', 'images', 'temperature', 'maxTokens'));
+        return $this->next(compact('provider', 'model', 'system', 'prompt', 'images', 'temperature', 'maxTokens', 'apiKey'));
     }
 
     /** @param array{provider:string,model:string,system:string,prompt:string,temperature:float,maxTokens:int,images:list<AiImage>} $call */

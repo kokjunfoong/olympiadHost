@@ -8,6 +8,7 @@ use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiFailed;
 use App\Ai\Exceptions\AiUnavailable;
 use App\Ai\ModelChoice;
+use App\Ai\UserKeys;
 
 /**
  * Feature-level stand-in for controller tests: canned replies per feature,
@@ -25,6 +26,11 @@ final class FakeAiClient implements AiClient
     {
         // Same per-user gate as ManagedAiClient, so controller tests see generated accounts refused.
         return ! AiAccess::denied() && array_key_exists($feature, $this->replies);
+    }
+
+    public function usesOwnKey(string $feature, ?ModelChoice $choice = null): bool
+    {
+        return $choice !== null && app(UserKeys::class)->has(auth()->user(), $choice->provider);
     }
 
     public function text(string $feature, string $system, string $prompt, ?ModelChoice $choice = null): AiResult

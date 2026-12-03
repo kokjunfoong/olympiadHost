@@ -11,25 +11,34 @@ use Prism\Prism\ValueObjects\Messages\UserMessage;
 
 final class PrismTransport implements AiTransport
 {
-    public function generate(string $provider, string $model, string $system, string $prompt, float $temperature, int $maxTokens): AiResult
+    public function generate(string $provider, string $model, string $system, string $prompt, float $temperature, int $maxTokens, ?string $apiKey = null): AiResult
     {
-        return $this->send($this->request($provider, $model, $system, $temperature, $maxTokens)->withPrompt($prompt), $provider, $model);
+        return $this->send($this->request($provider, $model, $system, $temperature, $maxTokens, $apiKey)->withPrompt($prompt), $provider, $model);
     }
 
-    public function generateWithImages(string $provider, string $model, string $system, string $prompt, array $images, float $temperature, int $maxTokens): AiResult
+    public function generateWithImages(string $provider, string $model, string $system, string $prompt, array $images, float $temperature, int $maxTokens, ?string $apiKey = null): AiResult
     {
         $media = array_map(fn (AiImage $i) => Image::fromBase64($i->base64, $i->mime), $images);
 
         return $this->send(
-            $this->request($provider, $model, $system, $temperature, $maxTokens)->withMessages([new UserMessage($prompt, $media)]),
+            $this->request($provider, $model, $system, $temperature, $maxTokens, $apiKey)->withMessages([new UserMessage($prompt, $media)]),
             $provider, $model,
         );
     }
 
-    private function request(string $provider, string $model, string $system, float $temperature, int $maxTokens): PendingRequest
+    private function request(string $provider, string $model, string $system, float $temperature, int $maxTokens, ?string $apiKey): PendingRequest
     {
-        return Prism::text()
-            ->using(Provider::from($provider), $model)
+        $request = Prism::text()->using(Provider::from($provider), $model);
+        if ($apiKey !== null) {
+            // Only the key is the user's: the URL stays the host's config, and the host's OpenAI
+            // organisation/project must not be attached to someone else's key.
+            $request->usingProviderConfig(array_merge(
+                (array) config("prism.providers.$provider", []),
+                ['api_key' => $apiKey, 'organization' => null, 'project' => null],
+            ));
+        }
+
+        return $request
             ->withSystemPrompt($system)
             ->usingTemperature($temperature)
             ->withMaxTokens($maxTokens)

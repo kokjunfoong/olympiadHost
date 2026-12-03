@@ -68,13 +68,19 @@ log (`manage-users`), delegation management (`manage-exam`), and the paper heade
 | `AiSettings`, `FeatureSettings` | `config/ai.php` defaults overridden by `ai_feature_settings` rows set on the AI Settings page |
 | `ModelAllowlist`, `ModelCatalog`, `ModelChoice` | Per-feature approved models (`ai_feature_models`), custom models (`ai_custom_models`), vision capability, and validation of a user's `provider\|model` pick |
 | `PrismTransport` | Implements `AiTransport` on top of Prism; `Testing\FakeTransport` and `FakeAiClient` replace it in tests |
-| `ProviderKeys` | Reports whether a provider key is set, never the value |
+| `ProviderKeys` | Reports whether a server provider key is set, never the value; `usable()` also counts the user's own key |
+| `UserKeys` | Users' own provider keys (`user_api_keys`, encrypted, profile page): a call whose first model's provider the user has a key for runs on that key, skips the daily caps and never falls back to a server key |
+| `Limits\FeatureLimits` | Per-minute, per-user daily request and cost caps and the global cost cap of the server keys; `guarded()` runs a call under the user's lock and a global slot (own-key calls: lock and per-minute limit only) |
 | `AnswerReading\*` | Renders sheets with `pdftoppm`, builds the prompt, parses and limits the reply |
 | `HelpChat\*` | Prompt, reply formatting and rate/daily limits for the help chat |
 
 Features: `translation`, `critique`, `comment_grouping`, `help_chat`, `answer_reading` (needs a vision model).
 Every attempt (success or failure, fallback or not, user-chosen or not) is one row in `ai_usage_logs` with tokens,
-duration, cost and error; the host sees it at `/admin/ai/usage`.
+duration, cost, error and `user_key` (run on the user's own key); the host sees it at `/admin/ai/usage`.
+
+AI access: every signed-in user may use the server's keys within the daily caps (`config('ai.limits')`,
+`ai.help_chat`, `ai.answer_reading`, `ai.compare`), counted from `ai_usage_logs` rows with `user_key = 0`.
+`users.ai_disabled` is the host's per-account off switch (`AiAccess`); shared guest/demo accounts keep it set.
 
 ## Marking, moderation and results
 

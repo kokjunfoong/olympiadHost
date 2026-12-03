@@ -45,4 +45,6 @@ return [
     'Chinese' => 'Chinese',
     'Japanese' => 'Japanese',
     'English' => 'English',
+    'Catalan' => 'Catalan',
+    'Turkmen' => 'Turkmen',
 ];
