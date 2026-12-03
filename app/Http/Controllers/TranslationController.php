@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiException;
 use App\Ai\Exceptions\ModelNotApproved;
+use App\Ai\FailureMessage;
 use App\Ai\Limits\FeatureLimits;
 use App\Ai\ModelAllowlist;
 use App\Ai\Prompts;
@@ -47,7 +48,7 @@ class TranslationController extends Controller
         }
 
         if (! $this->ai->available('translation')) {
-            return $this->aiBack($questionTranslation, 'AI translation is not enabled.');
+            return $this->aiBack($questionTranslation, __('translation.ai_not_enabled'));
         }
         $user = $request->user();
         $newTranslation = '';
@@ -56,8 +57,8 @@ class TranslationController extends Controller
             $refusal = $this->limits->guarded($user, 'translation', fn () => $this->limits->refusal($user, 'translation'), function () use (&$newTranslation, $system, $prompt, $translationChoice) {
                 $newTranslation = $this->ai->text('translation', $system, $prompt, $translationChoice)->text;
             });
-        } catch (AiException) {
-            return $this->aiBack($questionTranslation, 'The AI translation service is unavailable. Please try again later.');
+        } catch (AiException $e) {
+            return $this->aiBack($questionTranslation, FailureMessage::for($e));
         }
         if ($refusal) {
             return $this->aiBack($questionTranslation, $refusal);
@@ -71,10 +72,10 @@ class TranslationController extends Controller
                     $comparisons = $this->ai->text('critique', $system, $prompt, $critiqueChoice)->text;
                 });
                 if ($refusal) {
-                    $comparisons = $refusal.' The translation above is still usable.';
+                    $comparisons = $refusal.' '.__('translation.critique_still_usable');
                 }
-            } catch (AiException) {
-                $comparisons = __('translation.critique_failed');
+            } catch (AiException $e) {
+                $comparisons = FailureMessage::for($e).' '.__('translation.critique_still_usable');
             }
         }
 

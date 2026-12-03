@@ -6,6 +6,7 @@ use App\Ai\CommentGrouping\GroupingParser;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiException;
 use App\Ai\Exceptions\ModelNotApproved;
+use App\Ai\FailureMessage;
 use App\Ai\Limits\FeatureLimits;
 use App\Ai\ModelAllowlist;
 use App\Ai\Prompts;
@@ -49,8 +50,8 @@ class CommentsController extends Controller
             $refusal = $this->limits->guarded($user, 'comment_grouping', fn () => $this->limits->refusal($user, 'comment_grouping'), function () use (&$result, $system, $prompt, $choice) {
                 $result = $this->ai->text('comment_grouping', $system, $prompt, $choice);
             });
-        } catch (AiException) {
-            return $back->with('error', __('comments.the_ai_service_is_unavailable'));
+        } catch (AiException $e) {
+            return $back->with('error', FailureMessage::for($e));
         }
         if ($refusal) {
             return $back->with('error', $refusal);

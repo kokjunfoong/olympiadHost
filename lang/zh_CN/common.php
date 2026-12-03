@@ -123,7 +123,6 @@ return [
     'user_created' => '用户(:name,用户名 :username)创建成功!',
     'delegation_exists' => '代表团 :code 已存在。',
     'delegation_created' => '代表团(:name)创建成功!',
-    'help_unavailable' => '帮助助手暂时无法回答,请稍后再试。',
     'heading_translations_for_section' => ':language 翻译 - :section 科目',
     'heading_section_comments' => ':section 评论',
     'heading_sections_for_translation' => ':translation 翻译的科目',

@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiException;
 use App\Ai\Exceptions\ModelNotApproved;
+use App\Ai\FailureMessage;
 use App\Ai\HelpChat\HelpChatLimits;
 use App\Ai\HelpChat\HelpChatPrompt;
 use App\Ai\Limits\FeatureLimits;
@@ -64,8 +65,8 @@ class HelpChat extends Component
             $refusal = (new FeatureLimits)->guarded($user, self::FEATURE, fn () => $limits->refusal($user, $text), function () use (&$reply, $ai, $prompt, $user, $history, $text, $choice) {
                 $reply = $ai->text(self::FEATURE, $prompt->system($user, $this->page), $prompt->userMessage($history, $text), $choice)->text;
             });
-        } catch (AiException) {
-            $this->notice = __('common.help_unavailable');
+        } catch (AiException $e) {
+            $this->notice = FailureMessage::for($e);
 
             return;
         }

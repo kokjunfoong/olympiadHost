@@ -62,7 +62,7 @@ return [
     'marks_moderated' => '分数已审核并锁定。',
     'marks_unlocked' => '分数已解锁。',
     'sheet_reading_closed' => '此部分的分数状态为 :state;答卷读取已关闭。',
-    'ai_could_not_read' => 'AI 暂时无法读取答卷。未更改任何分数,请稍后再试。',
+    'no_marks_changed' => '未更改任何分数。',
     'err_not_submitted' => '分数当前为“:state”,只有已提交的分数才能审核。',
     'err_already_approved' => '这些分数已获批准。',
     'err_cannot_move' => '分数当前为“:state”,无法从该状态转为“:to”。',

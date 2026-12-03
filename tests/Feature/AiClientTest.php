@@ -190,7 +190,8 @@ test('a failed critique still shows the translation', function () {
     $this->app->instance(AiClient::class, new FakeAiClient(['translation' => 'Nouveau texte', 'critique' => new RuntimeException('down')]));
 
     $this->actingAs(User::factory()->create(['role_id' => 3, 'team' => 'gaul']))
-        ->post(route('AItranslation', $qt->id))->assertOk()->assertSee('Nouveau texte')->assertSee('Critique failed');
+        ->post(route('AItranslation', $qt->id))->assertOk()->assertSee('Nouveau texte')
+        ->assertSee(__('ai.failure_service'))->assertSee(__('translation.critique_still_usable'));
 });
 
 test('the comment page hides the categorize button and the route errors cleanly when disabled', function () {

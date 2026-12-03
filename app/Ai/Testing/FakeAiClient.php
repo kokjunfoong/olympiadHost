@@ -40,7 +40,7 @@ final class FakeAiClient implements AiClient
     private function reply(string $feature, array $call): AiResult
     {
         if (! $this->available($feature)) {
-            throw new AiUnavailable("No usable AI provider for [$feature].");
+            throw AiUnavailable::noProvider($feature);
         }
 
         $this->calls[] = $call;

@@ -199,7 +199,7 @@ test('a failing model shows as failed and the others still finish', function () 
 
     $c = Livewire::actingAs($leader)->test(TranslationCompare::class, ['questionTranslationId' => $qt->id])
         ->set('selected', ['anthropic|claude-haiku-4-5', 'openai|gpt-4o'])->call('start');
-    compareRun($c)->assertSee('unavailable for this model')->assertSee('Use this one');
+    compareRun($c)->assertSee(__('ai.failure_service'))->assertDontSee('boom')->assertSee('Use this one');
 });
 
 test('the editor offers the comparison only to a translator of a draft with two approved models', function () {

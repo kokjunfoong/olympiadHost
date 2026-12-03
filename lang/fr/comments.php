@@ -25,7 +25,6 @@ return [
     'no_sections_found' => 'Aucune section trouvée',
     'no_comments_found_for_this' => 'Aucun commentaire trouvé pour cette question.',
     'ai_comment_grouping_is_not' => 'Le regroupement des commentaires par IA n\'est pas activé.',
-    'the_ai_service_is_unavailable' => 'Le service IA est indisponible. Veuillez réessayer plus tard.',
     'no_comments_yet' => 'Aucun commentaire pour l\'instant.',
     'run_again' => 'Relancer',
     'unknown_user' => 'utilisateur inconnu',

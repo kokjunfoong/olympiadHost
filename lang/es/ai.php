@@ -107,4 +107,11 @@ return [
     'global_default_unset' => 'Predeterminado global (sin definir)',
     'default_saved' => 'Guardado como su predeterminado.',
     'default_cleared' => 'Se usa el predeterminado global.',
+    'failure_busy' => 'La IA está ocupada ahora. Inténtalo de nuevo dentro de un minuto.',
+    'failure_timeout' => 'La IA tardó demasiado. Inténtalo de nuevo o con un texto más corto.',
+    'failure_not_set_up' => 'La IA no está configurada correctamente para esta función. Avísale al anfitrión.',
+    'failure_bad_request' => 'La IA no pudo procesar esta solicitud. Prueba con un texto más corto; si sigue ocurriendo, avisa al anfitrión.',
+    'failure_service' => 'El servicio de IA falló. Inténtalo más tarde.',
+    'failure_unavailable' => 'La IA está desactivada para esta función.',
+    'failure_unavailable_host' => 'La IA está desactivada para esta función. Elige un modelo en la página de adaptadores de IA.',
 ];

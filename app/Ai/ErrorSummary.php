@@ -11,7 +11,15 @@ final class ErrorSummary
     public static function of(Throwable $e): string
     {
         $status = self::status($e);
-        $category = match (true) {
+
+        return self::category($e).($status !== null ? " (HTTP $status)" : '').' - '.class_basename($e);
+    }
+
+    public static function category(Throwable $e): string
+    {
+        $status = self::status($e);
+
+        return match (true) {
             $status === 401 || $status === 403 => 'auth',
             $status === 429 => 'rate_limited',
             $status === 408 || $status === 504 || self::mentions($e, ['timed out', 'timeout']) => 'timeout',
@@ -20,8 +28,6 @@ final class ErrorSummary
             self::mentions($e, ['could not resolve', 'connection']) => 'network',
             default => 'error',
         };
-
-        return $category.($status !== null ? " (HTTP $status)" : '').' - '.class_basename($e);
     }
 
     private static function status(Throwable $e): ?int

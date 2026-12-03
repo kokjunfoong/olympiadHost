@@ -57,7 +57,7 @@ return [
     'marks_moderated' => 'Marks moderated and locked.',
     'marks_unlocked' => 'Marks unlocked.',
     'sheet_reading_closed' => 'The marks of this section are :state; sheet reading is closed.',
-    'ai_could_not_read' => 'The AI could not read the sheet right now. No marks were changed; please try again later.',
+    'no_marks_changed' => 'No marks were changed.',
     'err_not_submitted' => 'The marks are :state; only submitted marks can be reviewed.',
     'err_already_approved' => 'These marks are already approved.',
     'err_cannot_move' => 'The marks are :state; they cannot be moved to :to from there.',

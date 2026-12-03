@@ -25,7 +25,6 @@ return [
     'no_sections_found' => 'Tiada bahagian ditemui',
     'no_comments_found_for_this' => 'Tiada komen ditemui untuk soalan ini.',
     'ai_comment_grouping_is_not' => 'Pengelompokan komen AI tidak diaktifkan.',
-    'the_ai_service_is_unavailable' => 'Perkhidmatan AI tidak tersedia. Sila cuba lagi nanti.',
     'no_comments_yet' => 'Belum ada komen.',
     'run_again' => 'Jalankan semula',
     'unknown_user' => 'pengguna tidak diketahui',

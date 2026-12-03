@@ -11,6 +11,7 @@ use App\Ai\AnswerReading\TempFiles;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiException;
 use App\Ai\Exceptions\ModelNotApproved;
+use App\Ai\FailureMessage;
 use App\Ai\Limits\FeatureLimits;
 use App\Ai\ModelAllowlist;
 use App\Models\AnswerReading;
@@ -71,8 +72,8 @@ class AnswerReadingController extends Controller
             try {
                 $result = $this->ai->vision(ReadingLimits::FEATURE, ReadingPrompt::SYSTEM, ReadingPrompt::user($questions), $images, $choice);
             } catch (AiException $e) {
-                AnswerReading::create($audit + ['status' => AnswerReading::FAILED, 'error' => mb_substr($e->getMessage(), 0, 250)]);
-                $error = __('moderation.ai_could_not_read');
+                AnswerReading::create($audit + ['status' => AnswerReading::FAILED, 'error' => FailureMessage::category($e)]);
+                $error = FailureMessage::for($e).' '.__('moderation.no_marks_changed');
             }
         });
         if ($refusal ?? $error) {

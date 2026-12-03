@@ -107,4 +107,11 @@ return [
     'global_default_unset' => 'Défaut global (non défini)',
     'default_saved' => 'Enregistré comme votre défaut.',
     'default_cleared' => 'Le défaut global est utilisé.',
+    'failure_busy' => 'L\'IA est occupée pour le moment. Réessayez dans une minute.',
+    'failure_timeout' => 'L\'IA a mis trop de temps. Réessayez, ou avec un texte plus court.',
+    'failure_not_set_up' => 'L\'IA n\'est pas configurée correctement pour cette fonction. Prévenez l\'hôte.',
+    'failure_bad_request' => 'L’IA n’a pas pu traiter cette demande. Essayez un texte plus court ; si cela se reproduit, prévenez l’hôte.',
+    'failure_service' => 'Le service d\'IA a échoué. Réessayez plus tard.',
+    'failure_unavailable' => 'L\'IA est désactivée pour cette fonction.',
+    'failure_unavailable_host' => 'L\'IA est désactivée pour cette fonction. Choisissez un modèle sur la page des adaptateurs d\'IA.',
 ];

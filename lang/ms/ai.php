@@ -107,4 +107,11 @@ return [
     'global_default_unset' => 'Lalai global (belum ditetapkan)',
     'default_saved' => 'Disimpan sebagai lalai saya.',
     'default_cleared' => 'Menggunakan lalai global.',
+    'failure_busy' => 'AI sedang sibuk sekarang. Cuba lagi selepas seminit.',
+    'failure_timeout' => 'AI mengambil masa terlalu lama. Cuba lagi, atau gunakan teks yang lebih pendek.',
+    'failure_not_set_up' => 'AI tidak disediakan dengan betul untuk ciri ini. Beritahu hos.',
+    'failure_bad_request' => 'AI tidak dapat memproses permintaan ini. Cuba teks yang lebih pendek; jika masih berlaku, beritahu hos.',
+    'failure_service' => 'Perkhidmatan AI gagal. Cuba lagi nanti.',
+    'failure_unavailable' => 'AI dimatikan untuk ciri ini.',
+    'failure_unavailable_host' => 'AI dimatikan untuk ciri ini. Pilih model di halaman penyesuai AI.',
 ];

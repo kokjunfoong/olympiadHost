@@ -123,7 +123,6 @@ return [
     'user_created' => 'Utilisateur (:name, nom d\'utilisateur :username) créé avec succès !',
     'delegation_exists' => 'La délégation :code existe déjà.',
     'delegation_created' => 'Délégation (:name) créée avec succès !',
-    'help_unavailable' => 'L\'assistant d\'aide n\'a pas pu répondre pour le moment. Veuillez réessayer plus tard.',
     'heading_translations_for_section' => 'Traductions en :language de la section :section',
     'heading_section_comments' => 'Commentaires sur :section',
     'heading_sections_for_translation' => 'Sections de la traduction :translation',

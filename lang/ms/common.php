@@ -123,7 +123,6 @@ return [
     'user_created' => 'Pengguna (:name, nama pengguna :username) berjaya dicipta!',
     'delegation_exists' => 'Delegasi :code sudah wujud.',
     'delegation_created' => 'Delegasi (:name) berjaya dicipta!',
-    'help_unavailable' => 'Pembantu bantuan tidak dapat menjawab sekarang. Sila cuba lagi nanti.',
     'heading_translations_for_section' => ':language terjemahan untuk bahagian :section',
     'heading_section_comments' => 'Komen :section',
     'heading_sections_for_translation' => 'Bahagian untuk terjemahan :translation',

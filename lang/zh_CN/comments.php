@@ -25,7 +25,6 @@ return [
     'no_sections_found' => '未找到分区',
     'no_comments_found_for_this' => '未找到此题目的评论。',
     'ai_comment_grouping_is_not' => '未启用 AI 评论分组。',
-    'the_ai_service_is_unavailable' => 'AI 服务不可用。请稍后再试。',
     'no_comments_yet' => '还没有评论。',
     'run_again' => '重新运行',
     'unknown_user' => '未知用户',

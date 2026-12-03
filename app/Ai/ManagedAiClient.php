@@ -47,7 +47,7 @@ final class ManagedAiClient implements AiClient
     private function run(string $feature, ?ModelChoice $choice, bool $vision, Closure $call): AiResult
     {
         if (AiAccess::denied()) {
-            throw new AiUnavailable(AiAccess::refusal());
+            throw AiUnavailable::accessDenied();
         }
         $attempts = $this->settings->usableAttempts($feature);
         if ($choice !== null && ProviderKeys::isSet($choice->provider)) {
@@ -63,10 +63,11 @@ final class ManagedAiClient implements AiClient
             }
         }
         if ($attempts === []) {
-            throw new AiUnavailable("No usable AI provider for [$feature].");
+            throw AiUnavailable::noProvider($feature);
         }
 
         $last = null;
+        $rateLimited = false;
 
         foreach ($attempts as $index => $attempt) {
             $started = hrtime(true);
@@ -77,6 +78,7 @@ final class ManagedAiClient implements AiClient
             } catch (Throwable $e) {
                 $this->log($feature, $attempt, null, $started, $index > 0, $e, $byUser, $source);
                 $last = $e;
+                $rateLimited = $rateLimited || ErrorSummary::category($e) === 'rate_limited';
 
                 continue;
             }
@@ -86,7 +88,13 @@ final class ManagedAiClient implements AiClient
             return $result;
         }
 
-        throw new AiFailed("AI request for [$feature] failed.", 0, $last);
+        throw new AiFailed(
+            "AI request for [$feature] failed.",
+            0,
+            $last,
+            ErrorSummary::category($last),
+            $rateLimited,
+        );
     }
 
     private function catalog(): ModelCatalog

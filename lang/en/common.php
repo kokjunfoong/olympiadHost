@@ -118,7 +118,6 @@ return [
     'user_created' => 'User (:name, username :username) created successfully!',
     'delegation_exists' => 'Delegation :code already exists.',
     'delegation_created' => 'Delegation (:name) created successfully!',
-    'help_unavailable' => 'The help assistant could not answer just now. Please try again later.',
     'heading_translations_for_section' => ':language translations for the :section section',
     'heading_section_comments' => ':section comments',
     'heading_sections_for_translation' => 'Sections for the :translation translation',

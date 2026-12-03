@@ -211,8 +211,11 @@ test('a malformed reply is stored for audit, touches no marks and shows a friend
 test('the provider failing stores a failed reading and changes nothing', function () {
     $fx = arFixture();
     arTransport([new RuntimeException('boom'), new RuntimeException('boom')]);
-    arRead($fx)->assertSessionHas('error', fn ($e) => str_contains($e, 'could not read'));
-    expect(AnswerReading::sole()->status)->toBe(AnswerReading::FAILED)->and(Mark::count())->toBe(0);
+    arRead($fx)->assertSessionHas('error', __('ai.failure_service').' '.__('moderation.no_marks_changed'));
+    expect(AnswerReading::sole()->status)->toBe(AnswerReading::FAILED)
+        ->and(AnswerReading::sole()->error)->toBe('error')
+        ->and(AnswerReading::sole()->error)->not->toContain('boom')
+        ->and(Mark::count())->toBe(0);
 });
 
 test('the parser drops unknown ids, clamps marks and rejects non-numbers', function () {

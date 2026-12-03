@@ -107,4 +107,11 @@ return [
     'global_default_unset' => '全局默认（未设置）',
     'default_saved' => '已保存为我的默认。',
     'default_cleared' => '已改用全局默认。',
+    'failure_busy' => '现在 AI 正忙。请一分钟后再试。',
+    'failure_timeout' => 'AI 用时过长。请重试，或换一段更短的文本。',
+    'failure_not_set_up' => '此功能的 AI 没有正确配置。请告诉主办方。',
+    'failure_bad_request' => 'AI 无法处理此请求。请尝试缩短文本；如果仍然出现，请告知主办方。',
+    'failure_service' => 'AI 服务出错了。请稍后再试。',
+    'failure_unavailable' => '此功能已关闭 AI。',
+    'failure_unavailable_host' => '此功能已关闭 AI。请在 AI 适配器页面选择一个模型。',
 ];

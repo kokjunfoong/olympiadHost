@@ -102,4 +102,11 @@ return [
     'global_default_unset' => 'Global default (not set)',
     'default_saved' => 'Saved as your default.',
     'default_cleared' => 'Using the global default.',
+    'failure_busy' => 'The AI is busy right now. Try again in a minute.',
+    'failure_timeout' => 'The AI took too long. Try again, or with a shorter text.',
+    'failure_not_set_up' => 'AI is not set up correctly for this feature. Tell the host.',
+    'failure_bad_request' => 'The AI could not handle this request. Try a shorter text; if it keeps happening, tell the host.',
+    'failure_service' => 'The AI service failed. Try again later.',
+    'failure_unavailable' => 'AI is turned off for this feature.',
+    'failure_unavailable_host' => 'AI is turned off for this feature. Choose a model on the AI adapters page.',
 ];

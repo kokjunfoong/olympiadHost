@@ -123,7 +123,6 @@ return [
     'user_created' => '¡Usuario (:name, nombre de usuario :username) creado correctamente!',
     'delegation_exists' => 'La delegación :code ya existe.',
     'delegation_created' => '¡Delegación (:name) creada correctamente!',
-    'help_unavailable' => 'El asistente de ayuda no pudo responder ahora. Inténtalo de nuevo más tarde.',
     'heading_translations_for_section' => 'Traducciones al :language de la sección :section',
     'heading_section_comments' => 'Comentarios de :section',
     'heading_sections_for_translation' => 'Secciones de la traducción :translation',

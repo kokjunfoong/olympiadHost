@@ -6,6 +6,7 @@ use App\Ai\Compare\CompareLimits;
 use App\Ai\Contracts\AiClient;
 use App\Ai\Exceptions\AiException;
 use App\Ai\Exceptions\ModelNotApproved;
+use App\Ai\FailureMessage;
 use App\Ai\Limits\FeatureLimits;
 use App\Ai\ModelAllowlist;
 use App\Ai\Pricing;
@@ -66,7 +67,7 @@ class TranslationCompare extends Component
             return;
         }
         if (! $ai->available('translation')) {
-            $this->notice = 'AI translation is not enabled.';
+            $this->notice = __('translation.ai_not_enabled');
 
             return;
         }
@@ -163,9 +164,9 @@ class TranslationCompare extends Component
                 'cost' => Pricing::cost($result->provider, $result->model, $result->inputTokens, $result->outputTokens),
                 'note' => $result->provider.'|'.$result->model === $key ? null : __('translation.answered_by', ['provider' => $result->provider, 'model' => $result->model]),
             ]);
-        } catch (AiException) {
+        } catch (AiException $e) {
             $this->columns[$i]['status'] = 'failed';
-            $this->columns[$i]['note'] = 'The AI translation service is unavailable for this model.';
+            $this->columns[$i]['note'] = FailureMessage::for($e);
             $this->columns[$i]['ms'] = (int) ((hrtime(true) - $started) / 1_000_000);
         }
 

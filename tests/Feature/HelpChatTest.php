@@ -226,7 +226,7 @@ test('a provider failure shows a notice and keeps no broken history', function (
     $this->transport = new FakeTransport([new RuntimeException('down')]);
     app()->instance(AiTransport::class, $this->transport);
 
-    ask(chatUser(), 'hi')->assertSet('notice', fn ($n) => str_contains((string) $n, 'could not answer'));
+    ask(chatUser(), 'hi')->assertSet('notice', __('ai.failure_service'));
 
     expect(session(HelpChat::SESSION_KEY))->toBeNull();
 });

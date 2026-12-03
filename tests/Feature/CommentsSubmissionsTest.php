@@ -147,6 +147,16 @@ test('a reply that is not JSON is kept as one plain summary group, and an empty 
     expect(CommentGrouping::count())->toBe(1);
 });
 
+test('a failed grouping call shows the service failure text and never the provider message', function () {
+    $user = User::factory()->create(['role_id' => 2]);
+    Comment::create(['content' => 'remark', 'user_id' => $user->id, 'question_id' => $this->question->id]);
+    $this->app->instance(AiClient::class, new FakeAiClient(['comment_grouping' => new RuntimeException('upstream exploded sk-FAKEKEY')]));
+
+    $this->actingAs($user)->post(route('comments.categorize', $this->question->id))
+        ->assertSessionHas('error', __('ai.failure_service'));
+    expect(session('error'))->not->toContain('sk-FAKEKEY');
+});
+
 test('a user without manage-polls cannot run or see the grouping', function () {
     $host = User::factory()->create(['role_id' => 2]);
     $leader = User::factory()->create(['role_id' => 4]);
