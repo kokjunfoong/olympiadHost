@@ -16,6 +16,7 @@ use App\Models\Section;
 use App\Models\Translation;
 use App\Support\Audit;
 use App\Support\RichText;
+use App\Support\SourceLanguage;
 use App\Support\TranslationPdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -210,7 +211,7 @@ class TranslationController extends Controller
         abort_if($questionTranslation->isFinal(), 403, __('translation.final_reopen_to_change'));
         $questionTranslation->stampSource();
 
-        return redirect()->back()->with('success', __('translation.marked_checked'));
+        return redirect()->back()->with('success', __('translation.marked_checked', ['source' => SourceLanguage::current()]));
     }
 
     private function versionRefusal(Request $request, QuestionTranslation $questionTranslation)

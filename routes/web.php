@@ -19,6 +19,7 @@ use App\Http\Controllers\QuestionsController;
 use App\Http\Controllers\ResultsController;
 use App\Http\Controllers\SectionController;
 use App\Http\Controllers\ShowcaseController;
+use App\Http\Controllers\SourceLanguageController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\SubmissionsController;
 use App\Http\Controllers\TranslationController;
@@ -132,6 +133,8 @@ Route::middleware(['auth', 'can.read'])->group(function () {
     Route::post('/unvote/{option}', [VotingController::class, 'unvote'])->name('unvote')->middleware('can:vote');
 
     // Users Routes
+    Route::get('/settings/source-language', [SourceLanguageController::class, 'edit'])->name('settings.source-language')->middleware('can.global:manage-users');
+    Route::put('/settings/source-language', [SourceLanguageController::class, 'update'])->name('settings.source-language.update')->middleware('can.global:manage-users');
     Route::get('/users', [UserController::class, 'index'])->name('users.index')->middleware('can.global:manage-users');
     Route::get('/users/create', [UserController::class, 'create'])->name('users.create')->middleware('can.global:manage-users');
     Route::post('/users', [UserController::class, 'store'])->name('users.store')->middleware('can.global:manage-users');

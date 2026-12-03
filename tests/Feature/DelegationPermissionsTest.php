@@ -98,6 +98,7 @@ const WRITE_ROUTES = [
     'questions.generate-pdf' => [['set-questions'], 'global'],
     'comments.categorize' => [['manage-polls'], 'global'],
     'ui-translations.update' => [['manage-users'], 'global'],
+    'settings.source-language.update' => [['manage-users'], 'global'],
     'voting.store' => [['manage-polls'], 'global'],
     'voting.destroy' => [['manage-polls'], 'global'],
 ];

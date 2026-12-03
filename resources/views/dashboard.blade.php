@@ -133,6 +133,7 @@
                     <x-button variant="success" data-tour="dashboard-users" href="{{ route('users.index') }}">{{ __('common.manage_users') }}</x-button> <x-help key="dashboard.manage_users" />
                     <x-button variant="success" data-tour="dashboard-ai" href="{{ route('ai.settings') }}">{{ __('common.ai_settings') }}</x-button> <x-help key="dashboard.ai_settings" />
                     <x-button variant="success" href="{{ route('audit.index') }}">{{ __('common.audit_trail') }}</x-button> <x-help key="audit.index" />
+                    <x-button variant="success" href="{{ route('settings.source-language') }}">{{ __('settings.source_language') }}</x-button>
                     <x-button variant="success" href="{{ route('ui-translations.index') }}">{{ __('localization.title') }}</x-button>
                 </div>
             @endcan

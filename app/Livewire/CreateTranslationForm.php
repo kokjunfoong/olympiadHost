@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Delegation;
 use App\Models\Translation;
+use App\Support\SourceLanguage;
 use Livewire\Component;
 
 class CreateTranslationForm extends Component
@@ -26,7 +27,11 @@ class CreateTranslationForm extends Component
 
         // Validate form inputs
         $validatedData = $this->validate([
-            'language' => 'required|string',
+            'language' => ['required', 'string', function (string $attribute, mixed $value, \Closure $fail) {
+                if (is_string($value) && SourceLanguage::same($value)) {
+                    $fail(__('translation.source_language_refused', ['language' => SourceLanguage::current()]));
+                }
+            }],
             'delegationId' => '',
         ], [
             'delegationId.required' => __('translation.delegation_required'),

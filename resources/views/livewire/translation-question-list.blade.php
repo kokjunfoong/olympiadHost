@@ -1,6 +1,9 @@
 <!-- resources/views/livewire/question-list.blade.php -->
 
 <div>
+    @php
+        $sourceLanguage = \App\Support\SourceLanguage::current();
+    @endphp
     <div class="mb-4 flex flex-wrap items-center gap-4">
         <span class="font-semibold">{{ $isFinal ? 'Final' : 'Draft' }}</span> <x-help key="translation.final_state" />
         @if ($isFinal)
@@ -57,7 +60,7 @@
                         @if ($translation1)
                             Translated
                             @if (in_array((int) $translation1->id, $outdatedIds, true))
-                                <a class="ml-2 text-amber-800 underline dark:text-amber-300" href="{{ route('questions.logs', ['question' => $question->id, 'since' => $translation1->sourceSince()]) }}">{{ __('translation.english_changed') }}</a>
+                                <a class="ml-2 text-amber-800 underline dark:text-amber-300" href="{{ route('questions.logs', ['question' => $question->id, 'since' => $translation1->sourceSince()]) }}">{{ __('translation.english_changed', ['source' => $sourceLanguage]) }}</a>
                             @endif
                         @else
                             Untranslated

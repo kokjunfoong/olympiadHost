@@ -39,6 +39,7 @@ class DemoSetup extends Command
                 return self::FAILURE;
             }
             Artisan::call('migrate:fresh', ['--force' => true]);
+            // The fresh migration stores OLYM_SOURCE_LANGUAGE again. A later env change does not.
         }
 
         $sampleBefore = SampleLabel::watermark();

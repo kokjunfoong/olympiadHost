@@ -78,6 +78,10 @@ covered by 600 Pest tests and a whole-tournament simulation that drives the real
   `OLYM_GUEST_LOGIN` is on and `OLYM_DEMO_READONLY_EMAIL` names one read-only account that has not expired; it signs
   that account in with no password and no remember-me. A signed-in visitor is sent to the landing (`OLYM_LANDING`) in
   either mode.
+- **Source language**: questions are written in one language (`OLYM_SOURCE_LANGUAGE`, default English). The first
+  migration stores it. The host can change it under Settings only while no section or question exists;
+  `php artisan olym:source-language <language> --force` changes it afterwards and writes an audit row. Changing the
+  env var later does not move the stored value. `olym:demo --fresh` does, because it migrates again.
 - **Tournament simulation**: `olym:simulate` runs a complete tournament (delegations, students, translations, voting,
   marking, optionally answer reading with a fake AI) through the real HTTP routes and checks that no request returns
   5xx, that permission refusals hold and that totals add up. `--ocr` adds the answer-sheet reading phase with a fake AI;

@@ -64,12 +64,12 @@ test('editing the English content or title flags a checked translation', functio
     $url = sinceUrl($this->question, $stampId);
     $this->actingAs($this->leader)->get(route('translations.questions', [$this->translation->id, $this->section->id]))
         ->assertOk()
-        ->assertSee('English changed since this was translated')
+        ->assertSee('The original (English) changed since this was translated')
         ->assertSee($url, false)
         ->assertSee('Mark as checked');
     $this->actingAs($this->leader)->get(route('question-translation.editor', $qt))
         ->assertOk()
-        ->assertSee('English changed since this was translated')
+        ->assertSee('The original (English) changed since this was translated')
         ->assertSee($url, false)
         ->assertSee('Mark as checked');
 
@@ -190,7 +190,7 @@ test('mark checked needs translate on that delegation and is refused while final
     expect($qt->fresh()->isOutdated())->toBeTrue();
     $this->actingAs($this->leader)->get(route('question-translation.editor', $qt))
         ->assertOk()
-        ->assertSee('English changed since this was translated')
+        ->assertSee('The original (English) changed since this was translated')
         ->assertDontSee('Mark as checked');
 
     $this->actingAs($this->leader)->post(route('translations.reopenSection', [$this->translation->id, $this->section->id]))->assertRedirect();

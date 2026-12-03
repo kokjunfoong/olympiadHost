@@ -2,15 +2,19 @@
 
 namespace App\Ai;
 
+use App\Support\SourceLanguage;
+
 final class Prompts
 {
     /**
-     * @param  list<array{0: string, 1: string}>  $glossary  English term, translation. Notes stay out.
+     * @param  list<array{0: string, 1: string}>  $glossary  source term, translation. Notes stay out.
      * @return array{0: string, 1: string} [system, prompt]
      */
     public static function translate(string $text, string $language, array $glossary = []): array
     {
-        $prompt = "Translate the following into $language:$text";
+        $source = self::oneLine(SourceLanguage::current());
+        $language = self::oneLine($language);
+        $prompt = "Translate the following from $source into $language:$text";
         if ($glossary !== []) {
             $lines = ['Use these translations for these terms:'];
             foreach ($glossary as [$english, $translated]) {
@@ -20,7 +24,7 @@ final class Prompts
         }
 
         return [
-            "You are a translation bot, translating the given text into $language. Only respond with the translation and nothing else.",
+            "You are a translation bot, translating the given text from $source into $language. Only respond with the translation and nothing else.",
             $prompt,
         ];
     }
@@ -35,8 +39,10 @@ final class Prompts
 
     public static function critique(string $original, string $originalTranslation, string $newTranslation): array
     {
+        $source = self::oneLine(SourceLanguage::current());
+
         return [
-            'You are a translation comparison bot. Compare the original text with two translations: the original translation and the new translation. '
+            "You are a translation comparison bot. The original text is in $source. Compare the original text with two translations: the original translation and the new translation. "
             .'Provide comments and suggestions on how to improve the new translation based on the original text and the original translation. '
             .'Focus on accuracy, fluency, and any significant differences between the original text and the two translations. '
             .'DO NOT give a revised version, only suggestions and comments. Less than 3 paragraphs.',

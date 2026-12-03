@@ -4,6 +4,9 @@ return [
     // Bump it to show the first-login tour again to everyone, e.g. after new features.
     'tour_version' => (int) env('OLYM_TOUR_VERSION', 1),
 
+    // Language the questions are written in. Read once into the database; a later change of this env var does not move it.
+    'source_language' => env('OLYM_SOURCE_LANGUAGE', 'English'),
+
     // Where a login lands: "showcase" (feature cards with live examples) or "dashboard".
     'landing' => env('OLYM_LANDING', 'showcase') === 'dashboard' ? 'dashboard' : 'showcase',
 

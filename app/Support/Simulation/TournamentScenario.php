@@ -32,6 +32,7 @@ use App\Models\UiTranslation;
 use App\Models\User;
 use App\Models\Vote;
 use App\Support\Results\ResultsPublication;
+use App\Support\SourceLanguage;
 use App\Support\TranslationPdf;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
@@ -440,6 +441,16 @@ final class TournamentScenario
         $this->c->livewire('leader cannot create a translation', $this->delegations[0]['leader'], CreateTranslationForm::class, [], fn ($t) => $t->set('language', 'Rogue')->set('delegationId', $this->delegations[0]['model']->id)->call('submitForm'), expect: 403);
 
         foreach ($this->delegations as $di => &$d) {
+            if (SourceLanguage::same($d['language'])) {
+                // The form refuses the source language. Demo content still needs the row: an English translation holds the master text.
+                $this->c->livewire("host cannot create a {$d['language']} translation for {$d['code']}", $this->host, CreateTranslationForm::class, [], fn ($t) => $t->set('language', $d['language'])->set('delegationId', $d['model']->id)->call('submitForm')->assertHasErrors('language'));
+                $d['translation'] = Translation::create([
+                    'language' => $d['language'],
+                    'delegation_id' => $d['model']->id,
+                ]);
+
+                continue;
+            }
             $this->c->livewire("host creates {$d['language']} translation for {$d['code']}", $this->host, CreateTranslationForm::class, [], fn ($t) => $t->set('language', $d['language'])->set('delegationId', $d['model']->id)->call('submitForm'));
             $d['translation'] = Translation::where('delegation_id', $d['model']->id)->firstOrFail();
         }

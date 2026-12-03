@@ -36,7 +36,7 @@
 
                 @if ($outdated)
                     <div class="rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
-                        <a class="font-semibold underline" href="{{ route('questions.logs', ['question' => $question->id, 'since' => $questionTranslation->sourceSince()]) }}">{{ __('translation.english_changed') }}</a>
+                        <a class="font-semibold underline" href="{{ route('questions.logs', ['question' => $question->id, 'since' => $questionTranslation->sourceSince()]) }}">{{ __('translation.english_changed', ['source' => \App\Support\SourceLanguage::current()]) }}</a>
                         @unless ($isFinal)
                             @can('translate', $questionTranslation->translation->delegation)
                                 <form method="POST" action="{{ route('translations.markChecked', $questionTranslation->id) }}" class="mt-2">
@@ -48,7 +48,7 @@
                     </div>
                 @endif
 
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{{ __('translation.original_question') }}</h3>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{{ __('translation.original_question_source', ['source' => \App\Support\SourceLanguage::current()]) }}</h3>
                 <textarea id="editor1" class="w-full h-40 p-2 border rounded" readonly>{{ \App\Support\RichText::clean($question->content) }}</textarea>
 
                 @if ($glossary->isNotEmpty())

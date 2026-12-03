@@ -9,6 +9,7 @@ use App\Models\QuestionTranslation;
 use App\Models\Section;
 use App\Models\Translation;
 use App\Support\QuestionPdf;
+use App\Support\SourceLanguage;
 use App\Support\TranslationPdf;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Storage;
@@ -62,13 +63,13 @@ class PDFController extends Controller
             'long' => false,
         ]);
 
-        $pdf = Pdf::loadView('pdf_layouts.untranslated-section-wrapper', [
+        $pdf = SourceLanguage::inLocale(fn () => Pdf::loadView('pdf_layouts.untranslated-section-wrapper', [
             'section' => $section,
             'items' => $items,
             'frontPages' => $frontPages,
             'header' => $header,
             'footer' => $footer->content ?? '',
-        ]);
+        ]));
 
         return $pdf->download('untranslated-section-'.$section->id.'.pdf');
     }

@@ -11,7 +11,7 @@ final class DemoReplies
     {
         preg_match('/into (.+?)\./', $system, $m);
         $language = trim($m[1] ?? 'the target language');
-        $source = trim(preg_replace('/^Translate the following into .+?:/s', '', $prompt, 1));
+        $source = trim((string) preg_replace('/^(?:Use these translations for these terms:\n(?:.*\n)*?\n)?Translate the following (?:from .+? )?into .+?:/s', '', $prompt, 1));
         $note = match (true) {
             str_contains($model, 'claude') => ' (formal register)',
             str_contains($model, 'gemini') => ' (literal)',
