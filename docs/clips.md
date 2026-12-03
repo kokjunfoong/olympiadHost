@@ -59,4 +59,4 @@ Generate AI Translation opens a comparison of the original, the new draft, and t
 
 ## Publishing
 
-The README loads every clip and screenshot from the repository's `media` branch (raw.githubusercontent.com), so `main` stays small. After recording, put the contents of `docs/media/` on that branch as a single commit (an orphan branch, replaced on each re-record) and push it.
+The README loads every clip and screenshot from the repository's `media` branch, so `main` stays small. After recording, put the contents of `docs/media/` on that branch as a single commit (the README links `https://github.com/<owner>/<repo>/raw/media/<file>`, which also works while the repository is private) (an orphan branch, replaced on each re-record) and push it.

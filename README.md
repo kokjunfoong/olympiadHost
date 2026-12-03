@@ -91,33 +91,33 @@ covered by 600 Pest tests and a whole-tournament simulation that drives the real
 
 <!-- Clips are recorded into docs/media/ (gitignored) and published on the repository's media branch; the shot list and recording notes are in docs/clips.md. -->
 
-![Overview](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/01-overview.gif)
+![Overview](https://github.com/kokjunfoong/olympiadHost/raw/media/01-overview.gif)
 
 | Feature | Clip |
 | --- | --- |
-| Generate a test team from the login page | [02-team-generator](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/02-team-generator.gif) |
-| Per-delegation permissions | [03-permissions](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/03-permissions.gif) |
-| Read-only login enforced by the server | [04-read-only](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/04-read-only.gif) |
-| AI translation draft and critique, with model picker | [05-ai-translation](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/05-ai-translation.gif) |
-| Side-by-side model comparison | [06-model-compare](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/06-model-compare.gif) |
-| Help chat and info icons | [07-help-chat](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/07-help-chat.gif) |
-| Guided tour | [08-guided-tour](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/08-guided-tour.gif) |
-| Live voting over websockets | [09-live-voting](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/09-live-voting.gif) |
-| AI comment grouping | [10-comments-grouping](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/10-comments-grouping.gif) |
-| Answer-sheet upload and AI reading | [11-answer-reading](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/11-answer-reading.gif) |
-| Marking and moderation | [12-moderation](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/12-moderation.gif) |
-| Review step: approve or send back | [20-review](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/20-review.gif) |
-| Results, medals and export | [13-results](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/13-results.gif) |
-| AI adapters, allowlist and usage | [14-ai-admin](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/14-ai-admin.gif) |
-| Audit log | [15-audit-log](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/15-audit-log.gif) |
-| Whole-tournament simulation | [16-simulation](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/16-simulation.gif) |
-| Phone layout | [17-mobile](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/17-mobile.gif) |
-| Student profiles | [19-student-profiles](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/19-student-profiles.gif) |
-| Front pages per section (cover, rules, marking scheme), translatable | [22-front-pages](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/22-front-pages.gif) |
+| Generate a test team from the login page | [02-team-generator](https://github.com/kokjunfoong/olympiadHost/raw/media/02-team-generator.gif) |
+| Per-delegation permissions | [03-permissions](https://github.com/kokjunfoong/olympiadHost/raw/media/03-permissions.gif) |
+| Read-only login enforced by the server | [04-read-only](https://github.com/kokjunfoong/olympiadHost/raw/media/04-read-only.gif) |
+| AI translation draft and critique, with model picker | [05-ai-translation](https://github.com/kokjunfoong/olympiadHost/raw/media/05-ai-translation.gif) |
+| Side-by-side model comparison | [06-model-compare](https://github.com/kokjunfoong/olympiadHost/raw/media/06-model-compare.gif) |
+| Help chat and info icons | [07-help-chat](https://github.com/kokjunfoong/olympiadHost/raw/media/07-help-chat.gif) |
+| Guided tour | [08-guided-tour](https://github.com/kokjunfoong/olympiadHost/raw/media/08-guided-tour.gif) |
+| Live voting over websockets | [09-live-voting](https://github.com/kokjunfoong/olympiadHost/raw/media/09-live-voting.gif) |
+| AI comment grouping | [10-comments-grouping](https://github.com/kokjunfoong/olympiadHost/raw/media/10-comments-grouping.gif) |
+| Answer-sheet upload and AI reading | [11-answer-reading](https://github.com/kokjunfoong/olympiadHost/raw/media/11-answer-reading.gif) |
+| Marking and moderation | [12-moderation](https://github.com/kokjunfoong/olympiadHost/raw/media/12-moderation.gif) |
+| Review step: approve or send back | [20-review](https://github.com/kokjunfoong/olympiadHost/raw/media/20-review.gif) |
+| Results, medals and export | [13-results](https://github.com/kokjunfoong/olympiadHost/raw/media/13-results.gif) |
+| AI adapters, allowlist and usage | [14-ai-admin](https://github.com/kokjunfoong/olympiadHost/raw/media/14-ai-admin.gif) |
+| Audit log | [15-audit-log](https://github.com/kokjunfoong/olympiadHost/raw/media/15-audit-log.gif) |
+| Whole-tournament simulation | [16-simulation](https://github.com/kokjunfoong/olympiadHost/raw/media/16-simulation.gif) |
+| Phone layout | [17-mobile](https://github.com/kokjunfoong/olympiadHost/raw/media/17-mobile.gif) |
+| Student profiles | [19-student-profiles](https://github.com/kokjunfoong/olympiadHost/raw/media/19-student-profiles.gif) |
+| Front pages per section (cover, rules, marking scheme), translatable | [22-front-pages](https://github.com/kokjunfoong/olympiadHost/raw/media/22-front-pages.gif) |
 
 | Dashboard | Translation editor | Results | AI adapters |
 | --- | --- | --- | --- |
-| ![](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/shot-dashboard.png) | ![](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/shot-translation.png) | ![](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/shot-results.png) | ![](https://raw.githubusercontent.com/kokjunfoong/olympiadHost/media/shot-ai-admin.png) |
+| ![](https://github.com/kokjunfoong/olympiadHost/raw/media/shot-dashboard.png) | ![](https://github.com/kokjunfoong/olympiadHost/raw/media/shot-translation.png) | ![](https://github.com/kokjunfoong/olympiadHost/raw/media/shot-results.png) | ![](https://github.com/kokjunfoong/olympiadHost/raw/media/shot-ai-admin.png) |
 
 Try it locally in one command: `DEMO_SEED=true docker compose up -d --build`, then open <http://localhost:8088>
 and sign in with a fixed login (password `password`), by username or email: `host`, `admin`, `readonly`,
