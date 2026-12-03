@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\GuestSession;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,7 +17,9 @@ class SetLocale
 
     public function handle(Request $request, Closure $next): Response
     {
-        $candidates = [$request->user()?->locale, $request->hasSession() ? $request->session()->get('locale') : null];
+        $session = $request->hasSession() ? $request->session()->get('locale') : null;
+        // A guest session shares its account row with other guests, so only its own session choice counts.
+        $candidates = GuestSession::active($request) ? [$session] : [$request->user()?->locale, $session];
 
         foreach ($candidates as $locale) {
             if (self::allowed($locale)) {

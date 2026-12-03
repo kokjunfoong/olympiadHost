@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\GuestSession;
 use App\Support\Tour\TourSteps;
 use Livewire\Component;
 
@@ -14,6 +15,11 @@ class Tour extends Component
     public function complete(): void
     {
         $user = auth()->user() ?? abort(403);
+        if (GuestSession::active()) {
+            session()->put(GuestSession::TOUR_DONE, true);
+
+            return;
+        }
 
         $user->forceFill(['tour_version' => (int) config('olym.tour_version', 1), 'tour_completed_at' => now()])->save();
     }
@@ -21,6 +27,11 @@ class Tour extends Component
     public function restart(): void
     {
         $user = auth()->user() ?? abort(403);
+        if (GuestSession::active()) {
+            session()->forget(GuestSession::TOUR_DONE);
+
+            return;
+        }
 
         $user->forceFill(['tour_version' => null, 'tour_completed_at' => null])->save();
     }
@@ -32,7 +43,7 @@ class Tour extends Component
 
         return view('livewire.tour', [
             'steps' => $steps,
-            'autostart' => $steps !== [] && $user->needsTour(),
+            'autostart' => $steps !== [] && (GuestSession::active() ? ! session(GuestSession::TOUR_DONE) : $user->needsTour()),
         ]);
     }
 }

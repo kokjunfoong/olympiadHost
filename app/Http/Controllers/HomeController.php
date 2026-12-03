@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Providers\RouteServiceProvider;
+use App\Support\GuestSession;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -42,12 +43,14 @@ class HomeController extends Controller
 
         Auth::login($user, false);
         $request->session()->regenerate();
+        GuestSession::start($request);
 
         return redirect(RouteServiceProvider::home());
     }
 
     /**
      * The one account guest login may use, or null when it must not proceed.
+     * The account must be read-only and have AI off.
      * Expired matches LoginForm: expires_at null, or still strictly in the future.
      */
     private function guestUser(): ?User
@@ -63,7 +66,8 @@ class HomeController extends Controller
 
         $users = User::query()->whereRaw('lower(email) = ?', [$email])->limit(2)->get();
         $user = $users->count() === 1 ? $users->first() : null;
-        if (! $user instanceof User || ! $user->isReadOnly()) {
+        // AI must be off too: anonymous visitors would otherwise spend the shared provider quota.
+        if (! $user instanceof User || ! $user->isReadOnly() || ! $user->ai_disabled) {
             return null;
         }
 

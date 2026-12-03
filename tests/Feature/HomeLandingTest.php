@@ -1,14 +1,16 @@
 <?php
 
 use App\Http\Controllers\HomeController;
+use App\Livewire\Tour;
 use App\Models\User;
 use App\Providers\RouteServiceProvider;
+use App\Support\GuestSession;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Volt\Volt;
 
 function readonlyGuest(string $email = 'guest@demo.test'): User
 {
-    $user = User::factory()->readOnly()->create(['email' => $email]);
+    $user = User::factory()->readOnly()->create(['email' => $email, 'ai_disabled' => true]);
     config([
         'olym.guest_login' => true,
         'olym.demo_readonly_email' => $email,
@@ -69,7 +71,7 @@ it('shows the generator button only while the generator is enabled, linking to i
 
 it('shows the guest button only while guest login is on and the account is one read-only user', function () {
     config(['olym.home' => 'overview', 'olym.guest_login' => false, 'olym.demo_readonly_email' => 'guest@demo.test']);
-    User::factory()->readOnly()->create(['email' => 'guest@demo.test']);
+    User::factory()->readOnly()->create(['email' => 'guest@demo.test', 'ai_disabled' => true]);
     $this->get('/')->assertDontSee('Enter as guest');
 
     config(['olym.guest_login' => true, 'olym.demo_readonly_email' => '']);
@@ -108,7 +110,7 @@ it('sends guests to the login page when the home is login, and signed-in users t
 
 it('returns 404 and does not log in when guest login is off, the user is missing, not read-only, expired or ambiguous', function () {
     config(['olym.guest_login' => false, 'olym.demo_readonly_email' => 'guest@demo.test']);
-    $user = User::factory()->readOnly()->create(['email' => 'guest@demo.test']);
+    $user = User::factory()->readOnly()->create(['email' => 'guest@demo.test', 'ai_disabled' => true]);
     $this->post(route('guest.login'))->assertNotFound();
     $this->assertGuest();
 
@@ -139,7 +141,7 @@ it('returns 404 and does not log in when guest login is off, the user is missing
     $this->post(route('guest.login'))->assertNotFound();
     $this->assertGuest();
 
-    User::factory()->readOnly()->create(['email' => 'Guest@Demo.Test']);
+    User::factory()->readOnly()->create(['email' => 'Guest@Demo.Test', 'ai_disabled' => true]);
     $user->forceFill(['expires_at' => null])->save();
     $this->post(route('guest.login'))->assertNotFound();
     $this->assertGuest();
@@ -170,7 +172,7 @@ it('logs in the read-only account without remember-me and redirects to the landi
 });
 
 it('matches the configured email regardless of case', function () {
-    $user = User::factory()->readOnly()->create(['email' => 'guest@demo.test']);
+    $user = User::factory()->readOnly()->create(['email' => 'guest@demo.test', 'ai_disabled' => true]);
     config([
         'olym.guest_login' => true,
         'olym.demo_readonly_email' => 'Guest@Demo.Test',
@@ -226,4 +228,59 @@ it('does not switch a signed-in user through the guest route', function () {
     $this->actingAs($host)->post(route('guest.login'))->assertRedirect(RouteServiceProvider::home());
     $this->assertAuthenticatedAs($host);
     expect($guest->is($host))->toBeFalse();
+});
+
+it('refuses a read-only guest account that still has AI on', function () {
+    $user = readonlyGuest();
+    $user->forceFill(['ai_disabled' => false])->save();
+
+    $this->get('/')->assertDontSee('Enter as guest');
+    $this->post(route('guest.login'))->assertNotFound();
+    $this->assertGuest();
+});
+
+it('keeps each guest visitor\'s language in their own session, not on the shared account', function () {
+    $user = readonlyGuest();
+
+    $this->post(route('guest.login'));
+    $this->post(route('locale.update'), ['locale' => 'zh_CN']);
+    expect($user->fresh()->locale)->toBeNull();
+    Auth::logout();
+    $this->flushSession();
+
+    $this->post(route('locale.update'), ['locale' => 'fr']);
+    $this->post(route('guest.login'));
+    $this->get(route('showcase'));
+    expect(app()->getLocale())->toBe('fr');
+});
+
+it('ignores a language saved on the guest account row', function () {
+    $user = readonlyGuest();
+    $user->forceFill(['locale' => 'zh_CN'])->save();
+
+    $this->post(route('guest.login'));
+    $this->get(route('showcase'));
+    expect(app()->getLocale())->toBe(config('app.locale'));
+});
+
+it('keeps the tour state of a guest in the session, not on the shared account', function () {
+    $user = readonlyGuest();
+    $this->post(route('guest.login'));
+
+    Livewire\Livewire::test(Tour::class)->call('complete');
+    expect($user->fresh()->tour_completed_at)->toBeNull()
+        ->and(session(GuestSession::TOUR_DONE))->toBeTrue();
+    Livewire\Livewire::test(Tour::class)->assertViewHas('autostart', false);
+
+    Livewire\Livewire::test(Tour::class)->call('restart');
+    expect(session(GuestSession::TOUR_DONE))->toBeNull();
+});
+
+it('still saves the language and tour on the row of a normal signed-in user', function () {
+    $user = User::factory()->readOnly()->create();
+    $this->actingAs($user)->post(route('locale.update'), ['locale' => 'fr']);
+    Livewire\Livewire::test(Tour::class)->call('complete');
+
+    expect($user->fresh()->locale)->toBe('fr')
+        ->and($user->fresh()->tour_completed_at)->not->toBeNull();
 });
