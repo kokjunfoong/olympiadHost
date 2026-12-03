@@ -104,4 +104,8 @@ return [
     'glossary_exists' => 'That English term already exists for this language and scope.',
     'glossary_no_languages' => 'There are no translation languages yet, so there is no glossary.',
     'glossary_scope' => 'Scope',
+    'english_changed' => 'English changed since this was translated',
+    'questions_outdated' => '{1} :count question outdated|[2,*] :count questions outdated',
+    'mark_checked' => 'Mark as checked',
+    'marked_checked' => 'Marked as checked against the current English.',
 ];

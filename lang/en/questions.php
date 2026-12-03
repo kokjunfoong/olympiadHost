@@ -24,4 +24,5 @@ return [
     'op_title_update' => 'title changed',
     'title_label' => 'Title',
     'removed_user' => 'a removed user',
+    'since_checked' => 'Changes since this translation was checked',
 ];

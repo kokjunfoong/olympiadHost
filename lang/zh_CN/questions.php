@@ -29,4 +29,5 @@ return [
     'op_title_update' => '标题更改',
     'title_label' => '标题',
     'removed_user' => '已删除的用户',
+    'since_checked' => '自上次核对此翻译以来的更改',
 ];

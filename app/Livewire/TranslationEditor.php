@@ -8,6 +8,7 @@ use Livewire\Component;
 
 class TranslationEditor extends Component
 {
+    /** @var QuestionTranslation */
     public $questionTranslation;
 
     public $language;
@@ -36,6 +37,7 @@ class TranslationEditor extends Component
         $question = $questionTranslation->question;
 
         return view('livewire.translation-editor', [
+            'outdated' => $this->questionTranslation->isOutdated(),
             'glossary' => GlossaryTerm::matches(
                 (string) $translation->language,
                 $delegationId === null ? null : (int) $delegationId,

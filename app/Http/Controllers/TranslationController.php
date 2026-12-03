@@ -104,6 +104,15 @@ class TranslationController extends Controller
     public function index()
     {
         $translations = Translation::visibleTo(auth()->user())->get();
+        $counts = $translations->isEmpty() ? collect() : QuestionTranslation::query()
+            ->whereIn('translation_id', $translations->modelKeys())
+            ->outdated()
+            ->groupBy('translation_id')
+            ->selectRaw('translation_id, count(*) as outdated_count')
+            ->pluck('outdated_count', 'translation_id');
+        foreach ($translations as $translation) {
+            $translation->setAttribute('outdated_count', (int) ($counts[$translation->id] ?? 0));
+        }
 
         return view('translations.index', compact('translations'));
     }
@@ -149,14 +158,27 @@ class TranslationController extends Controller
         $content = $data['content'] ?? '';
         $title = trim(strip_tags((string) ($data['title'] ?? '')));
 
-        // Update the content for the selected question
+        // The form sends the English version it showed. A forged id cannot choose another question's log.
         $questionTranslation->update([
             'content' => RichText::clean($content),
+            'source_log_id' => QuestionTranslation::acceptedSourceLogId((int) $questionTranslation->question_id, $request->input('source_log_id')),
         ] + ($request->has('title') ? ['title' => $title === '' ? null : $title] : []));
 
         return redirect()->route('question-translation.editor', [
             'questionTranslation' => $questionTranslation,
         ])->with('success', __('translation.content_updated_successfully'));
+    }
+
+    public function markChecked($questionTranslationId)
+    {
+        $questionTranslation = QuestionTranslation::findOrFail($questionTranslationId);
+        $delegation = $questionTranslation->translation?->delegation;
+        abort_if($delegation === null, 404);
+        $this->authorize('translate', $delegation);
+        abort_if($questionTranslation->isFinal(), 403, __('translation.final_reopen_to_change'));
+        $questionTranslation->stampSource();
+
+        return redirect()->back()->with('success', __('translation.marked_checked'));
     }
 
     public function finalise(Request $request, $translationId, $sectionId = null)

@@ -463,6 +463,16 @@ final class TournamentScenario
             }
         }
 
+        $sample = $this->questions[1][1];
+        $sampleQt = QuestionTranslation::where('translation_id', $this->delegations[0]['translation']->id)->where('question_id', $sample->id)->firstOrFail();
+        $openedAt = $sampleQt->source_log_id;
+        $c->send('host changes English after it was translated', $this->host, 'POST', "/questions/{$sample->id}/save-content", ['content' => '<p>ENGLISH-AFTER-TRANSLATION</p>'], expect: 302);
+        $this->must($sampleQt->fresh()->isOutdated(), 'an English edit did not flag the translation');
+        $c->send('leader saves against the English they had open', $this->delegations[0]['leader'], 'PUT', "/translation/{$sampleQt->id}", ['content' => $sampleQt->content, 'source_log_id' => $openedAt], expect: 302);
+        $this->must($sampleQt->fresh()->isOutdated() && $sampleQt->fresh()->source_log_id === $openedAt, 'saving the English version from the open form cleared the flag');
+        $c->send('leader marks the new English checked', $this->delegations[0]['leader'], 'POST', "/translation/{$sampleQt->id}/mark-checked", expect: 302);
+        $this->must(! $sampleQt->fresh()->isOutdated(), 'mark checked did not clear the flag');
+
         $this->compareModels();
         $this->translationRefusals();
 

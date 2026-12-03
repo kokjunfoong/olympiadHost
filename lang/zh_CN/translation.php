@@ -109,4 +109,8 @@ return [
     'glossary_exists' => '此语言和范围下已有该英文术语。',
     'glossary_no_languages' => '还没有翻译语言，因此没有术语表。',
     'glossary_scope' => '范围',
+    'english_changed' => '自译出后英文已更改',
+    'questions_outdated' => '{1} :count 道题目的英文已过时|[2,*] :count 道题目的英文已过时',
+    'mark_checked' => '标为已核对',
+    'marked_checked' => '已按当前英文标为已核对。',
 ];

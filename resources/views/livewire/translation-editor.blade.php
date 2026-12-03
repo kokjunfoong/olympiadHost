@@ -34,6 +34,20 @@
                     <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">{{ __('translation.translated_title_hint') }}</p>
                 </div>
 
+                @if ($outdated)
+                    <div class="rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+                        <a class="font-semibold underline" href="{{ route('questions.logs', ['question' => $question->id, 'since' => $questionTranslation->sourceSince()]) }}">{{ __('translation.english_changed') }}</a>
+                        @unless ($isFinal)
+                            @can('translate', $questionTranslation->translation->delegation)
+                                <form method="POST" action="{{ route('translations.markChecked', $questionTranslation->id) }}" class="mt-2">
+                                    @csrf
+                                    <x-button variant="secondary" type="submit">{{ __('translation.mark_checked') }}</x-button>
+                                </form>
+                            @endcan
+                        @endunless
+                    </div>
+                @endif
+
                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{{ __('translation.original_question') }}</h3>
                 <textarea id="editor1" class="w-full h-40 p-2 border rounded" readonly>{{ \App\Support\RichText::clean($question->content) }}</textarea>
 
@@ -60,6 +74,7 @@
 
                     <!-- Hidden Input for New Translation Content -->
                     <input type="hidden" name="content" id="hiddenNewTranslation">
+                    <input type="hidden" name="source_log_id" value="{{ \App\Models\QuestionTranslation::latestSourceLogId((int) $questionTranslation->question_id) }}">
 
                     <!-- Save Translation Button -->
                     <x-button variant="success" type="submit" :disabled="$isFinal">

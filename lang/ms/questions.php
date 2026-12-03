@@ -29,4 +29,5 @@ return [
     'op_title_update' => 'tajuk diubah',
     'title_label' => 'Tajuk',
     'removed_user' => 'pengguna yang dipadam',
+    'since_checked' => 'Perubahan sejak terjemahan ini disemak',
 ];

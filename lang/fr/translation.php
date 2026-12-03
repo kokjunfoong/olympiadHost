@@ -109,4 +109,8 @@ return [
     'glossary_exists' => 'Ce terme anglais existe déjà pour cette langue et cette portée.',
     'glossary_no_languages' => 'Il n\'y a pas encore de langue de traduction, donc pas de glossaire.',
     'glossary_scope' => 'Portée',
+    'english_changed' => 'L\'anglais a changé depuis cette traduction',
+    'questions_outdated' => '{1} :count question périmée|[2,*] :count questions périmées',
+    'mark_checked' => 'Marquer comme vérifié',
+    'marked_checked' => 'Marqué comme vérifié par rapport à l\'anglais actuel.',
 ];

@@ -107,4 +107,10 @@ class Translation extends Model
     {
         return $this->belongsTo(Delegation::class);
     }
+
+    /** @return HasMany<QuestionTranslation, $this> */
+    public function questionTranslations(): HasMany
+    {
+        return $this->hasMany(QuestionTranslation::class);
+    }
 }

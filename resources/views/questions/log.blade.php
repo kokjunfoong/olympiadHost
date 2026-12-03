@@ -14,6 +14,21 @@
 
             <p class="mb-6 text-lg font-semibold text-gray-800 dark:text-gray-200">{{ $question->title }}</p>
 
+            @if (! empty($sinceDiff))
+                <section data-since-diff="{{ $sinceDiff['since'] }}" class="mb-8 bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-4 dark:text-gray-200 space-y-4">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">{{ __('questions.since_checked') }}</h3>
+                    <div>
+                        <h4 class="text-sm font-semibold mb-2">{{ __('questions.title_label') }}</h4>
+                        <x-diff :old="$sinceDiff['then']['title']" :new="$sinceDiff['now']['title']" :html="false" />
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-semibold mb-2">{{ __('questions.content') }}</h4>
+                        <x-diff :old="\App\Support\RichText::clean($sinceDiff['then']['content'])" :new="\App\Support\RichText::clean($sinceDiff['now']['content'])" />
+                    </div>
+                    <span data-since-diff-end></span>
+                </section>
+            @endif
+
             <div class="space-y-4">
                 @forelse ($logs as $log)
                     @php($isTitle = $log->operation === 'title_update')

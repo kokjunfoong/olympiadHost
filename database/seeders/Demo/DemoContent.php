@@ -248,7 +248,11 @@ final class DemoContent
                     $content = $unfinished ? '' : DemoHtml::question($q, $key, $partial);
                     $currentTitle = QuestionTranslation::where(['question_id' => $question->id, 'translation_id' => $team['translation']->id])->value('title');
                     $title = $unfinished ? null : $this->title($q['tr'][$key]['t'], is_string($currentTitle) ? $currentTitle : null);
-                    QuestionTranslation::updateOrCreate(['question_id' => $question->id, 'translation_id' => $team['translation']->id], ['content' => $content, 'title' => $title]);
+                    QuestionTranslation::updateOrCreate(['question_id' => $question->id, 'translation_id' => $team['translation']->id], [
+                        'content' => $content,
+                        'title' => $title,
+                        'source_log_id' => QuestionTranslation::latestSourceLogId((int) $question->id),
+                    ]);
                     $this->stats['translations']++;
                 }
                 if (! $unfinished) {
@@ -300,7 +304,11 @@ final class DemoContent
                 $content = '';
                 $title = null;
             }
-            $row->update(['content' => $content, 'title' => $title]);
+            $row->update([
+                'content' => $content,
+                'title' => $title,
+                'source_log_id' => QuestionTranslation::latestSourceLogId((int) $row->question_id),
+            ]);
             if ($row->file_path && $content !== '') {
                 $this->renderTranslation($row, $byLanguage[$language]['locale'] ?? 'en');
             }

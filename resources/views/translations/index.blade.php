@@ -33,7 +33,11 @@
                             @forelse ($visibleTranslations as $translation)
                                 <tr>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $translation->delegation->label }}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">{{ $translation->language }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">{{ $translation->language }}
+                                        @if ((int) ($translation->outdated_count ?? 0) > 0)
+                                            <span class="ml-2 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900 dark:text-amber-100">{{ trans_choice('translation.questions_outdated', (int) $translation->outdated_count, ['count' => $translation->outdated_count]) }}</span>
+                                        @endif
+                                    </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-black">
                                         <!-- Buttons for actions -->
                                         <a href="{{ route('translation.sections', ['translationId' => $translation->id]) }}"

@@ -56,6 +56,9 @@
                         @endphp
                         @if ($translation1)
                             Translated
+                            @if (in_array((int) $translation1->id, $outdatedIds, true))
+                                <a class="ml-2 text-amber-800 underline dark:text-amber-300" href="{{ route('questions.logs', ['question' => $question->id, 'since' => $translation1->sourceSince()]) }}">{{ __('translation.english_changed') }}</a>
+                            @endif
                         @else
                             Untranslated
                         @endif
@@ -71,6 +74,12 @@
                                 wire:click="updateTranslation({{ $question->id }})">
                                 {{ __('translation.update_translation') }}
                             </button> <x-help key="translation.update_translation" /><br>
+                            @if (in_array((int) $translation1->id, $outdatedIds, true))
+                                <form method="POST" action="{{ route('translations.markChecked', $translation1->id) }}" class="inline">
+                                    @csrf
+                                    <button type="submit" class="text-amber-800 hover:text-amber-950 dark:text-amber-300">{{ __('translation.mark_checked') }}</button>
+                                </form><br>
+                            @endif
                             <button class="text-red-600 hover:text-red-900"
                                 wire:click="deleteTranslation({{ $question->id }})">
                                 {{ __('translation.delete_translation') }}

@@ -43,12 +43,14 @@ class TranslationQuestionList extends Component
     public function render()
     {
         $user = auth()->user();
+        $ids = collect($this->questionTranslations)->pluck('id')->map(fn ($id) => (int) $id)->all();
 
         return view('livewire.translation-question-list', [
             'isFinal' => $this->translation->isFinal($this->section->id),
             'frontPages' => $this->section->frontPages,
             'translatedPageIds' => FrontPageTranslation::where('translation_id', $this->translation->id)->pluck('front_page_id')->map(fn ($id) => (int) $id)->all(),
             'canReopen' => $user->isGloballyGranted('manage-exam') || $user->hasBundleOn('leader', $this->translation->delegation_id),
+            'outdatedIds' => $ids === [] ? [] : QuestionTranslation::query()->whereIn('id', $ids)->outdated()->pluck('id')->map(fn ($id) => (int) $id)->all(),
         ]);
     }
 
@@ -69,6 +71,7 @@ class TranslationQuestionList extends Component
         $translation->translation_id = $this->translation->id;
         // You may need to adjust this depending on your actual implementation
         $translation->content = ''; // Set default content or leave empty
+        $translation->source_log_id = QuestionTranslation::latestSourceLogId((int) $questionId);
         $translation->save();
 
         // Optional: You can emit an event or update any necessary data

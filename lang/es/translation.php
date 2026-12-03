@@ -109,4 +109,8 @@ return [
     'glossary_exists' => 'Ese término en inglés ya existe para este idioma y este ámbito.',
     'glossary_no_languages' => 'Aún no hay idiomas de traducción, así que no hay glosario.',
     'glossary_scope' => 'Ámbito',
+    'english_changed' => 'El inglés cambió desde que esto se tradujo',
+    'questions_outdated' => '{1} :count pregunta desactualizada|[2,*] :count preguntas desactualizadas',
+    'mark_checked' => 'Marcar como revisado',
+    'marked_checked' => 'Marcado como revisado respecto al inglés actual.',
 ];

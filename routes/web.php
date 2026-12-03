@@ -162,6 +162,7 @@ Route::middleware(['auth', 'can.read'])->group(function () {
         Route::post('/translationPDF/{questionTranslationId}', [PDFController::class, 'translationPDF'])->name('translationPDF');
         Route::post('/translation/ai/{questionTranslationId}', [TranslationController::class, 'aiTranslation'])->name('AItranslation');
         Route::put('/translation/{questionTranslationId}', [TranslationController::class, 'updateTranslation'])->name('translations.update');
+        Route::post('/translation/{questionTranslationId}/mark-checked', [TranslationController::class, 'markChecked'])->name('translations.markChecked');
     });
 
     // Site-wide glossary rows are a tournament-wide exam setting. Delegation rows need translate on that delegation.

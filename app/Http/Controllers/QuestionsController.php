@@ -8,6 +8,7 @@ use App\Models\QuestionLog;
 use App\Models\QuestionTranslation;
 use App\Models\Section;
 use App\Support\Audit;
+use App\Support\QuestionVersion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
 
@@ -128,31 +129,68 @@ class QuestionsController extends Controller
         // Store the original content before updating
         $originalContent = $question->content;
 
-        // Update the content for the selected question
-        $question->update([
-            'content' => $content,
-        ]);
+        // A save that does not change the English is not a new version, so it must not flag translations.
+        if ($originalContent !== $content) {
+            $question->update([
+                'content' => $content,
+            ]);
 
-        // Create a log entry for the content update
-        QuestionLog::create([
-            'user_id' => auth()->id(), // Get the current authenticated user's ID
-            'question_id' => $question->id, // Set the question_id to the ID of the question being updated
-            'operation' => 'update', // Indicate that this is an update operation
-            'original_content' => $originalContent, // Store the original content of the question
-            'updated_content' => $content, // Store the updated content of the question
-        ]);
-        Audit::record('question.update', 'question', $question->id, $question->section?->owner_delegation_id, null, ['content' => 'changed']);
+            QuestionLog::create([
+                'user_id' => auth()->id(), // Get the current authenticated user's ID
+                'question_id' => $question->id, // Set the question_id to the ID of the question being updated
+                'operation' => 'update', // Indicate that this is an update operation
+                'original_content' => $originalContent, // Store the original content of the question
+                'updated_content' => $content, // Store the updated content of the question
+            ]);
+            Audit::record('question.update', 'question', $question->id, $question->section?->owner_delegation_id, null, ['content' => 'changed']);
+        }
 
         return redirect()->back()->with('success', __('questions.content_updated_successfully'));
     }
 
     // show logs
-    public function showLogs(Question $question)
+    public function showLogs(Request $request, Question $question)
     {
         // Fetch logs related to the specified question
         $logs = QuestionLog::where('question_id', $question->id)->with('user')->latest('id')->get();
 
-        // Pass logs to the view
-        return view('questions.log', ['logs' => $logs, 'question' => $question]);
+        return view('questions.log', [
+            'logs' => $logs,
+            'question' => $question,
+            'sinceDiff' => $this->translationSinceDiff($request, $question),
+        ]);
+    }
+
+    /**
+     * One diff from the English at `?since=` to the question now.
+     * A log that is not an update or title change of this question is ignored, so another question's id shows nothing of that question.
+     *
+     * @return array{since: int, then: array{title: string, content: string}, now: array{title: string, content: string}}|null
+     */
+    private function translationSinceDiff(Request $request, Question $question): ?array
+    {
+        $raw = $request->query('since');
+        if (! is_string($raw) && ! is_int($raw)) {
+            return null;
+        }
+        if (! ctype_digit((string) $raw)) {
+            return null;
+        }
+        $since = (int) $raw;
+        if ($since !== 0) {
+            $log = QuestionLog::query()->find($since);
+            if ($log === null || (int) $log->question_id !== (int) $question->id || ! in_array($log->operation, QuestionTranslation::SOURCE_OPERATIONS, true)) {
+                return null;
+            }
+        }
+
+        return [
+            'since' => $since,
+            'then' => QuestionVersion::at($question, $since),
+            'now' => [
+                'title' => (string) $question->title,
+                'content' => (string) $question->content,
+            ],
+        ];
     }
 }

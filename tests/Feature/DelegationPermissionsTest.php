@@ -81,6 +81,7 @@ const WRITE_ROUTES = [
     'glossary.site.update' => [['manage-exam'], 'global'],
     'glossary.site.destroy' => [['manage-exam'], 'global'],
     'glossary.site.import' => [['manage-exam'], 'global'],
+    'translations.markChecked' => [['translate'], true],
     'unvote' => [['vote'], false],
     'vote' => [['vote'], false],
     'users.store' => [['manage-users'], 'global'],

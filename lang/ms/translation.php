@@ -109,4 +109,8 @@ return [
     'glossary_exists' => 'Istilah Inggeris itu sudah wujud untuk bahasa dan skop ini.',
     'glossary_no_languages' => 'Belum ada bahasa terjemahan, jadi tiada glosari.',
     'glossary_scope' => 'Skop',
+    'english_changed' => 'Bahasa Inggeris berubah sejak teks ini diterjemahkan',
+    'questions_outdated' => '{1} :count soalan sudah lapuk|[2,*] :count soalan sudah lapuk',
+    'mark_checked' => 'Tandai sebagai sudah disemak',
+    'marked_checked' => 'Ditandai sebagai disemak terhadap bahasa Inggeris semasa.',
 ];

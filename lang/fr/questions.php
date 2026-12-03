@@ -29,4 +29,5 @@ return [
     'op_title_update' => 'titre modifié',
     'title_label' => 'Titre',
     'removed_user' => 'un utilisateur supprimé',
+    'since_checked' => 'Modifications depuis la vérification de cette traduction',
 ];

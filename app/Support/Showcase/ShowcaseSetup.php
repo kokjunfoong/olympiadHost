@@ -119,7 +119,10 @@ final class ShowcaseSetup
         foreach (Translation::orderBy('id')->get() as $translation) {
             $qt = QuestionTranslation::firstOrCreate(['question_id' => $question->id, 'translation_id' => $translation->id], ['content' => '']);
             if (trim(strip_tags((string) $qt->content)) === '') {
-                $qt->update(['content' => "<p>[{$translation->language}] Draft: an object stands 30 cm in front of a thin lens...</p>"]);
+                $qt->update([
+                    'content' => "<p>[{$translation->language}] Draft: an object stands 30 cm in front of a thin lens...</p>",
+                    'source_log_id' => QuestionTranslation::latestSourceLogId((int) $question->id),
+                ]);
             }
             $this->mark('translation', $qt);
         }
