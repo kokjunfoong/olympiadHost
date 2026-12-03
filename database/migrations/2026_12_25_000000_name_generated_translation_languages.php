@@ -33,11 +33,14 @@ return new class extends Migration
         foreach (self::MAP as $code => $language) {
             DB::table('translations')->where('language', $code)->update(['language' => $language]);
             // glossary_terms is unique on (language, english_norm, delegation_scope): skip a term the new name already has.
-            DB::table('glossary_terms')->where('language', $code)
-                ->whereNotExists(fn ($q) => $q->from('glossary_terms as g')->where('g.language', $language)
-                    ->whereColumn('g.english_norm', 'glossary_terms.english_norm')
-                    ->whereColumn('g.delegation_scope', 'glossary_terms.delegation_scope'))
-                ->update(['language' => $language]);
+            // MySQL refuses an UPDATE whose subquery reads the same table (error 1093), so the clashes are found first.
+            $taken = DB::table('glossary_terms')->where('language', $language)->get(['english_norm', 'delegation_scope'])
+                ->map(fn ($r) => $r->english_norm."\0".$r->delegation_scope)->flip();
+            $ids = DB::table('glossary_terms')->where('language', $code)->get(['id', 'english_norm', 'delegation_scope'])
+                ->reject(fn ($r) => $taken->has($r->english_norm."\0".$r->delegation_scope))->pluck('id');
+            if ($ids->isNotEmpty()) {
+                DB::table('glossary_terms')->whereIn('id', $ids)->update(['language' => $language]);
+            }
         }
     }
 
