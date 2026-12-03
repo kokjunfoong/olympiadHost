@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Ai\Testing\DemoAi;
 use App\Models\Delegation;
+use App\Support\Demo\SampleLabel;
 use App\Support\Showcase\DemoLogins;
 use App\Support\Showcase\ShowcaseSetup;
 use App\Support\Simulation\SimClient;
@@ -40,38 +41,45 @@ class DemoSetup extends Command
             Artisan::call('migrate:fresh', ['--force' => true]);
         }
 
-        // Only an empty database gets the tournament; on one with delegations a second run
-        // would clash with them, so only the missing logins and examples are added.
-        if (Delegation::doesntExist()) {
-            $this->info('Simulating the demo tournament...');
-            $scenario = new TournamentScenario(SimClient::forConsole(app()), count(DemoLogins::COUNTRIES), max(2, (int) $this->option('students')), countryList: DemoLogins::COUNTRIES);
-            try {
-                $scenario->run();
-            } catch (SimulationFailure $e) {
-                $this->error($e->getMessage());
+        $sampleBefore = SampleLabel::watermark();
+        // In finally, so rows from a run that stops halfway are still labelled.
+        try {
 
-                return self::FAILURE;
+            // Only an empty database gets the tournament; on one with delegations a second run
+            // would clash with them, so only the missing logins and examples are added.
+            if (Delegation::doesntExist()) {
+                $this->info('Simulating the demo tournament...');
+                $scenario = new TournamentScenario(SimClient::forConsole(app()), count(DemoLogins::COUNTRIES), max(2, (int) $this->option('students')), countryList: DemoLogins::COUNTRIES);
+                try {
+                    $scenario->run();
+                } catch (SimulationFailure $e) {
+                    $this->error($e->getMessage());
+
+                    return self::FAILURE;
+                }
+            } else {
+                $this->line('The database already has delegations; adding only what is missing.');
             }
-        } else {
-            $this->line('The database already has delegations; adding only what is missing.');
-        }
 
-        if ($this->option('fake-ai') || DemoAi::active()) {
-            if (! DemoAi::active()) {
-                $this->warn('Demo AI models seeded, but the canned replies need AI_FAKE_TRANSPORT=true and APP_ENV=local.');
+            if ($this->option('fake-ai') || DemoAi::active()) {
+                if (! DemoAi::active()) {
+                    $this->warn('Demo AI models seeded, but the canned replies need AI_FAKE_TRANSPORT=true and APP_ENV=local.');
+                }
+                DemoAi::seed();
+                $this->line('Demo AI models seeded for every feature.');
             }
-            DemoAi::seed();
-            $this->line('Demo AI models seeded for every feature.');
+
+            $logins = DemoLogins::ensure();
+            $withPdfs = $this->option('pdfs') || (! $this->option('no-pdfs') && ! app()->runningUnitTests());
+            $this->info('Seeding the sample problems, front pages and translations'.($withPdfs ? ' and generating their PDFs' : '').'...');
+            $started = microtime(true);
+            $stats = (new DemoContent($withPdfs, label: true))->run();
+            $this->line(sprintf('Sample content: %d sections, %d questions, %d translations, %d master PDFs, %d translation PDFs (%.1f s).', $stats['sections'], $stats['questions'], $stats['translations'], $stats['master_pdfs'], $stats['translation_pdfs'], microtime(true) - $started));
+
+            $created = ShowcaseSetup::ensure(DemoLogins::host());
+        } finally {
+            SampleLabel::apply($sampleBefore);
         }
-
-        $logins = DemoLogins::ensure();
-        $withPdfs = $this->option('pdfs') || (! $this->option('no-pdfs') && ! app()->runningUnitTests());
-        $this->info('Seeding the sample problems, front pages and translations'.($withPdfs ? ' and generating their PDFs' : '').'...');
-        $started = microtime(true);
-        $stats = (new DemoContent($withPdfs))->run();
-        $this->line(sprintf('Sample content: %d sections, %d questions, %d translations, %d master PDFs, %d translation PDFs (%.1f s).', $stats['sections'], $stats['questions'], $stats['translations'], $stats['master_pdfs'], $stats['translation_pdfs'], microtime(true) - $started));
-
-        $created = ShowcaseSetup::ensure(DemoLogins::host());
 
         $this->line($created === [] ? 'Showcase examples: all present.' : 'Showcase examples created: '.implode(', ', $created).'.');
         $this->table(['Username', 'Email', 'Password', 'Access'], $logins);

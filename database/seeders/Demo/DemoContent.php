@@ -19,6 +19,7 @@ use App\Models\Student;
 use App\Models\Translation;
 use App\Models\User;
 use App\Models\Vote;
+use App\Support\Demo\SampleLabel;
 use App\Support\QuestionPdf;
 use App\Support\TranslationPdf;
 use Illuminate\Support\Facades\App;
@@ -81,7 +82,13 @@ final class DemoContent
     /** @var array<string, int> */
     private array $stats = ['sections' => 0, 'questions' => 0, 'front_pages' => 0, 'translations' => 0, 'front_page_translations' => 0, 'master_pdfs' => 0, 'translation_pdfs' => 0];
 
-    public function __construct(private readonly bool $pdfs = false) {}
+    /** $label: olym:demo writes every title it seeds already labelled ([Sample]), so rows it takes over are labelled too. */
+    public function __construct(private readonly bool $pdfs = false, private readonly bool $label = false) {}
+
+    private function title(?string $plain, ?string $current): ?string
+    {
+        return $this->label ? SampleLabel::prefix($plain) : SampleLabel::keep($plain, $current);
+    }
 
     /** @return array<string, int> */
     public function run(): array
@@ -160,10 +167,10 @@ final class DemoContent
         $out = [];
         foreach ($specs as $spec) {
             $ownerId = $spec['owner'] ? $this->teams[$spec['owner']]['delegation']->id : null;
-            $section = Section::where('title', $spec['title'])->first()
+            $section = Section::whereIn('title', SampleLabel::titles($spec['title']))->first()
                 ?? ($ownerId === null ? $generic->shift() : null)
                 ?? new Section;
-            $section->fill(['title' => $spec['title'], 'description' => $spec['description'], 'owner_delegation_id' => $ownerId]);
+            $section->fill(['title' => $this->title($spec['title'], $section->title), 'description' => $spec['description'], 'owner_delegation_id' => $ownerId]);
             $section->forceFill(['is_shared' => $spec['shared']])->save();
             $this->stats['sections']++;
 
@@ -172,11 +179,11 @@ final class DemoContent
 
             $questions = [];
             foreach ($spec['questions'] as $q) {
-                $question = Question::where('section_id', $section->id)->where('title', $q['title'])->first()
+                $question = Question::where('section_id', $section->id)->whereIn('title', SampleLabel::titles($q['title']))->first()
                     ?? $genericQuestions->shift()
                     ?? new Question(['section_id' => $section->id]);
                 $max = array_sum($q['marks']);
-                $question->fill(['section_id' => $section->id, 'title' => $q['title'], 'description' => "$max points", 'content' => DemoHtml::question($q, 'en'), 'max_marks' => $max])->save();
+                $question->fill(['section_id' => $section->id, 'title' => $this->title($q['title'], $question->title), 'description' => "$max points", 'content' => DemoHtml::question($q, 'en'), 'max_marks' => $max])->save();
                 $questions[] = $question;
                 $this->stats['questions']++;
             }
@@ -203,7 +210,8 @@ final class DemoContent
                     $q = $entry['spec']['questions'][$i];
                     $partial = $tag === 'MYS' && $entry['spec']['title'] === 'Optics' && $i === 2;
                     $content = $unfinished ? '' : DemoHtml::question($q, $key, $partial);
-                    $title = $unfinished ? null : $q['tr'][$key]['t'];
+                    $currentTitle = QuestionTranslation::where(['question_id' => $question->id, 'translation_id' => $team['translation']->id])->value('title');
+                    $title = $unfinished ? null : $this->title($q['tr'][$key]['t'], is_string($currentTitle) ? $currentTitle : null);
                     QuestionTranslation::updateOrCreate(['question_id' => $question->id, 'translation_id' => $team['translation']->id], ['content' => $content, 'title' => $title]);
                     $this->stats['translations']++;
                 }
@@ -248,7 +256,7 @@ final class DemoContent
             $key = $byLanguage[$language]['lang'] ?? null;
             if ($key !== null) {
                 $content = DemoHtml::question($q, $key);
-                $title = $q['tr'][$key]['t'];
+                $title = $this->title($q['tr'][$key]['t'], is_string($row->title) ? $row->title : null);
             } elseif (str_starts_with($language, 'English')) {
                 $content = $question->content;
                 $title = null;
@@ -337,7 +345,7 @@ final class DemoContent
     private function comments(): void
     {
         foreach (self::COMMENTS as $title => $items) {
-            $question = Question::where('title', $title)->first();
+            $question = Question::whereIn('title', SampleLabel::titles($title))->first();
             if (! $question || $question->comments()->exists()) {
                 continue;
             }
@@ -353,7 +361,7 @@ final class DemoContent
     private function poll(): void
     {
         $title = 'Count a block that stops exactly at the turning point as a completed half-cycle?';
-        if (! $this->host || Poll::where('title', $title)->exists()) {
+        if (! $this->host || Poll::whereIn('title', SampleLabel::titles($title))->exists()) {
             return;
         }
         $poll = Poll::create(['user_id' => $this->host->id, 'title' => $title, 'description' => 'Clarification for "Block, spring and dry friction", part (c). Closed after the leaders meeting.', 'state' => 'closed', 'end_time' => now()->subDay()]);

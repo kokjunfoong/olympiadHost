@@ -124,7 +124,7 @@ those logins, and the examples of the **Showcase** page, where a login lands: on
 answer sheet to read, marks waiting for moderation). Cards the account cannot use are greyed with the permission
 they need. `OLYM_LANDING=dashboard` lands on the dashboard instead. `OLYM_HOME=login` sends a guest who opens `/`
 to the login page instead of the overview. `OLYM_GUEST_LOGIN=true` adds **Enter as guest** on that overview (see
-[docs/test-accounts.md](docs/test-accounts.md)).
+[docs/test-accounts.md](docs/test-accounts.md)). Titles `olym:demo` creates on sections, questions, polls and question translations are prefixed with `OLYM_DEMO_SAMPLE_LABEL` (default `[Sample]`, followed by a space; empty means no label) so sample problems are not mistaken for a real paper.
 
 Set `OLYM_LEADER_AUTHORING=true` for the demo: delegation leaders (`leader.usa11`) then write their own practice
 sections and questions (dashboard **Create New Section**, Showcase card **Write your own questions**). Those are seen

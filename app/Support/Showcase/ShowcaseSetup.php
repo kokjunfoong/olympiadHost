@@ -17,6 +17,7 @@ use App\Models\Submission;
 use App\Models\Translation;
 use App\Models\User;
 use App\Models\Vote;
+use App\Support\Demo\SampleLabel;
 use App\Support\Simulation\SheetFiles;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -171,9 +172,14 @@ final class ShowcaseSetup
             return;
         }
         $section = $this->section('moderation_section', 'Showcase: moderation', 'Marks submitted by the delegations and waiting for the host.');
-        $question = Question::firstOrCreate(['section_id' => $section->id, 'title' => 'Showcase: moderated problem'], [
-            'description' => '10 points', 'content' => '<p>A problem whose marks wait for moderation.</p>', 'max_marks' => 10,
-        ]);
+        $plain = 'Showcase: moderated problem';
+        $question = Question::where('section_id', $section->id)->whereIn('title', SampleLabel::titles($plain))->first();
+        if ($question === null) {
+            $question = Question::create([
+                'section_id' => $section->id, 'title' => $plain,
+                'description' => '10 points', 'content' => '<p>A problem whose marks wait for moderation.</p>', 'max_marks' => 10,
+            ]);
+        }
         foreach (Delegation::orderBy('id')->get() as $di => $delegation) {
             $students = Student::where('delegation_id', $delegation->id)->orderBy('id')->get();
             if ($students->isEmpty()) {

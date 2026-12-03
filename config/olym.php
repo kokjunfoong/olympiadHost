@@ -31,6 +31,10 @@ return [
         // Delegation leaders may write their own sections and questions, seen only by their
         // delegation and the host. Off by default; set it true for the demo site.
         'leader_authoring' => (bool) env('OLYM_LEADER_AUTHORING', false),
+
+        // Prefix on titles olym:demo creates. Empty leaves them unchanged.
+        // A space is added after it, so titles read "[Sample] Optics".
+        'sample_label' => env('OLYM_DEMO_SAMPLE_LABEL', '[Sample]'),
     ],
 
     // Shown on the login page; the note is hidden while this is empty.
