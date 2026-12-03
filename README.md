@@ -207,6 +207,8 @@ proxies `/app` and `/apps` to Reverb, so the browser needs no extra port. Behind
 variables (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `MISTRAL_API_KEY`), for example from a `.env` file next to
 `docker-compose.yml` that Compose reads. Reset everything with `docker compose down -v`.
 
+After deploy, inside the app container, `php artisan olym:smoke https://your-host` checks the home page, login, guest entry when enabled, one public master PDF, and `/up` when that route exists.
+
 ### Bare metal
 
 Needs PHP 8.2+ (8.4 recommended) with `pdo_mysql`, `gd`, `zip`, `intl`; Composer; Node 20; MySQL; and `poppler-utils`
