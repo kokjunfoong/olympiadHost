@@ -198,10 +198,10 @@ return [
         'model_output_price' => 'Prix en dollars américains par million de jetons de sortie (le texte que le modèle renvoie). Utilisé avec le prix d\'entrée pour l\'estimation du coût ; laissez vide si inconnu.',
         'remove_model' => 'Retire un modèle ajouté par l\'organisateur. Il disparaît aussi de toutes les fonctions pour lesquelles il était approuvé.',
         'allowed_models' => 'Les utilisateurs ne peuvent choisir que les modèles cochés pour cette fonction. Si aucun n\'est coché, la fonction utilise son fournisseur et son modèle de la page des réglages d\'IA.',
-        'default_model' => 'Le modèle présélectionné pour les utilisateurs. Sans valeur par défaut, le premier modèle coché est présélectionné.',
+        'default_model' => 'Le défaut global, présélectionné pour qui n\'a pas choisi le sien. Sans lui, le premier modèle coché est présélectionné.',
         'save_allowlist' => 'Enregistre les modèles approuvés et la valeur par défaut pour cette fonction seulement.',
         'models_catalog' => 'Chaque modèle d\'IA proposé par le serveur, son prix et les fonctions qui peuvent l\'utiliser. Par défaut marque le modèle présélectionné pour cette fonction.',
-        'model_picker' => 'Choisissez quel modèle d\'IA approuvé répond à cette demande. L\'organisateur décide des modèles proposés ; le premier est celui par défaut.',
+        'model_picker' => 'Choisissez quel modèle d\'IA approuvé répond à cette demande. L\'organisateur fixe le défaut global. Définir comme mon défaut enregistre le vôtre, utilisé quand vous ne choisissez pas de modèle.',
     ],
 
     'showcase' => [

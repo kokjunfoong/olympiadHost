@@ -200,10 +200,10 @@ return [
         'model_output_price' => 'Price in US dollars per million output tokens (the text the model writes back). Used with the input price for the cost estimate; leave empty if unknown.',
         'remove_model' => 'Removes a model the host added. It also disappears from every feature it was approved for.',
         'allowed_models' => 'Users may pick only the ticked models for this feature. With none ticked, the feature uses its provider and model from the AI settings page.',
-        'default_model' => 'The model preselected for users. Without a default the first ticked model is preselected.',
+        'default_model' => 'The global default, preselected for anyone who has not chosen their own. Without one, the first ticked model is preselected.',
         'save_allowlist' => 'Saves the approved models and the default for this feature only.',
         'models_catalog' => 'Every AI model the server offers, its price and which features may use it. Default marks the model preselected for that feature.',
-        'model_picker' => 'Choose which approved AI model answers this request. The host decides which models are offered; the first one is the default.',
+        'model_picker' => 'Choose which approved AI model answers this request. The host sets the global default. Set as my default saves your own, and it is used when you do not pick a model.',
     ],
 
     'showcase' => [

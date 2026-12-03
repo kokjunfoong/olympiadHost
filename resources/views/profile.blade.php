@@ -17,6 +17,10 @@
                 </div>
             </div>
 
+            @if (! auth()->user()->ai_disabled && ! \App\Support\GuestSession::active())
+                <livewire:ai-defaults />
+            @endif
+
             <div class="p-4 sm:p-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg dark:text-gray-200">
                 <div class="max-w-xl">
                     <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">{{ __('auth.guided_tour') }}</h2>

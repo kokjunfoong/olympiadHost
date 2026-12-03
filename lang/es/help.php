@@ -198,10 +198,10 @@ return [
         'model_output_price' => 'Precio en dólares estadounidenses por millón de tokens de salida (el texto que escribe el modelo). Se usa con el precio de entrada para la estimación de coste; déjalo vacío si no se conoce.',
         'remove_model' => 'Elimina un modelo que añadió el anfitrión. También desaparece de todas las funciones para las que estaba aprobado.',
         'allowed_models' => 'Los usuarios solo pueden elegir los modelos marcados para esta función. Si no hay ninguno marcado, la función usa su proveedor y modelo de la página de ajustes de IA.',
-        'default_model' => 'El modelo preseleccionado para los usuarios. Sin predeterminado, se preselecciona el primer modelo marcado.',
+        'default_model' => 'El predeterminado global, preseleccionado para quien no haya elegido el suyo. Sin él, se preselecciona el primer modelo marcado.',
         'save_allowlist' => 'Guarda los modelos aprobados y el predeterminado solo para esta función.',
         'models_catalog' => 'Cada modelo de IA que ofrece el servidor, su precio y qué funciones pueden usarlo. Predeterminado marca el modelo preseleccionado para esa función.',
-        'model_picker' => 'Elige qué modelo de IA aprobado responde a esta petición. El anfitrión decide qué modelos se ofrecen; el primero es el predeterminado.',
+        'model_picker' => 'Elige qué modelo de IA aprobado responde a esta petición. El anfitrión fija el predeterminado global. Establecer como mi predeterminado guarda el suyo, y se usa cuando no elige un modelo.',
     ],
 
     'showcase' => [

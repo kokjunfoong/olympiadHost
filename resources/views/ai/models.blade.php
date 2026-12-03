@@ -33,7 +33,7 @@
                                         <td class="px-3 py-2">{{ $m['output'] !== null ? '$'.number_format($m['output'], 2) : 'n/a' }}</td>
                                         @foreach ($features as $f)
                                             @php($key = $adapter['id'].'|'.$m['id'])
-                                            <td class="px-3 py-2">{{ $f['approved']->has($key) ? ($f['approved'][$key] ? 'default' : 'yes') : '-' }}</td>
+                                            <td class="px-3 py-2">{{ $f['approved']->has($key) ? ($f['approved'][$key] ? __('ai.global_default') : __('ai.allowed')) : '-' }}</td>
                                         @endforeach
                                     </tr>
                                 @endforeach

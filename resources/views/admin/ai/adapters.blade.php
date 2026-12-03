@@ -55,7 +55,7 @@
                         @csrf @method('PUT')
                         <div class="overflow-x-auto">
 <table class="text-sm">
-                            <thead><tr class="text-left text-xs uppercase text-gray-500 dark:text-gray-400"><th class="px-3">{{ __('ai.allowed') }} <x-help key="ai.allowed_models" /></th><th class="px-3">{{ __('ai.default') }} <x-help key="ai.default_model" /></th><th class="px-3">{{ __('ai.model') }}</th></tr></thead>
+                            <thead><tr class="text-left text-xs uppercase text-gray-500 dark:text-gray-400"><th class="px-3">{{ __('ai.allowed') }} <x-help key="ai.allowed_models" /></th><th class="px-3">{{ __('ai.global_default') }} <x-help key="ai.default_model" /></th><th class="px-3">{{ __('ai.model') }}</th></tr></thead>
                             <tbody>
                                 @foreach ($adapters as $adapter)
                                     @foreach ($adapter['models'] as $m)

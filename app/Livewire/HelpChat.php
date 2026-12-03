@@ -9,6 +9,7 @@ use App\Ai\HelpChat\HelpChatLimits;
 use App\Ai\HelpChat\HelpChatPrompt;
 use App\Ai\Limits\FeatureLimits;
 use App\Ai\ModelAllowlist;
+use App\Ai\UserAiDefaults;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Livewire\Attributes\Locked;
@@ -86,6 +87,23 @@ class HelpChat extends Component
         $this->notice = null;
     }
 
+    public function setDefault(UserAiDefaults $defaults): void
+    {
+        $user = auth()->user();
+        abort_unless($user instanceof User, 403);
+        $defaults->set($user, self::FEATURE, (string) $this->model);
+        $this->notice = __('ai.default_saved');
+    }
+
+    public function clearDefault(UserAiDefaults $defaults): void
+    {
+        $user = auth()->user();
+        abort_unless($user instanceof User, 403);
+        $defaults->clear($user, self::FEATURE);
+        $this->model = app(ModelAllowlist::class)->globalDefault(self::FEATURE)?->key();
+        $this->notice = __('ai.default_cleared');
+    }
+
     /** @return list<array{role:string,text:string}> */
     public static function history(): array
     {
@@ -101,10 +119,18 @@ class HelpChat extends Component
 
     public function render()
     {
+        $allowlist = app(ModelAllowlist::class);
+        $models = $allowlist->for(self::FEATURE);
+        $saved = $allowlist->savedDefault(self::FEATURE);
+        $userChoice = $allowlist->userDefaultFrom($models, $saved);
+
         return view('livewire.help-chat', [
             'history' => self::history(),
-            'models' => app(ModelAllowlist::class)->for(self::FEATURE),
+            'models' => $models,
             'adapters' => config('ai.providers'),
+            'userKey' => $userChoice?->key(),
+            'globalKey' => $allowlist->globalDefaultFrom($models)?->key(),
+            'staleDefault' => $saved !== null && $userChoice === null,
         ]);
     }
 }

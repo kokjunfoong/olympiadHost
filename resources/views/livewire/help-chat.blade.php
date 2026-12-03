@@ -35,15 +35,28 @@
         <form wire:submit="ask" class="space-y-2 border-t px-4 py-3 dark:border-gray-700">
             <x-ai-warning />
             @if ($models->count() > 1)
-                <label class="inline-flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
+                <label class="inline-flex max-w-full flex-wrap items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
                     <span>{{ __('ai.model') }}</span>
-                    <select wire:model="model" class="rounded border-gray-300 text-xs dark:border-gray-600">
+                    <select wire:model="model" class="min-w-0 max-w-full rounded border-gray-300 text-xs dark:border-gray-600">
                         @foreach ($models as $row)
-                            <option value="{{ $row->provider.'|'.$row->model }}">{{ ($adapters[$row->provider] ?? $row->provider).' / '.$row->model }}</option>
+                            @php
+                                $key = $row->provider.'|'.$row->model;
+                                $marks = array_filter([$key === $userKey ? __('ai.your_default') : null, $key === $globalKey ? __('ai.global_default') : null]);
+                            @endphp
+                            <option value="{{ $key }}">{{ ($adapters[$row->provider] ?? $row->provider).' / '.$row->model }}{{ $marks === [] ? '' : ' ('.implode(', ', $marks).')' }}</option>
                         @endforeach
                     </select>
                     <x-help key="help_chat.model" />
                 </label>
+            @endif
+            @if ($models->isNotEmpty())
+                <span class="inline-flex flex-wrap items-center gap-2">
+                    <button type="button" wire:click="setDefault" class="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400">{{ __('ai.set_as_my_default') }}</button>
+                    <button type="button" wire:click="clearDefault" class="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400">{{ __('ai.use_global_default') }}</button>
+                </span>
+                @if ($staleDefault)
+                    <p class="text-xs text-amber-800 dark:text-amber-200">{{ __('ai.default_no_longer_offered') }}</p>
+                @endif
             @endif
             <textarea wire:model="message" rows="3" maxlength="{{ config('ai.help_chat.max_chars') }}" aria-label="{{ __('ai.your_question') }}"
                 class="w-full rounded border-gray-300 text-sm dark:bg-gray-900 dark:text-gray-100 dark:border-gray-600"

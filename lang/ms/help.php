@@ -198,10 +198,10 @@ return [
         'model_output_price' => 'Harga dalam dolar AS bagi sejuta token output (teks yang ditulis balik oleh model). Digunakan bersama harga input untuk anggaran kos; biarkan kosong jika tidak diketahui.',
         'remove_model' => 'Mengalih keluar model yang ditambah hos. Ia juga hilang daripada setiap ciri yang meluluskannya.',
         'allowed_models' => 'Pengguna hanya boleh memilih model yang ditandakan untuk ciri ini. Jika tiada yang ditandakan, ciri menggunakan penyedia dan modelnya daripada halaman tetapan AI.',
-        'default_model' => 'Model yang dipilih terlebih dahulu untuk pengguna. Tanpa lalai, model pertama yang ditandakan dipilih terlebih dahulu.',
+        'default_model' => 'Lalai global, dipilih terlebih dahulu bagi sesiapa yang belum memilih model sendiri. Tanpanya, model pertama yang ditanda dipilih terlebih dahulu.',
         'save_allowlist' => 'Menyimpan model yang diluluskan dan lalai untuk ciri ini sahaja.',
         'models_catalog' => 'Setiap model AI yang ditawarkan pelayan, harganya dan ciri mana yang boleh menggunakannya. Lalai menandakan model yang dipilih terlebih dahulu untuk ciri itu.',
-        'model_picker' => 'Pilih model AI diluluskan mana yang menjawab permintaan ini. Hos menentukan model mana yang ditawarkan; yang pertama ialah lalai.',
+        'model_picker' => 'Pilih model AI diluluskan mana yang menjawab permintaan ini. Hos menetapkan lalai global. Jadikan lalai saya menyimpan pilihan anda, dan ia digunakan apabila anda tidak memilih model.',
     ],
 
     'showcase' => [

@@ -71,16 +71,17 @@ final class ManagedAiClient implements AiClient
         foreach ($attempts as $index => $attempt) {
             $started = hrtime(true);
             $byUser = $choice !== null && $choice->byUser && $index === 0;
+            $source = $choice !== null && $index === 0 ? $choice->source : ModelChoice::SETTINGS;
             try {
                 $result = $call($attempt);
             } catch (Throwable $e) {
-                $this->log($feature, $attempt, null, $started, $index > 0, $e, $byUser);
+                $this->log($feature, $attempt, null, $started, $index > 0, $e, $byUser, $source);
                 $last = $e;
 
                 continue;
             }
 
-            $this->log($feature, $attempt, $result, $started, $index > 0, null, $byUser);
+            $this->log($feature, $attempt, $result, $started, $index > 0, null, $byUser, $source);
 
             return $result;
         }
@@ -93,7 +94,7 @@ final class ManagedAiClient implements AiClient
         return $this->catalog ??= new ModelCatalog;
     }
 
-    private function log(string $feature, array $attempt, ?AiResult $result, int $started, bool $fallback, ?Throwable $error, bool $chosenByUser = false): void
+    private function log(string $feature, array $attempt, ?AiResult $result, int $started, bool $fallback, ?Throwable $error, bool $chosenByUser = false, string $source = ModelChoice::SETTINGS): void
     {
         $in = $result->inputTokens ?? 0;
         $out = $result->outputTokens ?? 0;
@@ -110,6 +111,7 @@ final class ManagedAiClient implements AiClient
             'is_fallback' => $fallback,
             'error' => $error ? ErrorSummary::of($error) : null,
             'chosen_by_user' => $chosenByUser,
+            'source' => $source,
             'user_id' => auth()->id(),
         ]);
     }
