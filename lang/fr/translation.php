@@ -113,4 +113,13 @@ return [
     'questions_outdated' => '{1} :count question périmée|[2,*] :count questions périmées',
     'mark_checked' => 'Marquer comme vérifié',
     'marked_checked' => 'Marqué comme vérifié par rapport à l\'anglais actuel.',
+    'also_here' => 'Également ici :',
+    'this_question' => 'cette question',
+    'overwrite_conflict' => 'Quelqu’un a enregistré cette traduction pendant que vous l’éditiez. Vos modifications n’ont pas été enregistrées.',
+    'their_version' => 'Leur version actuelle',
+    'their_title' => 'Leur titre',
+    'their_title_empty' => 'Pas de titre traduit',
+    'their_content' => 'Leur texte',
+    'confirm_overwrite' => 'Enregistrer ma version par-dessus la leur',
+    'version_token_required' => 'Rechargez l’éditeur avant d’enregistrer. Cet enregistrement n’indiquait aucune version à vérifier.',
 ];

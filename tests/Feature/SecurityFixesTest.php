@@ -88,7 +88,7 @@ test('translation html cannot break out of the editor textarea and is sanitised 
 
     $leader = User::factory()->withoutRole()->create();
     $leader->grantRole('translator', $this->dA);
-    $this->actingAs($leader)->put(route('translations.update', $this->qtA->id), ['content' => '<p><em>keep</em></p><img src=x onerror=alert(1)>']);
+    $this->actingAs($leader)->put(route('translations.update', $this->qtA->id), ['content' => '<p><em>keep</em></p><img src=x onerror=alert(1)>', 'base_updated_at' => $this->qtA->fresh()->versionToken()]);
     expect($this->qtA->fresh()->content)->toContain('<em>keep</em>')->not->toContain('onerror');
 });
 

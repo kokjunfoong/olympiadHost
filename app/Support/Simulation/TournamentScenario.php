@@ -427,6 +427,12 @@ final class TournamentScenario
         }
     }
 
+    /** @return array{content: string, base_updated_at: string} */
+    private function translationBody(QuestionTranslation $qt, string $content): array
+    {
+        return ['content' => $content, 'base_updated_at' => $qt->fresh()->versionToken()];
+    }
+
     public function translations(): void
     {
         $c = $this->c;
@@ -457,7 +463,7 @@ final class TournamentScenario
                     } else {
                         $content = "<p>{$d['language']} text of $k.$q</p>";
                     }
-                    $c->send("{$d['code']} saves translation $k.$q", $leader, 'PUT', "/translation/{$qt->id}", ['content' => $content], expect: 302);
+                    $c->send("{$d['code']} saves translation $k.$q", $leader, 'PUT', "/translation/{$qt->id}", $this->translationBody($qt, $content), expect: 302);
                     $this->must($qt->fresh()->content === $content, "translation $k.$q of {$d['code']} not stored");
                 }
             }
@@ -581,7 +587,7 @@ final class TournamentScenario
             if ($this->sectionCount > 1) {
                 $s2 = $this->sections[2];
                 $qt2 = QuestionTranslation::where('translation_id', $tid)->where('question_id', $this->questions[2][1]->id)->firstOrFail();
-                $c->send("{$d['code']} still edits a draft section", $d['leader'], 'PUT', "/translation/{$qt2->id}", ['content' => $qt2->content], expect: 302);
+                $c->send("{$d['code']} still edits a draft section", $d['leader'], 'PUT', "/translation/{$qt2->id}", $this->translationBody($qt2, $qt2->content), expect: 302);
             }
 
             $r = $c->send("{$d['code']} downloads the final section pdf", $d['examiner'], 'GET', "/downloads/translations/$tid/sections/{$s1->id}");
@@ -602,7 +608,7 @@ final class TournamentScenario
         $c->send('leader reopens section 1', $first['leader'], 'POST', "/translations/$tid/sections/{$s1->id}/reopen", expect: 302);
         $qt = QuestionTranslation::where('translation_id', $tid)->where('question_id', $q1->id)->firstOrFail();
         $this->must(! $first['translation']->isFinal($s1->id) && $qt->fresh()->file_path === null, 'reopening left the translation final or its final pdf');
-        $c->send('examiner edits after the leader reopened', $first['examiner'], 'PUT', "/translation/{$qt->id}", ['content' => $qt->content], expect: 302);
+        $c->send('examiner edits after the leader reopened', $first['examiner'], 'PUT', "/translation/{$qt->id}", $this->translationBody($qt, $qt->content), expect: 302);
         $c->send('host reopens another delegation', $this->host, 'POST', '/translations/'.$this->delegations[1]['translation']->id."/sections/{$s1->id}/reopen", expect: 302);
 
         foreach ($this->delegations as $di => $d) {

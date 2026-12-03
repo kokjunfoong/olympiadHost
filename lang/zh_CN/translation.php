@@ -113,4 +113,13 @@ return [
     'questions_outdated' => '{1} :count 道题目的英文已过时|[2,*] :count 道题目的英文已过时',
     'mark_checked' => '标为已核对',
     'marked_checked' => '已按当前英文标为已核对。',
+    'also_here' => '也在这里：',
+    'this_question' => '这道题',
+    'overwrite_conflict' => '有人在你编辑时保存了这份翻译。你的修改没有写入。',
+    'their_version' => '对方当前的版本',
+    'their_title' => '对方的标题',
+    'their_title_empty' => '没有译文标题',
+    'their_content' => '对方的正文',
+    'confirm_overwrite' => '仍然保存，覆盖对方的版本',
+    'version_token_required' => '保存前请重新加载编辑器。这次保存没有带上要核对的版本。',
 ];

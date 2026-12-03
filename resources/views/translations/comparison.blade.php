@@ -9,6 +9,7 @@
                 @method('PUT')
                 <input type="hidden" name="content" value="{{$newTranslation}}">
                 <input type="hidden" name="source_log_id" value="{{ \App\Models\QuestionTranslation::latestSourceLogId((int) $questionTranslation->question_id) }}">
+                <input type="hidden" name="base_updated_at" value="{{ $questionTranslation->versionToken() }}">
                 <x-button variant="success" type="submit">
                     {{ __('translation.accept_changes') }}
                 </x-button> <x-help key="translation.accept_changes" />

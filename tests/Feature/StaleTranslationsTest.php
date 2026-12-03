@@ -103,6 +103,7 @@ test('saving stamps the English the form showed, and a forged log id cannot choo
 
     $this->actingAs($this->leader)->put(route('translations.update', $qt->id), [
         'content' => '<p>nouvelle</p>',
+        'base_updated_at' => $qt->fresh()->versionToken(),
         'source_log_id' => $seen,
     ])->assertRedirect();
     $qt->refresh();
@@ -113,6 +114,7 @@ test('saving stamps the English the form showed, and a forged log id cannot choo
 
     $this->actingAs($this->leader)->put(route('translations.update', $qt->id), [
         'content' => '<p>nouvelle2</p>',
+        'base_updated_at' => $qt->fresh()->versionToken(),
         'source_log_id' => $latest,
     ])->assertRedirect();
     expect($qt->fresh()->isOutdated())->toBeFalse()->and($qt->fresh()->source_log_id)->toBe($latest);
@@ -123,6 +125,7 @@ test('saving stamps the English the form showed, and a forged log id cannot choo
     $foreignLog = QuestionLog::where('question_id', $foreignQuestion->id)->where('operation', 'update')->orderByDesc('id')->firstOrFail();
     $this->actingAs($this->leader)->put(route('translations.update', $qt->id), [
         'content' => '<p>nouvelle3</p>',
+        'base_updated_at' => $qt->fresh()->versionToken(),
         'source_log_id' => $foreignLog->id,
     ])->assertRedirect();
     expect($qt->fresh()->source_log_id)->toBe(QuestionTranslation::latestSourceLogId($this->question->id))

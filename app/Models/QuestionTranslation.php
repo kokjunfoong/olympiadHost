@@ -22,6 +22,7 @@ class QuestionTranslation extends Model
 
     protected $casts = [
         'source_log_id' => 'integer',
+        'save_version' => 'integer',
     ];
 
     /** @return BelongsTo<Question, $this> */
@@ -42,6 +43,12 @@ class QuestionTranslation extends Model
         $title = trim((string) $this->title);
 
         return $title !== '' ? $title : (string) $this->question->title;
+    }
+
+    /** Compare-and-swap token. updated_at is whole seconds, so a timestamp match cannot separate two saves in that second. */
+    public function versionToken(): string
+    {
+        return (string) (int) $this->save_version;
     }
 
     public function isFinal(): bool

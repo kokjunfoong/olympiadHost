@@ -46,7 +46,7 @@ describe('question translation editing', function () {
         $leader = User::factory()->create(['role_id' => 3, 'team' => 'Narnia']);
 
         $this->actingAs($leader)
-            ->put(route('translations.update', $this->qt->id), ['content' => '<p>new</p>'])
+            ->put(route('translations.update', $this->qt->id), ['content' => '<p>new</p>', 'base_updated_at' => $this->qt->fresh()->versionToken()])
             ->assertRedirect(route('question-translation.editor', $this->qt->id))
             ->assertSessionHas('success');
 
@@ -56,13 +56,13 @@ describe('question translation editing', function () {
     test('the editor saves the translated title, trimmed, and an empty one clears it', function () {
         $leader = User::factory()->create(['role_id' => 3, 'team' => 'Narnia']);
 
-        $this->actingAs($leader)->put(route('translations.update', $this->qt->id), ['content' => '<p>x</p>', 'title' => '  <b>Titre</b>  '])->assertRedirect();
+        $this->actingAs($leader)->put(route('translations.update', $this->qt->id), ['content' => '<p>x</p>', 'title' => '  <b>Titre</b>  ', 'base_updated_at' => $this->qt->fresh()->versionToken()])->assertRedirect();
         expect($this->qt->fresh()->title)->toBe('Titre');
 
-        $this->actingAs($leader)->put(route('translations.update', $this->qt->id), ['content' => '<p>y</p>'])->assertRedirect();
+        $this->actingAs($leader)->put(route('translations.update', $this->qt->id), ['content' => '<p>y</p>', 'base_updated_at' => $this->qt->fresh()->versionToken()])->assertRedirect();
         expect($this->qt->fresh()->title)->toBe('Titre');
 
-        $this->actingAs($leader)->put(route('translations.update', $this->qt->id), ['content' => '<p>y</p>', 'title' => ''])->assertRedirect();
+        $this->actingAs($leader)->put(route('translations.update', $this->qt->id), ['content' => '<p>y</p>', 'title' => '', 'base_updated_at' => $this->qt->fresh()->versionToken()])->assertRedirect();
         expect($this->qt->fresh()->title)->toBeNull();
     });
 
@@ -96,7 +96,7 @@ describe('question translation editing', function () {
 
         $this->actingAs($admin)->get(route('question-translation.editor', $this->qt->id))->assertOk();
         $this->actingAs($admin)
-            ->put(route('translations.update', $this->qt->id), ['content' => '<p>admin</p>'])
+            ->put(route('translations.update', $this->qt->id), ['content' => '<p>admin</p>', 'base_updated_at' => $this->qt->fresh()->versionToken()])
             ->assertRedirect();
 
         expect($this->qt->fresh()->content)->toBe('<p>admin</p>');

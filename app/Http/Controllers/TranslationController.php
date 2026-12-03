@@ -18,6 +18,7 @@ use App\Support\Audit;
 use App\Support\RichText;
 use App\Support\TranslationPdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class TranslationController extends Controller
@@ -155,14 +156,45 @@ class TranslationController extends Controller
 
         // Retrieve the content from the request
         $data = $request->validate(['content' => 'nullable|string', 'title' => 'nullable|string|max:255']);
+
+        // base_updated_at is QuestionTranslation::versionToken(). A missing token is refused so an old client cannot skip the check.
+        $refusal = $this->versionRefusal($request, $questionTranslation);
+        if ($refusal) {
+            return $refusal;
+        }
+
         $content = $data['content'] ?? '';
         $title = trim(strip_tags((string) ($data['title'] ?? '')));
+        $confirm = $request->input('confirm_overwrite');
+        $overwrite = is_scalar($confirm) && filter_var($confirm, FILTER_VALIDATE_BOOLEAN);
 
         // The form sends the English version it showed. A forged id cannot choose another question's log.
-        $questionTranslation->update([
+        // One UPDATE matches the token and increments it. A second save in the same second changes 0 rows.
+        $values = [
             'content' => RichText::clean($content),
+            'updated_at' => now(),
+            'save_version' => DB::raw('save_version + 1'),
             'source_log_id' => QuestionTranslation::acceptedSourceLogId((int) $questionTranslation->question_id, $request->input('source_log_id')),
-        ] + ($request->has('title') ? ['title' => $title === '' ? null : $title] : []));
+        ];
+        if ($request->has('title')) {
+            $values['title'] = $title === '' ? null : $title;
+        }
+
+        $query = DB::table('question_translations')->where('id', $questionTranslation->id);
+        if (! $overwrite) {
+            $query->where('save_version', (int) $request->input('base_updated_at'));
+        }
+        if ($query->update($values) === 0) {
+            $questionTranslation->refresh();
+
+            return redirect()->route('question-translation.editor', ['questionTranslation' => $questionTranslation->id])
+                ->withInput()
+                ->with('error', __('translation.overwrite_conflict'))
+                ->with('translation_conflict', [
+                    'title' => (string) ($questionTranslation->title ?? ''),
+                    'content' => (string) $questionTranslation->content,
+                ]);
+        }
 
         return redirect()->route('question-translation.editor', [
             'questionTranslation' => $questionTranslation,
@@ -179,6 +211,17 @@ class TranslationController extends Controller
         $questionTranslation->stampSource();
 
         return redirect()->back()->with('success', __('translation.marked_checked'));
+    }
+
+    private function versionRefusal(Request $request, QuestionTranslation $questionTranslation)
+    {
+        $token = $request->input('base_updated_at');
+        if (! is_string($token) || ! preg_match('/^\d{1,10}$/', $token)) {
+            return redirect()->route('question-translation.editor', ['questionTranslation' => $questionTranslation->id])
+                ->with('error', __('translation.version_token_required'));
+        }
+
+        return null;
     }
 
     public function finalise(Request $request, $translationId, $sectionId = null)

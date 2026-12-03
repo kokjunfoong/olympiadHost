@@ -38,7 +38,7 @@ afterEach(function () {
 
 function finalSave($test, User $user, string $content = '<p>changed</p>')
 {
-    return $test->actingAs($user)->put(route('translations.update', $test->qt->id), ['content' => $content]);
+    return $test->actingAs($user)->put(route('translations.update', $test->qt->id), ['content' => $content, 'base_updated_at' => $test->qt->fresh()->versionToken()]);
 }
 
 test('a member with translate can finalise a section; others cannot', function () {
@@ -96,7 +96,7 @@ test('another section of the same translation stays editable', function () {
     $q2 = QuestionFactory::new()->create(['section_id' => $this->other->id]);
     $qt2 = QuestionTranslation::factory()->create(['translation_id' => $this->translation->id, 'question_id' => $q2->id]);
 
-    $this->put(route('translations.update', $qt2->id), ['content' => '<p>ok</p>'])->assertRedirect();
+    $this->put(route('translations.update', $qt2->id), ['content' => '<p>ok</p>', 'base_updated_at' => $qt2->versionToken()])->assertRedirect();
     expect($qt2->fresh()->content)->toBe('<p>ok</p>');
 });
 

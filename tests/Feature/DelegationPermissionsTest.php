@@ -374,7 +374,7 @@ test('the owner scenarios: grade but not vote, translate but not grade, everythi
     $this->actingAs($grader)->post(route('vote', $fx['option']))->assertForbidden();
 
     $translator = $mk('translator');
-    $this->actingAs($translator)->put(route('translations.update', $fx[10]['qt']->id), ['content' => '<p>ok</p>'])->assertRedirect();
+    $this->actingAs($translator)->put(route('translations.update', $fx[10]['qt']->id), ['content' => '<p>ok</p>', 'base_updated_at' => $fx[10]['qt']->versionToken()])->assertRedirect();
     $this->actingAs($translator)->put(route('translations.update', $fx[11]['qt']->id), ['content' => '<p>no</p>'])->assertForbidden();
     $this->actingAs($translator)->post($marks(10))->assertForbidden();
 

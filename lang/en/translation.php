@@ -108,4 +108,13 @@ return [
     'questions_outdated' => '{1} :count question outdated|[2,*] :count questions outdated',
     'mark_checked' => 'Mark as checked',
     'marked_checked' => 'Marked as checked against the current English.',
+    'also_here' => 'Also here:',
+    'this_question' => 'this question',
+    'overwrite_conflict' => 'Someone else saved this translation while you were editing. Your changes were not saved.',
+    'their_version' => 'Their current version',
+    'their_title' => 'Their title',
+    'their_title_empty' => 'No translated title',
+    'their_content' => 'Their text',
+    'confirm_overwrite' => 'Save my version over theirs',
+    'version_token_required' => 'Reload the editor before saving. This save had no version to check.',
 ];

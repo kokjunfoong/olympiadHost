@@ -212,6 +212,25 @@ test('the editor offers the comparison only to a translator of a draft with two 
     $this->actingAs($leader)->get(route('question-translation.editor', $qt->id))->assertOk()->assertDontSee('Compare models');
 });
 
+test('the accept form sends the version token and that save stores the new text', function () {
+    [$qt, $leader] = compareSetup();
+    $this->app->instance(AiClient::class, new FakeAiClient(['translation' => '<p>Accepte</p>']));
+
+    $token = $qt->fresh()->versionToken();
+    $html = $this->actingAs($leader)->post(route('AItranslation', $qt->id))->assertOk()->getContent();
+
+    expect($html)->toContain('name="base_updated_at" value="'.$token.'"');
+
+    $this->actingAs($leader)->put(route('translations.update', $qt->id), [
+        'content' => '<p>Accepte</p>',
+        'base_updated_at' => $token,
+    ])->assertRedirect(route('question-translation.editor', $qt->id))
+        ->assertSessionHas('success');
+
+    expect($qt->fresh()->content)->toBe('<p>Accepte</p>')
+        ->and($qt->fresh()->versionToken())->not->toBe($token);
+});
+
 test('compare columns render the model html sanitised, not as raw tags', function () {
     [$qt, $leader] = compareSetup();
     $this->app->instance(AiClient::class, new FakeAiClient(['translation' => '<p>Bonjour <strong>monde</strong></p><img src=x onerror=alert(1)>']));

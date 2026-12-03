@@ -113,4 +113,13 @@ return [
     'questions_outdated' => '{1} :count pregunta desactualizada|[2,*] :count preguntas desactualizadas',
     'mark_checked' => 'Marcar como revisado',
     'marked_checked' => 'Marcado como revisado respecto al inglés actual.',
+    'also_here' => 'También aquí:',
+    'this_question' => 'esta pregunta',
+    'overwrite_conflict' => 'Otra persona guardó esta traducción mientras editabas. Tus cambios no se guardaron.',
+    'their_version' => 'Su versión actual',
+    'their_title' => 'Su título',
+    'their_title_empty' => 'Sin título traducido',
+    'their_content' => 'Su texto',
+    'confirm_overwrite' => 'Guardar mi versión sobre la suya',
+    'version_token_required' => 'Vuelve a cargar el editor antes de guardar. Este guardado no traía una versión que comprobar.',
 ];

@@ -63,18 +63,35 @@
                 @endif
 
                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{{ __('translation.translated_question') }}</h3>
-                <textarea name="content" id="editor2" class="w-full h-40 p-2 border rounded">{{ \App\Support\RichText::clean($questionTranslation->content) }}</textarea>
+                <textarea name="content" id="editor2" class="w-full h-40 p-2 border rounded">{{ \App\Support\RichText::clean(old('content', $questionTranslation->content)) }}</textarea>
 
                 @if ($isFinal)
                     <p class="text-sm text-gray-600 dark:text-gray-300">{{ __('translation.this_translation_is_final_the') }} <x-help key="translation.final_readonly" /></p>
                 @endif
+                @if (is_array($conflict = session('translation_conflict')))
+                    <div data-translation-conflict role="alert" class="rounded border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+                        <p class="font-semibold">{{ __('translation.their_version') }}</p>
+                        <p>{{ __('translation.their_title') }}: {{ $conflict['title'] !== '' ? $conflict['title'] : __('translation.their_title_empty') }}</p>
+                        <p class="mt-2 font-semibold">{{ __('translation.their_content') }}</p>
+                        <pre class="mt-1 whitespace-pre-wrap font-sans">{{ \App\Support\RichText::clean($conflict['content'] ?? '') }}</pre>
+                    </div>
+                @endif
+                <p id="translation-presence" hidden class="hidden text-sm text-gray-600 dark:text-gray-300" data-channel="translation.{{ $questionTranslation->translation_id }}" data-question="{{ $questionTranslation->id }}" data-me="{{ auth()->id() }}" data-this-question="{{ __('translation.this_question') }}">{{ __('translation.also_here') }} <span id="translation-presence-names"></span></p>
                 <form id="translationForm" action="{{ route('translations.update', ['questionTranslationId' => $questionTranslation->id]) }}" method="POST">
                     @csrf
                     @method('PUT')
 
                     <!-- Hidden Input for New Translation Content -->
-                    <input type="hidden" name="content" id="hiddenNewTranslation">
+                    <input type="hidden" name="content" id="hiddenNewTranslation" value="{{ old('content') }}">
                     <input type="hidden" name="source_log_id" value="{{ \App\Models\QuestionTranslation::latestSourceLogId((int) $questionTranslation->question_id) }}">
+                    <input type="hidden" name="base_updated_at" value="{{ old('base_updated_at', $questionTranslation->versionToken()) }}">
+
+                    @if (is_array(session('translation_conflict')))
+                        <label class="mb-2 flex items-center gap-2 text-sm text-gray-800 dark:text-gray-200">
+                            <input type="checkbox" name="confirm_overwrite" value="1">
+                            {{ __('translation.confirm_overwrite') }}
+                        </label>
+                    @endif
 
                     <!-- Save Translation Button -->
                     <x-button variant="success" type="submit" :disabled="$isFinal">
@@ -156,6 +173,89 @@
     document.getElementById('translationForm').addEventListener('submit', function() {
         if (editor2Instance) {
             document.getElementById('hiddenNewTranslation').value = editor2Instance.getData();
+        }
+    });
+
+    // Echo is created by the deferred app module, so this inline script has to wait until the document is ready.
+    document.addEventListener('DOMContentLoaded', function () {
+        var line = document.getElementById('translation-presence');
+        if (!line || !window.Echo || typeof window.olymLiveConnected !== 'function') {
+            return;
+        }
+        var questionId = String(line.getAttribute('data-question'));
+        var me = String(line.getAttribute('data-me'));
+        var thisQuestion = line.getAttribute('data-this-question') || '';
+        var namesEl = document.getElementById('translation-presence-names');
+        var others = {};
+        var questions = {};
+        var joined = false;
+
+        function render() {
+            var parts = [];
+            Object.keys(others).forEach(function (id) {
+                if (id === me || !others[id]) {
+                    return;
+                }
+                var name = others[id];
+                if (String(questions[id] || '') === questionId) {
+                    name += ' (' + thisQuestion + ')';
+                }
+                parts.push(name);
+            });
+            if (!parts.length) {
+                line.hidden = true;
+                line.classList.add('hidden');
+                namesEl.textContent = '';
+                return;
+            }
+            namesEl.textContent = parts.join(', ');
+            line.hidden = false;
+            line.classList.remove('hidden');
+        }
+
+        function remember(user) {
+            if (!user || user.id == null) {
+                return;
+            }
+            others[String(user.id)] = user.name || '';
+        }
+
+        function join() {
+            if (joined || !window.olymLiveConnected()) {
+                return;
+            }
+            joined = true;
+            var presence = window.Echo.join(line.getAttribute('data-channel'));
+            presence.here(function (users) {
+                (users || []).forEach(remember);
+                render();
+                presence.whisper('editing', { id: me, question: questionId });
+            }).joining(function (user) {
+                remember(user);
+                render();
+                presence.whisper('editing', { id: me, question: questionId });
+            }).leaving(function (user) {
+                if (user && user.id != null) {
+                    delete others[String(user.id)];
+                    delete questions[String(user.id)];
+                }
+                render();
+            }).listenForWhisper('editing', function (e) {
+                if (!e || e.id == null) {
+                    return;
+                }
+                questions[String(e.id)] = e.question;
+                render();
+            });
+        }
+
+        if (window.olymLiveConnected()) {
+            join();
+        } else {
+            var conn = window.Echo.connector && window.Echo.connector.pusher && window.Echo.connector.pusher.connection;
+            if (conn && conn.bind) {
+                conn.bind('connected', join);
+            }
         }
     });
 </script>

@@ -113,4 +113,13 @@ return [
     'questions_outdated' => '{1} :count soalan sudah lapuk|[2,*] :count soalan sudah lapuk',
     'mark_checked' => 'Tandai sebagai sudah disemak',
     'marked_checked' => 'Ditandai sebagai disemak terhadap bahasa Inggeris semasa.',
+    'also_here' => 'Turut berada di sini:',
+    'this_question' => 'soalan ini',
+    'overwrite_conflict' => 'Seseorang menyimpan terjemahan ini semasa anda mengedit. Perubahan anda tidak disimpan.',
+    'their_version' => 'Versi semasa mereka',
+    'their_title' => 'Tajuk mereka',
+    'their_title_empty' => 'Tiada tajuk terjemahan',
+    'their_content' => 'Teks mereka',
+    'confirm_overwrite' => 'Simpan versi saya dan ganti versi mereka',
+    'version_token_required' => 'Muat semula editor sebelum menyimpan. Simpanan ini tidak membawa versi untuk disemak.',
 ];
