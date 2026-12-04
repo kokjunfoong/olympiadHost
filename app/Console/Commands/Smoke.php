@@ -197,10 +197,11 @@ class Smoke extends Command
      */
     private function checkPdf(string $base): array
     {
-        // questions.file_path under pdfs/questions is the public master. Translation PDFs are on a private disk.
+        // Master question PDFs are stored under public/pdfs/questions but are for logged-in users only:
+        // a guest request must be sent to the login page, never served the file.
         $path = $this->publicMasterPath();
         if ($path === null) {
-            return $this->failed('pdf', 'no public master PDF in the database');
+            return $this->failed('pdf', 'no master PDF in the database');
         }
 
         $response = $this->send(fn () => $this->http()->get($base.'/'.$path));
@@ -208,18 +209,12 @@ class Smoke extends Command
             return $this->failed('pdf', $response);
         }
 
-        $problem = $this->statusProblem($base, $response);
-        if ($problem !== null) {
-            return $this->failed('pdf', $problem);
+        if (! $response->redirect()) {
+            return $this->failed('pdf', $response->status() === 200 ? 'served to a guest' : 'status '.$response->status());
         }
-
-        $type = strtolower($response->header('Content-Type'));
-        if (! str_contains($type, 'application/pdf')) {
-            return $this->failed('pdf', 'content-type '.($type === '' ? 'missing' : $type));
-        }
-
-        if (! str_starts_with($response->body(), '%PDF')) {
-            return $this->failed('pdf', 'body does not start with %PDF');
+        $target = $this->redirectTarget($base, trim($response->header('Location')));
+        if ($target === null || ! $target['same_host'] || ! str_ends_with((string) parse_url(trim($response->header('Location')), PHP_URL_PATH), '/login')) {
+            return $this->failed('pdf', 'guest not sent to login');
         }
 
         return $this->pass('pdf', $path);

@@ -81,11 +81,7 @@ function smokePage(string $key): array
         ],
         'showcase' => ['status' => 200, 'body' => SMOKE_HEADING, 'headers' => []],
         'dashboard' => ['status' => 200, 'body' => '<h1>Dashboard</h1>', 'headers' => []],
-        'pdf' => [
-            'status' => 200,
-            'body' => "%PDF-1.4\n",
-            'headers' => ['Content-Type' => 'application/pdf'],
-        ],
+        'pdf' => ['status' => 302, 'body' => '', 'headers' => ['Location' => 'https://smoke.test/login']],
         'up' => ['status' => 200, 'body' => 'ok', 'headers' => []],
         default => ['status' => 500, 'body' => '', 'headers' => []],
     };
@@ -276,24 +272,27 @@ it('fails when the showcase page is not 200', function () {
     expect(runSmoke(1))->toContain('guest FAIL: status 500');
 });
 
-it('fails a pdf with the wrong content type', function () {
+it('fails when a master pdf is served to a guest', function () {
     smokePdf();
-    fakePublicSite(['pdf' => ['headers' => ['Content-Type' => 'text/html'], 'body' => "%PDF-1.4\n"]]);
+    fakePublicSite(['pdf' => ['status' => 200, 'body' => "%PDF-1.4\n", 'headers' => ['Content-Type' => 'application/pdf']]]);
 
-    expect(runSmoke(1))->toContain('pdf FAIL: content-type text/html');
+    expect(runSmoke(1))->toContain('pdf FAIL: served to a guest');
 });
 
-it('fails a pdf whose body does not start with the pdf marker', function () {
+it('fails when a guest pdf request is redirected anywhere but the login page', function (string $location) {
     smokePdf();
-    fakePublicSite(['pdf' => ['body' => '<html>not a pdf</html>', 'headers' => ['Content-Type' => 'application/pdf']]]);
+    fakePublicSite(['pdf' => ['status' => 302, 'body' => '', 'headers' => ['Location' => $location]]]);
 
-    expect(runSmoke(1))->toContain('pdf FAIL: body does not start with %PDF');
-});
+    expect(runSmoke(1))->toContain('pdf FAIL: guest not sent to login');
+})->with([
+    'other page' => 'https://smoke.test/dashboard',
+    'other host' => 'https://evil.test/login',
+]);
 
 it('fails when the database has no public master pdf', function () {
     fakePublicSite();
 
-    expect(runSmoke(1))->toContain('pdf FAIL: no public master PDF in the database');
+    expect(runSmoke(1))->toContain('pdf FAIL: no master PDF in the database');
     Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/pdfs/'));
 });
 
@@ -301,7 +300,7 @@ it('does not fetch a private translation path', function () {
     smokePdf('pdfs/questions_translated/translation_1.pdf');
     fakePublicSite();
 
-    expect(runSmoke(1))->toContain('pdf FAIL: no public master PDF in the database');
+    expect(runSmoke(1))->toContain('pdf FAIL: no master PDF in the database');
     Http::assertNotSent(fn (Request $request) => str_contains($request->url(), 'questions_translated'));
 });
 
@@ -398,7 +397,7 @@ it('does not fetch a master path that climbs out of the questions directory', fu
     smokePdf($path);
     fakePublicSite();
 
-    expect(runSmoke(1))->toContain('pdf FAIL: no public master PDF in the database');
+    expect(runSmoke(1))->toContain('pdf FAIL: no master PDF in the database');
     Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/pdfs/'));
 })->with([
     'dot segments' => 'pdfs/questions/../../.env',
@@ -417,9 +416,9 @@ it('fails when the guest form, token or session cookie is missing', function (st
     'cookie' => ['session cookie missing', ['headers' => []]],
 ]);
 
-it('fails a pdf whose content type header is missing', function () {
+it('fails a guest pdf request that errors', function () {
     smokePdf();
-    fakePublicSite(['pdf' => ['headers' => [], 'body' => "%PDF-1.4\n"]]);
+    fakePublicSite(['pdf' => ['status' => 500, 'body' => '', 'headers' => []]]);
 
-    expect(runSmoke(1))->toContain('pdf FAIL: content-type missing');
+    expect(runSmoke(1))->toContain('pdf FAIL: status 500');
 });
