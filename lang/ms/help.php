@@ -227,7 +227,7 @@ return [
         'language' => 'Pilih bahasa antara muka dalam menu atau pada halaman log masuk; hos boleh mengedit sebarang teks di bawah Teks bahasa (manage-users).',
         'audit' => 'Membuka log audit bagi setiap perubahan (manage-users), atau bagi ketua delegasi perubahan pada delegasinya sendiri.',
         'users' => 'Membuka senarai pengguna, tempat akaun dicipta dan diberi geran bagi setiap delegasi. Memerlukan manage-users.',
-        'team_generator' => 'Halaman log masuk boleh menjana delegasi ujian dengan tiga akaun untuk tetamu; hos yang menghidupkannya.',
+        'team_generator' => 'Halaman log masuk boleh menjana delegasi ujian dengan empat akaun untuk tetamu, dipadam selepas 14 hari; hos yang menghidupkannya.',
         'simulation' => 'Salin arahan ini dan jalankan pada pelayan untuk memainkan keseluruhan pertandingan melalui laluan sebenar. Ia memadam pangkalan data.',
     ],
 
@@ -239,7 +239,7 @@ return [
 
     'login' => [
         'request_test_account' => 'Untuk mendapatkan akaun ujian sementara, e-mel alamat yang ditunjukkan dengan kod negara anda serta berkas atau kebenaran yang anda mahu daripada senarai. Akaun itu milik delegasi ujian baharu dan tamat tempoh selepas bilangan hari yang dinyatakan. Berkas dan kebenaran yang termasuk set-questions, manage-exam atau manage-users tidak ditawarkan secara lalai.',
-        'team_generator' => 'Mencipta delegasi ujian baharu untuk negara yang anda pilih, dengan empat akaun: ketua, pemarkah, penterjemah dan penyemak (pasukan penganjur, bukan sebahagian daripada delegasi). E-mel dan kata laluan ditunjukkan sekali sahaja, sejurus selepas anda menjananya, jadi salin sebelum meninggalkan halaman. Akaun boleh menggunakan ciri AI dalam had harian yang kecil, dan satu pasukan boleh dijana bagi setiap rangkaian setiap hari.',
+        'team_generator' => 'Mencipta delegasi ujian baharu untuk negara yang anda pilih, dengan empat akaun: ketua, pemarkah, penterjemah dan penyemak (pasukan penganjur, bukan sebahagian daripada delegasi). E-mel dan kata laluan ditunjukkan sekali sahaja, sejurus selepas anda menjananya, jadi salin sebelum meninggalkan halaman. Akaun boleh menggunakan ciri AI dalam had harian yang kecil, satu pasukan boleh dijana bagi setiap rangkaian setiap hari, dan akaun dipadam selepas 14 hari.',
         'team_country' => 'Senarai menunjukkan Negara (Bahasa). Hanya negara yang bahasa utamanya boleh diterjemah dan dicetak dimasukkan. Negara yang bahasanya ialah bahasa sumber ditinggalkan, kerana pasukan itu tidak mempunyai apa-apa untuk diterjemahkan. Delegasi mendapat nombor kosong seterusnya bagi negara itu, contohnya FRA-12.',
         'team_recovery_email' => 'Pilihan. Pautan set semula kata laluan bagi akaun ini dihantar ke alamat ini, kerana alamat mereka sendiri bukan peti mel sebenar. Biarkan kosong dan kata laluan yang hilang hanya boleh disetkan semula oleh hos.',
     ],

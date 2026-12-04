@@ -227,7 +227,7 @@ return [
         'language' => 'Choisissez la langue de l\'interface dans le menu ou sur la page de connexion ; l\'organisateur peut modifier n\'importe quel texte sous Textes de langue (manage-users).',
         'audit' => 'Ouvre le journal d\'audit de toutes les modifications (manage-users) ou, pour le chef d\'une délégation, des modifications de sa propre délégation.',
         'users' => 'Ouvre la liste des utilisateurs, où l\'on crée des comptes et leur donne des droits par délégation. Nécessite manage-users.',
-        'team_generator' => 'La page de connexion peut générer une délégation de test avec trois comptes pour un invité ; l\'organisateur l\'active.',
+        'team_generator' => 'La page de connexion peut générer une délégation de test avec quatre comptes pour un invité, supprimés après 14 jours ; l\'organisateur l\'active.',
         'simulation' => 'Copiez cette commande et exécutez-la sur le serveur pour jouer un tournoi entier par les vraies routes. Elle efface la base de données.',
     ],
 
@@ -239,7 +239,7 @@ return [
 
     'login' => [
         'request_test_account' => 'Pour obtenir un compte de test temporaire, écrivez à l\'adresse indiquée avec votre code de pays et les ensembles ou permissions souhaités parmi les listes. Le compte appartient à une nouvelle délégation de test et expire après le nombre de jours indiqué. Les ensembles et permissions qui incluent set-questions, manage-exam ou manage-users ne sont pas proposés par défaut.',
-        'team_generator' => 'Crée une nouvelle délégation de test pour le pays choisi, avec quatre comptes : un chef, un correcteur, un traducteur et un relecteur (équipe organisatrice, hors de la délégation). Les e-mails et mots de passe ne sont affichés qu\'une fois, juste après leur génération : copiez-les avant de quitter la page. Les comptes peuvent utiliser les fonctions d\'IA dans une petite limite quotidienne, et une équipe peut être générée par réseau et par jour.',
+        'team_generator' => 'Crée une nouvelle délégation de test pour le pays choisi, avec quatre comptes : un chef, un correcteur, un traducteur et un relecteur (équipe organisatrice, hors de la délégation). Les e-mails et mots de passe ne sont affichés qu\'une fois, juste après leur génération : copiez-les avant de quitter la page. Les comptes peuvent utiliser les fonctions d\'IA dans une petite limite quotidienne, une équipe peut être générée par réseau et par jour, et les comptes sont supprimés après 14 jours.',
         'team_country' => "La liste affiche Pays (Langue). Elle ne contient que les pays dont la langue principale peut être traduite et imprimée. Un pays dont la langue est la langue source est omis, car cette équipe n'aurait rien à traduire. La délégation reçoit le prochain numéro libre de ce pays, par exemple FRA-12.",
         'team_recovery_email' => 'Facultatif. Les liens de réinitialisation de mot de passe de ces comptes vont à cette adresse, car leurs propres adresses ne sont pas de vraies boîtes. Laissez vide et un mot de passe perdu ne pourra être réinitialisé que par l\'organisateur.',
     ],

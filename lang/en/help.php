@@ -229,7 +229,7 @@ return [
         'language' => 'Pick the interface language in the menu or on the login page; the host can edit any text under Language texts (manage-users).',
         'audit' => 'Opens the audit log of every change (manage-users), or for a delegation leader the changes to their own delegation.',
         'users' => 'Opens the user list, where accounts are created and given grants per delegation. Needs manage-users.',
-        'team_generator' => 'The login page can generate a test delegation with three accounts for a guest; the host switches it on.',
+        'team_generator' => 'The login page can generate a test delegation with four accounts for a guest, deleted after 14 days; the host switches it on.',
         'simulation' => 'Copy this command and run it on the server to play a whole tournament through the real routes. It wipes the database.',
     ],
 
@@ -241,7 +241,7 @@ return [
 
     'login' => [
         'request_test_account' => 'To get a temporary test account, email the address shown with your country code and the bundles or permissions you want from the lists. The account belongs to a new test delegation and expires after the number of days stated. Bundles and permissions that include set-questions, manage-exam or manage-users are not offered by default.',
-        'team_generator' => 'Creates a new test delegation for the country you choose, with four accounts: a leader, a grader, a translator and a reviewer (organising team, not part of the delegation). The emails and passwords are shown once, right after you generate them, so copy them before leaving the page. The accounts can use the AI features within a small daily limit, and one team can be generated per network per day.',
+        'team_generator' => 'Creates a new test delegation for the country you choose, with four accounts: a leader, a grader, a translator and a reviewer (organising team, not part of the delegation). The emails and passwords are shown once, right after you generate them, so copy them before leaving the page. The accounts can use the AI features within a small daily limit, one team can be generated per network per day, and the accounts are deleted after 14 days.',
         'team_country' => 'The list shows Country (Language). It includes only countries whose main language can be translated and printed. A country whose language is the source language is left out, because that team would have nothing to translate. The delegation gets the next free number for that country, for example FRA-12.',
         'team_recovery_email' => 'Optional. Password reset links for these accounts go to this address, because their own addresses are not real mailboxes. Leave it empty and a lost password can only be reset by the host.',
     ],

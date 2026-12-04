@@ -227,7 +227,7 @@ return [
         'language' => 'Elige el idioma de la interfaz en el menú o en la página de inicio de sesión; el anfitrión puede editar cualquier texto en Textos de idioma (manage-users).',
         'audit' => 'Abre el registro de auditoría de todos los cambios (manage-users) o, para el líder de una delegación, de los cambios de su propia delegación.',
         'users' => 'Abre la lista de usuarios, donde se crean cuentas y se les dan permisos por delegación. Requiere manage-users.',
-        'team_generator' => 'La página de inicio de sesión puede generar una delegación de prueba con tres cuentas para un invitado; lo activa el anfitrión.',
+        'team_generator' => 'La página de inicio de sesión puede generar una delegación de prueba con cuatro cuentas para un invitado, que se eliminan a los 14 días; lo activa el anfitrión.',
         'simulation' => 'Copia este comando y ejecútalo en el servidor para jugar un torneo completo a través de las rutas reales. Borra la base de datos.',
     ],
 
@@ -239,7 +239,7 @@ return [
 
     'login' => [
         'request_test_account' => 'Para obtener una cuenta de prueba temporal, escribe al correo indicado con el código de tu país y los paquetes o permisos que quieras de las listas. La cuenta pertenece a una delegación de prueba nueva y caduca tras el número de días indicado. Los paquetes y permisos que incluyen set-questions, manage-exam o manage-users no se ofrecen por defecto.',
-        'team_generator' => 'Crea una delegación de prueba nueva para el país que elijas, con cuatro cuentas: un líder, un calificador, un traductor y un revisor (equipo organizador, no parte de la delegación). Los correos y las contraseñas se muestran una sola vez, justo después de generarlos, así que cópialos antes de salir de la página. Las cuentas pueden usar las funciones de IA con un pequeño límite diario y se puede generar un equipo por red y día.',
+        'team_generator' => 'Crea una delegación de prueba nueva para el país que elijas, con cuatro cuentas: un líder, un calificador, un traductor y un revisor (equipo organizador, no parte de la delegación). Los correos y las contraseñas se muestran una sola vez, justo después de generarlos, así que cópialos antes de salir de la página. Las cuentas pueden usar las funciones de IA con un pequeño límite diario se puede generar un equipo por red y día, y las cuentas se eliminan a los 14 días.',
         'team_country' => 'La lista muestra País (Idioma). Solo incluye países cuya lengua principal se puede traducir e imprimir. Un país cuya lengua es el idioma de origen queda fuera, porque ese equipo no tendría nada que traducir. La delegación recibe el siguiente número libre de ese país, por ejemplo FRA-12.',
         'team_recovery_email' => 'Opcional. Los enlaces de restablecimiento de contraseña de estas cuentas van a esta dirección, porque sus propias direcciones no son buzones reales. Si lo dejas vacío, una contraseña perdida solo la puede restablecer el anfitrión.',
     ],
