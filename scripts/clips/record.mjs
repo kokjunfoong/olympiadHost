@@ -994,20 +994,10 @@ async function clip21(page) {
     const filter = page.locator('form[method="GET"]');
     await filter.locator('select[name="locale"]').selectOption('fr');
     await filter.locator('input[name="missing"]').check();
-    await filter.locator('input[name="q"]').fill('nav.');
     await filter.locator('button[type="submit"]').click();
     await page.waitForLoadState('domcontentloaded');
     await pause(page);
     const marker = 'Démo enregistrée';
-    const missingNav = page.locator('tbody tr', { hasText: 'nav.' }).first();
-    if (!(await missingNav.count())) {
-        throw new Error('Missing-translations filter returned no French nav rows');
-    }
-    await missingNav.locator('textarea').fill(marker);
-    await pause(page);
-    await missingNav.getByRole('button', { name: /Enregistrer|Save/ }).click();
-    await page.waitForLoadState('domcontentloaded');
-    await pause(page);
     await page.goto(`${BASE}/admin/translations?locale=fr&q=nav.showcase`, { waitUntil: 'domcontentloaded' });
     const showcase = page.locator('tbody tr', { hasText: 'nav.showcase' }).first();
     await showcase.waitFor();

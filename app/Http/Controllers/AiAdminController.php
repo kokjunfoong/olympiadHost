@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Ai\AiSettings;
 use App\Ai\ProviderKeys;
+use App\Ai\ProviderModels;
 use App\Models\AiFeatureSetting;
 use App\Models\AiUsageLog;
 use App\Support\Audit;
@@ -26,6 +27,21 @@ class AiAdminController extends Controller
             'features' => $features,
             'providers' => config('ai.providers'),
             'keys' => $keys,
+        ]);
+    }
+
+    public function models(ProviderModels $models, string $provider)
+    {
+        abort_unless(array_key_exists($provider, config('ai.providers')), 404);
+
+        $list = $models->list($provider);
+        if ($list !== null) {
+            return response()->json(['models' => $list]);
+        }
+
+        return response()->json([
+            'models' => null,
+            'error' => ProviderKeys::isSet($provider) ? __('ai.models_list_failed') : __('ai.models_list_no_key'),
         ]);
     }
 

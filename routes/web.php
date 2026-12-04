@@ -190,6 +190,7 @@ Route::middleware(['auth', 'can.read'])->group(function () {
         Route::get('/admin/ai', [AiAdminController::class, 'index'])->name('ai.settings');
         Route::put('/admin/ai/{feature}', [AiAdminController::class, 'update'])->name('ai.settings.update');
         Route::delete('/admin/ai/{feature}', [AiAdminController::class, 'reset'])->name('ai.settings.reset');
+        Route::get('/admin/ai/models/{provider}', [AiAdminController::class, 'models'])->name('ai.settings.models');
         Route::get('/admin/ai/usage', [AiAdminController::class, 'usage'])->name('ai.usage');
         Route::get('/admin/ai/adapters', [AiAdapterController::class, 'index'])->name('ai.adapters');
         Route::put('/admin/ai/adapters/features/{feature}', [AiAdapterController::class, 'updateFeature'])->name('ai.adapters.feature.update');

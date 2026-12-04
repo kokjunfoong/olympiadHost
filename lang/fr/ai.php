@@ -142,4 +142,9 @@ return [
     'no_price' => 'pas de prix',
     'saved_override' => 'remplacement enregistré',
     'defaults_from_config' => 'valeurs par défaut de la configuration',
+    'models_list_failed' => 'Impossible de charger la liste des modèles du fournisseur. Saisissez plutôt un identifiant de modèle.',
+    'models_list_no_key' => 'Le serveur n\'a pas de clé API pour ce fournisseur, la liste des modèles ne peut donc pas être chargée. Saisissez plutôt un identifiant de modèle.',
+    'model_other' => 'Autre (saisir un identifiant)…',
+    'model_not_listed' => 'non listé',
+    'models_loading' => 'Chargement des modèles…',
 ];

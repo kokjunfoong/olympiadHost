@@ -142,4 +142,9 @@ return [
     'no_price' => 'tiada harga',
     'saved_override' => 'pengatasan disimpan',
     'defaults_from_config' => 'nilai lalai daripada konfigurasi',
+    'models_list_failed' => 'Senarai model daripada penyedia tidak dapat dimuatkan. Taip ID model sebagai ganti.',
+    'models_list_no_key' => 'Pelayan tidak mempunyai kunci API untuk penyedia ini, jadi senarai modelnya tidak dapat dimuatkan. Taip ID model sebagai ganti.',
+    'model_other' => 'Lain-lain (taip ID)…',
+    'model_not_listed' => 'tidak disenaraikan',
+    'models_loading' => 'Memuatkan model…',
 ];

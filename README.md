@@ -51,6 +51,8 @@ More clips are in [Demo](#demo).
   provider, model and fallback that the host can change at runtime; a model allowlist and a per-call model picker let
   users choose among approved models (`/admin/ai/adapters`); every attempt is written to a usage log with tokens,
   duration and cost (`/admin/ai/usage`).
+  On the settings page the model field is a dropdown filled from the chosen provider's own model list (server key, cached
+  10 minutes; `App\Ai\ProviderModels`), with "Other" for a manual id and a plain text box when the list cannot be loaded.
 - **Model comparison**: on a draft translation a user runs the same text through two or three approved models side by
   side, rate- and cost-limited (`CompareLimits`), and may adopt one output; comparing never saves a translation by itself.
 - **Help chat, info tooltips and guided tour**: info icons (texts in `lang/en/help.php`) explain a control in place, a

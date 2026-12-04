@@ -1,6 +1,9 @@
 import './bootstrap';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min';
+import { initModelPickers } from './ModelPicker';
+
+document.addEventListener('DOMContentLoaded', initModelPickers);
 
 // The CSP allows no inline on*="" handlers, so the views mark elements with data-* attributes instead.
 // data-confirm="Message" on a form asks before it submits.

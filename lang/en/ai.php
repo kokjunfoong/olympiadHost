@@ -137,4 +137,9 @@ return [
     'no_price' => 'no price',
     'saved_override' => 'saved override',
     'defaults_from_config' => 'defaults from config',
+    'models_list_failed' => 'Could not load the model list from the provider. Type a model id instead.',
+    'models_list_no_key' => 'The server has no API key for this provider, so its model list cannot be loaded. Type a model id instead.',
+    'model_other' => 'Other (type an id)…',
+    'model_not_listed' => 'not listed',
+    'models_loading' => 'Loading models…',
 ];

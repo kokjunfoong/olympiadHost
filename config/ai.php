@@ -16,6 +16,16 @@ return [
         'mistral' => 'Mistral',
     ],
 
+    // Where each provider's model list is read (appended to its prism url, set in .env by the host, never from a request).
+    'model_list' => [
+        'paths' => [
+            'openai' => '/models', 'anthropic' => '/models', 'groq' => '/models', 'openrouter' => '/models',
+            'mistral' => '/models', 'gemini' => '', 'ollama' => '/api/tags',
+        ],
+        'timeout' => 8,
+        'ttl' => 600,
+    ],
+
     // Local development only: answer every call with canned text instead of calling a provider (ignored outside APP_ENV=local or testing; olym:demo then seeds the models).
     'fake_transport' => (bool) env('AI_FAKE_TRANSPORT', false),
     // Simulated latency of a canned reply so spinners show on video; null = 800 ms, or 0 under tests.

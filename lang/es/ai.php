@@ -142,4 +142,9 @@ return [
     'no_price' => 'sin precio',
     'saved_override' => 'valor guardado',
     'defaults_from_config' => 'valores predeterminados de la configuración',
+    'models_list_failed' => 'No se pudo cargar la lista de modelos del proveedor. Escriba un identificador de modelo.',
+    'models_list_no_key' => 'El servidor no tiene clave API para este proveedor, así que no se puede cargar su lista de modelos. Escriba un identificador de modelo.',
+    'model_other' => 'Otro (escribir un identificador)…',
+    'model_not_listed' => 'no listado',
+    'models_loading' => 'Cargando modelos…',
 ];

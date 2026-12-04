@@ -40,7 +40,7 @@
                             @foreach ($adapters as $adapter)<option value="{{ $adapter['id'] }}">{{ $adapter['label'] }}</option>@endforeach
                         </select>
                     </label>
-                    <label class="text-sm">{{ __('ai.new_model_id') }} <input name="model" required maxlength="100" class="block rounded border-gray-300 dark:border-gray-600" value="{{ old('model') }}"></label>
+                    <label class="text-sm">{{ __('ai.new_model_id') }} <input name="model" required maxlength="100" data-model-picker data-provider-field="provider" data-url="{{ route('ai.settings.models', '__P__') }}" data-other="{{ __('ai.model_other') }}" data-not-listed="{{ __('ai.model_not_listed') }}" data-failed="{{ __('ai.models_list_failed') }}" data-loading="{{ __('ai.models_loading') }}" class="block rounded border-gray-300 dark:border-gray-600" value="{{ old('model') }}"></label>
                     <label class="text-sm">{{ __('ai.input_price') }} <x-help key="ai.model_price" /> <input name="input_price" type="number" step="0.0001" min="0" class="block rounded border-gray-300 w-28 dark:border-gray-600"></label>
                     <label class="text-sm">{{ __('ai.output_price') }} <x-help key="ai.model_output_price" /> <input name="output_price" type="number" step="0.0001" min="0" class="block rounded border-gray-300 w-28 dark:border-gray-600"></label>
                     <label class="text-sm inline-flex items-center gap-1"><input type="checkbox" name="vision" value="1"> {{ __('ai.reads_images') }} <x-help key="ai.model_vision" /></label>

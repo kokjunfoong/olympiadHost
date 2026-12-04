@@ -34,7 +34,7 @@
                             </select>
                         </label>
                         <label>{{ __('ai.model') }} <x-help key="ai.model" />
-                            <input name="model" value="{{ $s->model }}" class="block w-full border-gray-300 rounded dark:border-gray-600">
+                            <input name="model" value="{{ $s->model }}" data-model-picker data-provider-field="provider" data-url="{{ route('ai.settings.models', '__P__') }}" data-other="{{ __('ai.model_other') }}" data-not-listed="{{ __('ai.model_not_listed') }}" data-failed="{{ __('ai.models_list_failed') }}" data-loading="{{ __('ai.models_loading') }}" class="block w-full border-gray-300 rounded dark:border-gray-600">
                         </label>
                         <label>{{ __('ai.temperature') }} <x-help key="ai.temperature" />
                             <input name="temperature" type="number" step="0.05" min="0" max="2" value="{{ $s->temperature }}" class="block w-full border-gray-300 rounded dark:border-gray-600">
@@ -51,7 +51,7 @@
                             </select>
                         </label>
                         <label>{{ __('ai.fallback_model') }} <x-help key="ai.fallback_model" />
-                            <input name="fallback_model" value="{{ $s->fallbackModel }}" class="block w-full border-gray-300 rounded dark:border-gray-600">
+                            <input name="fallback_model" value="{{ $s->fallbackModel }}" data-model-picker data-provider-field="fallback_provider" data-url="{{ route('ai.settings.models', '__P__') }}" data-other="{{ __('ai.model_other') }}" data-not-listed="{{ __('ai.model_not_listed') }}" data-failed="{{ __('ai.models_list_failed') }}" data-loading="{{ __('ai.models_loading') }}" class="block w-full border-gray-300 rounded dark:border-gray-600">
                         </label>
                         <div class="md:col-span-3">
                             <x-button variant="success" type="submit">{{ __('ai.save') }}</x-button> <x-help key="ai.save" />

@@ -142,4 +142,9 @@ return [
     'no_price' => '无价格',
     'saved_override' => '已保存的覆盖设置',
     'defaults_from_config' => '来自配置的默认值',
+    'models_list_failed' => '无法从提供商加载模型列表。请改为输入模型 ID。',
+    'models_list_no_key' => '服务器没有此提供商的 API 密钥，因此无法加载其模型列表。请改为输入模型 ID。',
+    'model_other' => '其他（输入 ID）…',
+    'model_not_listed' => '未列出',
+    'models_loading' => '正在加载模型…',
 ];
