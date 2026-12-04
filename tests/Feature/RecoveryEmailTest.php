@@ -210,3 +210,16 @@ it('resets a generated account from the mailed link and logs in by username with
         ->call('login')->assertHasNoErrors();
     expect(Auth::id())->toBe($leader->id);
 });
+
+it('sends at most three reset mails a day to one mailbox, however many accounts name it', function () {
+    Notification::fake();
+    $victim = 'victim@example.org';
+    $users = collect(range(1, 5))->map(fn ($i) => User::factory()->create(['recovery_email' => $victim]));
+
+    foreach ($users as $user) {
+        RateLimiter::clear('forgot-password:'.sha1('127.0.0.1'));
+        forgot($user->username);
+    }
+
+    Notification::assertCount(3);
+});

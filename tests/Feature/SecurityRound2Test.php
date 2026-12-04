@@ -1,6 +1,7 @@
 <?php
 
 use App\Ai\ModelCatalog;
+use App\Models\Poll;
 use App\Models\QuestionTranslation;
 use App\Models\User;
 use App\Support\Permissions;
@@ -135,3 +136,11 @@ it('refuses model ids with .. or a leading slash and keeps real ids', function (
     ['models/..', false],
     ['/v1/models', false],
 ]);
+
+it('answers 403 on a global-permission route whether or not the id exists', function () {
+    $user = User::factory()->create();
+    $poll = Poll::factory()->create();
+
+    $this->actingAs($user)->get('/voting/'.$poll->id.'/manage')->assertForbidden();
+    $this->actingAs($user)->get('/voting/999999/manage')->assertForbidden();
+});

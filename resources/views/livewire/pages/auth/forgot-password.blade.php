@@ -38,8 +38,15 @@ new #[Layout('layouts.guest')] class extends Component
 
         // No reachable address (a generated account without a recovery email): send nothing, say the same.
         // The broker's own throttle (one link per account per minute) still applies; its answer is ignored.
-        if ($user && $user->passwordResetAddress() !== null) {
-            Password::sendResetLink(['email' => $user->email]);
+        // A guest can name any address as a generated team's recovery email, so each destination mailbox
+        // gets at most 3 reset mails a day, whichever accounts point at it; past that it is silently skipped.
+        $to = $user?->passwordResetAddress();
+        if ($to !== null) {
+            $mailbox = 'forgot-password-to:'.sha1(Str::lower(trim($to)));
+            if (! RateLimiter::tooManyAttempts($mailbox, 3)) {
+                RateLimiter::hit($mailbox, 86400);
+                Password::sendResetLink(['email' => $user->email]);
+            }
         }
 
         $this->reset('email');
