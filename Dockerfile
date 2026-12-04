@@ -22,6 +22,7 @@ RUN apt-get update \
     && docker-php-ext-install -j"$(nproc)" pdo_mysql gd zip intl bcmath pcntl opcache \
     && rm -rf /var/lib/apt/lists/*
 COPY docker/php.ini /usr/local/etc/php/conf.d/zz-olym.ini
+COPY docker/php-fpm-pool.conf /usr/local/etc/php-fpm.d/zz-olym.conf
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
 COPY --from=vendor /app/vendor ./vendor

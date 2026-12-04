@@ -13,6 +13,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans text-gray-900 antialiased">
+    <x-busy-notice />
         <div class="min-h-screen bg-gray-100 dark:bg-gray-900">
             <header class="mx-auto flex w-full max-w-6xl flex-col items-center gap-4 px-4 pt-6 sm:flex-row sm:justify-between">
                 <a href="{{ url('/') }}" aria-label="{{ config('app.name') }}">

@@ -143,4 +143,5 @@ return [
     'confirm_submit_marks' => 'Hantar markah ini untuk semakan? Anda tidak boleh mengubahnya melainkan penyemak menghantarnya kembali.',
     'confirm_finalise_section' => 'Tandakan terjemahan ini sebagai muktamad? Ia menjadi baca sahaja sehingga hos atau ketua anda membukanya semula.',
     'ai_disabled' => 'Ciri AI dimatikan untuk akaun ini.',
+    'busy_notice' => 'Laman ini sedang sibuk, jadi halaman mungkin lambat dimuatkan. Kerja anda disimpan seperti biasa.',
 ];

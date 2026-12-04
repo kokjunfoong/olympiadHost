@@ -26,6 +26,7 @@
 </head>
 
 <body class="font-sans antialiased">
+    <x-busy-notice />
     <div class="min-h-screen bg-gray-100 dark:bg-gray-900">
         @auth
             <livewire:layout.navigation />

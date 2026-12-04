@@ -143,4 +143,5 @@ return [
     'confirm_submit_marks' => 'Soumettre ces notes pour relecture ? Vous ne pourrez plus les modifier sauf si le relecteur les renvoie.',
     'confirm_finalise_section' => 'Marquer cette traduction comme finale ? Elle passe en lecture seule jusqu’à ce que l’hôte ou votre chef la rouvre.',
     'ai_disabled' => 'Les fonctions d’IA sont désactivées pour ce compte.',
+    'busy_notice' => 'Le site est très sollicité en ce moment : les pages peuvent être lentes. Votre travail est enregistré normalement.',
 ];
