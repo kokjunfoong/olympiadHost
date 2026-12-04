@@ -21,7 +21,7 @@ class SubmissionsController extends Controller
     {
         $user = auth()->user();
         $submissions = Submission::with('student.delegation', 'section', 'uploader')
-            ->whereHas('student', fn ($q) => $user->isGloballyGranted('view') ? $q : $q->whereIn('delegation_id', $this->viewableDelegationIds($user)))
+            ->whereHas('student', fn ($q) => $user->can('view-sheets') ? $q : $q->whereIn('delegation_id', $this->viewableDelegationIds($user)))
             ->latest('id')->get();
 
         return view('submissions.index', compact('submissions'));
@@ -46,8 +46,8 @@ class SubmissionsController extends Controller
         $maxKb = (int) config('submissions.max_file_kb');
         $maxPages = (int) config('submissions.max_pages');
         $data = $request->validate([
-            'student_id' => 'required|exists:students,id',
-            'section_id' => 'required|exists:sections,id',
+            'student_id' => 'required|integer|exists:students,id',
+            'section_id' => 'required|integer|exists:sections,id',
             'file' => "required_without:files|file|max:$maxKb",
             'files' => "required_without:file|array|min:1|max:$maxPages",
             'files.*' => "file|max:$maxKb",
@@ -56,6 +56,8 @@ class SubmissionsController extends Controller
         $student = Student::findOrFail($data['student_id']);
         $user = $request->user();
         abort_unless($this->mayUploadFor($user, $student), 403);
+        // The sheet goes into a section of the student's own delegation: an official one or its own private one.
+        abort_unless(Section::whereKey($data['section_id'])->forDelegation($student->delegation_id)->exists(), 403);
 
         $uploads = $request->file('files') ?: [$request->file('file')];
         $total = array_sum(array_map(fn ($f) => $f->getSize(), $uploads));
@@ -97,9 +99,9 @@ class SubmissionsController extends Controller
         $disk = Storage::disk($submission->disk);
 
         $student = Student::findOrFail($submission->student_id);
-        abort_unless(auth()->user()->can('view', $student->delegation_id), 403);
-        if (! $disk->exists($submission->file)) {
-            return abort(404, __('common.file_not_found'));
+        abort_unless(auth()->user()->can('view-sheets', $student->delegation_id), 403);
+        if (! $disk->exists($submission->file) || ! is_file($disk->path($submission->file))) {
+            abort(404, __('common.file_not_found'));
         }
         $section = Section::findOrFail($submission->section_id);
 
@@ -120,7 +122,7 @@ class SubmissionsController extends Controller
     {
         $anchor = Submission::findOrFail($id);
         $student = Student::findOrFail($anchor->student_id);
-        abort_unless(auth()->user()->can('view', $student->delegation_id), 403);
+        abort_unless(auth()->user()->can('view-sheets', $student->delegation_id), 403);
 
         $versions = Submission::with('uploader')
             ->where('student_id', $anchor->student_id)->where('section_id', $anchor->section_id)
@@ -168,7 +170,7 @@ class SubmissionsController extends Controller
     private function viewableDelegationIds($user): array
     {
         return collect($user->permissionMap())
-            ->filter(fn ($perms, $id) => $id !== 0 && isset($perms['view']))
+            ->filter(fn ($perms, $id) => $id !== 0 && $user->can('view-sheets', (int) $id))
             ->keys()->map(fn ($id) => (int) $id)->all();
     }
 }

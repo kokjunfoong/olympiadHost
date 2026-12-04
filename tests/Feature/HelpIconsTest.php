@@ -133,9 +133,8 @@ test('a read-only user still sees help icons on the pages they can read', functi
 
     $this->get(route('sections.show', $section))->assertOk()
         ->assertSee(e(trans('help.questions.view_question')), false);
-    $this->get(route('moderation.show', [$delegation->id, $section->id]))->assertOk()
-        ->assertSee(e(trans('help.moderation.select')), false)
-        ->assertDontSee('Save Marks');
+    // Global read-only is not membership, so a delegation's marks page stays closed (security round 1, M1).
+    $this->get(route('moderation.show', [$delegation->id, $section->id]))->assertForbidden();
     $this->get('/voting')->assertOk();
     $this->get(route('questions.logs', $question))->assertOk()
         ->assertSee(e(trans('help.questions.log_operation')), false);

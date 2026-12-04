@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Forms;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -22,6 +23,12 @@ class LoginForm extends Form
     #[Validate('boolean')]
     public bool $remember = false;
 
+    /** Failed attempts from one address, over all logins, per minute. */
+    public const PER_IP_ATTEMPTS = 20;
+
+    /** Failed attempts on one account (or one unknown login), per minute. */
+    public const PER_ACCOUNT_ATTEMPTS = 5;
+
     /**
      * Attempt to authenticate the request's credentials.
      *
@@ -33,6 +40,7 @@ class LoginForm extends Form
 
         if (! Auth::attempt($this->credentials(), $this->remember)) {
             RateLimiter::hit($this->throttleKey());
+            RateLimiter::hit($this->ipThrottleKey());
 
             // One message for an unknown login and a wrong password: no account enumeration.
             throw ValidationException::withMessages([
@@ -43,11 +51,18 @@ class LoginForm extends Form
         RateLimiter::clear($this->throttleKey());
     }
 
+    /** @return array{0: string, 1: string} the lookup column and the normalised login */
+    protected function loginLookup(): array
+    {
+        $login = Str::lower(trim($this->login));
+
+        return [str_contains($login, '@') ? 'email' : 'username', $login];
+    }
+
     /** @return array<int|string, mixed> */
     protected function credentials(): array
     {
-        $login = Str::lower(trim($this->login));
-        $column = str_contains($login, '@') ? 'email' : 'username';
+        [$column, $login] = $this->loginLookup();
 
         return [
             'password' => $this->password,
@@ -61,13 +76,18 @@ class LoginForm extends Form
      */
     protected function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        $key = match (true) {
+            RateLimiter::tooManyAttempts($this->ipThrottleKey(), self::PER_IP_ATTEMPTS) => $this->ipThrottleKey(),
+            RateLimiter::tooManyAttempts($this->throttleKey(), self::PER_ACCOUNT_ATTEMPTS) => $this->throttleKey(),
+            default => null,
+        };
+        if ($key === null) {
             return;
         }
 
         event(new Lockout(request()));
 
-        $seconds = RateLimiter::availableIn($this->throttleKey());
+        $seconds = RateLimiter::availableIn($key);
 
         throw ValidationException::withMessages([
             'form.login' => trans('auth.throttle', [
@@ -78,10 +98,19 @@ class LoginForm extends Form
     }
 
     /**
-     * Get the authentication rate limiting throttle key.
+     * The per-account key: the user id when the login names an account, so its username and its email share
+     * one counter; otherwise the normalised login. Still per address, so a stranger cannot lock the owner out.
      */
     protected function throttleKey(): string
     {
-        return Str::transliterate(Str::lower(trim($this->login)).'|'.request()->ip());
+        [$column, $login] = $this->loginLookup();
+        $id = User::whereRaw("lower($column) = ?", [$login])->value('id');
+
+        return ($id !== null ? 'login:user:'.$id : 'login:name:'.Str::transliterate($login)).'|'.request()->ip();
+    }
+
+    protected function ipThrottleKey(): string
+    {
+        return 'login:ip:'.request()->ip();
     }
 }

@@ -49,6 +49,7 @@ final class RichText
                 ->allowLinkSchemes(['http', 'https', 'mailto'])
                 ->allowMediaSchemes(['http', 'https'])
                 ->withAttributeSanitizer(new UploadedImageSrcSanitizer)
+                ->withAttributeSanitizer(new RichTextAttributeSanitizer)
                 ->allowAttribute('class', '*')
                 // No ids from user HTML, so a comment cannot clobber an element the page scripts look up.
                 ->dropAttribute('id', '*')

@@ -32,7 +32,7 @@ class CreateTranslationForm extends Component
                     $fail(__('translation.source_language_refused', ['language' => SourceLanguage::current()]));
                 }
             }],
-            'delegationId' => '',
+            'delegationId' => 'required|integer|exists:delegations,id',
         ], [
             'delegationId.required' => __('translation.delegation_required'),
             'delegationId.exists' => __('translation.delegation_invalid'),

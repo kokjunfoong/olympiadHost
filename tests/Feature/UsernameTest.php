@@ -48,17 +48,28 @@ it('never logs in an expired account by username', function () {
     $this->assertGuest();
 });
 
-it('throttles per identifier, whichever case is typed', function () {
+it('throttles per account, whichever case or spelling is typed', function () {
     User::factory()->create(['username' => 'ada', 'email' => 'ada@example.test']);
-    foreach (['ada', 'ADA', 'Ada', 'ada', 'aDa'] as $typed) {
+    User::factory()->create(['username' => 'bob', 'email' => 'bob@example.test']);
+    foreach (['ada', 'ADA', 'ada@example.test', 'Ada@Example.test', 'aDa'] as $typed) {
         loginAs($typed, 'wrong');
     }
 
     loginAs('ada')->assertHasErrors(['form.login'])->assertSee('Too many login attempts');
+    loginAs('ada@example.test')->assertHasErrors(['form.login'])->assertSee('Too many login attempts');
     $this->assertGuest();
-    // Another identifier from the same address is not locked.
-    loginAs('ada@example.test')->assertHasNoErrors();
-    RateLimiter::clear('ada|127.0.0.1');
+    // Another account from the same address is not locked.
+    loginAs('bob')->assertHasNoErrors();
+});
+
+it('throttles one address after 20 failed attempts over any logins', function () {
+    User::factory()->create(['username' => 'ada', 'email' => 'ada@example.test']);
+    foreach (range(1, 20) as $i) {
+        loginAs("nobody-$i", 'wrong')->assertDontSee('Too many login attempts');
+    }
+
+    loginAs('ada')->assertHasErrors(['form.login'])->assertSee('Too many login attempts');
+    $this->assertGuest();
 });
 
 it('derives a free username from the email when none is given', function () {

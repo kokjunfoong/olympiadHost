@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Section;
 use App\Models\Translation;
 use App\Support\Audit;
+use App\Support\Permissions;
 use Illuminate\Http\Request;
 
 class SectionController extends Controller
@@ -19,8 +20,15 @@ class SectionController extends Controller
     public function dashboard()
     {
         $sections = Section::visibleTo(auth()->user())->get();
-        $translationStatus = auth()->user()->can('manage-exam')
-            ? Translation::with('delegation')->withCount('finalisations')->orderBy('delegation_id')->orderBy('language')->get()
+        $user = auth()->user();
+        // Every delegation's status for a global manage-exam; an admin of one delegation sees only theirs.
+        $managed = collect($user->permissionMap())
+            ->filter(fn ($perms, $id) => (int) $id !== Permissions::GLOBAL_TEAM && isset($perms['manage-exam']))
+            ->keys()->map(fn ($id) => (int) $id)->all();
+        $translationStatus = $user->isGloballyGranted('manage-exam') || $managed !== []
+            ? Translation::with('delegation')->withCount('finalisations')
+                ->when(! $user->isGloballyGranted('manage-exam'), fn ($q) => $q->whereIn('delegation_id', $managed))
+                ->orderBy('delegation_id')->orderBy('language')->get()
             : collect();
 
         return view('dashboard', compact('sections', 'translationStatus'));

@@ -72,8 +72,15 @@ class UserController extends Controller
         return redirect()->route('users.create')->with('success', __('common.user_created', ['name' => $validatedData['name'], 'username' => $validatedData['username']]));
     }
 
-    public function destroy(User $user)
+    public function destroy(Request $request, User $user)
     {
+        if ($user->is($request->user())) {
+            return redirect()->route('users.index')->with('error', __('admin.cannot_delete_yourself'));
+        }
+        if ($this->isLastGlobalHost($user)) {
+            return redirect()->route('users.index')->with('error', __('admin.cannot_delete_last_host'));
+        }
+
         DB::transaction(function () use ($user) {
             Audit::record('user.delete', 'user', $user->id, null, ['name' => $user->name, 'email' => $user->email, 'team' => $user->team, 'role_id' => $user->role_id, 'grants' => $user->grants()->all()]);
             $user->delete();
@@ -81,6 +88,17 @@ class UserController extends Controller
 
         // Redirect with success message
         return redirect()->route('users.index')->with('success', __('admin.user_deleted_successfully'));
+    }
+
+    /** Holds the host bundle site-wide and no other user does: deleting them would leave nobody to run the site. */
+    private function isLastGlobalHost(User $user): bool
+    {
+        $t = config('permission.table_names');
+        $globalHosts = DB::table($t['model_has_roles'].' as m')->join($t['roles'].' as r', 'r.id', '=', 'm.role_id')
+            ->where('m.model_type', User::class)->where('r.name', 'host')->where('m.team_id', Permissions::GLOBAL_TEAM);
+
+        return (clone $globalHosts)->where('m.model_id', $user->id)->exists()
+            && ! $globalHosts->where('m.model_id', '!=', $user->id)->exists();
     }
 
     public function createDelegation()

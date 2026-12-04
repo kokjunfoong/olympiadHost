@@ -34,6 +34,8 @@ return [
     'code' => 'Code',
     'this_username_is_already_taken' => 'This username is already taken.',
     'user_deleted_successfully' => 'User deleted successfully!',
+    'cannot_delete_yourself' => 'You cannot delete your own account.',
+    'cannot_delete_last_host' => 'At least one user must keep the site-wide host role.',
     'grant_added' => 'Grant added.',
     'leader_needs_delegation' => 'A leader grant must name one delegation; it cannot be global.',
     'leader_of_one_delegation' => 'This account already leads another delegation. An account leads at most one delegation; remove that grant first.',

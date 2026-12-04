@@ -63,6 +63,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Reverse proxies whose X-Forwarded-* headers are believed (TrustProxies): `*` or a comma list of IPs/CIDRs.
+    'trusted_proxies' => env('TRUSTED_PROXIES', ''),
+
     // null: force https links only when APP_URL is https. true/false overrides.
     'force_https' => env('FORCE_HTTPS'),
 

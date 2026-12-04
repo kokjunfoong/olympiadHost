@@ -80,10 +80,7 @@ final class UploadedImageSrcSanitizer implements AttributeSanitizerInterface
         if (is_array($app) && isset($app['scheme'], $app['host'])) {
             $origins[] = self::origin($app);
         }
-        if (app()->bound('request') && ! app()->runningInConsole()) {
-            $req = request();
-            $origins[] = strtolower($req->getHost()).':'.$req->getPort();
-        }
+        // Never the request's own Host: that header is chosen by the client.
 
         return $origins;
     }

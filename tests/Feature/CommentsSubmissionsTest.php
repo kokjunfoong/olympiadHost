@@ -235,7 +235,9 @@ test('a submission can be downloaded with the serial and section name', function
         'student_id' => $this->student->id, 'section_id' => $this->section->id, 'file' => 'submissions/a.pdf',
     ]);
 
-    $response = $this->actingAs(User::factory()->create(['role_id' => 4]))
+    $grader = User::factory()->withoutRole()->create();
+    $grader->grantRole('grader', $this->student->delegation_id);
+    $response = $this->actingAs($grader)
         ->get(route('submissions.download', $submission->id));
 
     $response->assertOk();

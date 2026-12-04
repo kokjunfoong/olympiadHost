@@ -13,6 +13,7 @@ new class extends Component
     public string $name = '';
     public string $username = '';
     public string $email = '';
+    public string $current_password = '';
 
     /**
      * Mount the component.
@@ -32,11 +33,22 @@ new class extends Component
         $user = Auth::user();
         $this->username = Username::normalize($this->username);
 
-        $validated = $this->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'username' => Username::rules($user->id, required: true),
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)->ignore($user->id)],
-        ]);
+        // The email is where password resets go, so changing it needs the current password.
+        $emailChanges = $this->email !== $user->email;
+        try {
+            $validated = $this->validate([
+                'name' => ['required', 'string', 'max:255'],
+                'username' => Username::rules($user->id, required: true),
+                'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)->ignore($user->id)],
+                'current_password' => $emailChanges ? ['required', 'string', 'current_password'] : ['nullable'],
+            ], [
+                'current_password.required' => __('auth.current_password_needed_for_email'),
+                'current_password.current_password' => __('auth.current_password_wrong'),
+            ]);
+        } finally {
+            $this->reset('current_password');
+        }
+        unset($validated['current_password']);
 
         $user->fill($validated);
 
@@ -115,6 +127,13 @@ new class extends Component
                     @endif
                 </div>
             @endif
+        </div>
+
+        <div>
+            <x-input-label for="profile_current_password" :value="__('auth.current_password')" />
+            <x-text-input wire:model="current_password" id="profile_current_password" name="current_password" type="password" class="mt-1 block w-full" autocomplete="current-password" />
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{{ __('auth.current_password_email_hint') }}</p>
+            <x-input-error class="mt-2" :messages="$errors->get('current_password')" />
         </div>
 
         <div class="flex items-center gap-4">

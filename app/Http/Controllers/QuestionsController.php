@@ -33,9 +33,11 @@ class QuestionsController extends Controller
         $validatedData = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'string',
-            'section_id' => 'required|exists:sections,id', // Ensure section_id exists in the sections table
+            'section_id' => 'required|integer|exists:sections,id', // Ensure section_id exists in the sections table
             'max_marks' => self::MAX_MARKS_RULES,
         ]);
+        // The section.author middleware checks this too; repeated here so the write never rests on one layer.
+        abort_unless(Section::findOrFail($validatedData['section_id'])->canBeAuthoredBy($request->user()), 403, __('common.own_sections_only'));
 
         // Create the new question
         $question = Question::create([

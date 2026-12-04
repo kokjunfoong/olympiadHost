@@ -582,7 +582,8 @@ test('a 403 from the read-only guard still carries the security headers', functi
 
 // Re-verify L3/L4: ids are stripped from user html; the question PDF button shows only to users who may use it.
 test('user html loses its ids and the generate pdf button is hidden without global set-questions', function () {
-    expect(RichText::clean('<p id="delete-poll-1" class="c">x</p>'))->not->toContain('id=')->toContain('class="c"');
+    expect(RichText::clean('<p id="delete-poll-1" class="c">x</p>'))->not->toContain('id=')->not->toContain('class=');
+    expect(RichText::clean('<p class="text-big c">x</p>'))->toContain('class="text-big"');
 
     $leader = User::factory()->withoutRole()->create();
     $leader->grantRole('leader', $this->dB);

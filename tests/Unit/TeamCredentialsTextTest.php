@@ -37,7 +37,7 @@ it('describes each bundle from Permissions and explains delegations, with each p
         ->toContain('never for the whole site')
         ->toContain('one vote')
         ->toContain('Read-only means view only')
-        ->toContain('never expire')
+        ->toContain('deleted after 14 days')
         ->toContain('profile page')
         ->toEndWith("\n\nAI features have a daily limit for these accounts.\nNo recovery email: if you lose these, ask the host.\n");
 

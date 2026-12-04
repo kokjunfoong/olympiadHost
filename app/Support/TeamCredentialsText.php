@@ -73,7 +73,7 @@ final class TeamCredentialsText
         ];
         $lines = [];
         foreach ($keys as $key) {
-            array_push($lines, ...self::wrap(__($key)));
+            array_push($lines, ...self::wrap(__($key, ['days' => max(1, (int) config('olym.team_generator.ttl_days'))])));
         }
 
         return $lines;

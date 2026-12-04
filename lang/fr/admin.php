@@ -39,6 +39,8 @@ return [
     'code' => 'Code',
     'this_username_is_already_taken' => 'Ce nom d\'utilisateur est déjà pris.',
     'user_deleted_successfully' => 'Utilisateur supprimé avec succès !',
+    'cannot_delete_yourself' => 'Vous ne pouvez pas supprimer votre propre compte.',
+    'cannot_delete_last_host' => 'Au moins un utilisateur doit garder le rôle d\'organisateur pour tout le site.',
     'grant_added' => 'Droit ajouté.',
     'leader_needs_delegation' => 'Un droit de chef doit désigner une délégation ; il ne peut pas être global.',
     'leader_of_one_delegation' => 'Ce compte dirige déjà une autre délégation. Un compte dirige au plus une délégation ; retirez d\'abord ce droit.',

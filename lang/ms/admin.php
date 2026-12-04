@@ -39,6 +39,8 @@ return [
     'code' => 'Kod',
     'this_username_is_already_taken' => 'Nama pengguna ini sudah diambil.',
     'user_deleted_successfully' => 'Pengguna berjaya dipadam!',
+    'cannot_delete_yourself' => 'Anda tidak boleh memadam akaun anda sendiri.',
+    'cannot_delete_last_host' => 'Sekurang-kurangnya seorang pengguna mesti mengekalkan peranan hos untuk seluruh laman.',
     'grant_added' => 'Geran ditambah.',
     'leader_needs_delegation' => 'Geran ketua mesti menamakan satu delegasi; ia tidak boleh global.',
     'leader_of_one_delegation' => 'Akaun ini sudah mengetuai delegasi lain. Satu akaun mengetuai paling banyak satu delegasi; buang geran itu dahulu.',

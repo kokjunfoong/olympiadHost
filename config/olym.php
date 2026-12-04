@@ -67,11 +67,13 @@ return [
     ],
 
     // "Generate team accounts" on the login page: a guest gets a new test delegation of the chosen
-    // country with a leader, a grader and a translator (AI on with the daily caps of config/ai.php, no expiry), shown once. Off unless
-    // turned on; the provision daily_cap below applies too.
+    // country with a leader, a grader, a translator and a reviewer (AI on with the daily caps of config/ai.php), shown once,
+    // deleted after ttl_days. Off unless turned on. Its daily_cap counts generated teams only, apart from the provision cap.
     'team_generator' => [
         'enabled' => (bool) env('OLYM_TEAM_GENERATOR', false),
         'per_ip_per_day' => (int) env('OLYM_TEAM_GENERATOR_PER_IP', 1),
+        'daily_cap' => (int) env('OLYM_TEAM_GENERATOR_DAILY_CAP', 20),
+        'ttl_days' => (int) env('OLYM_TEAM_GENERATOR_TTL_DAYS', 14),
     ],
 
     'provision' => [

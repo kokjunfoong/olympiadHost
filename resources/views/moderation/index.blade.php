@@ -15,7 +15,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($delegations->filter(fn ($d) => Auth::user()->can('view', $d)) as $delegation)
+                        @forelse ($delegations->filter(fn ($d) => Auth::user()->can('view-sheets', $d->id)) as $delegation)
                                 <tr>
                                     <td class="border px-4 py-2">{{ $delegation->label }}</td>
                                     <td class="border px-4 py-2">

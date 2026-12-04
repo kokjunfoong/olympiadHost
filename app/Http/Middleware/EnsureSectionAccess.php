@@ -6,6 +6,7 @@ use App\Models\Question;
 use App\Models\QuestionTranslation;
 use App\Models\Section;
 use App\Models\Translation;
+use App\Support\CanonicalId;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -77,7 +78,8 @@ class EnsureSectionAccess
                 return $qt ? Question::find($qt->question_id)?->section : null;
             }
         }
-        if ($request && is_scalar($request->input('section_id'))) {
+        if ($request && $request->has('section_id')) {
+            // A malformed section_id 404s in find(); an unknown one is refused by the controller's validation.
             return $this->find(Section::class, $request->input('section_id'));
         }
 
@@ -91,11 +93,11 @@ class EnsureSectionAccess
             if (isset($params[$key])) {
                 $value = $params[$key];
 
-                return is_object($value) ? (int) $value->getKey() : (ctype_digit((string) $value) ? (int) $value : null);
+                return is_object($value) ? (int) $value->getKey() : CanonicalId::orFail($value);
             }
         }
         if (isset($params['translationId'])) {
-            $id = Translation::whereKey((int) $params['translationId'])->value('delegation_id');
+            $id = Translation::whereKey(CanonicalId::orFail($params['translationId']))->value('delegation_id');
 
             return $id === null ? null : (int) $id;
         }
@@ -104,6 +106,9 @@ class EnsureSectionAccess
     }
 
     /**
+     * A malformed id 404s here instead of returning null: null means "no such parameter" to the
+     * callers, which would skip the section check while the controller still finds the row.
+     *
      * @template T of \Illuminate\Database\Eloquent\Model
      *
      * @param  class-string<T>  $class
@@ -111,6 +116,6 @@ class EnsureSectionAccess
      */
     private function find(string $class, mixed $id): mixed
     {
-        return is_scalar($id) && ctype_digit((string) $id) ? $class::find((int) $id) : null;
+        return $class::find(CanonicalId::orFail($id));
     }
 }

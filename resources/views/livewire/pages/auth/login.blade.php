@@ -49,7 +49,7 @@ new #[Layout('layouts.guest')] class extends Component
         $this->teamNotice = null;
 
         $ip = (string) request()->ip();
-        $key = 'team-generator:'.sha1($ip);
+        $key = 'team-generator:'.sha1(TestAccountProvisioner::network($ip));
         if (RateLimiter::tooManyAttempts($key, 5)) {
             $this->teamNotice = __('Too many attempts. Please wait a minute and try again.');
 
@@ -181,7 +181,7 @@ new #[Layout('layouts.guest')] class extends Component
                     <p id="team-recovery-hint" class="mt-1 mb-0">{{ $recoveryHint }}</p>
                 </div>
             @else
-                <p class="mt-1">{{ __('auth.creates_a_new_test_delegation') }}</p>
+                <p class="mt-1">{{ __('auth.creates_a_new_test_delegation', ['days' => max(1, (int) config('olym.team_generator.ttl_days'))]) }}</p>
                 <form method="POST" wire:submit="generateTeam" class="mt-2">
         @csrf
                     <div>

@@ -15,6 +15,25 @@ class TrustProxies extends Middleware
     protected $proxies;
 
     /**
+     * From TRUSTED_PROXIES (config app.trusted_proxies): `*`, or a comma list of IPs/CIDRs such as the
+     * docker network the reverse proxy forwards from. Empty: no proxy is trusted and X-Forwarded-* is ignored.
+     *
+     * @return array<int, string>|string|null
+     */
+    protected function proxies()
+    {
+        $value = trim((string) config('app.trusted_proxies', ''));
+        if ($value === '') {
+            return null;
+        }
+        if ($value === '*') {
+            return '*';
+        }
+
+        return array_values(array_filter(array_map('trim', explode(',', $value))));
+    }
+
+    /**
      * The headers that should be used to detect proxies.
      *
      * @var int

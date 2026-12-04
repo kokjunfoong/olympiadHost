@@ -79,7 +79,7 @@ class StudentController extends Controller
     {
         // Validate the request data
         $validatedData = $request->validate([
-            'delegation_id' => 'required|exists:delegations,id', // Ensure delegation_id exists in the delegations table
+            'delegation_id' => 'required|integer|exists:delegations,id', // Ensure delegation_id exists in the delegations table
         ]);
 
         // Fetch the delegation

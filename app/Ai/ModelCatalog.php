@@ -7,7 +7,7 @@ use App\Models\AiCustomModel;
 /** Every adapter and the models it offers: config first, then host-added models. */
 final class ModelCatalog
 {
-    public const ID_REGEX = '/^[A-Za-z0-9][A-Za-z0-9._:\/-]*$/';
+    public const ID_REGEX = '/^(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._:\/-]*$/';
 
     /**
      * @return array<string,array{id:string,label:string,key_set:bool,models:list<array{id:string,name:string,note:string,input:?float,output:?float,custom:bool,vision:bool}>}>

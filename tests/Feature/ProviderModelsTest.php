@@ -57,12 +57,19 @@ test('two lists make one HTTP call', function () {
     Http::assertSentCount(1);
 });
 
-test('failures, a missing key and an unknown provider give null and are not cached', function () {
+test('failures, a missing key and an unknown provider give null; a failure is remembered for a minute only', function () {
     Http::fake(['api.openai.com/*' => Http::sequence()->push('nope', 500)->push(['data' => [['id' => 'gpt-a']]]), 'api.groq.com/*' => Http::response(['data' => []])]);
     expect(app(ProviderModels::class)->list('openai'))->toBeNull();
     expect(app(ProviderModels::class)->list('groq'))->toBeNull();
 
+    expect(app(ProviderModels::class)->list('openai'))->toBeNull();
+    Http::assertSentCount(2);
+
+    $this->travel(ProviderModels::FAILURE_TTL + 1)->seconds();
     expect(app(ProviderModels::class)->list('openai'))->toBe(['gpt-a']);
+    $this->travel(599)->seconds();
+    expect(app(ProviderModels::class)->list('openai'))->toBe(['gpt-a']);
+    Http::assertSentCount(3);
 
     config(['prism.providers.mistral.api_key' => '']);
     Http::fake()->preventStrayRequests();

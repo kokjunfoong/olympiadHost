@@ -89,10 +89,10 @@ Route::middleware(['auth', 'can.read'])->group(function () {
         Route::post('/sections/{section}/share', [SectionController::class, 'share'])->name('sections.share');
         Route::get('/sections/{section}/front-pages/create', [FrontPageController::class, 'create'])->name('front-pages.create');
         Route::post('/sections/{section}/front-pages', [FrontPageController::class, 'store'])->name('front-pages.store');
-        Route::get('/sections/{section}/front-pages/{page}/edit', [FrontPageController::class, 'edit'])->name('front-pages.edit')->whereNumber('page');
-        Route::put('/sections/{section}/front-pages/{page}', [FrontPageController::class, 'update'])->name('front-pages.update')->whereNumber('page');
-        Route::delete('/sections/{section}/front-pages/{page}', [FrontPageController::class, 'destroy'])->name('front-pages.destroy')->whereNumber('page');
-        Route::post('/sections/{section}/front-pages/{page}/move', [FrontPageController::class, 'move'])->name('front-pages.move')->whereNumber('page');
+        Route::get('/sections/{section}/front-pages/{page}/edit', [FrontPageController::class, 'edit'])->name('front-pages.edit');
+        Route::put('/sections/{section}/front-pages/{page}', [FrontPageController::class, 'update'])->name('front-pages.update');
+        Route::delete('/sections/{section}/front-pages/{page}', [FrontPageController::class, 'destroy'])->name('front-pages.destroy');
+        Route::post('/sections/{section}/front-pages/{page}/move', [FrontPageController::class, 'move'])->name('front-pages.move');
     });
 
     // Downloads Route
@@ -148,19 +148,18 @@ Route::middleware(['auth', 'can.read'])->group(function () {
     });
 
     Route::middleware(['check.translation.delegation:view-drafts'])->group(function () {
-        Route::post('/translations/{translationId}/reopen', [TranslationController::class, 'reopen'])->name('translations.reopen')->whereNumber('translationId');
-        Route::post('/translations/{translationId}/sections/{sectionId}/reopen', [TranslationController::class, 'reopen'])->name('translations.reopenSection')->whereNumber(['translationId', 'sectionId']);
+        Route::post('/translations/{translationId}/reopen', [TranslationController::class, 'reopen'])->name('translations.reopen');
+        Route::post('/translations/{translationId}/sections/{sectionId}/reopen', [TranslationController::class, 'reopen'])->name('translations.reopenSection');
         Route::get('/translations/{translationId}/section', [TranslationController::class, 'section'])->name('translation.sections');
         Route::get('/translations/{translationId}/sections/{sectionId}/questions', [TranslationController::class, 'showQuestions'])->name('translations.questions');
-        Route::get('/translations/{translationId}/sections/{sectionId}/front-pages/{pageId}', [FrontPageTranslationController::class, 'edit'])->name('translations.frontPage')->whereNumber(['translationId', 'sectionId', 'pageId']);
+        Route::get('/translations/{translationId}/sections/{sectionId}/front-pages/{pageId}', [FrontPageTranslationController::class, 'edit'])->name('translations.frontPage');
     });
 
     Route::middleware(['check.translation.delegation:translate'])->group(function () {
-        Route::put('/translations/{translationId}/sections/{sectionId}/front-pages/{pageId}', [FrontPageTranslationController::class, 'update'])->name('translations.frontPage.update')->whereNumber(['translationId', 'sectionId', 'pageId']);
-        Route::post('/translations/{translationId}/finalise', [TranslationController::class, 'finalise'])->name('translations.finalise')->whereNumber('translationId');
-        Route::post('/translations/{translationId}/sections/{sectionId}/finalise', [TranslationController::class, 'finalise'])->name('translations.finaliseSection')->whereNumber(['translationId', 'sectionId']);
+        Route::put('/translations/{translationId}/sections/{sectionId}/front-pages/{pageId}', [FrontPageTranslationController::class, 'update'])->name('translations.frontPage.update');
+        Route::post('/translations/{translationId}/finalise', [TranslationController::class, 'finalise'])->name('translations.finalise');
+        Route::post('/translations/{translationId}/sections/{sectionId}/finalise', [TranslationController::class, 'finalise'])->name('translations.finaliseSection');
         Route::get('/question-translation/{questionTranslation}/editor', [TranslationController::class, 'editor'])->name('question-translation.editor');
-        Route::get('/translations/{translationId}/{sectionId}', [TranslationController::class, 'createTranslation'])->name('translations.createTranslation');
         // Rendering the PDF writes a file and the row's file_path, so it is a POST.
         Route::post('/translationPDF/{questionTranslationId}', [PDFController::class, 'translationPDF'])->name('translationPDF');
         Route::post('/translation/ai/{questionTranslationId}', [TranslationController::class, 'aiTranslation'])->name('AItranslation');
@@ -174,13 +173,13 @@ Route::middleware(['auth', 'can.read'])->group(function () {
     Route::middleware(['can.global:manage-exam'])->group(function () {
         Route::post('/glossary/site', [GlossaryController::class, 'storeSite'])->name('glossary.site.store');
         Route::post('/glossary/site/import', [GlossaryController::class, 'importSite'])->name('glossary.site.import');
-        Route::put('/glossary/site/{id}', [GlossaryController::class, 'updateSite'])->name('glossary.site.update')->whereNumber('id');
-        Route::delete('/glossary/site/{id}', [GlossaryController::class, 'destroySite'])->name('glossary.site.destroy')->whereNumber('id');
+        Route::put('/glossary/site/{id}', [GlossaryController::class, 'updateSite'])->name('glossary.site.update');
+        Route::delete('/glossary/site/{id}', [GlossaryController::class, 'destroySite'])->name('glossary.site.destroy');
     });
-    Route::post('/glossary/{delegation}', [GlossaryController::class, 'store'])->name('glossary.store')->middleware('can:translate,delegation')->whereNumber('delegation');
-    Route::post('/glossary/{delegation}/import', [GlossaryController::class, 'import'])->name('glossary.import')->middleware('can:translate,delegation')->whereNumber('delegation');
-    Route::put('/glossary/{delegation}/{id}', [GlossaryController::class, 'update'])->name('glossary.update')->middleware('can:translate,delegation')->whereNumber(['delegation', 'id']);
-    Route::delete('/glossary/{delegation}/{id}', [GlossaryController::class, 'destroy'])->name('glossary.destroy')->middleware('can:translate,delegation')->whereNumber(['delegation', 'id']);
+    Route::post('/glossary/{delegation}', [GlossaryController::class, 'store'])->name('glossary.store')->middleware('can:translate,delegation');
+    Route::post('/glossary/{delegation}/import', [GlossaryController::class, 'import'])->name('glossary.import')->middleware('can:translate,delegation');
+    Route::put('/glossary/{delegation}/{id}', [GlossaryController::class, 'update'])->name('glossary.update')->middleware('can:translate,delegation');
+    Route::delete('/glossary/{delegation}/{id}', [GlossaryController::class, 'destroy'])->name('glossary.destroy')->middleware('can:translate,delegation');
 
     // Grants: role bundles per delegation
     Route::middleware(['can.global:manage-users'])->group(function () {
@@ -212,21 +211,21 @@ Route::middleware(['auth', 'can.read'])->group(function () {
     });
 
     // Routes for downloading and deleting submissions
-    Route::get('submissions/{id}/versions', [SubmissionsController::class, 'versions'])->name('submissions.versions')->whereNumber('id');
+    Route::get('submissions/{id}/versions', [SubmissionsController::class, 'versions'])->name('submissions.versions');
     Route::get('submissions/{id}/download', [SubmissionsController::class, 'download'])->name('submissions.download');
 
     // moderation
     Route::get('moderation', [ModerationController::class, 'index'])->name('moderation.index');
-    Route::get('moderation/{delegation}/sections', [ModerationController::class, 'showSections'])->name('moderation.sections')->middleware('can:view,delegation');
-    Route::get('moderation/{delegation_id}/{section_id}', [ModerationController::class, 'show'])->name('moderation.show')->middleware('can:view,delegation_id');
+    Route::get('moderation/{delegation}/sections', [ModerationController::class, 'showSections'])->name('moderation.sections')->middleware('can:view-sheets,delegation');
+    Route::get('moderation/{delegation_id}/{section_id}', [ModerationController::class, 'show'])->name('moderation.show')->middleware('can:view-sheets,delegation_id');
     Route::post('moderation/{delegation_id}/{section_id}/save', [ModerationController::class, 'saveMarks'])->name('moderation.saveMarks')->middleware('can:grade,delegation_id');
-    Route::post('moderation/{delegation_id}/{section_id}/submit', [ModerationController::class, 'submit'])->name('moderation.submit')->middleware('can:grade,delegation_id')->whereNumber(['delegation_id', 'section_id']);
-    Route::post('moderation/{delegation_id}/{section_id}/moderate', [ModerationController::class, 'moderate'])->name('moderation.moderate')->middleware('can:manage-exam,delegation_id')->whereNumber(['delegation_id', 'section_id']);
-    Route::post('moderation/{delegation_id}/{section_id}/approve', [ModerationController::class, 'approve'])->name('moderation.approve')->middleware('can:review,delegation_id')->whereNumber(['delegation_id', 'section_id']);
-    Route::post('moderation/{delegation_id}/{section_id}/send-back', [ModerationController::class, 'sendBack'])->name('moderation.sendBack')->middleware('can:review,delegation_id')->whereNumber(['delegation_id', 'section_id']);
-    Route::post('moderation/{delegation_id}/{section_id}/unlock', [ModerationController::class, 'unlock'])->name('moderation.unlock')->middleware('can:manage-exam,delegation_id')->whereNumber(['delegation_id', 'section_id']);
-    Route::post('moderation/{delegation_id}/{section_id}/read/{submission}', [AnswerReadingController::class, 'read'])->name('moderation.readSheet')->middleware('can:grade,delegation_id')->whereNumber(['delegation_id', 'section_id', 'submission']);
-    Route::get('moderation/{delegation_id}/{section_id}/readings/{reading}', [AnswerReadingController::class, 'review'])->name('moderation.reading')->middleware('can:grade,delegation_id')->whereNumber(['delegation_id', 'section_id', 'reading']);
+    Route::post('moderation/{delegation_id}/{section_id}/submit', [ModerationController::class, 'submit'])->name('moderation.submit')->middleware('can:grade,delegation_id');
+    Route::post('moderation/{delegation_id}/{section_id}/moderate', [ModerationController::class, 'moderate'])->name('moderation.moderate')->middleware('can:manage-exam,delegation_id');
+    Route::post('moderation/{delegation_id}/{section_id}/approve', [ModerationController::class, 'approve'])->name('moderation.approve')->middleware('can:review,delegation_id');
+    Route::post('moderation/{delegation_id}/{section_id}/send-back', [ModerationController::class, 'sendBack'])->name('moderation.sendBack')->middleware('can:review,delegation_id');
+    Route::post('moderation/{delegation_id}/{section_id}/unlock', [ModerationController::class, 'unlock'])->name('moderation.unlock')->middleware('can:manage-exam,delegation_id');
+    Route::post('moderation/{delegation_id}/{section_id}/read/{submission}', [AnswerReadingController::class, 'read'])->name('moderation.readSheet')->middleware('can:grade,delegation_id');
+    Route::get('moderation/{delegation_id}/{section_id}/readings/{reading}', [AnswerReadingController::class, 'review'])->name('moderation.reading')->middleware('can:grade,delegation_id');
 
     // results
     Route::get('results', [ResultsController::class, 'index'])->name('results.index');
@@ -264,7 +263,10 @@ Route::middleware(['auth', 'can.read'])->group(function () {
         // Resolve the path and refuse anything outside those folders (blocks ../ traversal).
         // The folder is taken from the resolved path, so questions/../questions_translated cannot slip past the check.
         $base = realpath(public_path('pdfs'));
-        $filePath = realpath($base.DIRECTORY_SEPARATOR.urldecode($filename));
+        $name = urldecode($filename);
+        // realpath() throws on a NUL byte, which turned `%00` into a 500.
+        abort_if(str_contains($name, "\0"), 404, 'File not found.');
+        $filePath = realpath($base.DIRECTORY_SEPARATOR.$name);
 
         if ($base === false || $filePath === false || ! str_starts_with($filePath, $base.DIRECTORY_SEPARATOR) || ! is_file($filePath)) {
             abort(404, 'File not found.');
@@ -273,8 +275,9 @@ Route::middleware(['auth', 'can.read'])->group(function () {
         abort_unless(in_array($folder, ['questions', 'additions'], true), 404, 'File not found.');
         // A question PDF of a delegation's own section is for that delegation and the host only.
         if ($folder === 'questions' && preg_match('/^question_(\d+)\.pdf$/', basename($filePath), $m)) {
+            // A stale PDF of a deleted question (or one whose section is gone) is not served either.
             $section = Question::find((int) $m[1])?->section;
-            abort_if($section && ! $section->isDownloadableBy(auth()->user()), 404, 'File not found.');
+            abort_if(! $section || ! $section->isDownloadableBy(auth()->user()), 404, 'File not found.');
         }
 
         return response()->file($filePath);

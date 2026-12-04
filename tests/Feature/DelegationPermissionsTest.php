@@ -333,12 +333,15 @@ test('a read-only user sees the shared pages but no other delegation drafts', fu
     $this->actingAs($user);
 
     foreach (['/dashboard', '/sections', '/voting', '/students', '/submissions', '/comments', '/translation',
-        route('sections.show', $fx['section']), route('comment.show', $fx['question']), route('voting.show', $fx['poll']),
-        route('moderation.sections', $fx[10]['delegation']), route('moderation.show', [$fx[11]['delegation']->id, $fx['section']->id])] as $url) {
+        route('sections.show', $fx['section']), route('comment.show', $fx['question']), route('voting.show', $fx['poll'])] as $url) {
         $this->get($url)->assertOk();
     }
+    // A global read-only grant is not membership: no delegation's marks or sheets before release.
+    $this->get(route('moderation.sections', $fx[10]['delegation']))->assertForbidden();
+    $this->get(route('moderation.show', [$fx[11]['delegation']->id, $fx['section']->id]))->assertForbidden();
 
-    $this->get('/moderation')->assertOk()->assertSee('United States 10')->assertSee('United States 11')
+    // ...so the moderation list offers no delegation links that would only answer 403.
+    $this->get('/moderation')->assertOk()->assertDontSee('United States 10')->assertDontSee('United States 11')
         ->assertDontSee('Save Marks');
     $this->get(route('voting.show', $fx['poll']))->assertDontSee(route('vote', $fx['option']->id), false);
     $this->get(route('comment.show', $fx['question']))->assertDontSee(route('comments.create', ['question_id' => $fx['question']->id]), false);
@@ -495,7 +498,7 @@ test('malformed delegation ids in the URL never match a grant', function (string
 
     $id = rawurlencode(sprintf($pattern, $fx[10]['delegation']->id));
 
-    $this->actingAs($grader)->post(url("moderation/$id/{$fx['section']->id}/save"))->assertForbidden();
+    $this->actingAs($grader)->post(url("moderation/$id/{$fx['section']->id}/save"))->assertNotFound();
 })->with(['%dabc', '0', '-1', ' %d', '%d.0']);
 
 test('draft downloads follow the workspace rule: own delegation lists, other ids are 403', function () {

@@ -13,6 +13,7 @@ use App\Support\SourceLanguage;
 use App\Support\TranslationPdf;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Storage;
+use League\Flysystem\FilesystemException;
 
 class PDFController extends Controller
 {
@@ -42,7 +43,13 @@ class PDFController extends Controller
     {
         $questionTranslation = QuestionTranslation::findOrFail($questionTranslationId);
         $disk = Storage::disk(TranslationPdf::DISK);
-        abort_unless($questionTranslation->file_path && $disk->exists($questionTranslation->file_path), 404);
+        try {
+            $exists = $questionTranslation->file_path && $disk->exists($questionTranslation->file_path);
+        } catch (FilesystemException) {
+            // A stored path the disk refuses (e.g. one with "..") is a missing file, not a server error.
+            $exists = false;
+        }
+        abort_unless($exists, 404);
 
         return $disk->response($questionTranslation->file_path, 'translation_'.$questionTranslation->id.'.pdf', ['Content-Type' => 'application/pdf'], 'inline');
     }

@@ -181,10 +181,18 @@ class TranslationController extends Controller
             $values['title'] = $title === '' ? null : $title;
         }
 
-        $query = DB::table('question_translations')->where('id', $questionTranslation->id);
-        if (! $overwrite) {
-            $query->where('save_version', (int) $request->input('base_updated_at'));
-        }
+        // Overwrite is the answer to a conflict: it only counts when the stored version really moved past the
+        // base the form was opened on, and then it replaces whatever version is stored when this request runs
+        // (a save made after the conflict screen is overwritten too). Without a conflict the normal check applies.
+        $base = (int) $request->input('base_updated_at');
+        $expected = $overwrite && (int) $questionTranslation->save_version !== $base ? (int) $questionTranslation->save_version : $base;
+        $sectionId = (int) $questionTranslation->question->section_id;
+        $query = DB::table('question_translations')->where('id', $questionTranslation->id)
+            ->where('save_version', $expected)
+            // A finalisation that lands between the isFinal() check above and this write stops it.
+            ->whereNotExists(fn ($q) => $q->from('translation_finalisations')
+                ->where('translation_id', $questionTranslation->translation_id)
+                ->where('section_id', $sectionId));
         if ($query->update($values) === 0) {
             $questionTranslation->refresh();
 

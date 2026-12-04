@@ -12,6 +12,12 @@ final class ProviderModels
 {
     public const MAX = 500;
 
+    /** Seconds a failed list is remembered, so page hits do not each wait on a dead provider. */
+    public const FAILURE_TTL = 60;
+
+    /** Cache::remember() never stores null, so a failure is cached as this marker. */
+    private const FAILED = '__failed__';
+
     /** @return list<string>|null null when there is no key, the call fails, or the provider is unknown */
     public function list(string $provider): ?array
     {
@@ -27,7 +33,21 @@ final class ProviderModels
             return null;
         }
 
-        return Cache::remember('ai.provider-models.'.$provider, (int) config('ai.model_list.ttl', 600), fn () => $this->fetch($provider));
+        $key = 'ai.provider-models.'.$provider;
+        $cached = Cache::get($key);
+        if ($cached === self::FAILED) {
+            return null;
+        }
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $ids = $this->fetch($provider);
+        $ids === null
+            ? Cache::put($key, self::FAILED, self::FAILURE_TTL)
+            : Cache::put($key, $ids, (int) config('ai.model_list.ttl', 600));
+
+        return $ids;
     }
 
     /** @return list<string>|null */

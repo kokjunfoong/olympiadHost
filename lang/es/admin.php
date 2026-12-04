@@ -39,6 +39,8 @@ return [
     'code' => 'Código',
     'this_username_is_already_taken' => 'Este nombre de usuario ya está en uso.',
     'user_deleted_successfully' => '¡Usuario eliminado correctamente!',
+    'cannot_delete_yourself' => 'No puedes eliminar tu propia cuenta.',
+    'cannot_delete_last_host' => 'Al menos un usuario debe conservar el rol de anfitrión para todo el sitio.',
     'grant_added' => 'Permiso añadido.',
     'leader_needs_delegation' => 'Un permiso de líder debe indicar una delegación; no puede ser global.',
     'leader_of_one_delegation' => 'Esta cuenta ya es líder de otra delegación. Una cuenta lidera como máximo una delegación; quita primero ese permiso.',

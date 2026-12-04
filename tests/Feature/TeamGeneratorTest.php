@@ -56,7 +56,8 @@ function aiEverywhere(): FakeAiClient
     return $fake;
 }
 
-it('creates one delegation with a leader, a grader, a translator and a reviewer, capped AI, no expiry, shown once', function () {
+it('creates one delegation with a leader, a grader, a translator and a reviewer, capped AI, expiring after the generator TTL, shown once', function () {
+    $this->freezeTime();
     Delegation::create(['name' => 'x', 'tag' => 'FRA', 'number' => 10]);
     $page = generate('FRA')->assertHasNoErrors()
         ->assertSee('Copy these now: they will not be shown again.')
@@ -70,14 +71,14 @@ it('creates one delegation with a leader, a grader, a translator and a reviewer,
     expect($users)->toHaveCount(4)
         ->and($row->requester)->toBeNull()
         ->and($row->ip_hash)->toHaveLength(64)->not->toContain('127.0.0.1')
-        ->and($delegation->expires_at)->toBeNull()
-        ->and($row->expires_at)->toBeNull();
+        ->and(\Illuminate\Support\Carbon::parse($delegation->expires_at)->diffInSeconds(now()->addDays(14), true))->toBeLessThan(2)
+        ->and($row->expires_at->diffInSeconds(now()->addDays(14), true))->toBeLessThan(2);
 
     foreach (['leader', 'grader', 'translator', 'reviewer'] as $i => $bundle) {
         $user = $users[$i];
         expect($user->email)->toBe("fra-11-$bundle@demo.test")
             ->and($user->ai_disabled)->toBeFalse()
-            ->and($user->expires_at)->toBeNull()
+            ->and(\Illuminate\Support\Carbon::parse($user->expires_at)->diffInSeconds(now()->addDays(14), true))->toBeLessThan(2)
             ->and(array_keys($user->permissionMap()))->toBe([$delegation->id])
             ->and($user->isGloballyGranted('view'))->toBeFalse();
     }
@@ -154,11 +155,25 @@ it('allows one team per IP per day', function () {
     generate('FRA')->assertHasNoErrors()->assertSee('FRA-11');
 });
 
-it('respects the shared provisioner daily cap', function () {
-    config(['olym.provision.daily_cap' => 1]);
-    $this->artisan('olym:provision', ['--country' => 'MYS', '--perms' => 'grader'])->assertExitCode(0);
+it('keeps the generator daily cap apart from the host provisioning cap', function () {
+    config(['olym.provision.daily_cap' => 1, 'olym.team_generator.daily_cap' => 2, 'olym.team_generator.per_ip_per_day' => 10]);
+    $provisioner = app(TestAccountProvisioner::class);
+    $provisioner->generateTeam('DEU', '10.0.0.1');
+    $provisioner->generateTeam('MYS', '10.0.0.2');
     generate('FRA')->assertSee('daily limit of test accounts is reached');
-    expect(TestAccountRequest::count())->toBe(1);
+
+    // Guests used up their cap; the host still gets its own.
+    $this->artisan('olym:provision', ['--country' => 'MYS', '--perms' => 'grader'])->assertExitCode(0);
+    $this->artisan('olym:provision', ['--country' => 'MYS', '--perms' => 'grader'])->assertExitCode(TestAccountProvisioner::EXIT_DAILY_CAP);
+    expect(TestAccountRequest::count())->toBe(3);
+});
+
+it('counts an IPv6 /64 as one network for the per-IP limit', function () {
+    $provisioner = app(TestAccountProvisioner::class);
+    $provisioner->generateTeam('FRA', '2001:db8:1:2::1');
+    expect(fn () => $provisioner->generateTeam('DEU', '2001:db8:1:2:ffff:1:2:3'))->toThrow(ProvisionException::class, 'already generated')
+        ->and($provisioner->generateTeam('DEU', '2001:db8:1:3::1')['delegation'])->toBe('DEU-10')
+        ->and(TestAccountProvisioner::network('10.1.2.3'))->toBe('10.1.2.3');
 });
 
 it('silently refuses a filled honeypot', function () {
@@ -174,22 +189,19 @@ it('throttles rapid attempts per IP', function () {
     expect(User::count())->toBe(0);
 });
 
-it('never expires a generated team, while provisioned accounts still do', function () {
+it('expires a generated team after its TTL like provisioned accounts', function () {
+    config(['olym.team_generator.ttl_days' => 3]);
     [$delegation, $users] = generatedTeam();
-    $this->artisan('olym:provision', ['--country' => 'FRA', '--perms' => 'grader'])->assertExitCode(0);
-    $provisioned = User::where('email', 'fra-10@demo.test')->sole();
     $this->actingAs($users[0])->get('/dashboard')->assertOk();
 
-    $this->travel(400)->days();
-    $this->get('/dashboard')->assertOk();
-    $this->assertAuthenticatedAs($users[0]);
+    $this->travel(4)->days();
+    $this->get('/dashboard')->assertRedirect();
+    $this->assertGuest();
+    Volt::test('pages.auth.login')->set('form.login', $users[1]->username)->set('form.password', 'x')->call('login')->assertHasErrors('form.login');
 
     $this->artisan('olym:expire-test-accounts')->assertExitCode(0);
-    expect(User::whereIn('id', $users->pluck('id'))->count())->toBe(4)
-        ->and(Delegation::find($delegation->id))->not->toBeNull()
-        ->and(Translation::where('delegation_id', $delegation->id)->count())->toBe(1)
-        ->and($users[0]->fresh()->permissionMap())->toHaveKey($delegation->id)
-        ->and(User::find($provisioned->id))->toBeNull();
+    expect(User::whereIn('id', $users->pluck('id'))->count())->toBe(0)
+        ->and(Delegation::find($delegation->id))->toBeNull();
 });
 
 it('gives a generated user AI on the server keys, capped per day, and the host switch still turns it off', function () {

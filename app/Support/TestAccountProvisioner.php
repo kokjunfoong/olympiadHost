@@ -47,12 +47,12 @@ final class TestAccountProvisioner
 
     /**
      * The login-page team generator: one new delegation of $country with a leader, a grader, a
-     * translator and a reviewer account, with capped AI (the per-user daily caps, config('ai.limits')) and no expiry (owner decision: generated teams are
-     * kept, so olym:expire-test-accounts and LogoutExpiredTestAccount leave them alone).
-     * $ip is hashed with the app key before it is stored. $recoveryEmail (optional) is stored on all
+     * translator and a reviewer account, with capped AI (the per-user daily caps, config('ai.limits')). The team expires after
+     * olym.team_generator.ttl_days, like provisioned accounts (olym:expire-test-accounts, LogoutExpiredTestAccount).
+     * $ip (its /64 for IPv6, see network()) is hashed with the app key before it is stored. $recoveryEmail (optional) is stored on all
      * three accounts; their password reset links go there (see User::passwordResetAddress()).
      *
-     * @return array{delegation: string, accounts: array<int, array{username: string, email: string, password: string, roles: string[]}>, expires_at: null, login_url: string, recovery_email: ?string}
+     * @return array{delegation: string, accounts: array<int, array{username: string, email: string, password: string, roles: string[]}>, expires_at: string, login_url: string, recovery_email: ?string}
      *
      * @throws ProvisionException
      */
@@ -65,9 +65,20 @@ final class TestAccountProvisioner
             throw new ProvisionException($e->getMessage(), self::EXIT_INVALID);
         }
         $accounts = array_map(fn (string $bundle) => ['bundles' => [$bundle], 'permissions' => []], self::TEAM);
-        $ipHash = hash_hmac('sha256', $ip, (string) config('app.key'));
+        $ipHash = hash_hmac('sha256', self::network($ip), (string) config('app.key'));
 
         return $this->locked(fn () => $this->create($country, $accounts, null, $ipHash, true, $recoveryEmail));
+    }
+
+    /** The per-network key of an address: an IPv6 host can pick any address in its /64, so the /64 counts as one. */
+    public static function network(string $ip): string
+    {
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false) {
+            return $ip;
+        }
+        $packed = (string) inet_pton($ip);
+
+        return inet_ntop(substr($packed, 0, 8).str_repeat("\0", 8)).'/64';
     }
 
     private function locked(\Closure $create): array
@@ -90,7 +101,7 @@ final class TestAccountProvisioner
     /** @param  array<string, array{bundles: string[], permissions: string[]}>  $accounts  email suffix ('' = none) => grants */
     private function create(string $country, array $accounts, ?string $requester, ?string $ipHash, bool $generated, ?string $recoveryEmail = null): array
     {
-        $this->enforceLimits($requester, $ipHash);
+        $this->enforceLimits($requester, $ipHash, $generated);
 
         $number = max((int) config('olym.provision.first_number'), 1 + (int) Delegation::where('country_code', $country)->max('number'));
         // Never reuse an address someone already holds (e.g. a self-registered usa-10@...): skip to a number whose
@@ -101,7 +112,7 @@ final class TestAccountProvisioner
             }
             $number++;
         }
-        $expires = $generated ? null : now()->addDays((int) config('olym.provision.ttl_days'));
+        $expires = now()->addDays(max(1, (int) config($generated ? 'olym.team_generator.ttl_days' : 'olym.provision.ttl_days')));
 
         $delegation = Delegation::create([
             'name' => "$country $number (test)",
@@ -181,7 +192,7 @@ final class TestAccountProvisioner
             ->exists();
     }
 
-    private function enforceLimits(?string $requester, ?string $ipHash = null): void
+    private function enforceLimits(?string $requester, ?string $ipHash, bool $generated): void
     {
         if ($ipHash !== null) {
             $recent = TestAccountRequest::where('ip_hash', $ipHash)->where('created_at', '>', now()->subDay())->count();
@@ -198,7 +209,11 @@ final class TestAccountProvisioner
             }
         }
 
-        if (TestAccountRequest::where('created_at', '>', now()->subDay())->count() >= (int) config('olym.provision.daily_cap')) {
+        // Separate caps: generator rows carry an ip_hash, host rows never do, so guests cannot use up the host's cap.
+        $today = TestAccountRequest::where('created_at', '>', now()->subDay())
+            ->when($generated, fn ($q) => $q->whereNotNull('ip_hash'), fn ($q) => $q->whereNull('ip_hash'))
+            ->count();
+        if ($today >= (int) config($generated ? 'olym.team_generator.daily_cap' : 'olym.provision.daily_cap')) {
             throw new ProvisionException('The daily limit of test accounts is reached; try again tomorrow.', self::EXIT_DAILY_CAP);
         }
     }

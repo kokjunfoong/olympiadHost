@@ -746,7 +746,8 @@ final class TournamentScenario
             $c->send("{$d['code']} cannot grade a question that does not exist", $d['examiner'], 'POST', "/moderation/{$d['model']->id}/{$s1->id}/save", ['students' => [$own->id], 'marks' => [$own->id => [999999 => 5]]], expect: 302, allowErrors: true);
         }
         $c->send('observer cannot grade', $this->observer, 'POST', "/moderation/{$this->delegations[0]['model']->id}/{$s1->id}/save", ['students' => [$this->delegations[0]['students'][0]->id], 'marks' => []], expect: 403);
-        $c->send('observer reads marks (global read-only)', $this->observer, 'GET', "/moderation/{$this->delegations[0]['model']->id}/{$s1->id}");
+        // A global read-only grant is not membership: marks stay with the delegation and the organisers until release.
+        $c->send('observer cannot read a delegation\'s marks (global read-only)', $this->observer, 'GET', "/moderation/{$this->delegations[0]['model']->id}/{$s1->id}", expect: 403);
         $this->must($snapshot() === $before, 'a refused grading request changed marks');
     }
 

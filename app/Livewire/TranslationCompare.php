@@ -15,6 +15,7 @@ use App\Models\GlossaryTerm;
 use App\Models\QuestionTranslation;
 use App\Support\Audit;
 use App\Support\RichText;
+use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -102,6 +103,7 @@ class TranslationCompare extends Component
         }
 
         $this->queue = $keys;
+        Cache::put($this->queueKey(), $keys, now()->addMinutes(30));
         $this->columns = array_map(fn ($key) => [
             'key' => $key, 'label' => str_replace('|', ' / ', $key), 'status' => 'waiting',
             'text' => null, 'ms' => null, 'in' => null, 'out' => null, 'cost' => null, 'note' => null,
@@ -111,11 +113,30 @@ class TranslationCompare extends Component
     public function step(ModelAllowlist $allowlist, AiClient $ai, CompareLimits $limits, FeatureLimits $featureLimits): void
     {
         $qt = $this->qt();
-        if ($this->queue === []) {
+        // The queue the client sends back is a replayable snapshot; only the copy kept here counts,
+        // so replaying an old snapshot cannot run (and bill) the same model twice.
+        // Popped under a lock: two concurrent steps (the poll plus a replayed request) must not both take the same model.
+        $popped = Cache::lock($this->queueKey().':lock', 10)->block(5, function () {
+            $queue = Cache::get($this->queueKey(), []);
+            if (! is_array($queue) || $queue === []) {
+                return null;
+            }
+            $key = array_shift($queue);
+            if ($queue === []) {
+                Cache::forget($this->queueKey());
+            } else {
+                Cache::put($this->queueKey(), $queue, now()->addMinutes(30));
+            }
+
+            return [$key, $queue];
+        });
+        if ($popped === null) {
+            $this->queue = [];
+
             return;
         }
-
-        $key = array_shift($this->queue);
+        [$key, $queue] = $popped;
+        $this->queue = $queue;
         $i = array_search($key, array_column($this->columns, 'key'), true);
 
         $skip = null;
@@ -172,6 +193,11 @@ class TranslationCompare extends Component
         }
 
         $this->finishIfDone($qt);
+    }
+
+    private function queueKey(): string
+    {
+        return 'compare-queue:'.auth()->id().':'.$this->getId();
     }
 
     private function finishIfDone(QuestionTranslation $qt): void

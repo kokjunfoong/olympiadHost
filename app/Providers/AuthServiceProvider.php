@@ -34,6 +34,17 @@ class AuthServiceProvider extends ServiceProvider
         // A delegation's translation drafts: its own members and global translators only.
         Gate::define('view-drafts', fn (User $user, $delegation) => $user->canViewDraftsOf($delegation));
 
+        // Marks and answer sheets before release: members of that delegation, or a global grader,
+        // host or reviewer. A global read-only or participant grant does not open every delegation's
+        // marks (it is `view` everywhere, meant for official content). No delegation: global ones only.
+        Gate::define('view-sheets', function (User $user, $delegation = null) {
+            if ($user->isGloballyGranted('grade') || $user->isGloballyGranted('manage-exam') || $user->isGloballyGranted('review')) {
+                return true;
+            }
+
+            return $delegation !== null && $user->hasPermissionIn('view', $delegation) && $user->isMemberOf($delegation);
+        });
+
         // Whether the user may upload at all; the delegation of the chosen student is checked in the controller.
         Gate::define('upload-submissions', fn (User $user) => $user->hasPermissionIn('grade') || $user->hasPermissionIn('manage-exam'));
 

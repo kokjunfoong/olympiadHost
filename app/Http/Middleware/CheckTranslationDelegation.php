@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\QuestionTranslation;
 use App\Models\Section;
 use App\Models\Translation;
+use App\Support\CanonicalId;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,14 +21,14 @@ class CheckTranslationDelegation
     {
         $translationId = $request->route('translationId');
 
-        if ($translationId) {
-            $translation = Translation::find($translationId);
+        if ($translationId !== null) {
+            $translation = Translation::find(CanonicalId::orFail($translationId));
         } else {
             $questionTranslationId = $request->route('questionTranslationId') ?? $request->route('questionTranslation');
             if ($questionTranslationId instanceof QuestionTranslation) {
                 $questionTranslationId = $questionTranslationId->id;
             }
-            $translation = $questionTranslationId ? QuestionTranslation::find($questionTranslationId)?->translation : null;
+            $translation = $questionTranslationId !== null ? QuestionTranslation::find(CanonicalId::orFail($questionTranslationId))?->translation : null;
         }
 
         if (! $translation) {
@@ -53,11 +54,14 @@ class CheckTranslationDelegation
     {
         $sectionId = $request->route('sectionId');
         if ($sectionId !== null) {
-            return ctype_digit((string) $sectionId) && $this->sharedAndFinal((int) $sectionId, $translation);
+            $sectionId = CanonicalId::parse($sectionId);
+
+            return $sectionId !== null && $this->sharedAndFinal($sectionId, $translation);
         }
         $qt = $request->route('questionTranslationId');
         if ($qt !== null) {
-            $sectionId = ctype_digit((string) $qt) ? QuestionTranslation::find((int) $qt)?->question?->section_id : null;
+            $qtId = CanonicalId::parse($qt);
+            $sectionId = $qtId !== null ? QuestionTranslation::find($qtId)?->question?->section_id : null;
 
             return $sectionId !== null && $this->sharedAndFinal((int) $sectionId, $translation);
         }

@@ -78,7 +78,7 @@ class UpdatePoll extends Component
         $this->poll->update([
             'title' => $this->title,
             'description' => $this->description,
-            'end_time' => blank($this->end_time) ? null : now()->addMinutes((int) $this->end_time),
+            'end_time' => $this->endTimeToStore(),
             'state' => $this->state,
         ]);
 
@@ -113,5 +113,18 @@ class UpdatePoll extends Component
     public function render()
     {
         return view('livewire.update-poll');
+    }
+
+    /**
+     * The deadline to save. A blank field means "no deadline" only when the poll had none: the form
+     * leaves it blank for an expired poll too, and saving that must keep the past deadline, not reopen it.
+     */
+    private function endTimeToStore(): mixed
+    {
+        if (! blank($this->end_time)) {
+            return now()->addMinutes((int) $this->end_time);
+        }
+
+        return $this->poll->hasDeadline() && $this->poll->end_time->isPast() ? $this->poll->end_time : null;
     }
 }
