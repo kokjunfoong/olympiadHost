@@ -46,7 +46,7 @@ final class ResultsBoard
         $visible = self::visibleDelegationIds($user, $published);
 
         $filterDelegation = $options['delegation'] ?? null;
-        abort_if($filterDelegation !== null && ! in_array((int) $filterDelegation, $visible, true), 403, 'You cannot see the results of that delegation.');
+        abort_if($filterDelegation !== null && ! in_array((int) $filterDelegation, $visible, true), $host ? 404 : 403, 'You cannot see the results of that delegation.');
         $filterSection = $options['section'] ?? null;
         $sections = Section::official()->orderBy('id')->get(['id', 'title']);
         abort_if($filterSection !== null && ! $sections->contains('id', (int) $filterSection), 404);
@@ -61,7 +61,7 @@ final class ResultsBoard
             }
         }
 
-        $students = Student::with('delegation:id,name,code')->whereIn('delegation_id', $visible)->orderBy('id')->get();
+        $students = Student::with('delegation:id,name,code,country_code')->whereIn('delegation_id', $visible)->orderBy('id')->get();
         $marks = [];
         foreach (DB::table('marks')->whereIn('student_id', $students->pluck('id'))->whereIn('question_id', $questions->keys())->get(['student_id', 'question_id', 'marks']) as $m) {
             $marks[$m->student_id][$m->question_id] = self::cents($m->marks);
@@ -163,7 +163,7 @@ final class ResultsBoard
 
         return [
             'student_id' => (int) $s->id, 'name' => $s->name, 'serial' => $s->serialNo,
-            'delegation_id' => (int) $s->delegation_id, 'delegation' => $s->delegation->name, 'delegation_code' => $s->delegation->code,
+            'delegation_id' => (int) $s->delegation_id, 'delegation' => $s->delegation->display_name, 'delegation_code' => $s->delegation->code,
             'sections' => $cells, 'cents' => $total,
             'percent' => $den > 0 ? round(100 * $num / $den, 1) : null,
             'provisional' => ! $published || $anyOpen,

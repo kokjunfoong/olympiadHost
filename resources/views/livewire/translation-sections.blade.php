@@ -1,12 +1,12 @@
 <div class="py-12">
 
     <h2 class="font-semibold text-4xl text-gray-800 dark:text-gray-200 text-center mb-4">
-        {{ $translation->language }} Translations
+        {{ $translation->language_label }} Translations
     </h2>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Display Sections Table -->
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg dark:bg-gray-800 dark:text-gray-200">
-            <div class="p-6 bg-white border-b border-gray-200 overflow-x-auto dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200">
+            <div class="p-6 bg-white border-b border-gray-200 overflow-x-auto dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200 scroll-cue">
                 <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                     <!-- Table header -->
                     <thead class="bg-gray-50 dark:bg-gray-700">
@@ -26,7 +26,7 @@
                         @forelse ($sections as $section)
                             <tr>
                                 <td class="px-6 py-4 whitespace-nowrap">{{ $section->title }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap">{{ $section->description }}</td>
+                                <td class="px-6 py-4 min-w-[10rem] max-w-md break-words">{{ $section->description }}</td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <!-- Buttons for actions -->
                                     <a href="{{ route('translations.questions', ['translationId' => $translation->id, 'sectionId' => $section->id]) }}"

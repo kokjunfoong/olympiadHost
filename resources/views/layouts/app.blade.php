@@ -26,6 +26,7 @@
 </head>
 
 <body class="font-sans antialiased">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-indigo-700 focus:shadow dark:focus:bg-gray-800 dark:focus:text-indigo-300" data-skip-link>{{ __('nav.skip_to_content') }}</a>
     <x-busy-notice />
     <div class="min-h-screen bg-gray-100 dark:bg-gray-900">
         @auth
@@ -43,7 +44,7 @@
         @endif
 
         <!-- Page Content -->
-        <main>
+        <main id="main-content" tabindex="-1" class="focus:outline-none">
             <x-flash />
             {{ $slot }}
         </main>

@@ -50,6 +50,15 @@ final class ProvisionLanguages
         return $language;
     }
 
+    /** A stored language name shown in the UI language: a known English name is translated, a custom one is kept as entered. */
+    public static function display(string $name): string
+    {
+        $key = 'languages.'.trim($name);
+        $translated = __($key);
+
+        return $translated === $key ? $name : mb_strtoupper(mb_substr($translated, 0, 1)).mb_substr($translated, 1);
+    }
+
     public static function languageName(string $code): string
     {
         $map = self::map();

@@ -6,8 +6,12 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Lang;
 
-/** @property-read string $label */
+/**
+ * @property-read string $label
+ * @property-read string $display_name
+ */
 class Delegation extends Model
 {
     use HasFactory;
@@ -19,6 +23,12 @@ class Delegation extends Model
         'number',
         'code',
     ];
+
+    /** The name without the code, country names translated like label does. */
+    protected function displayName(): Attribute
+    {
+        return Attribute::get(fn () => $this->countryName() ?? $this->name);
+    }
 
     protected function label(): Attribute
     {
@@ -32,7 +42,14 @@ class Delegation extends Model
     private function countryName(): ?string
     {
         $code = strtoupper((string) $this->country_code);
-        if ($code === '' || ! class_exists(\Locale::class)) {
+        if ($code === '') {
+            return null;
+        }
+        $key = 'countries.'.$code;
+        if (Lang::has($key, 'en')) {
+            return strcasecmp(trim((string) $this->name), (string) __($key, [], 'en')) === 0 ? (string) __($key) : null;
+        }
+        if (! class_exists(\Locale::class)) {
             return null;
         }
         // Translate only a plain country name; a custom name ("Malaysia Juniors") is kept as entered.

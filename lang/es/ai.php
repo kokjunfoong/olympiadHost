@@ -136,4 +136,10 @@ return [
     'help_chat_too_quick' => 'Estás enviando preguntas demasiado rápido. Espera un minuto y vuelve a intentarlo.',
     'help_chat_allowance_used' => 'Has usado tu cupo de ayuda de hoy. Se renueva mañana; los iconos de ayuda de cada página siguen funcionando.',
     'help_chat_global_limit' => 'La ayuda ha alcanzado su límite diario para todos. Vuelve a intentarlo mañana; los iconos de ayuda de cada página siguen funcionando.',
+    'available' => 'disponible',
+    'not_set_up' => 'sin configurar',
+    'price_na' => 'n/d',
+    'no_price' => 'sin precio',
+    'saved_override' => 'valor guardado',
+    'defaults_from_config' => 'valores predeterminados de la configuración',
 ];

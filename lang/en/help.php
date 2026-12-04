@@ -219,7 +219,7 @@ return [
         'model_compare' => 'Opens the same draft at the model compare panel, which runs two approved AI models side by side. Needs translate and AI enabled.',
         'help_chat' => 'Opens the help chat panel. It is shown when an AI provider is set up for the help chat and AI is enabled for your account.',
         'tour' => 'Restarts the first-login tour from its first step. It shows only the pages your grants open.',
-        'leader_authoring' => 'Opens the new-section form. A leader\'s sections and questions are seen only by their delegation and the host, and never count in results. Needs the demo setting OLYM_LEADER_AUTHORING=true and the author permission (in the leader bundle).',
+        'leader_authoring' => 'Opens the new-section form. A leader\'s sections and questions are seen only by their delegation and the host, and never count in results. Needs the host to turn leader authoring on and the author permission (in the leader bundle).',
         'comments' => 'Opens a question with example comments. Commenting needs the comment permission; grouping the comments with AI needs manage-polls.',
         'answer_reading' => 'Opens the marks page of a section whose answer sheet waits to be read by AI. Needs the grade permission on that delegation.',
         'moderation' => 'Opens marks that a delegation has submitted and that wait for the host to moderate. Needs grade on that delegation, or manage-exam.',
@@ -229,7 +229,7 @@ return [
         'language' => 'Pick the interface language in the menu or on the login page; the host can edit any text under Language texts (manage-users).',
         'audit' => 'Opens the audit log of every change (manage-users), or for a delegation leader the changes to their own delegation.',
         'users' => 'Opens the user list, where accounts are created and given grants per delegation. Needs manage-users.',
-        'team_generator' => 'The login page can generate a test delegation with three accounts for a guest; it is switched on with OLYM_TEAM_GENERATOR=true.',
+        'team_generator' => 'The login page can generate a test delegation with three accounts for a guest; the host switches it on.',
         'simulation' => 'Copy this command and run it on the server to play a whole tournament through the real routes. It wipes the database.',
     ],
 

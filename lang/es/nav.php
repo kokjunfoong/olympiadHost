@@ -25,4 +25,5 @@ return [
     'restart_tour' => 'Reiniciar recorrido',
     'log_out' => 'Cerrar sesión',
     'menu' => 'Menú',
+    'skip_to_content' => 'Saltar al contenido',
 ];

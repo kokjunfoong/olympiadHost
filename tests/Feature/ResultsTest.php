@@ -445,3 +445,15 @@ test('the xlsx stores hostile names as string cells', function () {
 test('the xlsx needs a login', function () {
     $this->get(route('results.xlsx'))->assertRedirect(route('login'));
 });
+
+test('export URLs answer 404 or 422 for a bad delegation and ignore a bad sort instead of returning the results page', function () {
+    $host = resultsHost();
+
+    foreach (['results.csv', 'results.xlsx', 'results.pdf'] as $route) {
+        $this->actingAs($host)->get(route($route, ['delegation' => 99999]))->assertNotFound();
+        $this->actingAs($host)->get(route($route, ['delegation' => 'abc']))->assertStatus(422)->assertSessionHasNoErrors();
+        $this->actingAs($host)->get(route($route, ['section' => 'abc']))->assertStatus(422);
+        $this->actingAs($host)->get(route($route, ['sort' => 'bogus', 'dir' => 'sideways']))->assertOk()->assertHeader('content-disposition');
+    }
+    $this->actingAs($host)->get(route('results.index', ['delegation' => 99999]))->assertNotFound();
+});

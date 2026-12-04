@@ -28,7 +28,7 @@
                 <button type="submit" class="btn btn-primary">{{ __('audit.filter') }}</button>
             </form>
 
-            <div class="bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto dark:bg-gray-800 dark:text-gray-200">
+            <div class="bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto dark:bg-gray-800 dark:text-gray-200 scroll-cue">
                 <table class="block min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700 sm:table">
                     <thead class="hidden sm:table-header-group"><tr class="text-left text-xs uppercase text-gray-500 dark:text-gray-400">
                         <th class="px-3 py-2">{{ __('audit.when') }}</th><th class="px-3 py-2">{{ __('audit.who') }}</th><th class="px-3 py-2">{{ __('audit.action') }}</th>

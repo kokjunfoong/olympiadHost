@@ -46,7 +46,7 @@
                 <button type="submit" class="btn btn-primary">{{ __('results.filter') }}</button> <x-help key="results.filter" />
             </form>
 
-            <div class="bg-white shadow-sm sm:rounded-lg overflow-x-auto dark:bg-gray-800 dark:text-gray-200">
+            <div class="bg-white shadow-sm sm:rounded-lg overflow-x-auto dark:bg-gray-800 dark:text-gray-200 scroll-cue">
                 <table class="table-auto w-full" data-results-table>
                     <thead>
                         <tr>
@@ -99,7 +99,7 @@
                 <p class="text-sm text-gray-600 dark:text-gray-300" data-medal-cutoffs>{{ __('results.medal_cutoffs', ['gold' => $board['medals']['cutoffs']['gold'], 'silver' => $board['medals']['cutoffs']['silver'], 'bronze' => $board['medals']['cutoffs']['bronze'], 'ranked' => $board['ranked']]) }}</p>
             @endif
 
-            <div class="bg-white shadow-sm sm:rounded-lg p-4 overflow-x-auto dark:bg-gray-800 dark:text-gray-200">
+            <div class="bg-white shadow-sm sm:rounded-lg p-4 overflow-x-auto dark:bg-gray-800 dark:text-gray-200 scroll-cue">
                 <h3 class="font-semibold mb-2">{{ __('results.delegations') }} <x-help key="results.summary" /></h3>
                 <table class="table-auto w-full" data-results-summary>
                     <thead><tr><th class="border px-4 py-2 border-gray-200 dark:border-gray-600">{{ __('results.delegation') }}</th><th class="border px-4 py-2 border-gray-200 dark:border-gray-600">{{ __('results.students') }}</th><th class="border px-4 py-2 border-gray-200 dark:border-gray-600">{{ __('results.with_marks') }}</th><th class="border px-4 py-2 border-gray-200 dark:border-gray-600">{{ __('results.average') }}</th><th class="border px-4 py-2 border-gray-200 dark:border-gray-600">{{ __('results.best') }}</th></tr></thead>

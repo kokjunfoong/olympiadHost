@@ -19,7 +19,7 @@
                         <span class="text-xs {{ $adapter['key_set'] ? 'text-green-700' : 'text-red-700' }}">{{ $adapter['key_set'] ? __('ai.key_set') : __('ai.key_missing') }}</span>
                         <ul class="text-sm ml-4 list-disc">
                             @foreach ($adapter['models'] as $m)
-                                <li>{{ $m['name'] }} ({{ $m['id'] }}) - {{ $m['input'] !== null ? '$'.$m['input'].' / $'.$m['output'] : 'no price' }}
+                                <li>{{ $m['name'] }} ({{ $m['id'] }}) - {{ $m['input'] !== null ? '$'.$m['input'].' / $'.$m['output'] : __('ai.no_price') }}
                                     @if ($m['custom'])
                                         @php($custom = \App\Models\AiCustomModel::where(['provider' => $adapter['id'], 'model' => $m['id']])->first())
                                         <form method="POST" action="{{ route('ai.adapters.models.destroy', $custom->id) }}" class="inline">

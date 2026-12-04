@@ -25,4 +25,5 @@ return [
     'restart_tour' => 'Mulakan semula lawatan',
     'log_out' => 'Log keluar',
     'menu' => 'Menu',
+    'skip_to_content' => 'Langkau ke kandungan',
 ];

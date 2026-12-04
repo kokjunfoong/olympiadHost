@@ -26,7 +26,7 @@
     <div class="py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             @php
-                $tabs = ['all' => __('All features'), 'mine' => __('What I can do')];
+                $tabs = ['all' => __('showcase.tab_all'), 'mine' => __('showcase.tab_mine')];
             @endphp
             <nav class="mb-4 flex gap-2 border-b border-gray-200 dark:border-gray-700" aria-label="{{ __('showcase.showcase_views') }}" data-showcase-tabs>
                 @foreach ($tabs as $key => $label)

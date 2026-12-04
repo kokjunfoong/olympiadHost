@@ -217,7 +217,7 @@ return [
         'model_compare' => 'Ouvre le même brouillon au panneau de comparaison de modèles, qui exécute deux modèles d\'IA approuvés côte à côte. Nécessite translate et l\'IA activée.',
         'help_chat' => 'Ouvre le panneau du chat d\'aide. Il est affiché quand un fournisseur d\'IA est configuré pour le chat d\'aide et que l\'IA est activée pour votre compte.',
         'tour' => 'Relance la visite de première connexion depuis sa première étape. Elle n\'affiche que les pages que vos droits ouvrent.',
-        'leader_authoring' => 'Ouvre le formulaire de nouvelle section. Les sections et questions d\'un chef ne sont vues que par sa délégation et l\'organisateur, et ne comptent jamais dans les résultats. Nécessite le réglage de démonstration OLYM_LEADER_AUTHORING=true et la permission author (dans l\'ensemble leader).',
+        'leader_authoring' => 'Ouvre le formulaire de nouvelle section. Les sections et questions d\'un chef ne sont vues que par sa délégation et l\'organisateur, et ne comptent jamais dans les résultats. Nécessite que l\'organisateur active la création par les chefs et la permission author (dans l\'ensemble leader).',
         'comments' => 'Ouvre une question avec des commentaires d\'exemple. Commenter nécessite la permission comment ; regrouper les commentaires avec l\'IA nécessite manage-polls.',
         'answer_reading' => 'Ouvre la page des notes d\'une section dont la copie attend d\'être lue par l\'IA. Nécessite la permission grade sur cette délégation.',
         'moderation' => 'Ouvre des notes qu\'une délégation a soumises et qui attendent la modération de l\'organisateur. Nécessite grade sur cette délégation, ou manage-exam.',
@@ -227,7 +227,7 @@ return [
         'language' => 'Choisissez la langue de l\'interface dans le menu ou sur la page de connexion ; l\'organisateur peut modifier n\'importe quel texte sous Textes de langue (manage-users).',
         'audit' => 'Ouvre le journal d\'audit de toutes les modifications (manage-users) ou, pour le chef d\'une délégation, des modifications de sa propre délégation.',
         'users' => 'Ouvre la liste des utilisateurs, où l\'on crée des comptes et leur donne des droits par délégation. Nécessite manage-users.',
-        'team_generator' => 'La page de connexion peut générer une délégation de test avec trois comptes pour un invité ; elle s\'active avec OLYM_TEAM_GENERATOR=true.',
+        'team_generator' => 'La page de connexion peut générer une délégation de test avec trois comptes pour un invité ; l\'organisateur l\'active.',
         'simulation' => 'Copiez cette commande et exécutez-la sur le serveur pour jouer un tournoi entier par les vraies routes. Elle efface la base de données.',
     ],
 

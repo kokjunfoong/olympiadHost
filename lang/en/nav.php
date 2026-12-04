@@ -20,4 +20,5 @@ return [
     'restart_tour' => 'Restart tour',
     'log_out' => 'Log Out',
     'menu' => 'Menu',
+    'skip_to_content' => 'Skip to content',
 ];

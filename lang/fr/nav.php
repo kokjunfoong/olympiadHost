@@ -25,4 +25,5 @@ return [
     'restart_tour' => 'Relancer la visite',
     'log_out' => 'Se déconnecter',
     'menu' => 'Menu',
+    'skip_to_content' => 'Aller au contenu',
 ];

@@ -217,7 +217,7 @@ return [
         'model_compare' => 'Membuka draf yang sama pada panel perbandingan model, yang menjalankan dua model AI diluluskan secara bersebelahan. Memerlukan translate dan AI dihidupkan.',
         'help_chat' => 'Membuka panel sembang bantuan. Ia dipaparkan apabila penyedia AI disediakan untuk sembang bantuan dan AI dihidupkan untuk akaun anda.',
         'tour' => 'Memulakan semula lawatan log masuk pertama dari langkah pertamanya. Ia hanya menunjukkan halaman yang dibuka oleh geran anda.',
-        'leader_authoring' => 'Membuka borang bahagian baharu. Bahagian dan soalan seorang ketua hanya dilihat oleh delegasinya dan hos, dan tidak pernah dikira dalam keputusan. Memerlukan tetapan demo OLYM_LEADER_AUTHORING=true dan kebenaran author (dalam berkas leader).',
+        'leader_authoring' => 'Membuka borang bahagian baharu. Bahagian dan soalan seorang ketua hanya dilihat oleh delegasinya dan hos, dan tidak pernah dikira dalam keputusan. Memerlukan hos menghidupkan penulisan oleh ketua dan kebenaran author (dalam berkas leader).',
         'comments' => 'Membuka soalan dengan komen contoh. Mengulas memerlukan kebenaran comment; mengumpulkan komen dengan AI memerlukan manage-polls.',
         'answer_reading' => 'Membuka halaman markah bagi bahagian yang skrip jawapannya menunggu dibaca oleh AI. Memerlukan kebenaran grade pada delegasi itu.',
         'moderation' => 'Membuka markah yang telah dihantar oleh sebuah delegasi dan menunggu hos untuk memoderasi. Memerlukan grade pada delegasi itu, atau manage-exam.',
@@ -227,7 +227,7 @@ return [
         'language' => 'Pilih bahasa antara muka dalam menu atau pada halaman log masuk; hos boleh mengedit sebarang teks di bawah Teks bahasa (manage-users).',
         'audit' => 'Membuka log audit bagi setiap perubahan (manage-users), atau bagi ketua delegasi perubahan pada delegasinya sendiri.',
         'users' => 'Membuka senarai pengguna, tempat akaun dicipta dan diberi geran bagi setiap delegasi. Memerlukan manage-users.',
-        'team_generator' => 'Halaman log masuk boleh menjana delegasi ujian dengan tiga akaun untuk tetamu; ia dihidupkan dengan OLYM_TEAM_GENERATOR=true.',
+        'team_generator' => 'Halaman log masuk boleh menjana delegasi ujian dengan tiga akaun untuk tetamu; hos yang menghidupkannya.',
         'simulation' => 'Salin arahan ini dan jalankan pada pelayan untuk memainkan keseluruhan pertandingan melalui laluan sebenar. Ia memadam pangkalan data.',
     ],
 

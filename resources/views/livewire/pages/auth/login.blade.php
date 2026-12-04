@@ -136,7 +136,7 @@ new #[Layout('layouts.guest')] class extends Component
     </form>
 
     @if (config('olym.team_generator.enabled'))
-        <div id="team-generator" class="mt-6 p-4 text-sm text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-900 rounded-md">
+        <div id="team-generator" class="my-6 p-4 text-sm text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-900 rounded-md">
             <h2 class="text-base font-semibold leading-snug mb-0">{{ __('auth.generate_team_accounts') }}<x-help key="login.team_generator" /></h2>
             @if ($generated)
                 <div id="team-credentials" role="status" class="mt-2">

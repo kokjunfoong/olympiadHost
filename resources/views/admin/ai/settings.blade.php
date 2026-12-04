@@ -19,8 +19,8 @@
 
             @foreach ($features as $feature => $s)
                 <div class="bg-white shadow-sm sm:rounded-lg p-6 dark:bg-gray-800 dark:text-gray-200">
-                    <h3 class="font-semibold mb-1">{{ config("ai.features.$feature.label") }}
-                        <span class="text-xs text-gray-500 dark:text-gray-400">({{ $s->overridden ? 'saved override' : 'defaults from config' }}) <x-help key="ai.overridden" /></span>
+                    <h3 class="font-semibold mb-1">{{ __('ai.feature_'.$feature) }}
+                        <span class="text-xs text-gray-500 dark:text-gray-400">({{ $s->overridden ? __('ai.saved_override') : __('ai.defaults_from_config') }}) <x-help key="ai.overridden" /></span>
                     </h3>
                     <form method="POST" action="{{ route('ai.settings.update', $feature) }}" class="grid grid-cols-1 md:grid-cols-3 gap-3">
                         @csrf

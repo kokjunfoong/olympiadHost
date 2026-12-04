@@ -12,7 +12,7 @@
             @foreach ($adapters as $adapter)
                 <div class="bg-white shadow-sm sm:rounded-lg p-6 dark:bg-gray-800 dark:text-gray-200">
                     <h3 class="font-semibold mb-2">{{ $adapter['label'] }}
-                        <span class="text-xs {{ $adapter['key_set'] ? 'text-green-700' : 'text-red-700' }}">{{ $adapter['key_set'] ? 'available' : 'not set up' }}</span>
+                        <span class="text-xs {{ $adapter['key_set'] ? 'text-green-700' : 'text-red-700' }}">{{ $adapter['key_set'] ? __('ai.available') : __('ai.not_set_up') }}</span>
                     </h3>
                     @if ($adapter['models'] === [])
                         <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('common.no_models_listed') }}</p>
@@ -29,8 +29,8 @@
                                     <tr>
                                         <td class="px-3 py-2">{{ $m['name'] }}<div class="text-xs text-gray-500 dark:text-gray-400">{{ $m['id'] }}</div></td>
                                         <td class="px-3 py-2">{{ $m['note'] }}</td>
-                                        <td class="px-3 py-2">{{ $m['input'] !== null ? '$'.number_format($m['input'], 2) : 'n/a' }}</td>
-                                        <td class="px-3 py-2">{{ $m['output'] !== null ? '$'.number_format($m['output'], 2) : 'n/a' }}</td>
+                                        <td class="px-3 py-2">{{ $m['input'] !== null ? '$'.number_format($m['input'], 2) : __('ai.price_na') }}</td>
+                                        <td class="px-3 py-2">{{ $m['output'] !== null ? '$'.number_format($m['output'], 2) : __('ai.price_na') }}</td>
                                         @foreach ($features as $f)
                                             @php($key = $adapter['id'].'|'.$m['id'])
                                             <td class="px-3 py-2">{{ $f['approved']->has($key) ? ($f['approved'][$key] ? __('ai.global_default') : __('ai.allowed')) : '-' }}</td>

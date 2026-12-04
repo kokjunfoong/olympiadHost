@@ -131,4 +131,10 @@ return [
     'help_chat_too_quick' => 'You are sending questions too quickly. Please wait a minute and try again.',
     'help_chat_allowance_used' => 'You have used your help chat allowance for today. It resets tomorrow; the help icons on each page still work.',
     'help_chat_global_limit' => 'The help chat has reached its daily limit for everyone. Please try again tomorrow; the help icons on each page still work.',
+    'available' => 'available',
+    'not_set_up' => 'not set up',
+    'price_na' => 'n/a',
+    'no_price' => 'no price',
+    'saved_override' => 'saved override',
+    'defaults_from_config' => 'defaults from config',
 ];

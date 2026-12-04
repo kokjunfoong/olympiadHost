@@ -14,7 +14,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Display Sections Table -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg dark:bg-gray-800 dark:text-gray-200">
-                <div class="p-6 bg-white border-b border-gray-200 overflow-x-auto dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200">
+                <div class="p-6 bg-white border-b border-gray-200 overflow-x-auto dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200 scroll-cue">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <!-- Table header -->
                         <thead class="bg-gray-50 dark:bg-gray-700">
@@ -89,7 +89,7 @@
             <br><br>
 
             @can('manage-exam')
-                <div class="mt-6 bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto dark:bg-gray-800 dark:text-gray-200">
+                <div class="mt-6 bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto dark:bg-gray-800 dark:text-gray-200 scroll-cue">
                     <h3 class="font-semibold mb-2">{{ __('common.translations') }} <x-help key="dashboard.translation_status" /></h3>
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <thead class="bg-gray-50 dark:bg-gray-700">
@@ -103,7 +103,7 @@
                             @forelse ($translationStatus as $t)
                                 <tr>
                                     <td class="px-6 py-2">{{ $t->delegation?->label }}</td>
-                                    <td class="px-6 py-2">{{ $t->language }}</td>
+                                    <td class="px-6 py-2">{{ $t->language_label }}</td>
                                     <td class="px-6 py-2" data-final="{{ $t->finalisations_count }}">{{ $t->finalisations_count }} / {{ $sections->count() }}@if ($sections->count() > 0 && $t->finalisations_count >= $sections->count()) {{ __('common.final_marker') }}@endif</td>
                                 </tr>
                             @empty

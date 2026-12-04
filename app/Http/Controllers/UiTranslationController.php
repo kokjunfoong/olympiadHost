@@ -16,7 +16,10 @@ class UiTranslationController extends Controller
     public function index(Request $request)
     {
         $locales = config('olym.locales');
-        $locale = array_key_exists((string) $request->query('locale'), $locales) ? $request->query('locale') : (array_key_first(array_diff_key($locales, ['en' => 1])) ?? 'en');
+        $others = array_diff_key($locales, ['en' => 1]);
+        // Nothing asked for: open on the language the host is reading the site in, so the page matches the UI.
+        $default = array_key_exists(app()->getLocale(), $others) ? app()->getLocale() : (array_key_first($others) ?? 'en');
+        $locale = array_key_exists((string) $request->query('locale'), $locales) ? $request->query('locale') : $default;
         $q = trim((string) $request->query('q', ''));
         $missing = $request->boolean('missing');
 
@@ -27,7 +30,8 @@ class UiTranslationController extends Controller
         $rows = [];
         foreach ($english as $key => $en) {
             $current = $overrides[$key] ?? $file[$key] ?? $en;
-            $isMissing = $locale !== 'en' && ! isset($overrides[$key]) && $current === $en && ! in_array($key, ['ai.warning'], true);
+            // A key the locale file defines counts as translated even when the value equals English ("ID", "ms").
+            $isMissing = $locale !== 'en' && ! isset($overrides[$key]) && ! array_key_exists($key, $file) && ! in_array($key, ['ai.warning'], true);
             if ($missing && ! $isMissing) {
                 continue;
             }

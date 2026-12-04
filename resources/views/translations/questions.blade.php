@@ -1,7 +1,7 @@
 <x-app-layout>
 
     <x-slot name="header">
-        <x-page-header :title="__('common.heading_translations_for_section', ['language' => $translation->language, 'section' => $section->title])" />
+        <x-page-header :title="__('common.heading_translations_for_section', ['language' => $translation->language_label, 'section' => $section->title])" />
     </x-slot>
 
     <div class="py-12">

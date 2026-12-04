@@ -136,4 +136,10 @@ return [
     'help_chat_too_quick' => 'Anda menghantar soalan terlalu cepat. Sila tunggu seminit dan cuba lagi.',
     'help_chat_allowance_used' => 'Anda telah menggunakan kuota bantuan untuk hari ini. Ia diperbaharui esok; ikon bantuan pada setiap halaman masih berfungsi.',
     'help_chat_global_limit' => 'Sembang bantuan telah mencapai had harian untuk semua orang. Sila cuba lagi esok; ikon bantuan pada setiap halaman masih berfungsi.',
+    'available' => 'tersedia',
+    'not_set_up' => 'belum disediakan',
+    'price_na' => 't/a',
+    'no_price' => 'tiada harga',
+    'saved_override' => 'pengatasan disimpan',
+    'defaults_from_config' => 'nilai lalai daripada konfigurasi',
 ];

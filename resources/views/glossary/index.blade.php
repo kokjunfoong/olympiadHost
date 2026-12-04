@@ -16,7 +16,7 @@
                         <label for="glossary-language" class="block text-sm font-medium">{{ __('translation.language') }}</label>
                         <select id="glossary-language" name="language" class="mt-1 rounded border p-2 dark:bg-gray-700 dark:text-white">
                             @foreach ($languages as $lang)
-                                <option value="{{ $lang }}" @selected($lang === $language)>{{ $lang }}</option>
+                                <option value="{{ $lang }}" @selected($lang === $language)>{{ \App\Support\ProvisionLanguages::display($lang) }}</option>
                             @endforeach
                         </select>
                     </div>

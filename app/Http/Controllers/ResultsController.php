@@ -11,6 +11,7 @@ use App\Support\Results\ResultsPublication;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
 class ResultsController extends Controller
@@ -26,7 +27,7 @@ class ResultsController extends Controller
 
     public function csv(Request $request)
     {
-        $board = ResultsBoard::build($request->user(), $this->options($request));
+        $board = ResultsBoard::build($request->user(), $this->options($request, true));
 
         return response(ResultsExport::csv($board), 200, [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -36,7 +37,7 @@ class ResultsController extends Controller
 
     public function xlsx(Request $request)
     {
-        $board = ResultsBoard::build($request->user(), $this->options($request));
+        $board = ResultsBoard::build($request->user(), $this->options($request, true));
 
         return response(ResultsExport::xlsx($board), 200, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -46,7 +47,7 @@ class ResultsController extends Controller
 
     public function pdf(Request $request)
     {
-        $board = ResultsBoard::build($request->user(), $this->options($request));
+        $board = ResultsBoard::build($request->user(), $this->options($request, true));
 
         return Pdf::loadView('results.pdf', ['board' => $board])->setPaper('a4', 'landscape')->download('results.pdf');
     }
@@ -92,8 +93,27 @@ class ResultsController extends Controller
         return redirect()->route('results.index')->with('success', __('results.medal_rules_saved'));
     }
 
-    private function options(Request $request): array
+    /**
+     * A file URL must never answer with the results page: bad ids give a plain 422, and a bad sort is
+     * ignored (the board falls back to its default order).
+     */
+    private function options(Request $request, bool $export = false): array
     {
+        if ($export) {
+            $validator = Validator::make($request->query(), ['delegation' => 'nullable|integer|min:1', 'section' => 'nullable|integer|min:1']);
+            abort_if($validator->fails(), 422, $validator->errors()->first());
+            $query = $request->query();
+            $sort = $query['sort'] ?? null;
+            $dir = $query['dir'] ?? null;
+
+            return array_map(fn ($v) => $v === null || $v === '' ? null : $v, [
+                'delegation' => $query['delegation'] ?? null,
+                'section' => $query['section'] ?? null,
+                'sort' => is_string($sort) && in_array($sort, ResultsBoard::SORTS, true) ? $sort : null,
+                'dir' => is_string($dir) && in_array($dir, ['asc', 'desc'], true) ? $dir : null,
+            ]);
+        }
+
         $data = $request->validate([
             'delegation' => 'nullable|integer|min:1',
             'section' => 'nullable|integer|min:1',

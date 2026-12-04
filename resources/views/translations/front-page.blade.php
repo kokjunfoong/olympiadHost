@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <x-page-header :title="__('translation.front_page_heading', ['language' => $translation->language, 'page' => $page->title]).($isFinal ? ' '.__('common.heading_final_read_only') : '')" />
+        <x-page-header :title="__('translation.front_page_heading', ['language' => $translation->language_label, 'page' => $page->title]).($isFinal ? ' '.__('common.heading_final_read_only') : '')" />
     </x-slot>
 
     <script src="https://cdn.ckeditor.com/ckeditor5/41.2.0/classic/ckeditor.js"></script>

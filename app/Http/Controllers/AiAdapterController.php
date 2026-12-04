@@ -109,7 +109,7 @@ class AiAdapterController extends Controller
         return [
             'adapters' => $this->catalog->adapters(),
             'features' => collect($this->settings->features())->mapWithKeys(fn ($f) => [$f => [
-                'label' => config("ai.features.$f.label"),
+                'label' => __('ai.feature_'.$f),
                 'vision' => $this->settings->needsVision($f),
                 'approved' => ($approved[$f] ?? collect())->mapWithKeys(fn ($r) => [$r->provider.'|'.$r->model => $r->is_default]),
             ]]),

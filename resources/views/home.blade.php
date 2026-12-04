@@ -13,6 +13,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans text-gray-900 antialiased">
+        <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-indigo-700 focus:shadow" data-skip-link>{{ __('nav.skip_to_content') }}</a>
     <x-busy-notice />
         <div class="min-h-screen bg-gray-100 dark:bg-gray-900">
             <header class="mx-auto flex w-full max-w-6xl flex-col items-center gap-4 px-4 pt-6 sm:flex-row sm:justify-between">
@@ -22,7 +23,7 @@
                 <x-locale-picker />
             </header>
 
-            <main class="mx-auto w-full max-w-6xl px-4 pb-12 pt-6">
+            <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-6xl px-4 pb-12 pt-6 focus:outline-none">
                 <h1 class="text-center text-3xl font-bold text-gray-800 dark:text-gray-100 sm:text-4xl">{{ config('app.name') }}</h1>
                 <p class="mx-auto mt-4 max-w-3xl text-center text-base leading-relaxed text-gray-600 dark:text-gray-300">{{ __('home.pitch') }}</p>
 

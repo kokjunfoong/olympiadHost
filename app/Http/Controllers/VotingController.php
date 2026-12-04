@@ -8,7 +8,6 @@ use App\Models\Poll;
 use App\Models\Vote;
 use App\Support\Audit;
 use App\Support\LivePolls;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -18,14 +17,9 @@ class VotingController extends Controller
     public function index()
     {
         // Retrieve live, draft, and closed polls from the database
-        $livePolls = Poll::where('state', 'live')->get();
-        // Drafts are the hosts' work in progress: other users never see them.
-        $draftPolls = auth()->user()?->isGloballyGranted('manage-polls') ? Poll::where('state', 'draft')->get() : collect();
-        $closedPolls = Poll::where('state', 'closed')->get();
-
-        // Compare each live poll's end_time with the current time
-        foreach ($livePolls as $poll) {
-            if (Carbon::parse($poll->end_time)->isPast()) {
+        // Close the live polls whose end time has passed first, so the lists below are already right.
+        foreach (Poll::where('state', 'live')->whereNotNull('end_time')->get() as $poll) {
+            if ($poll->end_time->isPast()) {
                 // Update the poll's state to 'closed' if the end_time has passed
                 $poll->update(['state' => 'closed']);
                 Audit::record('poll.close', 'poll', $poll->id, before: ['state' => 'live'], after: ['state' => 'closed'], reason: 'end time passed', actor: false);
@@ -33,7 +27,11 @@ class VotingController extends Controller
             }
         }
 
-        // Pass the polls data to the view
+        $livePolls = Poll::where('state', 'live')->get();
+        // Drafts are the hosts' work in progress: other users never see them.
+        $draftPolls = auth()->user()?->isGloballyGranted('manage-polls') ? Poll::where('state', 'draft')->get() : collect();
+        $closedPolls = Poll::where('state', 'closed')->get();
+
         return view('voting.index', compact('livePolls', 'draftPolls', 'closedPolls'));
     }
 

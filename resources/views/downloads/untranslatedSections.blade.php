@@ -11,7 +11,7 @@
             <!-- Display Translations Table -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg dark:bg-gray-800 dark:text-gray-200">
                 @if ($translations->count() > 0)
-                    <div class="p-6 bg-white border-b border-gray-200 overflow-x-auto dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200">
+                    <div class="p-6 bg-white border-b border-gray-200 overflow-x-auto dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200 scroll-cue">
                         <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                             <!-- Table header -->
                             <thead class="bg-gray-50 dark:bg-gray-700">
@@ -42,7 +42,7 @@
                                     <tr>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $translation->delegation->label }}
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-black">{{ $translation->language }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-black">{{ $translation->language_label }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             <!-- Buttons for actions -->
                                             <a href="{{ route('downloads.sections', ['translationId' => $translation->id]) }}"

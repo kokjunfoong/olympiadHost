@@ -136,4 +136,10 @@ return [
     'help_chat_too_quick' => '你提问太快了。请等一分钟再试。',
     'help_chat_allowance_used' => '你今天的帮助聊天额度已用完。明天重置;每个页面上的帮助图标仍可使用。',
     'help_chat_global_limit' => '帮助聊天今天已达到所有人的每日上限。请明天再试;每个页面上的帮助图标仍可使用。',
+    'available' => '可用',
+    'not_set_up' => '未设置',
+    'price_na' => '无',
+    'no_price' => '无价格',
+    'saved_override' => '已保存的覆盖设置',
+    'defaults_from_config' => '来自配置的默认值',
 ];

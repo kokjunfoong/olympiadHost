@@ -217,7 +217,7 @@ return [
         'model_compare' => '在模型比较面板处打开同一份草稿,该面板会并排运行两个已批准的 AI 模型。需要 translate 并启用 AI。',
         'help_chat' => '打开帮助聊天面板。当已为帮助聊天设置 AI 提供商且你的账号已启用 AI 时显示。',
         'tour' => '从第一步重新开始首次登录导览。它只显示你的授权所开放的页面。',
-        'leader_authoring' => '打开新建部分的表单。领队的部分和试题只有其代表团和主办方可见,且永远不计入成绩。需要演示设置 OLYM_LEADER_AUTHORING=true 以及 author 权限(包含在 leader 权限组合中)。',
+        'leader_authoring' => '打开新建部分的表单。领队的部分和试题只有其代表团和主办方可见,且永远不计入成绩。需要主办方开启领队出题功能以及 author 权限(包含在 leader 权限组合中)。',
         'comments' => '打开一道带有示例评论的试题。评论需要 comment 权限;用 AI 对评论分组需要 manage-polls。',
         'answer_reading' => '打开某个部分的评分页面,其答卷正等待 AI 读取。需要在该代表团上拥有 grade 权限。',
         'moderation' => '打开某代表团已提交、等待主办方审核的分数。需要在该代表团上拥有 grade,或拥有 manage-exam。',
@@ -227,7 +227,7 @@ return [
         'language' => '在菜单或登录页面选择界面语言;主办方可以在“语言文本”下编辑任何文字(manage-users)。',
         'audit' => '打开所有更改的审计日志(manage-users),代表团领队则看到自己代表团的更改。',
         'users' => '打开用户列表,可在此创建账号并按代表团授予授权。需要 manage-users。',
-        'team_generator' => '登录页面可以为访客生成一个带有三个账号的测试代表团;通过 OLYM_TEAM_GENERATOR=true 开启。',
+        'team_generator' => '登录页面可以为访客生成一个带有三个账号的测试代表团;由主办方开启。',
         'simulation' => '复制此命令并在服务器上运行,即可通过真实路由完整模拟一场赛事。它会清空数据库。',
     ],
 

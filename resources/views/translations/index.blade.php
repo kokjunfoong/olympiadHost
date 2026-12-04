@@ -11,7 +11,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Display Translations Table -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg dark:bg-gray-800 dark:text-gray-200">
-                <div class="p-6 bg-white border-b border-gray-200 overflow-x-auto dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200">
+                <div class="p-6 bg-white border-b border-gray-200 overflow-x-auto dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200 scroll-cue">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <!-- Table header -->
                         <thead class="bg-gray-50 dark:bg-gray-700">
@@ -33,7 +33,7 @@
                             @forelse ($visibleTranslations as $translation)
                                 <tr>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $translation->delegation->label }}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">{{ $translation->language }}
+                                    <td class="px-6 py-4 whitespace-nowrap">{{ $translation->language_label }}
                                         @if ((int) ($translation->outdated_count ?? 0) > 0)
                                             <span class="ml-2 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900 dark:text-amber-100">{{ trans_choice('translation.questions_outdated', (int) $translation->outdated_count, ['count' => $translation->outdated_count]) }}</span>
                                         @endif

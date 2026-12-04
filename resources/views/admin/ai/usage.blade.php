@@ -12,7 +12,7 @@
                     <a class="text-blue-600 dark:text-blue-400" href="{{ route('ai.usage', ['chosen' => 1]) }}">{{ __('ai.only_calls_with_a_user') }}</a>
                 @endif
             </div>
-            <div class="bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto dark:bg-gray-800 dark:text-gray-200">
+            <div class="bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto dark:bg-gray-800 dark:text-gray-200 scroll-cue">
                 <h3 class="font-semibold mb-2">{{ __('ai.totals') }}</h3>
                 <table class="min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
                     <thead><tr class="text-left text-xs uppercase text-gray-500 dark:text-gray-400">
@@ -39,7 +39,7 @@
                 </table>
             </div>
 
-            <div class="bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto dark:bg-gray-800 dark:text-gray-200">
+            <div class="bg-white shadow-sm sm:rounded-lg p-6 overflow-x-auto dark:bg-gray-800 dark:text-gray-200 scroll-cue">
                 <h3 class="font-semibold mb-2">{{ __('ai.recent_calls') }}</h3>
                 <table class="min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-700">
                     <thead><tr class="text-left text-xs uppercase text-gray-500 dark:text-gray-400">

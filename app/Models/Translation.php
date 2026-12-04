@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Support\ProvisionLanguages;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,6 +20,12 @@ class Translation extends Model
         'language',
         'delegation_id',
     ];
+
+    /** The language name in the UI language, for display only; the stored name stays English. */
+    protected function languageLabel(): Attribute
+    {
+        return Attribute::get(fn () => ProvisionLanguages::display((string) $this->language));
+    }
 
     public function isVisibleTo(User $user): bool
     {

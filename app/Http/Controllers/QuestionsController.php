@@ -9,6 +9,7 @@ use App\Models\QuestionTranslation;
 use App\Models\Section;
 use App\Support\Audit;
 use App\Support\QuestionVersion;
+use App\Support\RichText;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
 
@@ -121,7 +122,7 @@ class QuestionsController extends Controller
     public function saveContent(Request $request, $questionId)
     {
         // Retrieve the content from the request
-        $content = $request->input('content');
+        $content = RichText::clean((string) $request->input('content'));
 
         // Find the question by ID
         $question = Question::findOrFail($questionId);
@@ -130,7 +131,8 @@ class QuestionsController extends Controller
         $originalContent = $question->content;
 
         // A save that does not change the English is not a new version, so it must not flag translations.
-        if ($originalContent !== $content) {
+        // Compared after cleaning, so content stored before cleaning existed does not count as changed.
+        if (RichText::clean($originalContent) !== $content) {
             $question->update([
                 'content' => $content,
             ]);

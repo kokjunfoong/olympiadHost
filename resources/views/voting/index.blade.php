@@ -26,7 +26,7 @@
                                     <tr>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $poll->title }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $poll->user->name }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap">{{ $poll->hasDeadline() ? $poll->end_time : __('voting.no_deadline') }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">{{ $poll->hasDeadline() ? $poll->end_time->isoFormat('LLL') : __('voting.no_deadline') }}</td>
                                         <td class="px-6 py-4">
                                             <div class="flex flex-wrap items-center gap-2">
                                                 @if ($canManage)

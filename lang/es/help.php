@@ -217,7 +217,7 @@ return [
         'model_compare' => 'Abre el mismo borrador en el panel de comparación de modelos, que ejecuta dos modelos de IA aprobados lado a lado. Requiere translate y la IA activada.',
         'help_chat' => 'Abre el panel del chat de ayuda. Se muestra cuando hay un proveedor de IA configurado para el chat de ayuda y la IA está activada en tu cuenta.',
         'tour' => 'Reinicia el recorrido del primer inicio de sesión desde su primer paso. Solo muestra las páginas que abren tus permisos.',
-        'leader_authoring' => 'Abre el formulario de sección nueva. Las secciones y preguntas de un líder solo las ven su delegación y el anfitrión, y nunca cuentan en los resultados. Requiere el ajuste de demostración OLYM_LEADER_AUTHORING=true y el permiso author (incluido en el paquete leader).',
+        'leader_authoring' => 'Abre el formulario de sección nueva. Las secciones y preguntas de un líder solo las ven su delegación y el anfitrión, y nunca cuentan en los resultados. Requiere que el anfitrión active la redacción por líderes y el permiso author (incluido en el paquete leader).',
         'comments' => 'Abre una pregunta con comentarios de ejemplo. Comentar requiere el permiso comment; agrupar los comentarios con IA requiere manage-polls.',
         'answer_reading' => 'Abre la página de notas de una sección cuya hoja de respuestas espera ser leída por la IA. Requiere el permiso grade en esa delegación.',
         'moderation' => 'Abre notas que una delegación ha enviado y que esperan la moderación del anfitrión. Requiere grade en esa delegación, o manage-exam.',
@@ -227,7 +227,7 @@ return [
         'language' => 'Elige el idioma de la interfaz en el menú o en la página de inicio de sesión; el anfitrión puede editar cualquier texto en Textos de idioma (manage-users).',
         'audit' => 'Abre el registro de auditoría de todos los cambios (manage-users) o, para el líder de una delegación, de los cambios de su propia delegación.',
         'users' => 'Abre la lista de usuarios, donde se crean cuentas y se les dan permisos por delegación. Requiere manage-users.',
-        'team_generator' => 'La página de inicio de sesión puede generar una delegación de prueba con tres cuentas para un invitado; se activa con OLYM_TEAM_GENERATOR=true.',
+        'team_generator' => 'La página de inicio de sesión puede generar una delegación de prueba con tres cuentas para un invitado; lo activa el anfitrión.',
         'simulation' => 'Copia este comando y ejecútalo en el servidor para jugar un torneo completo a través de las rutas reales. Borra la base de datos.',
     ],
 

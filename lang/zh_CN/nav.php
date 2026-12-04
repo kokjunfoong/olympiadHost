@@ -25,4 +25,5 @@ return [
     'restart_tour' => '重新开始导览',
     'log_out' => '退出登录',
     'menu' => '菜单',
+    'skip_to_content' => '跳到正文',
 ];

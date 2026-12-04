@@ -66,3 +66,27 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="button"]:fo
 }
 /* A field with an inline error keeps its red border over the dark and bootstrap input defaults. */
 input.border-red-500, select.border-red-500, textarea.border-red-500 { border-color: rgb(239 68 68) !important; }
+
+/*
+ * Scroll cue for wide tables: a soft shadow on an edge that has more content behind it. The "local"
+ * layers are cover patches in the card colour that hide the shadow once that edge is reached.
+ */
+.scroll-cue {
+    --scroll-cue-cover: #fff;
+    --scroll-cue-shadow: rgb(0 0 0 / 0.22);
+    background-image:
+        linear-gradient(to right, var(--scroll-cue-cover) 30%, transparent),
+        linear-gradient(to left, var(--scroll-cue-cover) 30%, transparent),
+        radial-gradient(farthest-side at 0 50%, var(--scroll-cue-shadow), transparent),
+        radial-gradient(farthest-side at 100% 50%, var(--scroll-cue-shadow), transparent);
+    background-position: left center, right center, left center, right center;
+    background-size: 2rem 100%, 2rem 100%, 0.75rem 100%, 0.75rem 100%;
+    background-repeat: no-repeat;
+    background-attachment: local, local, scroll, scroll;
+}
+@media (prefers-color-scheme: dark) {
+    .scroll-cue {
+        --scroll-cue-cover: rgb(31 41 55);
+        --scroll-cue-shadow: rgb(0 0 0 / 0.5);
+    }
+}
