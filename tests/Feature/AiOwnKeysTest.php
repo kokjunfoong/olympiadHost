@@ -250,7 +250,7 @@ it('refuses keys with markup characters', function () {
     $user = User::factory()->create();
     Livewire::actingAs($user)->test(AiKeys::class)
         ->set('provider', 'openai')->set('apiKey', 'sk-<script>alert(1)</script>12345')->call('save')
-        ->assertHasErrors('apiKey');
+        ->assertHasErrors(['apiKey' => __('ai.own_key_bad_format')]);
 });
 
 it('shows the help chat allowance refusal in the user language', function () {

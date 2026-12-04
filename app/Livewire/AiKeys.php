@@ -31,7 +31,7 @@ class AiKeys extends Component
             $this->validate([
                 'provider' => ['required', 'string', Rule::in(array_keys(UserKeys::providers()))],
                 'apiKey' => ['required', 'string', 'min:16', 'max:500', 'regex:/^[A-Za-z0-9._\-]+$/'],
-            ], ['provider.in' => __('ai.own_key_bad_provider'), 'provider.required' => __('ai.own_key_bad_provider')]);
+            ], ['provider.in' => __('ai.own_key_bad_provider'), 'provider.required' => __('ai.own_key_bad_provider'), 'apiKey.regex' => __('ai.own_key_bad_format')]);
         } catch (ValidationException $e) {
             $this->reset('apiKey');
 

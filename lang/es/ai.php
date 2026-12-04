@@ -132,6 +132,7 @@ return [
     'own_key_none' => 'No hay claves guardadas.',
     'own_key_bad_provider' => 'Ese proveedor no admite claves personales.',
     'own_key_choose' => 'Elige un proveedor',
+    'own_key_bad_format' => 'Una clave solo contiene letras, números, puntos, guiones y guiones bajos.',
     'help_chat_too_quick' => 'Estás enviando preguntas demasiado rápido. Espera un minuto y vuelve a intentarlo.',
     'help_chat_allowance_used' => 'Has usado tu cupo de ayuda de hoy. Se renueva mañana; los iconos de ayuda de cada página siguen funcionando.',
     'help_chat_global_limit' => 'La ayuda ha alcanzado su límite diario para todos. Vuelve a intentarlo mañana; los iconos de ayuda de cada página siguen funcionando.',
