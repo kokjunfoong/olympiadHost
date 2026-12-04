@@ -1,15 +1,29 @@
 # OlymProject
 
-[![CI](https://github.com/<your-github-user>/<repo>/actions/workflows/ci.yml/badge.svg)](https://github.com/<your-github-user>/<repo>/actions/workflows/ci.yml)
-[![Coverage](https://codecov.io/gh/<your-github-user>/<repo>/branch/main/graph/badge.svg)](https://codecov.io/gh/<your-github-user>/<repo>)
+[![CI](https://github.com/kokjunfoong/olympiadHost/actions/workflows/ci.yml/badge.svg)](https://github.com/kokjunfoong/olympiadHost/actions/workflows/ci.yml)
 
-A web platform for running an international science olympiad: organisers write the exam, every country's
-delegation translates it into its own language, delegations debate and vote on changes, and graders
-record marks. Access is granted per delegation with fine-grained permissions (including a read-only login
-that the server enforces), and a provider-agnostic AI layer (OpenAI, Anthropic, Gemini, Ollama, Groq, OpenRouter, Mistral) assists with
-translation drafts, translation critique, comment grouping, an in-app help chat and reading scanned
-answer sheets, always with a human making the final call. Built with Laravel 12, Livewire 3 and Tailwind CSS,
-covered by 600 Pest tests and a whole-tournament simulation that drives the real routes.
+A web platform for running an international science olympiad. Organisers write the exam, each country's
+delegation translates it into its own language, delegations debate and vote on changes, and graders mark,
+review and moderate the scripts. AI drafts and critiques translations, groups comments, answers help questions
+and reads scanned answer sheets, always with a human making the final call.
+
+**Live demo: <https://olymproject.duckdns.org>.** On the login page, *Generate team accounts* creates a test
+delegation (leader, grader, translator, reviewer) with capped AI; the guest login opens a read-only tour.
+The demo runs on a free 2-CPU server, so it may be slow under load.
+
+![Overview](https://github.com/kokjunfoong/olympiadHost/raw/media/01-overview.gif)
+
+| | |
+| --- | --- |
+| Stack | Laravel 12, Livewire 3, Alpine, Tailwind, MySQL 8.4, Reverb websockets, dompdf, Prism (AI) |
+| Quality | 1,077 Pest tests on SQLite and MySQL, a whole-tournament simulation, Larastan with an empty baseline, Pint, CI |
+| Security | Per-delegation permissions, server-enforced read-only login, nonce CSP, HTML sanitising, audit trail |
+| AI | 7 providers behind one client, fallback chains, per-user daily caps, users' own keys (encrypted) |
+| Languages | UI in English, French, Spanish, Malay and Simplified Chinese; PDFs in CJK and Korean scripts |
+| Operations | Docker, deploy with health check and rollback, nightly backups with a monthly restore test, alerts |
+
+**[Case study](docs/case-study.md)**: the problem, the hard decisions and the numbers, on one page.
+More clips are in [Demo](#demo).
 
 ## Features
 
