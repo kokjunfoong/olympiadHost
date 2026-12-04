@@ -17,6 +17,7 @@ use App\Support\Permissions;
 use App\Support\ProvisionException;
 use App\Support\TestAccountProvisioner;
 use Database\Factories\QuestionFactory;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Livewire;
 use Livewire\Volt\Volt;
@@ -71,14 +72,14 @@ it('creates one delegation with a leader, a grader, a translator and a reviewer,
     expect($users)->toHaveCount(4)
         ->and($row->requester)->toBeNull()
         ->and($row->ip_hash)->toHaveLength(64)->not->toContain('127.0.0.1')
-        ->and(\Illuminate\Support\Carbon::parse($delegation->expires_at)->diffInSeconds(now()->addDays(14), true))->toBeLessThan(2)
+        ->and(Carbon::parse($delegation->expires_at)->diffInSeconds(now()->addDays(14), true))->toBeLessThan(2)
         ->and($row->expires_at->diffInSeconds(now()->addDays(14), true))->toBeLessThan(2);
 
     foreach (['leader', 'grader', 'translator', 'reviewer'] as $i => $bundle) {
         $user = $users[$i];
         expect($user->email)->toBe("fra-11-$bundle@demo.test")
             ->and($user->ai_disabled)->toBeFalse()
-            ->and(\Illuminate\Support\Carbon::parse($user->expires_at)->diffInSeconds(now()->addDays(14), true))->toBeLessThan(2)
+            ->and(Carbon::parse($user->expires_at)->diffInSeconds(now()->addDays(14), true))->toBeLessThan(2)
             ->and(array_keys($user->permissionMap()))->toBe([$delegation->id])
             ->and($user->isGloballyGranted('view'))->toBeFalse();
     }

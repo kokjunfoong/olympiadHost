@@ -12,6 +12,9 @@ final class ProviderModels
 {
     public const MAX = 500;
 
+    /** Ids of models that do not chat (speech, embeddings, moderation, images, OCR): never offered. */
+    public const NOT_CHAT = '/(embed|tts|whisper|orpheus|transcri|speech|audio|moderation|guard|rerank|ocr|imagen|image-gen|dall-e|veo|lyria|playai|aqa)/i';
+
     /** Seconds a failed list is remembered, so page hits do not each wait on a dead provider. */
     public const FAILURE_TTL = 60;
 
@@ -109,11 +112,17 @@ final class ProviderModels
             }
         } else {
             foreach ($body['data'] ?? [] as $m) {
+                // OpenRouter says what a model outputs; one that cannot write text is no use to any feature.
+                $out = $m['architecture']['output_modalities'] ?? null;
+                if (is_array($out) && ! in_array('text', $out, true)) {
+                    continue;
+                }
                 $ids[] = $m['id'] ?? null;
             }
         }
 
-        $ids = array_values(array_unique(array_filter($ids, fn ($id) => is_string($id) && strlen($id) <= 100 && preg_match(ModelCatalog::ID_REGEX, $id) === 1)));
+        $ids = array_values(array_unique(array_filter($ids, fn ($id) => is_string($id) && strlen($id) <= 100
+            && preg_match(ModelCatalog::ID_REGEX, $id) === 1 && preg_match(self::NOT_CHAT, $id) !== 1)));
         sort($ids, SORT_STRING);
         if ($provider === 'openrouter') {
             usort($ids, fn ($a, $b) => str_ends_with($b, ':free') <=> str_ends_with($a, ':free'));

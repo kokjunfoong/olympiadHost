@@ -137,3 +137,17 @@ test('the settings and adapters pages carry the data the model picker needs', fu
 
     $this->actingAs($host)->get(route('ai.adapters'))->assertOk()->assertSee('data-model-picker', false);
 });
+
+it('leaves out models that cannot chat', function () {
+    config(['prism.providers.mistral.api_key' => 'k', 'prism.providers.openrouter.api_key' => 'k']);
+    Http::fake([
+        '*mistral*' => Http::response(['data' => [['id' => 'mistral-large-latest'], ['id' => 'codestral-embed'], ['id' => 'mistral-ocr-latest'], ['id' => 'mistral-moderation-latest']]]),
+        '*openrouter*' => Http::response(['data' => [
+            ['id' => 'google/gemma-4-31b-it:free', 'architecture' => ['output_modalities' => ['text']]],
+            ['id' => 'google/some-image-model', 'architecture' => ['output_modalities' => ['image']]],
+        ]]),
+    ]);
+
+    expect(app(ProviderModels::class)->list('mistral'))->toBe(['mistral-large-latest'])
+        ->and(app(ProviderModels::class)->list('openrouter'))->toBe(['google/gemma-4-31b-it:free']);
+});

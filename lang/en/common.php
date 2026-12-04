@@ -138,5 +138,5 @@ return [
     'confirm_submit_marks' => 'Submit these marks for review? You will not be able to change them unless the reviewer sends them back.',
     'confirm_finalise_section' => 'Mark this translation final? It becomes read-only until the host or your leader reopens it.',
     'ai_disabled' => 'AI features are turned off for this account.',
-    'busy_notice' => 'The site is busy right now, so pages may load slowly. Your work is saved as usual.',
+    'busy_notice' => 'Site is experiencing high traffic. Pages may load slowly; your work is saved as usual.',
 ];

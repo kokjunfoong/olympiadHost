@@ -25,7 +25,7 @@ new class extends Component {
                     </a>
                 </div>
 
-                <div class="hidden xl:-my-px xl:ms-8 xl:flex xl:gap-x-5 2xl:gap-x-8">
+                <div class="hidden xl:-my-px xl:ms-6 xl:flex xl:gap-x-3 2xl:ms-8 2xl:gap-x-5">
                     <x-nav-link data-tour="nav-showcase" :href="route('showcase')" :active="request()->routeIs('showcase')" wire:navigate>
                         {{ __('nav.showcase') }}
                     </x-nav-link>
@@ -56,7 +56,7 @@ new class extends Component {
                 </div>
             </div>
 
-            <div class="flex items-center gap-1 sm:gap-2">
+            <div class="flex shrink-0 items-center gap-1 sm:gap-2 ms-3">
                 @if (\App\Livewire\HelpChat::visibleTo(auth()->user()))
                     <div class="flex items-center" data-tour="help">
                         <livewire:help-chat :page="request()->route()?->getName()" />

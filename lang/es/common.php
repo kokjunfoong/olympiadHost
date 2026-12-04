@@ -143,5 +143,5 @@ return [
     'confirm_submit_marks' => '¿Enviar estas notas a revisión? No podrás cambiarlas salvo que el revisor las devuelva.',
     'confirm_finalise_section' => '¿Marcar esta traducción como final? Quedará de solo lectura hasta que el anfitrión o tu líder la reabra.',
     'ai_disabled' => 'Las funciones de IA están desactivadas para esta cuenta.',
-    'busy_notice' => 'El sitio está muy ocupado ahora mismo, así que las páginas pueden tardar en cargar. Tu trabajo se guarda como siempre.',
+    'busy_notice' => 'El sitio tiene mucho tráfico. Las páginas pueden tardar en cargar; tu trabajo se guarda como siempre.',
 ];
