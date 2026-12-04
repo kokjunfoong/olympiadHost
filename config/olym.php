@@ -1,9 +1,9 @@
 <?php
 
 return [
-    // Show a "site is busy" strip while the 1-minute load average is at or above this (about
-    // 1.5x the CPU count saturates it; 0 turns the strip off).
-    'busy_load' => (float) env('OLYM_BUSY_LOAD', 0),
+    // Show a "site is busy" strip while CPU use since the last 15 s sample is at or above this
+    // percent (0 turns the strip off).
+    'busy_cpu' => (float) env('OLYM_BUSY_CPU', 0),
 
     // Bump it to show the first-login tour again to everyone, e.g. after new features.
     'tour_version' => (int) env('OLYM_TOUR_VERSION', 1),
